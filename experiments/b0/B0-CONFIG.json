@@ -1,0 +1,26 @@
+{
+  "_comment": "Machine-readable part of PREREG-B0.md (DRAFT). Values marked null are UNKNOWN or awaiting the user's decision; analyze_b0.py refuses to analyse real data while any required value is null. Frozen thresholds are quoted in PREREG-B0.md §3 with their sources.",
+  "status": "DRAFT",
+  "frozen_thresholds": {
+    "affected_class_min_ratio": 2.0,
+    "other_class_max_ratio": 1.25,
+    "fault_types_required_to_pass": 3,
+    "fault_types_total": 5,
+    "aa_ci_level": 0.95
+  },
+  "fault_types": ["F-DBPOOL", "F-CPU", "F-LOCK", "F-DEP", "F-NET"],
+  "affected_class": {
+    "F-DBPOOL": null,
+    "F-CPU": null,
+    "F-LOCK": null,
+    "F-DEP": null,
+    "F-NET": null
+  },
+  "classes": null,
+  "percentile": 0.99,
+  "warmup_s": 60,
+  "measure_s": 180,
+  "pair_seeds": [90000, 90001, 90002, 90003, 90004, 90005, 90006, 90007, 90008, 90009],
+  "aa_seeds": [90100, 90101, 90102, 90103, 90104, 90105, 90106, 90107, 90108, 90109],
+  "noise_gate_in_b0": false
+}

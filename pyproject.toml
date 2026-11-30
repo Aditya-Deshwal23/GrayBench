@@ -1,0 +1,21 @@
+[project]
+name = "graybench-runner"
+version = "0.0.0"
+description = "GrayBench runner (skeleton)"
+requires-python = ">=3.14,<3.15"
+dependencies = []
+
+# Tests use the standard-library unittest runner, so `make test` needs no third-party packages.
+
+[tool.ruff]
+required-version = "==0.17.6"
+target-version = "py314"
+line-length = 100
+include = ["runner/**/*.py", "experiments/**/*.py"]
+extend-exclude = ["evidence"] # frozen research evidence: never lint or reformat
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.ruff.format]
+quote-style = "double"

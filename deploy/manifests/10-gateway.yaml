@@ -1,0 +1,46 @@
+# Envoy Gateway v1.9.4 entry point (see deploy/VERSIONS.md).
+# Per-class HTTPRoutes, ClientTrafficPolicy early header removal and ext_proc policies are NOT here:
+# the class table is not in the workspace yet, and the picker policies belong to Gate C0, not B0.
+#
+# kind has no load-balancer implementation, so the Envoy proxy Service is exposed as NodePort
+# (EnvoyProxy parametersRef) instead of the default LoadBalancer.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
+metadata:
+  name: graybench-proxy
+  namespace: graybench
+spec:
+  provider:
+    type: Kubernetes
+    kubernetes:
+      envoyService:
+        type: NodePort
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata:
+  name: graybench
+spec:
+  controllerName: gateway.envoyproxy.io/gatewayclass-controller
+  parametersRef:
+    group: gateway.envoyproxy.io
+    kind: EnvoyProxy
+    name: graybench-proxy
+    namespace: graybench
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: graybench
+  namespace: graybench
+spec:
+  gatewayClassName: graybench
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      # The Gateway API default, written out so that re-applying is a no-op (otherwise the
+      # server-filled default makes client-side apply report "configured" on every run).
+      allowedRoutes:
+        namespaces:
+          from: Same

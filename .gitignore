@@ -1,0 +1,21 @@
+# Build output and project-local tools (tools/install.sh)
+/bin/
+/.tools/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ruff_cache/
+
+# macOS
+.DS_Store
+
+# Experiment results: ignored, except manifests and the folder README.
+experiments/results/**
+!experiments/results/**/
+!experiments/results/README.md
+!experiments/results/**/manifest.json
+
+# Local-only notes (paths redacted from the public repository)
+/LOCAL_PATHS.md

@@ -1,0 +1,1 @@
+candidate vs stored confirmatory c3cg2_pg rows: 36/36 identical

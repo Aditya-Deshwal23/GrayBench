@@ -1,0 +1,21 @@
+{
+ "kind": "FREEZE-B0-DRAFT",
+ "status": "DRAFT — not the final freeze. PROPOSED items approved and conflict C1 decided (matrix reading) by the user on 2026-11-30 (PREREG-B0.md §12); UNKNOWN items (class table, fault intensities, R_B0, target pods) still block the final FREEZE-B0.",
+ "written": "2026-11-30T22:59:07+05:30",
+ "b0_data_exists": false,
+ "python": "3.14.7",
+ "note": "Fixtures under tests/fixtures are SYNTHETIC (fake) test data, not B0 results.",
+ "sha256": {
+  "PREREG-B0.md": "97d3f0ff9eba0ad47cfefa21f8de2f208629d940b5eecbf99ae30a9ea18a69cd",
+  "B0-CONFIG.json": "02e83d788dcbf6a9053a825da3e997679422ff3656055f6c765803a79e4fbd3c",
+  "analyze_b0.py": "c3c85feafabe82344a3a7ffded87f4d91e55b704e72ea064f2854a5623489e76",
+  "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "tests/test_analyze_b0.py": "b17b860b5762ded4215e11a5d877bae2e3c46dc0a9381b948cfdeedf130484bf",
+  "tests/make_fixtures.py": "137e620cc0a9a510dd156aec73f1139af2b8718b7aeeaa851c471152610eb1bb",
+  "tests/fixtures/synthetic_pass.csv": "f350ae3755d8069512b53353a85c07221daa3d33136e859d54abf1623f1ff81b",
+  "tests/fixtures/synthetic_fail_two_of_five.csv": "05594db8222c70fb317c71ce8448d1ec2c7fad1541f4753d4696b590e35a4d35",
+  "tests/fixtures/synthetic_aa_shifted.csv": "c2fc5edae5e9edd13ba608992c368c95b932da89a9b0555b64baf593701396d9",
+  "tests/fixtures/test_config.json": "706cea6182d31c1e6482602f15abc2e93dcab96376b4420571afd7b19141c0c5"
+ },
+ "revision_note": "Re-stamped once before approval: PREREG-B0.md §3 gate row quote made verbatim (previous PREREG hash 48f34ee548110e14…). Draft only; no B0 data existed. | Revision 2 (2026-11-30T22:58:02+05:30): approval record added to PREREG-B0.md (header status line + §12); changed files: PREREG-B0.md. No B0 data existed. | Revision 3 (2026-11-30T22:59:07+05:30): C1 decided by the user (matrix reading); B0-CONFIG.json noise_gate_in_b0 null -> false; PREREG-B0.md §3, §3.1 item 9, §12 and header updated; changed files: PREREG-B0.md, B0-CONFIG.json. No B0 data existed."
+}

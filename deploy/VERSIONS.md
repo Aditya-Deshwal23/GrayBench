@@ -1,0 +1,62 @@
+# Pinned versions (M1.1)
+
+Pinned on 2026-11-30. Sources were read on 2026-11-30; each row names its source. Change a pin only on the user's
+instruction, and re-verify every row of the refinement report §9 against the pinned Envoy Gateway version
+(`AMENDMENT_ai-workflow-rules.md` P05) — **that re-verification has NOT been done yet**.
+
+## Gateway and cluster
+
+| Component | Pinned | Source |
+|---|---|---|
+| Envoy Gateway | **v1.9.4** (newest patch on the 1.9 line; v1.10.0 is the newest release overall and is deliberately not used) | https://github.com/envoyproxy/gateway/releases — v1.9.4 released 17 Nov |
+| Envoy Proxy (bundled by EG v1.9) | distroless-v1.39.x | https://gateway.envoyproxy.io/news/releases/matrix/ (v1.9 row) |
+| Gateway API | v1.6.1 | same matrix, v1.9 row |
+| Kubernetes versions supported by EG v1.9 | v1.33, v1.34, v1.35, v1.36 (EG v1.9 end of life: 2027/02/14) | same matrix, v1.9 row |
+| kind | v0.33.0 | https://github.com/kubernetes-sigs/kind/releases |
+| kind node image | `kindest/node:v1.36.4@sha256:099e049362a1526b2db71494e1947aae99bd16290d7c895f2b7ea312e3cbfaed` | v0.33.0 release notes. kind's default image is v1.37.0, which EG v1.9 does **not** support, so the image is pinned explicitly |
+
+Why the 1.9 line: the architecture pins v1.9.x (refinement report §9, "The architecture pins v1.9.x"); the user confirmed
+this on 2026-11-30, settling `PLAN.md` conflict C2 / question 4.
+
+## Languages and tools
+
+| Tool | Pinned | Source / note |
+|---|---|---|
+| Go | 1.27.3 (`go.mod`; `GOTOOLCHAIN=local` in the Makefile) | Installed locally. go1.27.4 is the newest 1.27 patch (https://go.dev/dl/?mode=json) — not adopted without the user's approval |
+| Python | 3.14.7 (`.python-version`; `requires-python >=3.14,<3.15`) | Installed locally |
+| golangci-lint | v2.15.0 | https://github.com/golangci/golangci-lint/releases |
+| ruff | 0.17.6 (`required-version` in `pyproject.toml`) | https://github.com/astral-sh/ruff/releases |
+| kubectl | v1.36.4 | Matches the kind node image (Kubernetes v1.36.4). https://dl.k8s.io/release/v1.36.4/ |
+| helm | v3.22.1 | Newest Helm 3 release (15 Oct 2026, GitHub releases API). Helm v4.3.2 is newer; Helm 3 was chosen because Envoy Gateway's `helm install … oci://` flow is documented for Helm 3 and Helm 4 compatibility with the EG v1.9.4 chart is NOT VERIFIED |
+
+## Installed tools (2026-11-30)
+
+`make tools` (= `tools/install.sh`) downloads golangci-lint, ruff, kind, kubectl and helm for darwin/arm64 into the
+project-local, git-ignored `.tools/bin/`, and refuses to install any file whose SHA-256 differs from the value pinned in
+the script. The pinned values were taken from each project's published checksum file on 2026-11-30:
+
+| File | SHA-256 |
+|---|---|
+| `golangci-lint-2.15.0-darwin-arm64.tar.gz` | `d1e409481a8ca846c4bc97e781eb5cb1bd5c23353a0b3977a1cbda1b1b6447d5` |
+| `ruff-aarch64-apple-darwin.tar.gz` (0.17.6) | `72a886253072cd1bb6a5978a33a5a7add848ee315a8b0f1589f164a11c26328d` |
+| `kind-darwin-arm64` (v0.33.0) | `0c8c7dbe5e23594a198b786c4bc13dacc101fa6196b0cb0b23a1ca44e61f4b4f` |
+| `kubectl` darwin/arm64 (v1.36.4) | `c9e4f713d6fee0043a3d835cca13077cda2bc0973840eb9779360df0b5bdfc69` |
+| `helm-v3.22.1-darwin-arm64.tar.gz` | `e73da8a0b0d5193774fdff17ce6319c7436bb22ee229b45fd64f3c40368c753a` |
+
+The checksums come from the same release pages as the binaries, so they prove integrity of the download, not
+authenticity (signatures were not checked). `make tool-versions` printed on 2026-11-30: golangci-lint 2.15.0, ruff
+0.17.6, kind v0.33.0, kubectl Client v1.36.4, helm v3.22.1. No cluster has been created.
+
+## Testbed images (pinned 2026-11-30)
+
+| Image | Pinned | Source / note |
+|---|---|---|
+| PostgreSQL | `docker.io/library/postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71` | Docker Hub official image; digest from the registry manifest (OCI index, multi-arch). 18.7 = newest patch of the 18 line; 19.0 exists but is a fresh .0 release. No document specifies a PostgreSQL version |
+| Toxiproxy | `ghcr.io/shopify/toxiproxy:2.13.0@sha256:5d3dae09bc185dcc5ff6cf43abf6062a4a720aff0c4306a471e773acdcd107aa` | Newest release v2.13.0 (14 Oct 2026, GitHub releases API); digest from GHCR (manifest list, multi-arch) |
+| Envoy Gateway Helm chart | `oci://docker.io/envoyproxy/gateway-helm:v1.9.4`, digest `sha256:34ea35e4e79924115ed18f454caaa26d0d416cd5536de53f10a2b1f419776e44` | Digest as reported by `helm` on install, 2026-11-30 |
+| Envoy proxy (deployed by EG v1.9.4) | `docker.io/envoyproxy/envoy:distroless-v1.39.6@sha256:1cac8b3a2f72d5a0918f54d7b49e68aae0b0ba325c2d50c8a9a3fff7a4d1f994` | Observed on the running cluster, not pinned by us (chosen by the chart). Consistent with the matrix row "distroless-v1.39.x" |
+| Envoy Gateway controller | `docker.io/envoyproxy/gateway:v1.9.4@sha256:defcc385af0998a5e879d56c2760825cd6f107b2ddd62002166c3731f8173164` | Observed on the running cluster (chosen by the chart) |
+
+## Not pinned yet
+
+- Container image digests for service, loadgen and faultd — no images exist yet.

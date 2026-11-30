@@ -1,0 +1,23 @@
+# golangci-lint v2 configuration. Pinned tool version: v2.15.0 (deploy/VERSIONS.md).
+version: "2"
+
+run:
+  go: "1.27"
+
+linters:
+  default: standard
+  enable:
+    - misspell
+    - revive
+    - unconvert
+  exclusions:
+    paths:
+      - evidence # frozen research evidence: never lint or rewrite
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  exclusions:
+    paths:
+      - evidence # frozen research evidence: never reformat

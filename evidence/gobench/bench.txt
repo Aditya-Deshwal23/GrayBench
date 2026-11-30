@@ -1,0 +1,20 @@
+goos: linux
+goarch: amd64
+pkg: gbbench
+cpu: Intel(R) Xeon(R) Processor @ 2.30GHz
+BenchmarkRoute/R=5/d=0-2         	35401381	        67.29 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRoute/R=30/d=0-2        	 5749014	       409.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRoute/R=30/d=4-2        	17863351	       136.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRoute/R=100/d=0-2       	 1726989	      1397 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRoute/R=100/d=4-2       	12949540	       187.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRoute/R=300/d=0-2       	  558579	      4475 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRoute/R=300/d=4-2       	 6933571	       346.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRoute/R=1000/d=0-2      	  172174	     13658 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRoute/R=1000/d=4-2      	 2859615	       840.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTick/R=5/K=6-2          	  941286	      2435 ns/op	    1400 B/op	      42 allocs/op
+BenchmarkTick/R=30/K=20-2        	   33879	     75235 ns/op	    9840 B/op	     173 allocs/op
+BenchmarkTick/R=100/K=20-2       	    6882	    341377 ns/op	   30432 B/op	     383 allocs/op
+BenchmarkTick/R=300/K=50-2       	     738	   3228982 ns/op	  170992 B/op	    1103 allocs/op
+BenchmarkTick/R=1000/K=50-2      	     192	  12528793 ns/op	  518800 B/op	    3203 allocs/op
+PASS
+ok  	gbbench	39.659s

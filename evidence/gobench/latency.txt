@@ -1,0 +1,19 @@
+=== RUN   TestRouteNeverPicksExcluded
+--- PASS: TestRouteNeverPicksExcluded (0.00s)
+=== RUN   TestLatencyDistribution
+    latency_test.go:22: clock (time.Now pair)        n= 200000 p50=      26ns p95=      35ns p99=      38ns p99.9=      50ns max=    19478ns
+    latency_test.go:22: route R=5 K=6 d=0            n= 200000 p50=     151ns p95=     182ns p99=     221ns p99.9=     304ns max=   166799ns
+    latency_test.go:22: route R=30 K=20 d=0          n= 200000 p50=     451ns p95=     837ns p99=     945ns p99.9=    5147ns max=   265957ns
+    latency_test.go:22: route R=100 K=20 d=0         n= 200000 p50=    1416ns p95=    2398ns p99=    2659ns p99.9=   18793ns max=  1129533ns
+    latency_test.go:22: route R=1000 K=20 d=0        n= 200000 p50=   13569ns p95=   22472ns p99=   26847ns p99.9=   48945ns max= 12608970ns
+    latency_test.go:22: route R=1000 K=20 d=4        n= 200000 p50=     855ns p95=     943ns p99=    1095ns p99.9=   13298ns max=   180030ns
+    latency_test.go:22: tick R=5 K=6                 n=   2000 p50=    2260ns p95=    3181ns p99=   15342ns p99.9=   62864ns max=    99538ns
+    latency_test.go:22: tick R=30 K=20               n=   2000 p50=   67275ns p95=   84666ns p99=  113001ns p99.9=  307745ns max=   363045ns
+    latency_test.go:22: tick R=100 K=20              n=   2000 p50=  318168ns p95=  363301ns p99=  472074ns p99.9=  668556ns max=   720246ns
+    latency_test.go:22: tick R=300 K=50              n=    300 p50= 3194263ns p95= 3505616ns p99= 3814409ns p99.9= 4323872ns max=  4373821ns
+    latency_test.go:22: tick R=1000 K=50             n=    300 p50=11686791ns p95=14271207ns p99=15786361ns p99.9=16892979ns max= 18165235ns
+    latency_test.go:75: state R=30 K=20: 28896 bytes allocated for one state scope (cells, states, per-pod vectors)
+    latency_test.go:75: state R=1000 K=50: 1825712 bytes allocated for one state scope (cells, states, per-pod vectors)
+--- PASS: TestLatencyDistribution (8.93s)
+PASS
+ok  	gbbench	8.931s

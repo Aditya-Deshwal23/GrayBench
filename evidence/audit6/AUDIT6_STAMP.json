@@ -1,0 +1,16 @@
+{
+ "written": "2026-11-29 13:18:10 +0530",
+ "note": "written BEFORE any run of EST-2 (seeds 75000+) or AUD-1 (seeds 76000-76011)",
+ "sha256": {
+  "PREREG_AUDIT6.md": "78389afee66cef8ff1b7241feb9dc60128e1cb64a6e1d809f08cfeebacc03ecf",
+  "est2.py": "71039100c20c7d00c00d58de5555e947b18b19bd59aba4036324e18589737621",
+  "aud1.py": "8f85ca7e885a952d0bd75f34a931d63db3604ce63bf758d9560d40bcc9438bd5",
+  "c3cg2_1_candidate.py": "8afc94993549662f48c55e3589c56d4f138d055cf44c4bceb69e578db304a588",
+  "common6.py": "b7be2c195baf692375600eb26692391a9828cf154fb937bda004f9b56df54188",
+  "tests/test_audit6.py": "434ae29982740797982d2fe875e64ca01d013cc1b759d4ae8457d97ccc72681c"
+ },
+ "frozen_manifests_sha256": {
+  "PREREG5_STAMP.json": "c875fad382b7fd18b2d0c62c200bd4a3bb835f003e43a41ca8c274aac3a3e2a6",
+  "FREEZE5_MANIFEST.json": "48572ac5216452dddaebf129619f5236f55f73f0390d295a6bef2db4f57bca1e"
+ }
+}

@@ -1,0 +1,4 @@
+.x........                                                               [100%]
+=========================== short test summary info ============================
+XFAIL tests/test_audit6.py::test_frozen_share_estimator_resumes_after_counter_reset - finding A-3: frozen C3-CG2 freezes the share estimate after a counter reset
+9 passed, 1 xfailed in 4.59s

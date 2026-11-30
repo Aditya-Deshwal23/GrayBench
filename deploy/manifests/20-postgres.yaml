@@ -1,0 +1,52 @@
+# PostgreSQL for the testbed (svc uses it through a per-pod pool; refinement report §12).
+# Image pinned by digest (deploy/VERSIONS.md). Storage is an emptyDir: testbed data does not
+# survive a pod restart. The password lives in Secret graybench/postgres-auth, which
+# scripts/up.sh generates once (random) and never writes to the repository.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  namespace: graybench
+  labels: {app.kubernetes.io/name: postgres, app.kubernetes.io/part-of: graybench}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: postgres}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: postgres, app.kubernetes.io/part-of: graybench}
+    spec:
+      containers:
+        - name: postgres
+          image: docker.io/library/postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+          ports:
+            - {name: postgres, containerPort: 5432}
+          env:
+            - {name: POSTGRES_USER, value: graybench}
+            - {name: POSTGRES_DB, value: graybench}
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: postgres-auth, key: password}
+            - {name: PGDATA, value: /var/lib/postgresql/data/pgdata}
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "graybench", "-d", "graybench"]
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/postgresql/data}
+      volumes:
+        - name: data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: graybench
+  labels: {app.kubernetes.io/part-of: graybench}
+spec:
+  selector: {app.kubernetes.io/name: postgres}
+  ports:
+    - {name: postgres, port: 5432, targetPort: postgres}

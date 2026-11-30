@@ -1,0 +1,9 @@
+{
+ "written": "2026-11-29 13:23:43 +0530",
+ "note": "written AFTER EST-2/AUD-1 results and BEFORE any EST-2b run (seeds 77000+)",
+ "sha256": {
+  "PREREG_AUDIT6_ADD1.md": "8739d6731a6aa4ba926bf441dab25a496f213f16a450084ff38ee1156132d846",
+  "est2b.py": "879fe3333e8897bd8407082ae5a2961aecf85acca47e69013c33460e1a806364",
+  "est2.py": "71039100c20c7d00c00d58de5555e947b18b19bd59aba4036324e18589737621"
+ }
+}
