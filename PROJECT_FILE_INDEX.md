@@ -1,6 +1,8 @@
 # GrayBench — project file index
 
-Created 2026-11-30; updated 2026-11-30 after importing the refinement package. The folder is not a git repository.
+Created 2026-11-30; updated 2026-11-30 after importing the refinement package. The folder is a git repository (branch
+`main`, remote `origin` = https://github.com/Aditya-Deshwal23/GrayBench, public; first push 2026-11-30, commit `c77f958`).
+`LOCAL_PATHS.md` is local-only and git-ignored. Push only on the user's explicit instruction (`CLAUDE.md`, rule 1).
 Precedence follows R-001 (`GRAYBENCH_REFINEMENT_DECISION_LOG.md`): 00 > later decision records (D-, R-) >
 architecture/project-overview > frozen specs and evidence > history. Status values: **Frozen** (append-only or read-only;
 never rewrite), **Reference-only**, **Editable**.

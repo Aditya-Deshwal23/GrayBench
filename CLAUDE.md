@@ -156,8 +156,9 @@ gate (R-009) and AT-R03/R04, AT-K01, AT-K02 before any enforce-mode run.
 3. Verify every numerical value and technical claim.
 4. Check terminology and naming (C3-CG2 vs C3-CG2.1, test IDs AT-*, risk IDs RR-*, decision IDs R-/D-).
 5. Check internal links and cross-references (§ numbers, file names, test/gate IDs).
-6. Confirm no frozen material changed unintentionally (compare checksums or a pre-edit copy; this folder is not a git repo).
-7. Inspect the complete diff (`diff -u` against the pre-edit copy).
+6. Confirm no frozen material changed unintentionally (`git status` / `git diff --stat`; for `evidence/`, also compare
+   against the refinement zip or the AUDIT6 stamps).
+7. Inspect the complete diff (`git diff`).
 8. Run relevant validation commands or document checks.
 9. Report what passed, what failed and what was not verified.
 

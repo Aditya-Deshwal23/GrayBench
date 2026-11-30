@@ -195,3 +195,9 @@ paths of unrelated local folders on the development machine were replaced with n
 predecessor row, same-named-files rows) and in the §7 heading of this file, and likewise in `PROJECT_FILE_INDEX.md` §2
 and `CLAUDE.md` §2. No finding, hash, count or conclusion was changed. The original paths are kept only on the
 development machine in the git-ignored `LOCAL_PATHS.md`.
+
+## Addendum 2026-11-30 — git repository created and pushed
+
+At the user's instruction the workspace was initialised as a git repository (branch `main`) and pushed to the public
+GitHub repository https://github.com/Aditya-Deshwal23/GrayBench (first commit `c77f958`). §1 ("not a git repository")
+and §10 item 5 ("whether to initialise git") describe the state before this and are kept unchanged as history.
