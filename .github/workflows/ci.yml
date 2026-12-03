@@ -1,0 +1,48 @@
+# GrayBench CI (brief §R6; tracker M0.1). Runs `make check` and `make sim-test` on linux/amd64.
+# Every action is pinned by full commit SHA (version in the comment); SHAs recorded in deploy/VERSIONS.md.
+# No secrets. The nightly kind "it" job is not added yet (P-M1.1 decides).
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false # no go.sum yet (no dependencies)
+
+      # Python 3.13.18 everywhere (D-024).
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13.18"
+
+      # The Makefile uses the project virtualenv .venv (D-024).
+      - name: Python environment
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -e '.[dev]' -r sim/requirements-frozen.txt
+
+      - name: Pinned tools (SHA-256 checked)
+        run: ./tools/install.sh
+
+      - name: Tool versions
+        run: make tool-versions
+
+      - name: make check
+        run: make check
+
+      - name: make sim-test
+        run: make sim-test

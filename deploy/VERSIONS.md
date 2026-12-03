@@ -121,3 +121,39 @@ threadpoolctl==3.8.0
 typing_extensions==4.16.0
 tzdata==2026.6
 ```
+
+## linux/amd64 tool pins and CI (2026-12-03, R6)
+
+`tools/install.sh` now selects the pins by `uname`: `Darwin/arm64` or `Linux/x86_64` (= linux/amd64); any other
+platform is refused. **Same versions on both platforms** (golangci-lint 2.15.0, ruff 0.17.6, kind v0.33.0, kubectl
+v1.36.4, helm v3.22.1); the darwin/arm64 values above are unchanged. Each linux/amd64 SHA-256 was copied from the
+project's official checksum file on 2026-12-03 (11:02 UTC), and the downloaded file was re-hashed locally on the same
+day and matched:
+
+| File (linux/amd64) | SHA-256 | Checksum file (accessed 2026-12-03) |
+|---|---|---|
+| `golangci-lint-2.15.0-linux-amd64.tar.gz` | `9b7fe6a6bf6334b98decf8d86b11415ea7889afdabdd1959fdce23af2a9ebcea` | https://github.com/golangci/golangci-lint/releases/download/v2.15.0/golangci-lint-2.15.0-checksums.txt |
+| `ruff-x86_64-unknown-linux-gnu.tar.gz` (0.17.6) | `94b33791f48cd54ab35ad673a443a5c001d3e6d87effeaba9899070b700d45f3` | https://github.com/astral-sh/ruff/releases/download/0.17.6/ruff-x86_64-unknown-linux-gnu.tar.gz.sha256 |
+| `kind-linux-amd64` (v0.33.0) | `aee6151561422756b764a4ae28e7f44cda5af5a9eead3cc9985112b1de8d8e0d` | https://github.com/kubernetes-sigs/kind/releases/download/v0.33.0/kind-linux-amd64.sha256sum |
+| `kubectl` linux/amd64 (v1.36.4) | `8b8f088da2dab964f853b38464033b1be15ede2839eca751482357c45abdd05a` | https://dl.k8s.io/release/v1.36.4/bin/linux/amd64/kubectl.sha256 |
+| `helm-v3.22.1-linux-amd64.tar.gz` | `896cf63684a42a723d61c980369d6e588330927deb13676ca0d85006dd6da0ea` | https://get.helm.sh/helm-v3.22.1-linux-amd64.tar.gz.sha256sum |
+
+As above, these checksums prove download integrity, not authenticity (signatures not checked). The checksum is computed
+with `sha256sum` where present (Linux), else `shasum -a 256` (macOS).
+
+### CI (`.github/workflows/ci.yml`)
+
+Runner `ubuntu-24.04` (linux/amd64). Every action is pinned by full commit SHA; each SHA is the commit the release tag
+points to, looked up with `gh api repos/<owner>/<repo>/git/ref/tags/<tag>` on 2026-12-03 (tag = the repository's
+latest release that day, `gh api repos/<owner>/<repo>/releases/latest`):
+
+| Action | Version | Commit SHA |
+|---|---|---|
+| `actions/checkout` | v7.0.1 | `3d3c42e5aac5ba805825da76410c181273ba90b1` |
+| `actions/setup-go` | v7.1.0 | `d8cbb8045d7f43706b9177cceb36c1f91a6644d5` |
+| `actions/setup-python` | v7.1.0 | `6d4fd22b20465ccc0f7354476588e8df7c9ca0e0` |
+
+Go comes from `go.mod` (`go-version-file`, 1.27.3; module cache off, no `go.sum` yet); Python 3.13.18 (D-024; listed for
+ubuntu 24.04 x64 in https://raw.githubusercontent.com/actions/python-versions/main/versions-manifest.json, accessed
+2026-12-03). The job creates `.venv` exactly as above, runs `./tools/install.sh`, `make tool-versions`, `make check`
+and `make sim-test`. No secrets; `permissions: contents: read`. The nightly kind `it` job is not added (P-M1.1 decides).

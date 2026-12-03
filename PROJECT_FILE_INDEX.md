@@ -26,6 +26,7 @@ are one row each with a file count and their manifest.
 | `AGENTS.md` | Session rules | 5-line entry point for any agent | Procedural | editable | derived from library Appendix B | non-Claude agents, first |
 | `.github/copilot-instructions.md` | Agent rules | Copilot project instructions: `ai-workflow-rules.md` §5 block (exact) + one workspace line (W16, D-028) | Procedural | editable | derived from ai-workflow §5 | Copilot sessions |
 | `.github/instructions/{go,python,web}.instructions.md` | Agent rules | Path-scoped rules (`**/*.go`; `{runner,sim/golden,console/api}/**/*.py`; `console/web/**`) | Procedural | editable | condensed from code-standards §4–§7, §9 and ui-context §2, §6, §8 (sources win) | editing code in those paths |
+| `.github/workflows/ci.yml` | CI | GitHub Actions on push and PR (ubuntu-24.04): checkout, Go from `go.mod`, Python 3.13.18, `.venv`, `tools/install.sh`, `make check`, `make sim-test`; actions pinned by commit SHA; no secrets | Code | editable | pins in `deploy/VERSIONS.md`; brief §R6 | CI failures, adding a CI step |
 | `PROJECT_FILE_INDEX.md` | Index | This map: authority, status, relationships, conflicts | Procedural | editable (keep current) | indexes every file | finding the right document |
 | `README.md` | Entry point | Project one-liner, status, session start, folders, make targets, versions, rules | Procedural | editable (keep current) | summarises `CLAUDE.md`, `deploy/VERSIONS.md` | humans, first |
 | `docs/agent/GRAYBENCH_AGENT_BRIEF.md` | Digest | Brief: §0 start, §W protocol, §A authority, §F frozen, §S/§C/§E/§G/§R/§U design and plan digests | Procedural (not an authority) | editable; keep accurate | derived from all sources; sources win | every session (§0, §W), then per §0.3 |
@@ -92,7 +93,7 @@ are one row each with a file count and their manifest.
 
 | Path | Category | Purpose | Authority | Status | Relationships | Use when |
 |---|---|---|---|---|---|---|
-| `tools/install.sh` | Tooling | Pinned golangci-lint, ruff, kind, kubectl, helm (darwin/arm64) into `.tools/bin`, SHA-256 checked | Code | editable (pins on user instruction) | `deploy/VERSIONS.md` | `make tools` |
+| `tools/install.sh` | Tooling | Pinned golangci-lint, ruff, kind, kubectl, helm (darwin/arm64, linux/amd64; selected by `uname`, others refused) into `.tools/bin`, SHA-256 checked | Code | editable (pins on user instruction) | `deploy/VERSIONS.md` | `make tools` |
 | `tools/kind-up.sh`, `tools/kind-down.sh` | Tooling | Idempotent testbed bring-up / tear-down; generates the Postgres Secret once | Code | editable | `deploy/` | `make kind-up` / `kind-down` |
 | `tools/verify_frozen.py` | Tooling | `make verify-frozen`: PROVENANCE (186), PREREG5_STAMP 22, FREEZE5 23, FREEZE3 17, PREREG4_STAMP 15, AUDIT6 6 + 3, manifest self-hashes 2 | Code | editable | `sim/PROVENANCE.json` | every session and before every push |
 
@@ -182,7 +183,9 @@ are one row each with a file count and their manifest.
 | 16 | `ai-workflow-rules.md` §5 gives `python.instructions.md` `applyTo: "{runner,sim,console/api}/**/*.py"`; library R5 gives `{runner,sim/golden,console/api}` | Resolved by D-028 (R5 as written; consistent with D-023: only `sim/golden/` is editable) |
 | 17 | Library Appendix A names `docs/design/` and `deploy/TESTBED.md`, which do not exist yet | Open: omitted from `CLAUDE.md` v2 until a later prompt creates them (P-M12.0, P-M1.1) |
 | 18 | `cmd/svc/main.go` banner says component "service" (binary `bin/svc`) | Open (R3 HANDOFF); behaviour unchanged by design |
-| 19 | Brief §E5 (R4 update) says `FREEZE-B0-DRAFT.json` revision 5; it is revision 6 since R5 (prereg §13.13) | Open: not edited in R5 (the user limited brief edits to the D-022 pointer); fix at the next brief sync |
+| 19 | Brief §E5 (R4 update) says `FREEZE-B0-DRAFT.json` revision 5; it is revision 6 since R5 (prereg §13.13) | Resolved in R6 (2026-12-03): brief §E5 now says revision 6; brief v1.3 |
+| 20 | Library R6 says "Python per D-023" and "code-standards §2 as amended by D-022"; the Python decision is D-024 and the layout amendment is D-023 (D-022 is the push policy) | Applied by name (Python 3.13.18, D-024; layout D-023); library not edited |
+| 21 | Tracker M0.1 acceptance ("files match code-standards §2"; P01: "Go toolchain version recorded in progress-tracker.md §1") not yet met: `console/{api,web}`, `deploy/helm/graybench/`, `deploy/arms/`, `go.sum` absent; tracker §1 has no Go version (it is in `deploy/VERSIONS.md`) | Open: M0.1 left `in-progress` in R6; needs the user's decision (create the skeletons in a later prompt, or record a deferral) |
 
 ## 4. Imported 2026-12-03 from GRAYBENCH_SOURCES_BUNDLE (history; task R1)
 

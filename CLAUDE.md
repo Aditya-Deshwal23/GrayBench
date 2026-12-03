@@ -16,7 +16,7 @@ passage now lives: `docs/history/GRAYBENCH_RECOVERY_CHECKPOINT.md`, addendum "Ph
   P2 = EnvoyExtensionPolicy ext_proc + BackendTrafficPolicy Endpoint Override (LeastRequest fallback); P1 = Gateway API
   Inference Extension; P3 = standalone Envoy, research only. Gate C0 selects P1 or P2 (tie-break P2). Per-gateway
   pickers with pooled evidence via an idempotent evidence exchange; two replicas for HA.
-- Status: Phase R through R4 done (2026-12-03); next R6. Details: `progress-tracker.md` §2 and HANDOFF.
+- Status: Phase R complete (2026-12-03); next P-M0.2. Details: `progress-tracker.md` §2 and HANDOFF.
 - Evidence so far: `SRC`, `UNIT` and `SIM` only. Code is skeletons plus the partial `internal/feedback` package and the
   B0 analysis (unit tests on SYNTHETIC data). No GrayBench component has run on Envoy, Envoy Gateway or Kubernetes;
   Gate A: 0 of 8 interviews. Never state more.

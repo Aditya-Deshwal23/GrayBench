@@ -2,6 +2,34 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-03 16:36 IST — R6 — Claude Code / Opus 5.5
+
+Done: CI and linux/amd64 tool pins (evidence: `UNIT`; CI = the same checks on GitHub-hosted linux/amd64).
+- `tools/install.sh`: pins selected by `uname` (`Darwin/arm64`, `Linux/x86_64`), any other platform refused; same
+  versions on both; linux/amd64 SHA-256 from each project's official checksum file (URLs in `deploy/VERSIONS.md`,
+  accessed 2026-12-03), and each downloaded file re-hashed locally and matched. darwin/arm64 re-install: 5/5 sha256 ok.
+- `.github/workflows/ci.yml` (push, pull_request; ubuntu-24.04): checkout v7.0.1, setup-go v7.1.0 (`go.mod`), setup-python
+  v7.1.0 (3.13.18, D-024), `.venv` + `pip install -e '.[dev]' -r sim/requirements-frozen.txt`, `./tools/install.sh`,
+  `make tool-versions`, `make check`, `make sim-test`. Actions pinned by commit SHA (VERSIONS.md). No secrets.
+- Leftovers fixed: `CLAUDE.md` §1 status "Phase R complete (2026-12-03); next P-M0.2"; brief §E5 FREEZE-B0-DRAFT
+  revision 6, brief v1.3 (index §3 row 19 resolved). README status, `.github/` row; index rows for `ci.yml`,
+  `install.sh`; index §3 rows 20, 21.
+- Local: `make check` exit 0 (golden SKIPPED until P-M0.3, as expected); `make sim-test` 34 OK / 11 passed / 9 passed
+  + 1 xfailed; `make verify-frozen` ALL OK. actionlint and yamllint not installed: NOT RUN (PyYAML parse only).
+
+Commit(s): "ci: workflow and linux/amd64 tool pins; make check green (R6)" (+ a follow-up commit with the CI run URL).
+
+Open / blocked:
+- Tracker M0.1 stays `in-progress`: layout criterion not met (`console/{api,web}`, `deploy/helm/graybench/`,
+  `deploy/arms/`, `go.sum` absent) and P01's "Go toolchain version recorded in progress-tracker.md §1" not met (Go
+  1.27.3 is in `deploy/VERSIONS.md`; §1 is append-only). Needs the user's decision (index §3 row 21).
+- Library R6 decision-number slips (Python = D-024, layout = D-023): index §3 row 20.
+
+Decisions pending: M0.1 remainder (row 21); W15 at G-P; B0 values at P-M2.3b.
+
+Next prompt: P-M0.2.    Notes for the next session: run `make verify-frozen` and `make sim-test` first; B0 must not
+run (pilot included) without the user's instruction.
+
 ## 2026-12-03 16:22 IST — R5 — Claude Code / Opus 5.5
 
 Done: permanent agent context v2 (evidence: `SRC`; checks `UNIT`). Decision D-028 "Agent context v2" appended.

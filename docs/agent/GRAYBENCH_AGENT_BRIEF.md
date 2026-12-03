@@ -3,6 +3,7 @@
 `v1.0 · 2026-11-30 · written from repo main@f9f7083 + the hash-verified final package, research package, six source-of-truth files and refinement package`
 `v1.1 · 2026-12-03 · R4: §E5 draft status updated to prereg Revision 5 (D-027); §A3 W6/W7 applied; §F6 B0 seed rows`
 `v1.2 · 2026-12-03 · R5: push-policy pointer (D-022) in §0.2 item 4 and §W6; §0.4 superseded by HANDOFF`
+`v1.3 · 2026-12-03 · R6: §E5 FREEZE-B0-DRAFT revision 6 (R5, prereg §13.13); CI and linux/amd64 pins live (deploy/VERSIONS.md)`
 
 **What this is.** A dense digest so that any coding agent, in any account or tool, can work on GrayBench without chat
 history. It is **not an authority**: if it disagrees with a source document (§A1), the source wins. Report the
@@ -1016,7 +1017,7 @@ Still open:
 The class table itself is now available.
 
 > **Update 2026-12-03 (R4, D-027).** Draft status is now `experiments/b0-realism/prereg.md` **Revision 5** (still
-> DRAFT; `B0-CONFIG.json` and `FREEZE-B0-DRAFT.json` revision 5). Settled: W6 (H1 set F-CPU, F-POOL, F-LOCK, F-DEP,
+> DRAFT; `B0-CONFIG.json` revision 5; `FREEZE-B0-DRAFT.json` revision 6 since R5, prereg §13.13). Settled: W6 (H1 set F-CPU, F-POOL, F-LOCK, F-DEP,
 > F-CACHE; F-MEM a reported within-pod control; F-NET dropped); affected classes as in the catalogue below; W7 (60 s +
 > 180 s kept, differs from P12 "120 s runs"); classes `read`, `list`, `search`, `export`; class mix and sizes; fault
 > mechanisms and intensities; calibration arm (seeds 90200–90204); receipt logging in A/A and calibration runs; pilot
