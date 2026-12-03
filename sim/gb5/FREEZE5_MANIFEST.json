@@ -1,0 +1,29 @@
+{
+ "written": "2026-11-29 11:10:13 +0530",
+ "note": "FREEZE: written after validation tuning/selection and BEFORE any confirmatory (72000-72029) or stress (73000-73019) run",
+ "sha256": {
+  "gb5/PREREG5.md": "41fceab9a668e7e6359e231c131c5a36373fcd7df69c9189f44ef6747103b2e8",
+  "gb5/PREREG5_STAMP.json": "c875fad382b7fd18b2d0c62c200bd4a3bb835f003e43a41ca8c274aac3a3e2a6",
+  "gb5/prereg5_config.py": "1043c9eb76280df4b87b67a63eeccfa405d353408de8aa3597c53cff65944700",
+  "gb5/c3cg2.py": "db8936647a1d7a7c93444d4c6399677f54e8f6d2674e2046066bcfa34223587d",
+  "gb5/simx.py": "54473c00d0b981bf950db91613cfad24b6fe308c831b923a22076eaece17c91c",
+  "gb5/baselines5.py": "00d94373568d0c68e66448f40baf1bc6f8d6c0d8cd281f4073c6d392faf4a341",
+  "gb5/scen5.py": "46d70d76f8aaa2867f8621c4ee16c8a0e71248dbfb2520ca23fe0a62705a14aa",
+  "gb5/run5.py": "b088646343396931ae3c17862e1dea0ee4376dd6f4f2ce58aa607091623a36f4",
+  "gb5/stats5.py": "be544bb73d65764505a99e8524194510cb736ee3253d32c12dedc6176bb6f826",
+  "gb5/tune5.py": "46c023f2f91a735431bc465880d0424beb06eed58ea850d770f47c851fdf6d46",
+  "gb5/analyze5.py": "212dd6eea28a8e4c41a6c23ba4d60d225b2c08fcc7a2523923b7fc29a7343d50",
+  "gb5/common.py": "74c80a4b5563a898dedc8753449f6c129b14f3b9fe65c848262774168514e4e6",
+  "gb5/results/tuned5.json": "ddc6f8e4ba5059d673b054608bbef5c0c117d3203f35e72c42c37b42e28d2217",
+  "gb5/results/val.csv": "5ce5a935794c2d116e4905c98d66344a4dce7c9647c4405bd7eefe403fde0fe1",
+  "frozen/gripsim2/engine.py": "aa13d373ea78c3431470a5b76a1b32e90d39f34fe73083458653a509558be964",
+  "frozen/gripsim2/policies.py": "d95c9e37d2bb2681705b05f0e8678dbcbfdab5b7ab7f363ae70859e1ca45eb46",
+  "frozen/gripsim2/caps_policies.py": "63003e2fed356c43b87b24de4c485faa935f999acc25fcc2c6ad036314c845b3",
+  "frozen/gripsim2/estimators.py": "dc6fad7ef856874deb710b2d00fd5533a653cde2c28301f30fe846b2bfdb278e",
+  "frozen/gripsim2/model.py": "c173d3be1c343b8e3ab0a7603b91e51ebdc65cc7a040725a68d81a6f516fc7eb",
+  "frozen/gripsim2/policies_post.py": "e5224a16fffc8afa053986994dc1031270ff75aabbe7573d6e2b3414445fab73",
+  "frozen/gripsim2/cal.pkl": "4528e10d40a087bf600bc8e218ce3a3503f1cc082da9dc90a1d59a5284db4169",
+  "frozen/scen.py": "2b67a99ee2a0f8ba874f04892387b1ccc4968d7b7955286df27db203f8409761",
+  "frozen/scen3.py": "cbf3eb69d040628542f94525ccb0282caa3cf1fde50882344342ff984d5f1911"
+ }
+}

@@ -1,0 +1,54 @@
+{
+ "params": {
+  "cap_ratio": 2.0,
+  "orca_period": 10000.0,
+  "orca_cls_period": 1000.0,
+  "route": "p2c",
+  "reserve_frac": 0.25,
+  "c3cls_a": 0.25,
+  "c3cls_tau": 8000.0
+ },
+ "best_native_by_scenario": {
+  "h2": "c3",
+  "h4u": "c3",
+  "cell2": "peakpc_gate",
+  "cell4u": "peakpc_gate",
+  "fleet2": "c3",
+  "classw2": "c3",
+  "burst2u": "c3",
+  "bypass2": "prequal",
+  "capdrop2": "c3"
+ },
+ "best_caps_arm": "R",
+ "caps_mean_log_by_arm": {
+  "R": 0.11671380928430374,
+  "R_gate": 0.5723333614483695,
+  "R_cert": 0.11812238963724751,
+  "R_cert_gate": 0.6369544887071716,
+  "R_L": 0.42432008297948465
+ },
+ "new_mean_log_by_arm": {
+  "c3cls": 0.012757364711094787,
+  "c3cls_gate": 0.38991000120388786,
+  "c3caps": -0.061596658518781995,
+  "c3caps_gate": 0.34090574273427615
+ },
+ "test_seeds": [
+  50000,
+  50001,
+  50002,
+  50003,
+  50004,
+  50005,
+  50006,
+  50007,
+  50008,
+  50009,
+  50010,
+  50011,
+  50012,
+  50013,
+  50014,
+  50015
+ ]
+}

@@ -1,0 +1,21 @@
+{
+ "written": "2026-11-28 12:04:26",
+ "note": "written BEFORE any run on seeds 60000-60015",
+ "sha256": {
+  "PREREG4.md": "4f37e56dcf5fa393d01d01871916a9dcba479df0e1929c7cc42890e334a46364",
+  "gripsim2/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "gripsim2/caps_policies.py": "63003e2fed356c43b87b24de4c485faa935f999acc25fcc2c6ad036314c845b3",
+  "gripsim2/engine.py": "aa13d373ea78c3431470a5b76a1b32e90d39f34fe73083458653a509558be964",
+  "gripsim2/estimators.py": "dc6fad7ef856874deb710b2d00fd5533a653cde2c28301f30fe846b2bfdb278e",
+  "gripsim2/ml.py": "3ddc6586c18c765e584dce2df29c774fa7e45b8d78dad9bf4ddcab90a193c36c",
+  "gripsim2/model.py": "c173d3be1c343b8e3ab0a7603b91e51ebdc65cc7a040725a68d81a6f516fc7eb",
+  "gripsim2/policies.py": "d95c9e37d2bb2681705b05f0e8678dbcbfdab5b7ab7f363ae70859e1ca45eb46",
+  "gripsim2/policies_post.py": "e5224a16fffc8afa053986994dc1031270ff75aabbe7573d6e2b3414445fab73",
+  "gripsim2/switch_policies.py": "0b5b6390491cbbabc6eb3c3860fc04e07a4820116ff2d236243ed066bc673a5a",
+  "results3/frozen3.json": "9b8c665766b4604cbcc66bcf0c9ba3d538a7e2c6251eaca9f63ebf41a2b90c60",
+  "run3.py": "6ea1e725575b989fd6458b69419d461be86cd96f0df2b24d39bfeeef9638e12e",
+  "run4.py": "3b712ec75a0c3d2a38f85311cbf70ec6b8f9cbc66eb0bc6ad6a36af9bdc89fc1",
+  "scen3.py": "cbf3eb69d040628542f94525ccb0282caa3cf1fde50882344342ff984d5f1911",
+  "tests/test_switch.py": "b3a7d85e613f5ae5e577d12e23047752123c34eec213c0cbc0368b0cd08013fa"
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "written": "2026-11-26 03:18:05",
+ "note": "FREEZE: written before the first confirmatory (seeds 50000-50015) run; PREREG3.md prefix 3ef9416c124e182b verified identical after the sandbox reset",
+ "sha256": {
+  "PREREG3.md": "3ef9416c124e182b317527b5058e8eae84740e7d5eef871f99c83e266b2d81f0",
+  "PREREG3_ADDENDUM.md": "75aa8d9c02905247a39799d0e8c0a763399d31609053b9fd1492fbf55460be12",
+  "gripsim2/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "gripsim2/cal.pkl": "4528e10d40a087bf600bc8e218ce3a3503f1cc082da9dc90a1d59a5284db4169",
+  "gripsim2/caps_policies.py": "63003e2fed356c43b87b24de4c485faa935f999acc25fcc2c6ad036314c845b3",
+  "gripsim2/engine.py": "aa13d373ea78c3431470a5b76a1b32e90d39f34fe73083458653a509558be964",
+  "gripsim2/estimators.py": "dc6fad7ef856874deb710b2d00fd5533a653cde2c28301f30fe846b2bfdb278e",
+  "gripsim2/ml.py": "3ddc6586c18c765e584dce2df29c774fa7e45b8d78dad9bf4ddcab90a193c36c",
+  "gripsim2/model.py": "c173d3be1c343b8e3ab0a7603b91e51ebdc65cc7a040725a68d81a6f516fc7eb",
+  "gripsim2/policies.py": "d95c9e37d2bb2681705b05f0e8678dbcbfdab5b7ab7f363ae70859e1ca45eb46",
+  "gripsim2/policies_post.py": "e5224a16fffc8afa053986994dc1031270ff75aabbe7573d6e2b3414445fab73",
+  "results3/frozen3.json": "9b8c665766b4604cbcc66bcf0c9ba3d538a7e2c6251eaca9f63ebf41a2b90c60",
+  "results3/tuned3.json": "3206450926f73da971ca5f7d1ecbb0689fea9294fa392d23a0333852eb8360f0",
+  "results3/validation3_by_seed.csv": "ee7afd05160372e7e092d616462cd8ce4546ae0fd406d6dd5250d20f9708063a",
+  "run3.py": "6ea1e725575b989fd6458b69419d461be86cd96f0df2b24d39bfeeef9638e12e",
+  "scen.py": "2b67a99ee2a0f8ba874f04892387b1ccc4968d7b7955286df27db203f8409761",
+  "scen3.py": "cbf3eb69d040628542f94525ccb0282caa3cf1fde50882344342ff984d5f1911"
+ }
+}

@@ -1,0 +1,112 @@
+# GrayBench — UI Context (Console)
+
+> Source of truth #6 of 6. The console is built **after** the picker state API (M7.4) and runner outputs (M2.1) are stable (tracker M12). It is a research and operations instrument for a load-balancing study, not a marketing dashboard. If a screen needs data the API does not provide, change the API task first; never fake it.
+
+## 1. Product identity and users
+
+- **Identity:** "GrayBench Console" — calm, exact, evidence-first. It always shows *where a number came from, when, and at what evidence level*.
+- **Research engineer (primary):** designs experiments, freezes them, runs them, inspects failures. Needs dense tables, provenance, reproducibility.
+- **Platform engineer (evaluator):** wants to know whether a policy is safe and better for their traffic. Needs per-scenario comparisons with intervals and plain-language verdicts.
+- **Committee / demo viewer:** watches a live fault being steered around and rolled back. Needs one clear live view with no jargon on screen.
+
+## 2. UX principles
+
+1. Tables first, charts second; every chart has a table view.
+2. Every metric shows unit, time window, source (loadgen / picker / faultd / simulator) and freshness age.
+3. Evidence level badge on every result: `Simulator` · `Real testbed` (never "production").
+4. Unknown is shown as unknown: `—` with a reason tooltip, never 0.
+5. Failed and excluded runs are always visible and counted.
+6. Confirmatory results stay hidden until the run set is complete (enforced by the API, mirrored in the UI).
+7. Read-only for routing. The console never changes routing, endpoints, faults or modes. Operational commands are shown as copyable CLI lines (for example `graybench mode baseline`).
+8. Calm motion: no animated counters, no auto-scrolling tables, no layout shift on live updates.
+
+## 3. Design system
+
+- **Typography:** Inter (UI text, 13/14/16/20 px; weights 400/500/600) and JetBrains Mono (IDs, numbers in tables, code; tabular figures). Numbers right-aligned in tables.
+- **Spacing:** 4 px base scale (4, 8, 12, 16, 24, 32). Dense table rows 28 px; comfortable 36 px (user toggle).
+- **Surfaces:** flat. Page background, raised panel (1 px border, no shadow), overlay (1 px border + subtle shadow for menus only). Corner radius 6 px. No gradients, glass, glow or decorative illustrations.
+- **Colour tokens (CSS variables, light and dark defined separately):** `--bg`, `--surface`, `--border`, `--text-1`, `--text-2`, `--accent` (a single blue used for focus and primary actions), status `--ok`, `--warn`, `--serious`, `--critical` (always paired with an icon and a word). Series colours for charts in fixed order: `#257de0`, `#f47230`, `#00b894`, `#f2a600`, `#ee7fac` (light; validated for colour-vision separation; four of them are below 3:1 contrast, so charts always carry direct labels or a table view); dark-mode steps `#338ced`, `#e76624`, `#00a888`, `#d28e05`, `#e24d8b`. A policy keeps the same colour on every screen; colour never encodes rank.
+- **Iconography:** one outline icon set, 16 px, only where it carries meaning (status, freshness, evidence level).
+
+## 4. Information architecture
+
+Left navigation: **Overview · Experiments · Run monitor · Results · Picker · Testbed · Audit**. Top bar: testbed name, Envoy Gateway version, picker mode badge (`baseline`/`shadow`/`canary 10 %`/`enforce`), data freshness, light/dark toggle.
+
+## 5. Screens
+
+### 5.1 Overview
+Purpose: "is the testbed healthy and what is happening now?" Content: testbed health table (component, version, ready/total, last change); current run card (experiment, scenario, arm, seed, elapsed / planned, fault state); last 5 completed runs (status incl. failed); evidence-level summary. States: no run in progress → explicit "Idle" with the last-run time.
+
+### 5.2 Experiments (list) and Experiment detail
+List: id, title, kind (validation / confirmatory / realism / smoke), prereg status (draft / frozen / running / complete), seeds, arms × scenarios, runs done / planned / failed, freeze hash (short, copyable). Filters: kind, status. Sort by any column. Pagination 50.
+Detail: prereg text (rendered Markdown, read-only) with its SHA-256; FREEZE manifest table (artefact, hash, version); plan grid (scenario × arm cells coloured by run status, with counts — status shown by icon + text, not colour alone); deviations log; links to Results when complete.
+
+### 5.3 Run monitor (live)
+Purpose: watch one run; the demo screen. Layout (top to bottom): fault timeline strip (fault type, pod, start/ramp/end, from faultd log); per-class p99 latency over time (1 s bins, one line per class, SLO as a thin reference line per class, crosshair tooltip showing all classes at that second); **share table** pod × class (fraction of that class sent to each pod in the last 5 s, fair share shown in header; cells deviating by > 50 % marked with an icon); picker events list (time, gateway, pod, class, transition, reason code, μ / lb / ub at decision). Live updates via SSE, appended without moving the scroll position; a "paused" toggle freezes the view.
+States: run not started, streaming, stream stale (> 3 s without events: banner "stale since hh:mm:ss"), disconnected (retry with backoff, banner), run finished (summary).
+
+### 5.4 Results
+Purpose: answer "is arm X better than arm Y here, and how sure are we?" Content per experiment: scenario selector; paired-effect table (arm vs comparator: mean % change in np99_aff, 95 % interval, seeds better / total, verdict text such as "better (interval below 0)", "no detectable difference", "worse"); forest plot of the same rows (dot = estimate, bar = interval, vertical 0 line); worst-case regret table with bootstrap intervals; secondary metrics table (good_aff, np99_unaff, time-to-steer, time-to-restore, false exclusions, added latency, failed runs). Evidence badge and seed range on every table. Download CSV of exactly what is shown.
+Hidden state: confirmatory experiment not complete → "Results are sealed until all N runs finish (k remaining)".
+
+### 5.5 Picker inspector
+Purpose: explain every decision of C3-CG. Content: mode, state scope, gateway selector; cells table (pod × class): W (samples), μ (log slowdown and ×factor), lb, ub, state (FULL / EXCLUDED / STAGE with time in state), last receipt age; guards panel (occupancy vs 0.7, accused count vs ceil(R/2), excluded count vs floor(R/2)); probe budget (slot-seconds used / available in the last 10 s); recent transitions with reason codes; fail-open counter and receipt rejects by reason.
+States: picker not deployed (arm without picker) → explain and link to Testbed; picker unreachable → disconnected state; cells without receipts → `—` with "no evidence".
+
+### 5.6 Testbed
+Topology table: gateways (Envoy replicas, version, readiness), routes (class, path, SLO, current backend: Service or InferencePool), pods (UID, node, ready, epoch, CPU/memory limits), arms available (installed / not installed). Pinned versions table from `deploy/VERSIONS.md`.
+
+### 5.7 Audit
+Append-only timeline of: freeze events, arm apply/rollback, mode changes, faults injected, picker transitions, run start/end/failure. Filters by type, time, run. Each row links to its source record. No delete or edit actions exist.
+
+## 6. States (every component implements all of them)
+
+| State | Trigger | Display |
+|---|---|---|
+| loading | request in flight > 300 ms | skeleton rows in place of data (same height, no shift) |
+| empty | valid response, zero rows | sentence explaining why and what creates data (e.g., "No runs yet — start with `graybench run …`") |
+| stale | data age > 2× expected interval | amber icon + "stale, 14 s old" next to the value |
+| partial | some sources missing (e.g., picker logs absent for a run) | rows shown, missing columns `—` with reason |
+| error | API error | message with request id; retry button; no blank screens |
+| disconnected | SSE closed | banner, automatic retry with backoff, last data kept and marked stale |
+| sealed | confirmatory results incomplete | §5.4 hidden-state text |
+
+## 7. API and event contracts (console API, read-only, `/v1`)
+
+| Endpoint | Returns (key fields) | Used by |
+|---|---|---|
+| `GET /v1/testbed` | gateways[], routes[], pods[], arms[], versions{} | Overview, Testbed |
+| `GET /v1/experiments` | id, title, kind, status, seeds, arms, scenarios, runs_done, runs_planned, runs_failed, freeze_sha | Experiments |
+| `GET /v1/experiments/{id}` | prereg_md, prereg_sha, freeze[], plan[][] (status), deviations[] | Experiment detail |
+| `GET /v1/experiments/{id}/results` | sealed (bool), effects[] (scenario, arm, comparator, pct, lo, hi, wins, n), regret[] (arm, value, lo, hi), secondary[] | Results |
+| `GET /v1/runs/current` | experiment, scenario, arm, seed, t_elapsed_s, t_planned_s, faults[] | Overview, Run monitor |
+| `GET /v1/runs/{run_id}/series?metric=p99&bin=1s` | per class: [t_s, value_ms, n] | Run monitor |
+| `GET /v1/runs/{run_id}/share?window=5s` | pod × class fractions, fair_share | Run monitor |
+| `GET /v1/picker/state` (proxied from picker `/v1/state`) | mode, scope, gateways[], cells[] (pod, class, W, mu, lb, ub, state, since_s, last_receipt_age_s), guards{}, probes{}, counters{} | Picker inspector |
+| `GET /v1/audit?type=&since=&run=` | events[] (time, type, actor, subject, details, source_ref) | Audit |
+| `SSE /v1/stream/run` | events: `bin` (t_s, class, p99_ms, n), `share`, `picker_transition`, `fault`, `run_state` | Run monitor |
+
+All timestamps are ISO 8601 UTC with the source named; durations carry units in field names (`_s`, `_ms`). Every response includes `generated_at` and `source`.
+
+## 8. Charts and tables
+
+- Allowed charts: line chart over time (p99 per class), forest plot (effects with intervals), small table-heatmaps (share pod × class). No pie, gauge, radar, 3-D, dual-axis or decorative sparklines.
+- Lines 2 px; markers ≥ 8 px; one y-axis per chart; log scale only when labelled; reference lines (SLO, 0 effect) thin and grey.
+- Hover tooltips on every mark (crosshair for lines); legend whenever ≥ 2 series, plus direct labels for ≤ 4 series.
+- Tables: sticky header, sortable columns, filter row, pagination for > 50 rows, numeric columns in monospace, right-aligned, with units in the header.
+
+## 9. Responsive, accessibility and performance
+
+Breakpoints: ≥ 1280 px full layout; 768–1279 px navigation collapses to icons with labels on focus; < 768 px read-only stacked tables (the console is not designed for phones, but nothing breaks). WCAG 2.2 AA: contrast for text, focus visible, all actions keyboard-reachable, status never by colour alone, charts have table equivalents, live regions announce run state changes politely (not every data point). Performance: initial load ≤ 300 KB JavaScript gzipped; table with 1 000 rows renders in ≤ 100 ms; SSE handling never blocks input for > 50 ms.
+
+## 10. Frontend stack and conventions
+
+TypeScript strict, React, Vite, TanStack Table, Observable Plot (single chart library), CSS variables for tokens, generated API client from the console OpenAPI. Feature folders per screen. Tests: vitest (components with fixtures from real runs), Playwright smoke with axe.
+
+## 11. Strict rules
+
+No fake, sample or placeholder data in the running app (fixtures only in tests). No metric without unit, window, source and freshness. No buttons that do nothing. Simulator results and real-testbed results are never mixed in one table without the evidence badge per row. The UI never exposes tokens, secrets or fault admin endpoints.
+
+## 12. Build sequencing
+
+M12.1 API contracts → M12.2 skeleton + tokens + state components → M12.3 Experiments + Results → M12.4 Run monitor + Picker inspector (+ Testbed, Audit) → M12.5 polish. Earlier than M12.1, the only UI is the runner's generated Markdown report.

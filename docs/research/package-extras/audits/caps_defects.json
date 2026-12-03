@@ -1,0 +1,53 @@
+{
+ "1_future_dated_certificate": {
+  "reproduced": true,
+  "detail": "issued_ms=10000, now_ms=1000 -> _fresh=True; eligible=['b0']"
+ },
+ "2_reconcile_same_evidence_excludes": {
+  "reproduced": true,
+  "detail": "3 reconcile() calls, ZERO new observations between them; events=[('exclude', 'b0', 'a')]; bad_epochs=3"
+ },
+ "3_zero_or_negative_baseline": {
+  "reproduced": true,
+  "detail": {
+   "0": "ZeroDivisionError: division by zero",
+   "-5.0": "ValueError: math domain error"
+  }
+ },
+ "4_verified_is_a_boolean": {
+  "reproduced": true,
+  "detail": "Certificate(backend='not-a-real-backend', capacity=10000, verified=True) accepted; no signature, gateway binding, class binding or quota field exists in the dataclass"
+ },
+ "5_snapshot_over_allocation": {
+  "reproduced": true,
+  "detail": "certificate headroom per backend = 4 (capacity 4, inflight 0); two gateways x 12 requests at the same instant -> per-backend sends {'b0': 8, 'b1': 6, 'b2': 6, 'b3': 4}"
+ },
+ "6_cross_host_clock_comparison": {
+  "reproduced": true,
+  "detail": "queue-free request with +3 ms backend clock offset -> observe()=False (evidence discarded); equality test cannot distinguish skew from queueing (same-clock contract not enforced by types)"
+ },
+ "7_survivorship_bias_completed_only": {
+  "reproduced": true,
+  "detail": "Observation has fields ['backend', 'request_class', 'dispatched_ms', 'server_start_ms', 'completed_ms', 'certificate_epoch']: no outcome/timeout/cancel/error; a backend that times out 90% of requests but completes 10% fast still shows residual ~0 (0.000) and is never excluded"
+ },
+ "8_instant_reintegration": {
+  "reproduced": true,
+  "detail": "after 3 fast samples and ONE reconcile, b0 is fully reintegrated (no minimum dwell, no consecutive healthy epochs, no staged traffic share); events=[('exclude', 'b0', 'a'), ('reintegrate', 'b0', 'a')]"
+ },
+ "9_movement_cap_fallback_bypass": {
+  "reproduced": false,
+  "detail": "NOT reproduced as stated: in 20000 randomised histories the bounded list was never empty (0 cases), so the `or candidates` fallback is unreachable (sum of counts <= len(hist) implies some candidate is below the ceiling). The real issue is semantic: the 'movement cap' is a 1 s equal-share ceiling (docstring says 'last 100 choices'), not a bound on routing-share MOVEMENT."
+ },
+ "10_same_epoch_replay": {
+  "reproduced": true,
+  "detail": "after newer cert (issued 6000, inflight 4) a replayed older cert (issued 5000, inflight 0) is accepted: stored issued_ms=5000, inflight=0"
+ },
+ "11_class_from_trusted_route_config": {
+  "reproduced": null,
+  "detail": "NOT TESTABLE in this module: request_class is a caller-supplied string and the module never sees headers or routes; the package contains no gateway integration code. The requirement can only be enforced (and tested) in the integration layer, which does not exist."
+ },
+ "12_baseline_is_a_per_call_argument": {
+  "reproduced": true,
+  "detail": "healthy_service_ms is passed with every observation: same 100 ms sample gives residual 0 with baseline 100 and 0.693 with baseline 50 (EWMA after both = 0.173); no calibration procedure, minimum-sample rule per baseline, drift detection or versioning exists"
+ }
+}

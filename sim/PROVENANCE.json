@@ -1,0 +1,1184 @@
+[
+ {
+  "bytes": 32082,
+  "check": "prefix",
+  "path_in_archive": "graybench-copilot-starter/ai-workflow-rules.md",
+  "repo_path": "ai-workflow-rules.md",
+  "sha256": "0195ceb79cf3db394abf8cdd6394e30372a32e4bd25eded5232ea7c6dd551a91",
+  "source_archive": "graybench-copilot-starter.zip",
+  "source_archive_sha256": "c398cad4b5f872029dd627c949a67a1b99f7e53dc7e4c155e5c8c3b1f2b75f3a"
+ },
+ {
+  "bytes": 26994,
+  "check": "prefix",
+  "path_in_archive": "graybench-copilot-starter/architecture.md",
+  "repo_path": "architecture.md",
+  "sha256": "15f8e02e57ba404377f9f1b5a5a9b01a0dc0cde31d40229d58f845469a0934ab",
+  "source_archive": "graybench-copilot-starter.zip",
+  "source_archive_sha256": "c398cad4b5f872029dd627c949a67a1b99f7e53dc7e4c155e5c8c3b1f2b75f3a"
+ },
+ {
+  "bytes": 11076,
+  "check": "prefix",
+  "path_in_archive": "graybench-copilot-starter/code-standards.md",
+  "repo_path": "code-standards.md",
+  "sha256": "fac402c089300dec0e66d745aa32795856daccfd3256eeadf838101b21b3378c",
+  "source_archive": "graybench-copilot-starter.zip",
+  "source_archive_sha256": "c398cad4b5f872029dd627c949a67a1b99f7e53dc7e4c155e5c8c3b1f2b75f3a"
+ },
+ {
+  "bytes": 9871,
+  "path_in_archive": "GrayBench_Final_Package/00_GRAYBENCH_FINAL_DECISION.md",
+  "repo_path": "docs/final-package/00_GRAYBENCH_FINAL_DECISION.md",
+  "sha256": "eb8f51c7607285a0e21ec856df72ed27dd2706e5d15365dc7639e580689a5afc",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 5089,
+  "path_in_archive": "GrayBench_Final_Package/01_PROJECT_CHARTER.md",
+  "repo_path": "docs/final-package/01_PROJECT_CHARTER.md",
+  "sha256": "f167c0574b4e04ef809d8b5ee8cb44c07be69b20fe8884814b293496c1c9527d",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 4919,
+  "path_in_archive": "GrayBench_Final_Package/02_RESEARCH_QUESTIONS_AND_HYPOTHESES.md",
+  "repo_path": "docs/final-package/02_RESEARCH_QUESTIONS_AND_HYPOTHESES.md",
+  "sha256": "8caae93a703c7196b5ea0c06a34bb11efe6c6b175a02d77f4854f324d30f5776",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 18334,
+  "path_in_archive": "GrayBench_Final_Package/03_PRIOR_ART_AND_COMPETITOR_MATRIX.md",
+  "repo_path": "docs/final-package/03_PRIOR_ART_AND_COMPETITOR_MATRIX.md",
+  "sha256": "c5645cfb6173cf56232ab398bbf5f4c0abdf3f5bd9d951ac03b252ff96962c61",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 9975,
+  "path_in_archive": "GrayBench_Final_Package/04_FINAL_ALGORITHM_DESIGN.md",
+  "repo_path": "docs/final-package/04_FINAL_ALGORITHM_DESIGN.md",
+  "sha256": "26627a0060d09799c547ea89829a03d5060308cee7a2b34d5af0a90f63d7af16",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 10384,
+  "path_in_archive": "GrayBench_Final_Package/05_MATHEMATICAL_MODEL.md",
+  "repo_path": "docs/final-package/05_MATHEMATICAL_MODEL.md",
+  "sha256": "9b4810ae8f783f8622d9503a56475cd30506c1cd9232b054c192a50b5dccdf00",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 7057,
+  "path_in_archive": "GrayBench_Final_Package/06_FINAL_SYSTEM_ARCHITECTURE.md",
+  "repo_path": "docs/final-package/06_FINAL_SYSTEM_ARCHITECTURE.md",
+  "sha256": "3fcd896e2381965047afbac314affd277ae033eb5b8bf7906b878ac9cbace3be",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 8952,
+  "path_in_archive": "GrayBench_Final_Package/07_EXPERIMENTAL_PROTOCOL.md",
+  "repo_path": "docs/final-package/07_EXPERIMENTAL_PROTOCOL.md",
+  "sha256": "cd2076a21472c638db57a30ce3c314584516b66554aae447eb304b7401acf7f5",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 22627,
+  "path_in_archive": "GrayBench_Final_Package/08_BENCHMARK_AND_RESULTS.md",
+  "repo_path": "docs/final-package/08_BENCHMARK_AND_RESULTS.md",
+  "sha256": "f70c45bcd176ddfbbb743de63e454cb3195102f7a5e33818582ec15dd3bfadae",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 7452,
+  "path_in_archive": "GrayBench_Final_Package/09_FAILURE_AND_RISK_ANALYSIS.md",
+  "repo_path": "docs/final-package/09_FAILURE_AND_RISK_ANALYSIS.md",
+  "sha256": "63c4d06c350c1e8729c527d7bc7620dee329152211bd32baad3b913bd3674e27",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 5709,
+  "path_in_archive": "GrayBench_Final_Package/10_SCALABILITY_AND_DEPLOYMENT_DESIGN.md",
+  "repo_path": "docs/final-package/10_SCALABILITY_AND_DEPLOYMENT_DESIGN.md",
+  "sha256": "c4b05a829f42c82a19560fa8daff8fd70226cbb71e608bce788f3b9f5c81db9e",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 6996,
+  "path_in_archive": "GrayBench_Final_Package/11_IP_AND_PATENT_SCREENING.md",
+  "repo_path": "docs/final-package/11_IP_AND_PATENT_SCREENING.md",
+  "sha256": "e87e6902060b449ca65140e970b2022011b868136f8d5cd705cd1f9d30892606",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 3110,
+  "path_in_archive": "GrayBench_Final_Package/12_AI_ML_DECISION.md",
+  "repo_path": "docs/final-package/12_AI_ML_DECISION.md",
+  "sha256": "f133e9bb93bb38b386a0546d6b775ad0c5ab1d6bb78ae66a4ff1c66de059a8a8",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 4161,
+  "path_in_archive": "GrayBench_Final_Package/13_SERVICE_AND_PRODUCT_SCOPE.md",
+  "repo_path": "docs/final-package/13_SERVICE_AND_PRODUCT_SCOPE.md",
+  "sha256": "2da59f401bba3cc390a7c854323e562805cebad1191b83341d938fb476fbedb3",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 6867,
+  "path_in_archive": "GrayBench_Final_Package/14_IEEE_RESEARCH_AND_PUBLICATION_PLAN.md",
+  "repo_path": "docs/final-package/14_IEEE_RESEARCH_AND_PUBLICATION_PLAN.md",
+  "sha256": "d806a66a59e5c15ef9c3827a8fa1bd912a1dffbc305b5bde78f5392f6bd50dd3",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 5707,
+  "path_in_archive": "GrayBench_Final_Package/15_TWO_YEAR_IPD_ROADMAP.md",
+  "repo_path": "docs/final-package/15_TWO_YEAR_IPD_ROADMAP.md",
+  "sha256": "a989c4974b9dfe50115ec9270006454fbaad9bfa44bc6d274c1ddfb1dc49bc4e",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 10864,
+  "path_in_archive": "GrayBench_Final_Package/16_DECISION_LOG_AND_EXPERIMENT_DEVIATIONS.md",
+  "repo_path": "docs/final-package/16_DECISION_LOG_AND_EXPERIMENT_DEVIATIONS.md",
+  "sha256": "64c0c3f8be64bb85a7acee4107ec958a43a1709583b89f0cbe2ed840ef11e35b",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 5692,
+  "path_in_archive": "GrayBench_Final_Package/README_GRAYBENCH_FINAL_PACKAGE.md",
+  "repo_path": "docs/final-package/README_GRAYBENCH_FINAL_PACKAGE.md",
+  "sha256": "c68671ce6040b18207a185c7c03dbdf82ddeb0dce173df3b9afb582c098101ec",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 41127,
+  "path_in_archive": "GrayBench_Final_Package/results/benchmark_summary.json",
+  "repo_path": "docs/final-package/results/benchmark_summary.json",
+  "sha256": "4e9b1096685a166334a582274abb8a31dd27d0a6b9ba8758019d9dbb31ebd28e",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 154107,
+  "path_in_archive": "GrayBench_Final_Package/results/figures/fig1_v2_worst_case_regret.png",
+  "repo_path": "docs/final-package/results/figures/fig1_v2_worst_case_regret.png",
+  "sha256": "d3425c0a42acb7acd442633ccb225a74dcf75399878e7e65da53f312fc2eee2a",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 140272,
+  "path_in_archive": "GrayBench_Final_Package/results/figures/fig2_v2_per_scenario.png",
+  "repo_path": "docs/final-package/results/figures/fig2_v2_per_scenario.png",
+  "sha256": "3cec041b3d5839aba4d4fcd3f62b3d230f8f73b4c4e3a656082e3913c8837aec",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 114831,
+  "path_in_archive": "GrayBench_Final_Package/results/figures/fig3_detectability.png",
+  "repo_path": "docs/final-package/results/figures/fig3_detectability.png",
+  "sha256": "98af853ef20bbd6a95abc89e14c6ad5730c8bb6440493603000fa8d99a573bcf",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 155930,
+  "path_in_archive": "GrayBench_Final_Package/results/figures/fig4_stress.png",
+  "repo_path": "docs/final-package/results/figures/fig4_stress.png",
+  "sha256": "aae075c51e02d8b94fdc52d2d3099b2786a80708b6402c4fdb5ed201bc8c5786",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 79243,
+  "path_in_archive": "GrayBench_Final_Package/results/gate5_eval.json",
+  "repo_path": "docs/final-package/results/gate5_eval.json",
+  "sha256": "a21719022c2ce98c4424de2bf76138e3c636b19e7e06f6bd0cc3d583c81ede20",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 31779,
+  "path_in_archive": "GrayBench_Final_Package/results/tables/conf_effects_v2_vs_all.csv",
+  "repo_path": "docs/final-package/results/tables/conf_effects_v2_vs_all.csv",
+  "sha256": "4f3b44931113b12d722f9f1755c23e708d3086cb63be5d3c658f018a9a7bd640",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 2370,
+  "path_in_archive": "GrayBench_Final_Package/results/tables/conf_means_np99_aff.csv",
+  "repo_path": "docs/final-package/results/tables/conf_means_np99_aff.csv",
+  "sha256": "f8a6c684508adcec6513c613fa2c4d47fee21614b2073d608a6cb9392f998f2c",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 2501,
+  "path_in_archive": "GrayBench_Final_Package/results/tables/conf_means_with_oracle.csv",
+  "repo_path": "docs/final-package/results/tables/conf_means_with_oracle.csv",
+  "sha256": "391156196e4dc8c87b295d0881cde1a6f9b881cf17767fe35ed167ebff4a161e",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 2350,
+  "path_in_archive": "GrayBench_Final_Package/results/tables/conf_regret.csv",
+  "repo_path": "docs/final-package/results/tables/conf_regret.csv",
+  "sha256": "06bebd3a2835b9e7399e9c2ca73a1b25731d1a30490bd7397cf4a8cd7ae2a643",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 15552,
+  "path_in_archive": "GrayBench_Final_Package/results/tables/conf_secondary.csv",
+  "repo_path": "docs/final-package/results/tables/conf_secondary.csv",
+  "sha256": "4d587545997cad1115b575f06ed86ed1fe3a344774118f005baf0f865cda607c",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 6342,
+  "path_in_archive": "GrayBench_Final_Package/results/tables/est1_detection.csv",
+  "repo_path": "docs/final-package/results/tables/est1_detection.csv",
+  "sha256": "7418cd2a83d23999baa8f8a5ffb5826214a5db003bc9de8fb07ad98df2ebbd1f",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 328,
+  "path_in_archive": "GrayBench_Final_Package/results/tables/est1_false_accusations.csv",
+  "repo_path": "docs/final-package/results/tables/est1_false_accusations.csv",
+  "sha256": "f9e8ae41e0c225893a44e60d885a358a9a3afbf8ae2407df409e1903f572dfab",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 12816,
+  "path_in_archive": "GrayBench_Final_Package/results/tables/results_tables.md",
+  "repo_path": "docs/final-package/results/tables/results_tables.md",
+  "sha256": "705161b91d0598503f87fdc415506b6ceb2e718eb42bb15aa82f3fb1065b173c",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 30496,
+  "path_in_archive": "GrayBench_Final_Package/results/tables/stress_effects.csv",
+  "repo_path": "docs/final-package/results/tables/stress_effects.csv",
+  "sha256": "c72c78a012cb8715d2e4da6426c0f957bfd766154d54ca0debf2e44665c65857",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 2067,
+  "path_in_archive": "GrayBench_Final_Package/results/tables/stress_means_np99_aff.csv",
+  "repo_path": "docs/final-package/results/tables/stress_means_np99_aff.csv",
+  "sha256": "4b06aa5479a9d8dc1efbff22cca702c6b4573eddf8d3c0a0c722eb536cd6fd96",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 15472,
+  "path_in_archive": "GrayBench_Final_Package/results/tables/stress_secondary.csv",
+  "repo_path": "docs/final-package/results/tables/stress_secondary.csv",
+  "sha256": "1ee55060c8c574c00cb4cae473ba4eff3a7ac08d476cf4fb87e4847774d55d0d",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 1828,
+  "path_in_archive": "GrayBench_Final_Package/results/tuned5.json",
+  "repo_path": "docs/final-package/results/tuned5.json",
+  "sha256": "ddc6f8e4ba5059d673b054608bbef5c0c117d3203f35e72c42c37b42e28d2217",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 19319,
+  "path_in_archive": "graybench-research-evidence/DECISION_AND_EVIDENCE.md",
+  "repo_path": "docs/research/DECISION_AND_EVIDENCE.md",
+  "sha256": "ceea138030117c8eebe809516c09f290d99e5b64f297cd5957f358a9a26508cb",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 20561,
+  "path_in_archive": "graybench-research-evidence/PRIOR_ART_MATRIX.csv",
+  "repo_path": "docs/research/PRIOR_ART_MATRIX.csv",
+  "sha256": "c64facbbc2626ea93e3445d521e8303cdc8019c79f19b0350ef7afa179666562",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 1919,
+  "path_in_archive": "graybench-research-evidence/README.md",
+  "repo_path": "docs/research/README.md",
+  "sha256": "8eee43cef902d46037ab4eb173cfe0aa5249278d8818035b6e92631696827bac",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 7997,
+  "path_in_archive": "graybench-research-evidence/audits/audit_caps_defects.py",
+  "repo_path": "docs/research/package-extras/audits/audit_caps_defects.py",
+  "sha256": "99ff33e3ebf32066ee468a7cdd8a1f0ec5396452b0b5f4a904601eb07f7f2c7a",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 3199,
+  "path_in_archive": "graybench-research-evidence/audits/caps_defects.json",
+  "repo_path": "docs/research/package-extras/audits/caps_defects.json",
+  "sha256": "5a77c75cbcf1e1a86886c8ec71bf95d3dabd0d9c80c319399d332ba5146dd8aa",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 1419,
+  "path_in_archive": "graybench-research-evidence/audits/filter_contamination.csv",
+  "repo_path": "docs/research/package-extras/audits/filter_contamination.csv",
+  "sha256": "2d18d4a3691863911ff39f59c473c1a373294f348e151e5f6fb5b7b7a2bd7036",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 4865,
+  "path_in_archive": "graybench-research-evidence/audits/filter_contamination.log",
+  "repo_path": "docs/research/package-extras/audits/filter_contamination.log",
+  "sha256": "196af0250b4bcedd24114a785dfb806ec8f1cd19368d0c1e5a5ce42e06df7953",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 2286,
+  "path_in_archive": "graybench-research-evidence/reproduce.sh",
+  "repo_path": "docs/research/package-extras/reproduce.sh",
+  "sha256": "353f36849fc184659581f210c44f315da84aceeab9099292f024c92163e2829e",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 177,
+  "path_in_archive": "graybench-research-evidence/requirements.txt",
+  "repo_path": "docs/research/package-extras/requirements.txt",
+  "sha256": "a5ccad00cda5f0f4ef73855a60b5060aaf7d848d9b0bc622ed9f7d7447b0d1ba",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 5655,
+  "path_in_archive": "graybench-research-evidence/tools/make_tables.py",
+  "repo_path": "docs/research/package-extras/tools/make_tables.py",
+  "sha256": "e3baabdfac121642ef1a50aa4656a8e8c7ab174b68d03d5b745a31f0a727388c",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 14527,
+  "check": "prefix",
+  "path_in_archive": "graybench-copilot-starter/progress-tracker.md",
+  "repo_path": "progress-tracker.md",
+  "sha256": "fb771266f7f3b6fa21c4dd34508b1852a1b75768465a961bc3ba01b00493a57a",
+  "source_archive": "graybench-copilot-starter.zip",
+  "source_archive_sha256": "c398cad4b5f872029dd627c949a67a1b99f7e53dc7e4c155e5c8c3b1f2b75f3a"
+ },
+ {
+  "bytes": 19164,
+  "check": "prefix",
+  "path_in_archive": "graybench-copilot-starter/project-overview.md",
+  "repo_path": "project-overview.md",
+  "sha256": "b8aea5e561b760eae8a56938e0fe16ad9ef359b05ff359ade6fe91bfaa487b12",
+  "source_archive": "graybench-copilot-starter.zip",
+  "source_archive_sha256": "c398cad4b5f872029dd627c949a67a1b99f7e53dc7e4c155e5c8c3b1f2b75f3a"
+ },
+ {
+  "bytes": 2773,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/README.md",
+  "repo_path": "sim/README_experiments_v2.md",
+  "sha256": "9d105b15475ccd4e25caa1877fd6d79de74a6c19d9e94323f002f981f360d0f5",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 1773,
+  "path_in_archive": "graybench-research-evidence/exp/FREEZE3_MANIFEST.json",
+  "repo_path": "sim/frozen/FREEZE3_MANIFEST.json",
+  "sha256": "9788fcb211aed14c6e9b3ad0644c56700edce8103997426504fec0fc5053d5ec",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 4434,
+  "path_in_archive": "graybench-research-evidence/exp/PREREG3.md",
+  "repo_path": "sim/frozen/PREREG3.md",
+  "sha256": "3ef9416c124e182b317527b5058e8eae84740e7d5eef871f99c83e266b2d81f0",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 2861,
+  "path_in_archive": "graybench-research-evidence/exp/PREREG3_ADDENDUM.md",
+  "repo_path": "sim/frozen/PREREG3_ADDENDUM.md",
+  "sha256": "75aa8d9c02905247a39799d0e8c0a763399d31609053b9fd1492fbf55460be12",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 3618,
+  "path_in_archive": "graybench-research-evidence/exp/PREREG4.md",
+  "repo_path": "sim/frozen/PREREG4.md",
+  "sha256": "4f37e56dcf5fa393d01d01871916a9dcba479df0e1929c7cc42890e334a46364",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 1480,
+  "path_in_archive": "graybench-research-evidence/exp/PREREG4_STAMP.json",
+  "repo_path": "sim/frozen/PREREG4_STAMP.json",
+  "sha256": "b76b543893aa760375d8454b4459f98c08be2f6ba354430c8ace090eb2249025",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 7831,
+  "path_in_archive": "graybench-research-evidence/exp/analyze3.py",
+  "repo_path": "sim/frozen/analyze3.py",
+  "sha256": "1654b6fa7f624bea008269019f2b3fff54157e27d128881b40bcebdddbdee225",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 5705,
+  "path_in_archive": "graybench-research-evidence/exp/analyze4.py",
+  "repo_path": "sim/frozen/analyze4.py",
+  "sha256": "3e3fba814af78a5c6d5d797c2e72fbde5ce55da69804bc64ad5f10d8f97fa5bb",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 2137,
+  "path_in_archive": "graybench-research-evidence/exp/audit_filter_contamination.py",
+  "repo_path": "sim/frozen/audit_filter_contamination.py",
+  "sha256": "7ba7d8efcc77bb32cf586d98b1e3e92acdde4df2ac1f90b3def1f60feb5b73e3",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 71,
+  "path_in_archive": "graybench-research-evidence/exp/caps/__init__.py",
+  "repo_path": "sim/frozen/caps/__init__.py",
+  "sha256": "9516e94d1c59019c6910efefdafc2fa0732be16a98e6b6eb18592dbc7b76ec76",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 6599,
+  "path_in_archive": "graybench-research-evidence/exp/caps/controller.py",
+  "repo_path": "sim/frozen/caps/controller.py",
+  "sha256": "be1141f5d81dd38405b3f77833974e2e2c9e31474d9d8a0641a06094c0245136",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 225446,
+  "path_in_archive": "graybench-research-evidence/exp/figures/fig1_minimax_regret.png",
+  "repo_path": "sim/frozen/figures/fig1_minimax_regret.png",
+  "sha256": "ab36bc7be484d73aed875072109966dcf5daa359829780bd43b10e377af1f51a",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 124416,
+  "path_in_archive": "graybench-research-evidence/exp/figures/fig2_per_scenario.png",
+  "repo_path": "sim/frozen/figures/fig2_per_scenario.png",
+  "sha256": "38ebf95ebcce51e6d2b69cf9b3e9314ca3fa329a211a93ac7f787338fc961f6f",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 0,
+  "path_in_archive": "graybench-research-evidence/exp/gripsim2/__init__.py",
+  "repo_path": "sim/frozen/gripsim2/__init__.py",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 527,
+  "path_in_archive": "graybench-research-evidence/exp/gripsim2/cal.pkl",
+  "repo_path": "sim/frozen/gripsim2/cal.pkl",
+  "sha256": "4528e10d40a087bf600bc8e218ce3a3503f1cc082da9dc90a1d59a5284db4169",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 9738,
+  "path_in_archive": "graybench-research-evidence/exp/gripsim2/caps_policies.py",
+  "repo_path": "sim/frozen/gripsim2/caps_policies.py",
+  "sha256": "63003e2fed356c43b87b24de4c485faa935f999acc25fcc2c6ad036314c845b3",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 22643,
+  "path_in_archive": "graybench-research-evidence/exp/gripsim2/engine.py",
+  "repo_path": "sim/frozen/gripsim2/engine.py",
+  "sha256": "aa13d373ea78c3431470a5b76a1b32e90d39f34fe73083458653a509558be964",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 3249,
+  "path_in_archive": "graybench-research-evidence/exp/gripsim2/estimators.py",
+  "repo_path": "sim/frozen/gripsim2/estimators.py",
+  "sha256": "dc6fad7ef856874deb710b2d00fd5533a653cde2c28301f30fe846b2bfdb278e",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 3972,
+  "path_in_archive": "graybench-research-evidence/exp/gripsim2/ml.py",
+  "repo_path": "sim/frozen/gripsim2/ml.py",
+  "sha256": "3ddc6586c18c765e584dce2df29c774fa7e45b8d78dad9bf4ddcab90a193c36c",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 3036,
+  "path_in_archive": "graybench-research-evidence/exp/gripsim2/model.py",
+  "repo_path": "sim/frozen/gripsim2/model.py",
+  "sha256": "c173d3be1c343b8e3ab0a7603b91e51ebdc65cc7a040725a68d81a6f516fc7eb",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 23730,
+  "path_in_archive": "graybench-research-evidence/exp/gripsim2/policies.py",
+  "repo_path": "sim/frozen/gripsim2/policies.py",
+  "sha256": "d95c9e37d2bb2681705b05f0e8678dbcbfdab5b7ab7f363ae70859e1ca45eb46",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 1792,
+  "path_in_archive": "graybench-research-evidence/exp/gripsim2/policies_post.py",
+  "repo_path": "sim/frozen/gripsim2/policies_post.py",
+  "sha256": "e5224a16fffc8afa053986994dc1031270ff75aabbe7573d6e2b3414445fab73",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 6979,
+  "path_in_archive": "graybench-research-evidence/exp/gripsim2/switch_policies.py",
+  "repo_path": "sim/frozen/gripsim2/switch_policies.py",
+  "sha256": "0b5b6390491cbbabc6eb3c3860fc04e07a4820116ff2d236243ed066bc673a5a",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 941,
+  "path_in_archive": "graybench-research-evidence/exp/results3/frozen3.json",
+  "repo_path": "sim/frozen/results3/frozen3.json",
+  "sha256": "9b8c665766b4604cbcc66bcf0c9ba3d538a7e2c6251eaca9f63ebf41a2b90c60",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 11724,
+  "path_in_archive": "graybench-research-evidence/exp/results3/gate3_eval.json",
+  "repo_path": "sim/frozen/results3/gate3_eval.json",
+  "sha256": "6377b1854ea919241312f8bff868f92e84123e0d4b2efdc8000b20483da3a52e",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 1406,
+  "path_in_archive": "graybench-research-evidence/exp/results3/means_good_aff.csv",
+  "repo_path": "sim/frozen/results3/means_good_aff.csv",
+  "sha256": "c69f02c9c1cc2a5e72240a55ebd681dd65e1036f9408bee5c7f853aac24ec0f1",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 1422,
+  "path_in_archive": "graybench-research-evidence/exp/results3/means_np99_aff.csv",
+  "repo_path": "sim/frozen/results3/means_np99_aff.csv",
+  "sha256": "f28d3af5ce899e56a0a2d0348973d95712491ecc7d9ba368263fdcff86250fa1",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 1393,
+  "path_in_archive": "graybench-research-evidence/exp/results3/regret_np99.csv",
+  "repo_path": "sim/frozen/results3/regret_np99.csv",
+  "sha256": "da958149f0515475c23535c9be995fdee94e55352d98ac09a37b114c2f2db8a9",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 8477,
+  "path_in_archive": "graybench-research-evidence/exp/results3/secondary_means.csv",
+  "repo_path": "sim/frozen/results3/secondary_means.csv",
+  "sha256": "3c45f1d168eedcf47d97fa05247fbaed0e5b2c414727b67f458d99985a4fce2e",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 2078223,
+  "path_in_archive": "graybench-research-evidence/exp/results3/test3_by_seed.csv",
+  "repo_path": "sim/frozen/results3/test3_by_seed.csv",
+  "sha256": "243991e0386df747e5470f7c4682f94866438838507fa9b181566f6664f45d1e",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 1182,
+  "path_in_archive": "graybench-research-evidence/exp/results3/tuned3.json",
+  "repo_path": "sim/frozen/results3/tuned3.json",
+  "sha256": "3206450926f73da971ca5f7d1ecbb0689fea9294fa392d23a0333852eb8360f0",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 467136,
+  "path_in_archive": "graybench-research-evidence/exp/results3/validation3_by_seed.csv",
+  "repo_path": "sim/frozen/results3/validation3_by_seed.csv",
+  "sha256": "ee7afd05160372e7e092d616462cd8ce4546ae0fd406d6dd5250d20f9708063a",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 1912,
+  "path_in_archive": "graybench-research-evidence/exp/results4/exploratory_c3cg_vs_native.json",
+  "repo_path": "sim/frozen/results4/exploratory_c3cg_vs_native.json",
+  "sha256": "d3395de4d6cf59ee5dc9413216896c99bb1d2f1caf3a0ac9964846e7cb1af0e0",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 16720,
+  "path_in_archive": "graybench-research-evidence/exp/results4/gate4_eval.json",
+  "repo_path": "sim/frozen/results4/gate4_eval.json",
+  "sha256": "d25bbbcd3c9b9a5cad7e8ec36d9501cf72d4f86e61d350cab8efdaed54b385e7",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 682,
+  "path_in_archive": "graybench-research-evidence/exp/results4/means_good_aff.csv",
+  "repo_path": "sim/frozen/results4/means_good_aff.csv",
+  "sha256": "f2b653ebed54528410b1a52494c20031161439bca627b2863ca90d533e044b5e",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 670,
+  "path_in_archive": "graybench-research-evidence/exp/results4/means_np99_aff.csv",
+  "repo_path": "sim/frozen/results4/means_np99_aff.csv",
+  "sha256": "d8ded74a9c94ed1725c9a43660413e98ccc814704ab7861a387ddd7a106ffc95",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 666,
+  "path_in_archive": "graybench-research-evidence/exp/results4/regret_np99.csv",
+  "repo_path": "sim/frozen/results4/regret_np99.csv",
+  "sha256": "1f3be4b4be8d2a54493f36a5f42a136469cdc175ca0092b6f1999e4ab2c64ee5",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 3423,
+  "path_in_archive": "graybench-research-evidence/exp/results4/secondary_means.csv",
+  "repo_path": "sim/frozen/results4/secondary_means.csv",
+  "sha256": "23147f4d1c0b37eaccc0c8ac48cd10b2ef66ae26b4c1946947153c915ab00bce",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 958335,
+  "path_in_archive": "graybench-research-evidence/exp/results4/test4_by_seed.csv",
+  "repo_path": "sim/frozen/results4/test4_by_seed.csv",
+  "sha256": "2d854a1285a6c43bc8f469eb84ca86a5e2ef47871b4d5307f321414df48d9eaf",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 7768,
+  "path_in_archive": "graybench-research-evidence/exp/run2.py",
+  "repo_path": "sim/frozen/run2.py",
+  "sha256": "6f6b2cee1974388f646c42a9a462dbdb6718694267a49ebadf9c7b5d077cc97a",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 6715,
+  "path_in_archive": "graybench-research-evidence/exp/run3.py",
+  "repo_path": "sim/frozen/run3.py",
+  "sha256": "6ea1e725575b989fd6458b69419d461be86cd96f0df2b24d39bfeeef9638e12e",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 3623,
+  "path_in_archive": "graybench-research-evidence/exp/run4.py",
+  "repo_path": "sim/frozen/run4.py",
+  "sha256": "3b712ec75a0c3d2a38f85311cbf70ec6b8f9cbc66eb0bc6ad6a36af9bdc89fc1",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 2807,
+  "path_in_archive": "graybench-research-evidence/exp/scen.py",
+  "repo_path": "sim/frozen/scen.py",
+  "sha256": "2b67a99ee2a0f8ba874f04892387b1ccc4968d7b7955286df27db203f8409761",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 1179,
+  "path_in_archive": "graybench-research-evidence/exp/scen3.py",
+  "repo_path": "sim/frozen/scen3.py",
+  "sha256": "cbf3eb69d040628542f94525ccb0282caa3cf1fde50882344342ff984d5f1911",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 2026,
+  "path_in_archive": "graybench-research-evidence/exp/tests/test_caps.py",
+  "repo_path": "sim/frozen/tests/test_caps.py",
+  "sha256": "c92c2ae786b550123b66fc40a2b6ed04b01e6b57f9d138a5a79b6cd6a25e1a0d",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 4608,
+  "path_in_archive": "graybench-research-evidence/exp/tests/test_caps_exp.py",
+  "repo_path": "sim/frozen/tests/test_caps_exp.py",
+  "sha256": "f3e0f7d006cd57da55e8771fa1970821c98cd7aafe8d2a6a0920021ea9e88e03",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 1487,
+  "path_in_archive": "graybench-research-evidence/exp/tests/test_caps_integration.py",
+  "repo_path": "sim/frozen/tests/test_caps_integration.py",
+  "sha256": "5944ba6d8cea5b4f171697efb27e58cf222d04675ca4d4a2881f5ee9c735cef3",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 9133,
+  "path_in_archive": "graybench-research-evidence/exp/tests/test_gripsim2.py",
+  "repo_path": "sim/frozen/tests/test_gripsim2.py",
+  "sha256": "1741d10d467268d23843555a2f8b4a90fbc5ddd53f1ced92c14940f52f9606e6",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 2222,
+  "path_in_archive": "graybench-research-evidence/exp/tests/test_switch.py",
+  "repo_path": "sim/frozen/tests/test_switch.py",
+  "sha256": "b3a7d85e613f5ae5e577d12e23047752123c34eec213c0cbc0368b0cd08013fa",
+  "source_archive": "graybench-research-evidence.zip",
+  "source_archive_sha256": "5d50ae49e9dc18a1dbb2e8242c98119b3e10090441436b1eb0e38e463b33692a"
+ },
+ {
+  "bytes": 2329,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/FREEZE5_MANIFEST.json",
+  "repo_path": "sim/gb5/FREEZE5_MANIFEST.json",
+  "sha256": "48572ac5216452dddaebf129619f5236f55f73f0390d295a6bef2db4f57bca1e",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 8514,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/PREREG5.md",
+  "repo_path": "sim/gb5/PREREG5.md",
+  "sha256": "41fceab9a668e7e6359e231c131c5a36373fcd7df69c9189f44ef6747103b2e8",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 2223,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/PREREG5_STAMP.json",
+  "repo_path": "sim/gb5/PREREG5_STAMP.json",
+  "sha256": "c875fad382b7fd18b2d0c62c200bd4a3bb835f003e43a41ca8c274aac3a3e2a6",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 7409,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/analyze5.py",
+  "repo_path": "sim/gb5/analyze5.py",
+  "sha256": "212dd6eea28a8e4c41a6c23ba4d60d225b2c08fcc7a2523923b7fc29a7343d50",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 1026,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/baselines5.py",
+  "repo_path": "sim/gb5/baselines5.py",
+  "sha256": "00d94373568d0c68e66448f40baf1bc6f8d6c0d8cd281f4073c6d392faf4a341",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 15860,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/c3cg2.py",
+  "repo_path": "sim/gb5/c3cg2.py",
+  "sha256": "db8936647a1d7a7c93444d4c6399677f54e8f6d2674e2046066bcfa34223587d",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 331,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/common.py",
+  "repo_path": "sim/gb5/common.py",
+  "sha256": "74c80a4b5563a898dedc8753449f6c129b14f3b9fe65c848262774168514e4e6",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 344,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/conf.sh",
+  "repo_path": "sim/gb5/conf.sh",
+  "sha256": "1384b660f1ed85a55a30dacdae0810a2f9cfc3a9f1803db41cd8751633551ef8",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 238,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/dev2.sh",
+  "repo_path": "sim/gb5/dev2.sh",
+  "sha256": "3dd2a172e8abf4f13b385418be6a59265ed7a594cf5a94caeb1950c5ccf8ecc5",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 2182,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/dev_report.py",
+  "repo_path": "sim/gb5/dev_report.py",
+  "sha256": "0c9407ed8538682b7c913a5f77a478493514e8530e529df45d6ce4e98e56b768",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 4066,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/estbench.py",
+  "repo_path": "sim/gb5/estbench.py",
+  "sha256": "56e077ebae8ca2f1319bf5c845cd21cdb30d8e5ac1a3cd2b1cb3e5af1825a735",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 8468,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/make_figs5.py",
+  "repo_path": "sim/gb5/make_figs5.py",
+  "sha256": "17b81e9ecbcaa9cb9f97cf007357ff9ed9499e8bd45c143481d923c9fab0322a",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 4786,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/package5.py",
+  "repo_path": "sim/gb5/package5.py",
+  "sha256": "9df4f87883f6e8c4ac8b30860d737c43017e338612671ed4092eb7d5e286d4f0",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 2603,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/prereg5_config.py",
+  "repo_path": "sim/gb5/prereg5_config.py",
+  "sha256": "1043c9eb76280df4b87b67a63eeccfa405d353408de8aa3597c53cff65944700",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 2238,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/reproduce_v2.sh",
+  "repo_path": "sim/gb5/reproduce_v2.sh",
+  "sha256": "6bae42fcf61ada05ac3da5e6d6006088bd1dfd6a746cc32df65251998c8f2148",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 41127,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/results/benchmark_summary.json",
+  "repo_path": "sim/gb5/results/benchmark_summary.json",
+  "sha256": "4e9b1096685a166334a582274abb8a31dd27d0a6b9ba8758019d9dbb31ebd28e",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 7192214,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/results/conf.csv",
+  "repo_path": "sim/gb5/results/conf.csv",
+  "sha256": "1fadf0a328d5a65902a55b2e1282a9c6f645abe6366e454c12af1714add04666",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 858,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/results/conf.log",
+  "repo_path": "sim/gb5/results/conf.log",
+  "sha256": "bc4ed4f1d42dad06144a633824d43851c1c1f1167b39b57695ea96de1020fd64",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 31779,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/results/conf_effects_v2_vs_all.csv",
+  "repo_path": "sim/gb5/results/conf_effects_v2_vs_all.csv",
+  "sha256": "4f3b44931113b12d722f9f1755c23e708d3086cb63be5d3c658f018a9a7bd640",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 2370,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/results/conf_means_np99_aff.csv",
+  "repo_path": "sim/gb5/results/conf_means_np99_aff.csv",
+  "sha256": "f8a6c684508adcec6513c613fa2c4d47fee21614b2073d608a6cb9392f998f2c",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 2501,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/results/conf_means_with_oracle.csv",
+  "repo_path": "sim/gb5/results/conf_means_with_oracle.csv",
+  "sha256": "391156196e4dc8c87b295d0881cde1a6f9b881cf17767fe35ed167ebff4a161e",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 2350,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/results/conf_regret.csv",
+  "repo_path": "sim/gb5/results/conf_regret.csv",
+  "sha256": "06bebd3a2835b9e7399e9c2ca73a1b25731d1a30490bd7397cf4a8cd7ae2a643",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 15552,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/results/conf_secondary.csv",
+  "repo_path": "sim/gb5/results/conf_secondary.csv",
+  "sha256": "4d587545997cad1115b575f06ed86ed1fe3a344774118f005baf0f865cda607c",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 5643892,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/results/dev.csv",
+  "repo_path": "sim/gb5/results/dev.csv",
+  "sha256": "45d35fdbdf6e2c65f440ece1dec29f45c3411efebe4490c3e130fa5eb7bd2f97",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 273,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/results/dev2.log",
+  "repo_path": "sim/gb5/results/dev2.log",
+  "sha256": "0c97b6e672a71508aab08031406d738d74a3de30184e49ad12b5a6ad7cc059bf",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 265,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/results/dev_primary.log",
+  "repo_path": "sim/gb5/results/dev_primary.log",
+  "sha256": "f8077662992e77eae087bc442df95c0be86af52720815ce8f544a32f6980212f",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 317113,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/results/estbench.csv",
+  "repo_path": "sim/gb5/results/estbench.csv",
+  "sha256": "41c34dead90d767df64ff73a409e0269995e0a86faf8b59701f4d349f038c939",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 15,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/results/estbench.log",
+  "repo_path": "sim/gb5/results/estbench.log",
+  "sha256": "fbbd83e2557e53f9c6f13a1ffb35ab84ff97533ace482a245f207200140ebdb6",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 79243,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/results/gate5_eval.json",
+  "repo_path": "sim/gb5/results/gate5_eval.json",
+  "sha256": "a21719022c2ce98c4424de2bf76138e3c636b19e7e06f6bd0cc3d583c81ede20",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 3997568,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/results/stress.csv",
+  "repo_path": "sim/gb5/results/stress.csv",
+  "sha256": "50cdb1bab4178503b670e80e93f101c8f49ff8ef2cb77b4aa5ace5f0368c7e84",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 30496,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/results/stress_effects.csv",
+  "repo_path": "sim/gb5/results/stress_effects.csv",
+  "sha256": "c72c78a012cb8715d2e4da6426c0f957bfd766154d54ca0debf2e44665c65857",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 2067,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/results/stress_means_np99_aff.csv",
+  "repo_path": "sim/gb5/results/stress_means_np99_aff.csv",
+  "sha256": "4b06aa5479a9d8dc1efbff22cca702c6b4573eddf8d3c0a0c722eb536cd6fd96",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 15472,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/results/stress_secondary.csv",
+  "repo_path": "sim/gb5/results/stress_secondary.csv",
+  "sha256": "1ee55060c8c574c00cb4cae473ba4eff3a7ac08d476cf4fb87e4847774d55d0d",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 12816,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/results/tables/results_tables.md",
+  "repo_path": "sim/gb5/results/tables/results_tables.md",
+  "sha256": "705161b91d0598503f87fdc415506b6ceb2e718eb42bb15aa82f3fb1065b173c",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 1828,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/results/tuned5.json",
+  "repo_path": "sim/gb5/results/tuned5.json",
+  "sha256": "ddc6f8e4ba5059d673b054608bbef5c0c117d3203f35e72c42c37b42e28d2217",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 4288312,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/results/val.csv",
+  "repo_path": "sim/gb5/results/val.csv",
+  "sha256": "5ce5a935794c2d116e4905c98d66344a4dce7c9647c4405bd7eefe403fde0fe1",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 248,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/results/val.log",
+  "repo_path": "sim/gb5/results/val.log",
+  "sha256": "e7928649776b1b1dbf3277a994e41f3d985df2d7daf759bbd509cdfdb816a39d",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 6761,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/run5.py",
+  "repo_path": "sim/gb5/run5.py",
+  "sha256": "b088646343396931ae3c17862e1dea0ee4376dd6f4f2ce58aa607091623a36f4",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 5930,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/scen5.py",
+  "repo_path": "sim/gb5/scen5.py",
+  "sha256": "46d70d76f8aaa2867f8621c4ee16c8a0e71248dbfb2520ca23fe0a62705a14aa",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 5546,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/simx.py",
+  "repo_path": "sim/gb5/simx.py",
+  "sha256": "54473c00d0b981bf950db91613cfad24b6fe308c831b923a22076eaece17c91c",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 632,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/stamp.py",
+  "repo_path": "sim/gb5/stamp.py",
+  "sha256": "2a0827d8631c26ffa60604abbc0a746fbe33bb960b0265542f9b9c9c240fecce",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 3903,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/stats5.py",
+  "repo_path": "sim/gb5/stats5.py",
+  "sha256": "be544bb73d65764505a99e8524194510cb736ee3253d32c12dedc6176bb6f826",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 8283,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/summarize5.py",
+  "repo_path": "sim/gb5/summarize5.py",
+  "sha256": "dcd207e2ef56d172da004290316e6036649463f329fb16acf4c7dfd6ed9a9767",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 3721,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/tests/test_invariants.py",
+  "repo_path": "sim/gb5/tests/test_invariants.py",
+  "sha256": "c58b0b1be626ec2cb1c1c5dec2dca4f7050d697d23a5e96dfd754ccffe009f0e",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 2220,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/tests/test_parity.py",
+  "repo_path": "sim/gb5/tests/test_parity.py",
+  "sha256": "2d6272e984772458dbfde109030b39e05272a87d31c176ac4dbcb0cccaef437e",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 1806,
+  "path_in_archive": "GrayBench_Final_Package/experiments_v2/gb5/tune5.py",
+  "repo_path": "sim/gb5/tune5.py",
+  "sha256": "46c023f2f91a735431bc465880d0424beb06eed58ea850d770f47c851fdf6d46",
+  "source_archive": "GrayBench_Final_Package.zip",
+  "source_archive_sha256": "b117338262617dddb61e5f9603b8f46a3a47210ceb48ce2f83ea40178ac37541"
+ },
+ {
+  "bytes": 11829,
+  "check": "prefix",
+  "path_in_archive": "graybench-copilot-starter/ui-context.md",
+  "repo_path": "ui-context.md",
+  "sha256": "c2a156da5d5e4b1863418b8a2ee27a9b09b801c478a8ae77e5ad2f37a16306ee",
+  "source_archive": "graybench-copilot-starter.zip",
+  "source_archive_sha256": "c398cad4b5f872029dd627c949a67a1b99f7e53dc7e4c155e5c8c3b1f2b75f3a"
+ }
+]
