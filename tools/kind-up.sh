@@ -2,9 +2,10 @@
 # Brings up the GrayBench testbed infrastructure. Idempotent: every step checks or converges
 # existing state, so running it again on a healthy cluster changes nothing.
 #
-# Creates: kind cluster "graybench", Envoy Gateway (pinned), namespace graybench,
-# GatewayClass/Gateway, PostgreSQL, Toxiproxy. Does NOT deploy the service or any HTTPRoute
-# (class table and routes are not in the workspace yet).
+# Creates: kind cluster "graybench", Envoy Gateway (pinned), namespace graybench, Secret
+# graybench/postgres-auth (password + dsn), GatewayClass/Gateway. The workloads (svc with its Toxiproxy
+# sidecar, depstub, PostgreSQL, migration Job) and the generated routes come from `make deploy-testbed`
+# (tools/deploy-testbed.sh, Helm chart deploy/helm/graybench; P-M1.3).
 #
 # Run data (P-M1.1, deploy/TESTBED.md): the host folder <repo>/.graybench-data (git-ignored staging area) is
 # mounted at /graybench-data on both workers. deploy/kind/cluster.yaml is a template with the placeholder
@@ -94,15 +95,17 @@ k apply -f "$ROOT/deploy/testbed/00-namespace.yaml"
 if k -n "$NS" get secret postgres-auth >/dev/null 2>&1; then
   echo "secret $NS/postgres-auth already exists (kept)"
 else
-  k -n "$NS" create secret generic postgres-auth --from-literal=password="$(openssl rand -hex 24)"
+  pw="$(openssl rand -hex 24)"
+  k -n "$NS" create secret generic postgres-auth --from-literal=password="$pw" \
+    --from-literal=dsn="postgres://graybench:$pw@postgres.$NS.svc:5432/graybench?sslmode=disable"
+  unset pw
 fi
 
 echo "== manifests"
+# Only the files directly in deploy/testbed/ (namespace, Gateway); templates/ is filled in by the ITs and the runner.
 k apply -f "$ROOT/deploy/testbed/"
 
 echo "== waiting for readiness"
-k -n "$NS" rollout status deployment/postgres --timeout=300s
-k -n "$NS" rollout status deployment/toxiproxy --timeout=300s
 k -n "$NS" wait --for=condition=Programmed gateway/graybench --timeout=300s
 # Programmed does not wait for every Envoy replica; wait for the whole Envoy Deployment (2 replicas, P-M1.1).
 k -n "$EG_NS" rollout status deployment \

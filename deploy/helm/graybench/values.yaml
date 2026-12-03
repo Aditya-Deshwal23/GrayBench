@@ -1,0 +1,17 @@
+# GrayBench chart defaults. Pick a profile with -f values-<profile>.yaml (deploy/helm/graybench/README.md).
+# profile: testbed = svc (+ Toxiproxy sidecar), depstub, Postgres, migration Job (P-M1.3).
+#          product = picker only; not implemented until P-M7.5, and it must never contain svc, faultd, loadgen or
+#          Postgres (brief §R3 "Images"; T11).
+profile: ""
+
+# deploy/classes.yaml, passed with --set-file classesYaml=deploy/classes.yaml (the single source; never copied).
+classesYaml: ""
+
+images:
+  # Built by `make images` and loaded into kind (bin/image/svc.ref); set with --set images.svc=<ref>.
+  svc: ""
+
+# Docker image ID of images.svc (bin/image/svc.ref, second field); a pod annotation, so a rebuilt image with the same
+# tag still rolls out.
+imageIDs:
+  svc: ""

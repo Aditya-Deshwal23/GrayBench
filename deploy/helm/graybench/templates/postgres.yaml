@@ -1,0 +1,65 @@
+{{- if include "graybench.testbed" . }}
+# PostgreSQL for the testbed (moved here from deploy/testbed/20-postgres.yaml in P-M1.3). Storage is an emptyDir: the
+# data does not survive a pod restart; the migration Job (post-install/post-upgrade hook) re-creates the schema and
+# the deterministic seed. The password and DSN live in Secret graybench/postgres-auth, generated in-cluster by
+# tools/kind-up.sh / tools/deploy-testbed.sh, never in the repository.
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "graybench.labels" . | nindent 4 }}
+    app.kubernetes.io/name: postgres
+spec:
+  selector: {app.kubernetes.io/name: postgres}
+  ports:
+    - {name: postgres, port: 5432, targetPort: postgres, protocol: TCP}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "graybench.labels" . | nindent 4 }}
+    app.kubernetes.io/name: postgres
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app.kubernetes.io/name: postgres}
+  template:
+    metadata:
+      labels:
+        {{- include "graybench.labels" . | nindent 8 }}
+        app.kubernetes.io/name: postgres
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: postgres
+          image: {{ .Values.images.postgres }}
+          ports:
+            - {name: postgres, containerPort: 5432}
+          env:
+            - {name: POSTGRES_USER, value: graybench}
+            - {name: POSTGRES_DB, value: graybench}
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: postgres-auth, key: password}
+            - {name: PGDATA, value: /var/lib/postgresql/data/pgdata}
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "graybench", "-d", "graybench"]
+            periodSeconds: 5
+          resources:
+            {{- include "graybench.resources" .Values.postgres.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/postgresql/data}
+      volumes:
+        - name: data
+          emptyDir: {}
+{{- end }}

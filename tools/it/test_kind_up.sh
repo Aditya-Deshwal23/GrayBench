@@ -5,7 +5,9 @@
 #   envoy_settings   replicas, resources, spread, patch and concurrency read back from the Envoy Deployment match the
 #                    EnvoyProxy graybench/graybench-proxy
 #   image_digests    every container and init container in envoy-gateway-system and graybench runs the digest that
-#                    deploy/VERSIONS.md records for its image (kube-system: listed, covered by the node image)
+#                    deploy/VERSIONS.md records for its image (kube-system: listed, covered by the node image); own
+#                    images graybench/<name> (built by `make images`, P-M1.3) instead run the tag of
+#                    bin/image/<name>.ref with an imageID that is one of the node's repo digests for that tag
 #   node_image       every kind node container (docker inspect) uses the pinned node image reference
 #   run_data_mount   a pod on each worker writes through hostPath /graybench-data as root and as UID 65532; the host
 #                    sees each file with the expected content (owner printed)
@@ -127,9 +129,27 @@ done <<<"$envoy_out"
 k -n "$EG_NS" get pods -o json >"$TMP/eg_pods.json"
 k -n "$NS" get pods -o json >"$TMP/tb_pods.json"
 k -n kube-system get pods -o json >"$TMP/ks_pods.json"
-img_out="$(python3 -I - "$VERSIONS" "$TMP"/eg_pods.json "$TMP"/tb_pods.json "$TMP"/ks_pods.json 2>&1 <<'PY'
+# Own images: the tag `make images` loaded (bin/image/<name>.ref) and each node's repo digests for it.
+own_lines=""
+for ref_file in "$ROOT"/bin/image/*.ref; do
+  [[ -f "$ref_file" ]] || continue
+  read -r own_ref _ <"$ref_file"
+  for node in $(docker ps --filter "label=io.x-k8s.kind.cluster=$CLUSTER" --format '{{.Names}}' | sort); do
+    digests="$(docker exec "$node" crictl inspecti -o json "$own_ref" 2>/dev/null \
+      | python3 -I -c 'import json,sys; print(" ".join(json.load(sys.stdin)["status"]["repoDigests"]))' 2>/dev/null || true)"
+    own_lines+="$own_ref"$'\t'"$node"$'\t'"$digests"$'\n'
+  done
+done
+printf '%s' "$own_lines" >"$TMP/own_images.tsv"
+img_out="$(python3 -I - "$VERSIONS" "$TMP"/eg_pods.json "$TMP"/tb_pods.json "$TMP"/ks_pods.json "$TMP"/own_images.tsv 2>&1 <<'PY'
 import json, re, sys
 versions = open(sys.argv[1], encoding="utf-8").read()
+own = {}  # (canonical repo, tag) -> {node: set of repo digests}
+for line in open(sys.argv[5], encoding="utf-8"):
+    parts = line.rstrip("\n").split("\t")
+    if len(parts) == 3 and parts[0]:
+        repo_tag, node, digests = parts
+        own.setdefault(repo_tag, {})[node] = set(digests.split())
 def load(path):
     return json.load(open(path, encoding="utf-8"))
 pin = {}
@@ -162,9 +182,18 @@ for ns, path in (("envoy-gateway-system", sys.argv[2]), ("graybench", sys.argv[3
                 image_id = c.get("imageID", "")
                 got = image_id.rsplit("@sha256:", 1)[-1] if "@sha256:" in image_id else ""
                 id_repo = canon(image_id.split("@", 1)[0]) if got else ""
+                line = f"{ns}/{p['metadata']['name']}/{c['name']} ({kind}) {repo}:{tag} imageID sha256:{got[:12]}"
+                if repo.startswith("docker.io/graybench/"):
+                    # Own image: kind re-imports it under its own name, so compare with the repo digests of the node.
+                    node_digests = next((v.get(p["spec"].get("nodeName", ""), set()) for k, v in own.items()
+                                         if canon(k.rsplit(":", 1)[0]) == repo and k.rsplit(":", 1)[1] == tag), None)
+                    rows.append(line + " (own image, bin/image/*.ref)")
+                    if node_digests is None or image_id not in node_digests:
+                        bad.append(line + f" vs bin/image/*.ref tag/node digests {sorted(node_digests or [])}"
+                                   + f" (full imageID {image_id})")
+                    continue
                 want = pins.get(repo, set())
                 ok = bool(got) and id_repo == repo and any(d == got and (tag is None or t == tag) for t, d in want)
-                line = f"{ns}/{p['metadata']['name']}/{c['name']} ({kind}) {repo}:{tag} imageID sha256:{got[:12]}"
                 rows.append(line)
                 if not ok:
                     bad.append(line + f" vs VERSIONS.md {sorted((t, d) for t, d in want) or 'NOT PINNED'}"
@@ -174,7 +203,9 @@ ks = sorted({c["image"] for p in load(sys.argv[4])["items"]
 if not rows:
     bad.append("no container statuses found")
 status = "FAIL" if bad else "PASS"
-detail = (f"{len(rows)} containers match VERSIONS.md digests" if not bad else "; ".join(bad))
+n_own = sum(r.endswith("(own image, bin/image/*.ref)") for r in rows)
+detail = (f"{len(rows) - n_own} containers match VERSIONS.md digests, {n_own} own-image containers match "
+          f"bin/image/*.ref" if not bad else "; ".join(bad))
 detail += "; kube-system (covered by the node image): " + ", ".join(ks)
 print(f"image_digests\t{status}\t{detail}")
 for r in rows:

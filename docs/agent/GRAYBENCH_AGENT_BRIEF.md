@@ -11,6 +11,7 @@
 `v1.8 · 2026-12-03 · D-033: §S6 P1 unavailable on EG v1.9.4 (C0 evaluates P2, P3 fallback)`
 `v1.9 · 2026-12-03 · P-M1.2: §S3 final class table v1, hash scheme and hash (D-034)`
 `v1.10 · 2026-12-04 · P-M1.6: §0.1 evidence line; §E9 loadgen run spec and loadgen_summary.json (t0_us, approved by the user 2026-12-03); requests.jsonl.gz err values`
+`v1.11 · 2026-12-04 · P-M1.3: §0.1 evidence line; §S2 svc testbed profile as built (budget, sidecar, chart; D-035, D-036); §S3 calibration constants location (D-035); §R4 CLI routes render`
 
 **What this is.** A dense digest so that any coding agent, in any account or tool, can work on GrayBench without chat
 history. It is **not an authority**: if it disagrees with a source document (§A1), the source wins. Report the
@@ -36,7 +37,7 @@ Location: `docs/agent/GRAYBENCH_AGENT_BRIEF.md` (after Phase R). Companion: `doc
 | Deliverable | A **pre-registered empirical systems study** with an open Kubernetes testbed. A positive or a negative real result is equally valid. |
 | System under test | **C3-CG2** (`c3cg2_pg`: per-gateway, queue exponent x = 1), implemented as **C3-CG2.1** (R-004). C3-CG2.1 = C3-CG2 plus a share-snapshot re-base on pod epoch change. It is a deterministic, fail-open, per-request endpoint picker behind Envoy Gateway ext_proc. |
 | Verdict | **SELECT WITH CONDITIONS** (00, 29 Nov 2026). The five conditions:<br>**C1** a machine with Docker and ≥ 8 cores / 16 GB by month 1.<br>**C2** Gate B0 by month 3; otherwise re-scope to a fault-characterisation study.<br>**C3** Gate C0 by month 5; otherwise standalone Envoy and no deployability claims.<br>**C4** every claim stays at "simulation" level until G-B2 passes (decision month 17, analysis month 18; R-019).<br>**C5** ≥ 2 picker replicas in any enforce-mode use, plus a recorded class-aware native fallback (measured by AT-K01; R-012). |
-| Evidence so far | Only `SRC`, `UNIT` and `SIM` (2026-12-03, M1.1: plus `K8S` for the testbed infrastructure only — kind + EG v1.9.4 + 2 Envoy replicas, `deploy/TESTBED.md`).<br>**PREREG5 confirmatory (`SIM`):** 30 paired seeds, 9 720 runs, 0 failed. Worst-case regret: c3cg2_pg **1.096 [1.065, 1.202]** (rounded 1.10 [1.07, 1.20]); per-class Peak-EWMA 2.451; Prequal-style 2.419; C3-CG v1 2.092; LeastRequest 3.928. H1–H6 passed.<br>**Exploratory stress (`SIM`):** Peak-EWMA has the lower worst case (1.89 vs 3.30), driven by picker outages.<br>**Real systems:** nothing has carried traffic through Envoy, Envoy Gateway or Kubernetes; 0 of 8 Gate A interviews held. **2026-12-04 (P-M1.6, `K8S`):** loadgen sent 1 000 req/s for 60 s to the two Envoy pods in kind (all 404: no route or backend yet); no svc or picker has run. |
+| Evidence so far | Only `SRC`, `UNIT` and `SIM` (2026-12-03, M1.1: plus `K8S` for the testbed infrastructure only — kind + EG v1.9.4 + 2 Envoy replicas, `deploy/TESTBED.md`).<br>**PREREG5 confirmatory (`SIM`):** 30 paired seeds, 9 720 runs, 0 failed. Worst-case regret: c3cg2_pg **1.096 [1.065, 1.202]** (rounded 1.10 [1.07, 1.20]); per-class Peak-EWMA 2.451; Prequal-style 2.419; C3-CG v1 2.092; LeastRequest 3.928. H1–H6 passed.<br>**Exploratory stress (`SIM`):** Peak-EWMA has the lower worst case (1.89 vs 3.30), driven by picker outages.<br>**Real systems:** nothing has carried traffic through Envoy, Envoy Gateway or Kubernetes; 0 of 8 Gate A interviews held. **2026-12-04 (P-M1.6, `K8S`):** loadgen sent 1 000 req/s for 60 s to the two Envoy pods in kind (all 404: no route or backend yet); no svc or picker has run. **2026-12-04 (P-M1.3, `K8S`):** svc (5 pods, each with a Toxiproxy sidecar; depstub; Postgres) served the four classes through Envoy at 80 req/s with every p99 within its SLO and 0 non-2xx (`deploy/TESTBED.md` §8; 300 req/s is not feasible on the 8-CPU Docker VM, D-036); no picker has run. |
 
 ### 0.2 Non-negotiables
 
@@ -575,6 +576,13 @@ Supporting pieces, not components:
 - **loadgen:** an in-cluster Job targeting Envoy pod IPs with configured shares.
 - **picker:** in `graybench-system`; 2 replicas for HA and enforce mode (C5).
 
+**svc testbed profile as built at M1.3** (2026-12-04, `deploy/TESTBED.md` §8; testbed settings, not frozen): Helm chart
+`deploy/helm/graybench` (profile testbed; `make deploy-testbed`); svc pods 400m / 256Mi + Toxiproxy native sidecar 50m /
+64Mi (proxy `dep` 127.0.0.1:20001 → depstub; API 127.0.0.1:8474), spread 3 + 2; depstub 100m; Postgres 1.75 CPU / 1Gi with a
+migration Job (200 000 rows × 256 B); requests = limits; budget = the VM's 8 CPUs (Envoy 2.2, loadgen 1, controller 0.2,
+reserve 0.5). Calibration v1 (D-035): list 31 000 rows, search 640 000 SHA-256 rounds, depstub 257 ms; read not calibrated.
+`make it TEST=svc_healthy` runs at **80 req/s** (D-036; measured ceiling 90 pass / 100 fail, CFS throttling).
+
 **Run data.** Files are written to a host-visible path under `experiments/<id>/raw/<run_id>/`. Use kind `extraMounts`
 → hostPath; verify this at M1.1, and if it fails choose an alternative and record it.
 Verified at M1.1 (2026-12-03, `K8S`): host `<repo>/.graybench-data` (git-ignored staging area) → `/graybench-data` on both
@@ -620,7 +628,8 @@ architecture §4 and D-027 only; probe templates per D-034:
 | export | `GET /api/export` | 1 500 / 4 500 ms | dependency: none | 0.02 | 0.7 | `size=1` |
 
 All classes: idempotent; size lognormal(μ 0, σ 0.5) clipped to [0.05, 20]; probe method and path = the class's.
-Not in the table (no recorded value): depstub base delay, CPU work units (P-M1.3 inputs). Loaders: `internal/classes`
+Not in the table (no recorded value): depstub base delay, CPU work units (P-M1.3 inputs) — set by D-035 "Testbed
+calibration v1" in the Helm testbed values and `deploy/TESTBED.md` §8, deliberately not in `classes.yaml` (hash unchanged). Loaders: `internal/classes`
 (Go) and `runner/graybench_runner/classes.py` (Python); both reject invalid tables with the field named, classify the
 same 50 shared pairs and give the same hash (cross-language test, `UNIT`). **Hash** = lowercase hex SHA-256 of the RFC 8785
 (JCS) canonical JSON of the parsed table (restricted YAML: core-schema scalars, no anchors/aliases/tags/duplicate keys);
@@ -1357,7 +1366,8 @@ Product images never contain faultd or loadgen.
 - `arms {list,apply,rollback,validate}`;
 - `mode {baseline|shadow|canary N|enforce}`;
 - `c0 --suite …`, `ha …`, `scenario …`;
-- `seeds {check,allocate}`.
+- `seeds {check,allocate}`;
+- `routes render` (implemented, P-M1.3): HTTPRoutes (one per class) + the early-header-removal ClientTrafficPolicy.
 
 **Action-plan spellings:**
 

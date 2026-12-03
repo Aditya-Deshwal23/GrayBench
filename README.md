@@ -25,20 +25,21 @@ Envoy, Envoy Gateway or Kubernetes (only loadgen, whose requests Envoy answered 
 
 | Folder | Language | What it is | Status |
 |---|---|---|---|
-| `cmd/` | Go | `svc/`, `picker/`, `loadgen/`: `main.go` only (flags, wiring) | loadgen working (P-M1.6); svc, picker skeleton banners |
+| `cmd/` | Go | `svc/`, `picker/`, `loadgen/`: `main.go` only (flags, wiring) | loadgen (P-M1.6) and svc (P-M1.3: service + depstub roles) working; picker skeleton banner |
 | `internal/feedback/` | Go | receipt, clock-domain rule and the feedback middleware; the middleware moves to `internal/svc/` in P-M1.4 (W11) | documented parts only (`UNIT`) |
 | `internal/loadgen/` | Go | open-loop load generator: run spec, CRN schedule (ChaCha8 stream per dimension, exact Zipf), own HTTP/1.1 client (no retries), JSONL + summary (P-M1.6) | `UNIT`; `K8S` via `make it TEST=loadgen_rate` |
-| `internal/{c3cg,prequal,picker,svc,faultd}/` | Go | package comments only (`doc.go`); faultd runs inside svc (W10) | not started |
-| `runner/` | Python | `graybench_runner/` package, console script `graybench` (≡ `python -m graybench_runner`); subcommands print "not implemented" | skeleton |
+| `internal/svc/` | Go | test backend (P-M1.3): read (LRU, Postgres on a miss), list (pgx pool of 8), search (CPU loop), export (depstub via the Toxiproxy sidecar), admission semaphore C = 8, `x-graybench-pod` echo (testbed), depstub role | `UNIT`; `K8S` (`make it TEST=svc_healthy`, 80 req/s, D-036) |
+| `internal/{c3cg,prequal,picker,faultd}/` | Go | package comments only (`doc.go`); faultd runs inside svc (W10) | not started |
+| `runner/` | Python | `graybench_runner/` package, console script `graybench` (≡ `python -m graybench_runner`); `routes render` (P-M1.3: HTTPRoutes + early-header-removal ClientTrafficPolicy from the class table); other subcommands print "not implemented" | routes working; rest skeleton |
 | `sim/` | Python, Go | **read-only** frozen code and evidence: `frozen/`, `gb5/`, `audit6/`, `gobench/`; `PROVENANCE.json`; `requirements-frozen.txt`; editable `golden/` (P-M0.2+); guide `sim/README.md` | frozen (except `golden/`) |
-| `deploy/` | YAML, Markdown | `kind/cluster.yaml` (template; run-data mount), `testbed/` (namespace, EnvoyProxy with 2 Envoy replicas, GatewayClass, Gateway, PostgreSQL; Toxiproxy until P-M1.3), `VERSIONS.md`, `TESTBED.md` (machine, C1, settings, timings), `EG_V1_9_4_DOC_CHECK.md` (report §9 vs EG v1.9.4 docs, `SRC`) | testbed infrastructure up (`K8S`, M1.1); no service or HTTPRoutes yet |
+| `deploy/` | YAML, Markdown | `kind/cluster.yaml` (template; run-data mount), `testbed/` (namespace, EnvoyProxy with 2 Envoy replicas, GatewayClass, Gateway), `helm/graybench/` (profile testbed: svc + Toxiproxy sidecar, depstub, PostgreSQL, migration Job; P-M1.3), `VERSIONS.md`, `TESTBED.md` (machine, C1, settings, timings), `EG_V1_9_4_DOC_CHECK.md` (report §9 vs EG v1.9.4 docs, `SRC`) | testbed infrastructure up (`K8S`, M1.1); no service or HTTPRoutes yet |
 | `experiments/` | — | `README.md`, `SEED_REGISTRY.md`, `b0-realism/` (Gate B0 DRAFT prereg; analysis tested on SYNTHETIC data) | draft |
-| `tools/` | bash, Python | `install.sh`, `kind-up.sh`, `kind-down.sh`, `verify_frozen.py`, `it/test_kind_up.sh` (P-M1.1), `it/test_loadgen_rate.sh` (P-M1.6) | working |
+| `tools/` | bash, Python | `install.sh`, `kind-up.sh`, `kind-down.sh`, `verify_frozen.py`, `it/test_kind_up.sh` (P-M1.1), `it/test_loadgen_rate.sh` (P-M1.6), `deploy-testbed.sh`, `it/test_svc_healthy.sh` (P-M1.3) | working |
 | `docs/` | — | `final-package/`, `refinement/` (+ `refinement/amendments/`), `research/`, `history/` (read-only); `agent/` (brief, prompt library, HANDOFF) | — |
 | `.github/` | — | `copilot-instructions.md`, `instructions/` (Go, Python, web path-scoped rules), `workflows/ci.yml` (CI: `make check`, `make sim-test` on linux/amd64), `workflows/sim-parity.yml` (540-row parity on demand and on `sim/` changes) | CI live (R6) |
 | root | — | the six source-of-truth files (append-only), `CLAUDE.md`, `AGENTS.md`, `PROJECT_FILE_INDEX.md`, this README | — |
 
-Planned by brief §R1 and not yet in the repo: console/, deploy/classes.yaml, deploy/helm/, deploy/arms/.
+Planned by brief §R1 and not yet in the repo: console/, deploy/arms/.
 
 ## Make targets (brief §R4)
 
@@ -46,7 +47,7 @@ Planned by brief §R1 and not yet in the repo: console/, deploy/classes.yaml, de
 make tools / tool-versions   # pinned golangci-lint, ruff, kind, kubectl, helm in .tools/bin (SHA-256 checked; darwin/arm64, linux/amd64)
 make build                   # go build cmd/{svc,picker,loadgen} into bin/; byte-compile the runner
 make test                    # go test ./... -race -count=1; pytest runner/tests; pytest experiments/b0-realism/tests
-make lint                    # golangci-lint, ruff, mypy --strict (graybench_runner)
+make lint                    # golangci-lint, ruff, mypy --strict (graybench_runner), helm lint/template (testbed profile)
 make fmt / fmt-check         # own code only (cmd, internal, ruff include list); never sim/ or docs/
 make golden                  # regenerate the C3-CG2.1 golden vectors in a temp dir; fail on drift (P-M0.3)
 make verify-frozen           # every frozen file against its recorded SHA-256
@@ -54,7 +55,8 @@ make sim-test                # frozen suites in .venv: sim/frozen, sim/gb5, sim/
 make sim-parity              # 540-row C3-CG2.1 stored-row parity (slow; JOBS=8; not in check)
 make check                   # fmt-check lint test golden verify-frozen
 make kind-up / kind-down     # testbed up / down (aliases: make up / make down; need Docker)
-make images                  # build the loadgen image (distroless/static) and load it into kind (P-M1.6)
+make images                  # build the loadgen and svc images (distroless/static) and load them into kind (P-M1.6, P-M1.3)
+make deploy-testbed          # images + helm upgrade --install (profile testbed) + generated routes (P-M1.3)
 make it TEST=<name>          # tools/it/test_<name>.sh, e.g. make it TEST=kind_up (P-M1.1; local only, D-031)
 ```
 

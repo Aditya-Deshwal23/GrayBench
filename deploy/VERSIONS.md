@@ -228,3 +228,19 @@ image digests for svc, picker and loadgen — no images exist yet" in "Not pinne
 No other new dependency: loadgen's HTTP/1.1 client is in the repo (`internal/loadgen/httpclient.go`, standard library
 only) because `net/http`'s Transport re-sends idempotent requests that fail on a reused connection
 (`$GOROOT/src/net/http/transport.go`, `(*persistConn).shouldRetryRequest`, Go 1.27.3), and loadgen never retries.
+
+## M1.3 (P-M1.3) — 2026-12-04: pgx, svc image, Toxiproxy sidecar
+
+| Item | Pinned | Where | Source (accessed 2026-12-04) |
+|---|---|---|---|
+| github.com/jackc/pgx/v5 (Postgres driver + pool for svc; library P-M1.3 "pinned pgx/v5") | **v5.13.0** (newest; published 2026-11-11) — `h1:Hl08k64maU0nrRyVUEbwCnK6/gT0EhMrtAqBHz9/gA4=`, go.mod `h1:u2Fi6no03HCSBYE+ZVdLxbwdu3xyi2vU+K/YNJioSds=` (equal to https://sum.golang.org/lookup/github.com/jackc/pgx/v5@v5.13.0) | `go.mod`, `go.sum` | `go list -m -versions` via proxy.golang.org; `go mod verify`: all modules verified |
+| pgx indirect dependencies | github.com/jackc/puddle/v2 **v2.2.3** (`h1:f8HoREISb3l5eO9coPgK7U3hKLhWGokOFVcThl5jrao=`), github.com/jackc/pgpassfile **v1.0.0**, github.com/jackc/pgservicefile **v0.0.0-20240606120523-5a60cdf6a761**, golang.org/x/text **v0.41.0**, golang.org/x/sync **v0.22.0** (versions selected by `go get` / `go mod tidy` for pgx v5.13.0; hashes in `go.sum`) | `go.mod` (indirect), `go.sum` | same |
+| Toxiproxy sidecar (one per svc pod; W9) | the pinned `ghcr.io/shopify/toxiproxy:2.13.0@sha256:5d3dae09bc185dcc5ff6cf43abf6062a4a720aff0c4306a471e773acdcd107aa` (table "Testbed images"; unchanged) — now a native sidecar of every svc pod instead of the shared Deployment; flags `-host`, `-port`, `-config` read from the image's own `-help` (2026-12-04) | `deploy/helm/graybench/values-testbed.yaml` `images.toxiproxy` | `kind_up` IT `image_digests` checks the 5 sidecars against this digest |
+| PostgreSQL (now from the Helm chart; also the migration Job) | the pinned `docker.io/library/postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71` (unchanged) | `values-testbed.yaml` `images.postgres` | — |
+| Helm chart `deploy/helm/graybench` | chart version 0.1.0 (own chart; profile testbed only) | `Chart.yaml` | — |
+
+**svc image** (`make images`, `IMAGES := loadgen svc`): as the loadgen image — built locally on the pinned distroless base,
+not pushed, tag = `git describe --always --dirty --abbrev=12`, `bin/image/svc.ref` holds the reference and Docker image ID; the
+same image runs the svc and depstub roles. The `kind_up` IT now checks own images (`graybench/<name>`) by the `.ref` tag and
+the node repo digest instead of VERSIONS.md. This supersedes "Container image digests for svc … — no images exist yet" in
+"Not pinned yet" for svc (picker still has no image).

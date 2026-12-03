@@ -1,0 +1,76 @@
+{{- if include "graybench.testbed" . }}
+# Schema and deterministic seed (files/migrate.sql), run after every install and upgrade. Idempotent. The completed
+# Job stays until the next run (before-hook-creation) so its log can be read.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-migrate
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "graybench.labels" . | nindent 4 }}
+    app.kubernetes.io/name: postgres-migrate
+  annotations:
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-weight: "-1"
+    helm.sh/hook-delete-policy: before-hook-creation
+data:
+  migrate.sql: |
+    {{- .Files.Get "files/migrate.sql" | nindent 4 }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: postgres-migrate
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "graybench.labels" . | nindent 4 }}
+    app.kubernetes.io/name: postgres-migrate
+  annotations:
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-weight: "0"
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 300
+  template:
+    metadata:
+      labels:
+        {{- include "graybench.labels" . | nindent 8 }}
+        app.kubernetes.io/name: postgres-migrate
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: migrate
+          image: {{ .Values.images.postgres }}
+          command:
+            - /bin/sh
+            - -c
+            - |
+              set -eu
+              i=0
+              until pg_isready -h postgres -U graybench -d graybench -q; do
+                i=$((i + 1)); [ "$i" -lt 120 ] || { echo "postgres not ready after 120 s"; exit 1; }
+                sleep 1
+              done
+              psql -h postgres -U graybench -d graybench -v ON_ERROR_STOP=1 -X -f /etc/graybench/migrate.sql
+          env:
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef: {name: postgres-auth, key: password}
+          resources:
+            {{- include "graybench.resources" .Values.migration.resources | nindent 12 }}
+          securityContext:
+            {{- include "graybench.containerSecurity" . | nindent 12 }}
+          volumeMounts:
+            - {name: sql, mountPath: /etc/graybench, readOnly: true}
+      volumes:
+        - name: sql
+          configMap: {name: postgres-migrate}
+{{- end }}

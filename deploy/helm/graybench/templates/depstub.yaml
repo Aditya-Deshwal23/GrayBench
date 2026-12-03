@@ -1,0 +1,66 @@
+{{- if include "graybench.testbed" . }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: depstub
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "graybench.labels" . | nindent 4 }}
+    app.kubernetes.io/name: depstub
+spec:
+  selector: {app.kubernetes.io/name: depstub}
+  ports:
+    - {name: http, port: 8080, targetPort: http, protocol: TCP}
+---
+# The dependency stub: the svc binary with --role=depstub (brief §S2). GET /dep?bytes=N waits on a timer
+# (base delay × N / 16 384 B) and returns N bytes.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: depstub
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "graybench.labels" . | nindent 4 }}
+    app.kubernetes.io/name: depstub
+spec:
+  replicas: {{ .Values.depstub.replicas }}
+  selector:
+    matchLabels: {app.kubernetes.io/name: depstub}
+  template:
+    metadata:
+      labels:
+        {{- include "graybench.labels" . | nindent 8 }}
+        app.kubernetes.io/name: depstub
+      annotations:
+        graybench.io/image-id: {{ .Values.imageIDs.svc | quote }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 15
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: depstub
+          image: {{ required "images.svc is required (make images; bin/image/svc.ref)" .Values.images.svc }}
+          imagePullPolicy: Never
+          command: ["/svc"]
+          args:
+            - --role=depstub
+            - --listen=:8080
+            - --dep-base-delay-ms={{ .Values.calibration.depBaseDelayMs }}
+          ports:
+            - {name: http, containerPort: 8080}
+          readinessProbe:
+            httpGet: {path: /readyz, port: http}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 10
+          resources:
+            {{- include "graybench.resources" .Values.depstub.resources | nindent 12 }}
+          securityContext:
+            {{- include "graybench.containerSecurity" . | nindent 12 }}
+{{- end }}

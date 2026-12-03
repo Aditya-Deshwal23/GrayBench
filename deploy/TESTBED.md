@@ -166,3 +166,122 @@ graybench-worker, QoS Guaranteed, logged version a900c1f96904; **achieved 996.00
 scheduled 59 761, all sent, one after 60 s), dropped client_overload 0**; per gateway 498.45 / 497.57 req/s; every
 response 404; **send lag p50 / p99 / max 581 / 1 327 / 16 052 µs** (reported only, no threshold yet); max in flight 34;
 schedule hash `5db187a1…` (same as both development runs).
+
+## 8. svc testbed profile, calibration v1 and the M1.3 IT rate (2026-12-04, P-M1.3; testbed settings, not frozen values)
+
+Evidence `K8S` for the svc testbed profile on this cluster. The calibration runs used the uncommitted P-M1.3 tree (images
+`graybench/svc:39efb96efd35-dirty`, `graybench/loadgen:39efb96efd35-dirty`); the clean-tree IT is §8.6. Latencies are
+**client-side** (loadgen `t_done_us − t_send_us`, through Envoy, 2xx only, nearest-rank percentiles), not svc-side service
+time (receipts come with P-M1.4). Run outputs stay in `.graybench-data/calibration/svc/<run>/` and
+`.graybench-data/it/svc_healthy/<run>/` (`requests.jsonl.gz`, `loadgen_summary.json`, `svc_report.json`; git-ignored, never
+committed). Decisions: D-035 "Testbed calibration v1", D-036 "M1.3 IT rate deviation".
+
+### 8.1 What `make deploy-testbed` installs
+
+`make images` (loadgen, svc) → `tools/deploy-testbed.sh`: Secret `graybench/postgres-auth` gets keys `password` (random, created
+once) and `dsn` (built from it; never printed or written to disk); the pre-P-M1.3 kubectl objects `postgres` and `toxiproxy`
+(Deployments and Services not owned by Helm) are deleted once; `helm upgrade --install graybench deploy/helm/graybench -f
+values-testbed.yaml --set-file classesYaml=deploy/classes.yaml` (`--wait`); then `graybench routes render | kubectl apply` and a wait
+until each HTTPRoute is Accepted + ResolvedRefs and the ClientTrafficPolicy Accepted.
+
+| Object | Settings |
+|---|---|
+| svc Deployment | 5 replicas; spread over the two workers (hostname, maxSkew 1, DoNotSchedule, nodeTaintsPolicy Honor, matchLabelKeys pod-template-hash; 3 + 2); pod security: non-root 65532, read-only root filesystem, no privilege escalation, all capabilities dropped, seccomp RuntimeDefault, no service-account token; `POD_UID` from the downward API; flags `--role=service --concurrency=8 --echo-pod=true --feedback=off --dep-url=http://127.0.0.1:20001 --list-base-rows --search-base-iters`; readiness `/readyz` (DB ping + Toxiproxy proxy `dep` present), liveness `/healthz`; GOMAXPROCS = Go default (2 under the 400m limit, logged at start-up) |
+| Toxiproxy sidecar | native sidecar (init container, `restartPolicy: Always`) per svc pod, pinned digest (`deploy/VERSIONS.md`); `-host=127.0.0.1 -port=8474 -config=…/toxiproxy.json`: proxy `dep` 127.0.0.1:20001 → `depstub.graybench.svc:8080`; API reachable only inside the pod |
+| depstub Deployment | 1 replica; the svc image with `--role=depstub --dep-base-delay-ms=257` |
+| Postgres Deployment | moved from `deploy/testbed/20-postgres.yaml`; 18.7-alpine pinned digest; emptyDir (data lost on a pod restart; the migration Job restores it) |
+| Migration Job | Helm post-install/post-upgrade hook; `files/migrate.sql`: items(id bigint PK, payload bytea), 200 000 rows, payload = md5(id) × 8 (256 B), idempotent and convergent (upsert + delete outside 0…199 999 + VACUUM ANALYZE); prints rows and a content md5 (`c2493c97fffa18e2eb741168774fed58` on 2026-12-04) |
+| Routes | 4 HTTPRoutes `route-<class>` (Exact path + method, `timeouts.request` = route_timeout_ms, backendRef `svc:8080`, annotation `graybench.io/classes-hash`), ClientTrafficPolicy `graybench-early-header-removal` (`earlyRequestHeaders.remove`: x-gateway-destination-endpoint, x-graybench-class, x-graybench-feedback, x-graybench-pod) |
+| Labels | every chart object and every generated route carries `app.kubernetes.io/part-of=graybench`, `app.kubernetes.io/managed-by=graybench` |
+
+### 8.2 CPU and memory budget (Docker VM: NCPU 8, 9.703 GiB, §6; requests = limits; user decision 3, 2026-12-04)
+
+All kind nodes share the VM's 8 CPUs, so the budget is one list for the whole VM.
+
+| Pod | Count | CPU each (requests = limits) | CPU total | Memory each | Memory total | Set in |
+|---|---|---|---|---|---|---|
+| Envoy (envoy 1 + shutdown-manager 0.1) | 2 | 1.1 | 2.2 | 640Mi | 1280Mi | §3 (M1.1) |
+| loadgen Job (during runs) | 1 | 1 | 1.0 | 1Gi | 1Gi | §7 (M1.6) |
+| Postgres | 1 | 1.75 | 1.75 | 1Gi | 1Gi | `values-testbed.yaml` |
+| svc pod = svc 400m / 256Mi + Toxiproxy sidecar 50m / 64Mi | 5 | 0.45 | 2.25 | 320Mi | 1600Mi | `values-testbed.yaml` |
+| depstub | 1 | 0.1 | 0.1 | 64Mi | 64Mi | `values-testbed.yaml` |
+| Envoy Gateway controller (chart default, unchanged: requests 100m / 256Mi, memory limit 1Gi, **no CPU limit**) | 1 | budget 0.2 | 0.2 | ≤ 1Gi | 1Gi | EG chart v1.9.4 |
+| System reserve (control plane, 3 kubelets, containerd, kube-proxy, kindnet, CoreDNS, local-path; Docker VM processes) | — | budget 0.5 | 0.5 | — | — | — |
+| **Total** | | | **8.0** | | ≈ 5.9 GiB + system | |
+
+The migration Job (200m / 128Mi) runs only inside `helm upgrade`, never during a load run. svc gets "what fits": 8 − 5.75 =
+2.25 CPU → 0.45 per pod. Measured (whole node cgroups minus the Guaranteed pods; this also contains loadgen, which started
+after the first snapshot): 0.140–0.160 cores during runs 91112–91114 and the development IT; whole-VM use at 80 req/s ≈ 1.6
+cores. An alternative split (svc 350m + 50m, Postgres 2 CPUs; runs 91107–91110) was worse at 80 req/s (91110 failed) and was
+reverted.
+
+### 8.3 Calibration constants v1 (D-035)
+
+Work per request = base × size^e / exp(0.5·σ²·e²) (σ = 0.5 and e from `deploy/classes.yaml`), so the class mean of work ≈ base.
+
+| Class | Constant (Helm value) | Value | Work at size 1 | Work at size 20 (clip max) |
+|---|---|---|---|---|
+| list (e 0.5) | `calibration.listBaseRows` | **31 000** rows of `SELECT md5(payload) FROM items ORDER BY id LIMIT n` | 30 046 rows | 134 371 rows (< 200 000 in the table) |
+| search (e 0.3) | `calibration.searchBaseIters` | **640 000** chained SHA-256 rounds | 632 840 | 1 554 545 |
+| export (e 0.7) | `calibration.depBaseDelayMs` | **257 ms** depstub wait per 16 384 B unit (timer, no CPU) | 15 411 B / ≈ 241.7 ms | 125 470 B / ≈ 1 968 ms |
+| read (e 0.0) | — | **not calibrated** (user, 2026-12-04): LRU hit, else primary-key SELECT | — | — |
+
+Calibration runs (seeds 91100–91112, healthy only, 90 s with a 30 s warm-up) stopped when list, search and export were all
+within ±15 % at 80 req/s. **Final run 91112** (80 req/s, the §8.2 budget):
+
+| Class | n | Mean (ms) | vs target | p50 | p99 | SLO (p99) |
+|---|---|---|---|---|---|---|
+| read | 1 824 | 1.65 | −86.2 % vs 12 (not calibrated) | 0.32 | 42.74 | 100 |
+| list | 1 843 | 30.80 | −12.0 % vs 35 | 26.32 | 102.51 | 250 |
+| search | 1 036 | 62.27 | −11.0 % vs 70 | 39.92 | 196.44 | 400 |
+| export | 100 | 249.83 | −3.9 % vs 260 | 238.53 | 448.96 | 1 500 |
+
+0 non-2xx of 7 155; svc CPU 33.5 % of 2.25 cores (9.963 ms CPU per request); Postgres 0.756 of 1.75 cores. These are
+calibration targets, not thresholds, and say nothing about the simulator.
+
+### 8.4 All calibration and ceiling runs (seed block 91100–91199; healthy, no faults; 90 s, warm-up 30 s)
+
+Means and p99 in ms (read / list / search / export); "svc CPU" = svc pods' use of their limits; "pred. 300" = svc CPU per
+request × 300 req/s ÷ svc limits; throttling = CFS periods throttled / periods and throttled time (svc: sum of 5 pods).
+
+| Seed | Rate | Settings (rows / iters / delay; svc pod; Postgres) | Means | p99 | non-2xx | svc CPU | pred. 300 | svc throttling | Postgres CPU, throttling | Result |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 91100 | 60 | 2 000 / 100 000 / 250; 450m; 1 CPU (`SELECT payload`, 50 000 × 128 B) | 1.2 / 2.3 / 11.2 / 242.8 | 8 / 17 / 31 / 447 | 0 | 7.3 % | 38.1 % | 2/3556, 0.005 s | 0.027; 0/884 | pass, far below targets |
+| 91101 | 60 | 40 000 / 550 000 / 257; 450m; 1 CPU (200 000 × 128 B) | 0.9 / 9.2 / 45.0 / 261.1 | 11 / 59 / 143 / 497 | 0 | 23.8 % | 124.7 % | 150/3770, 5.7 s | 0.157; 0/902 | pass; list per row too cheap → md5 query, 256 B rows |
+| 91102 | 60 | 32 000 / 820 000 / 257; 450m; 1 CPU | 13.5 / 125.1 / 117.8 / 295.9 | 191 / 707 / 435 / 633 | 187 | 33.4 % | 170.1 % | 546/4131, 15.5 s | 0.674; 363/900, 90.3 s | FAIL (Postgres throttled) |
+| 91103 | 80 | 28 000 / 650 000 / 257; 450m; 1.75 | 2.4 / 30.9 / 66.9 / 279.2 | 60 / 134 / 237 / 515 | 0 | 35.8 % | 140.7 % | 423/4249, 10.1 s | 0.710; 34/906, 2.4 s | pass |
+| 91104 | 105 | as 91103 | 5.6 / 42.8 / 97.0 / 279.5 | 79 / 196 / 338 / 547 | 0 | 47.9 % | 141.6 % | 754/4424, 20.0 s | 1.012; 135/919, 13.8 s | pass; list +22 %, search +39 % |
+| 91105 | 115 | 24 000 / 520 000 / 257; 450m; 1.75 | 2.0 / 25.7 / 50.8 / 261.9 | 54 / 109 / 187 / 560 | 0 | 40.7 % | 111.6 % | 370/4428, 8.5 s | 0.859; 33/919, 2.0 s | pass; list −27 %, search −28 % |
+| 91106 | 120 | 28 000 / 580 000 / 257; 450m; 1.75 | 10.3 / 78.6 / 106.8 / 286.4 | 138 / 511 / 418 / 580 | 13 (11 × 504, 2 × 503) | 53.2 % | 138.1 % | 975/4462, 30.2 s | 1.183; 269/906, 40.8 s | **FAIL** |
+| 91107 | 105 | 30 000 / 450 000 / 257; 350m + 50m; 2 | 2.8 / 34.4 / 53.3 / 256.3 | 76 / 189 / 436 / 487 | 1 (504) | 38.1 % | 114.9 % | 278/4373, 8.5 s | 0.975; 51/904, 4.7 s | **FAIL** (search p99) |
+| 91108 | 105 | as 91107, GOMAXPROCS 1 | 13.9 / 90.1 / 77.1 / 298.1 | 181 / 675 / 467 / 555 | 156 (150 × 504, 6 × 503) | 41.8 % | 124.9 % | 521/4379, 12.5 s | 1.108; 152/918, 37.1 s | **FAIL** |
+| 91109 | 80 | as 91107 (GOMAXPROCS default) | 1.5 / 27.8 / 44.6 / 264.6 | 40 / 95 / 216 / 757 | 0 | 29.7 % | 115.1 % | 231/4183, 6.9 s | 0.760; 11/917, 0.7 s | pass; list −21 %, search −36 % |
+| 91110 | 80 | 36 000 / 560 000 / 257; 350m + 50m; 2 | 3.8 / 43.2 / 74.4 / 277.8 | 82 / 343 / 471 / 662 | 33 (504) | 38.1 % | 150.5 % | 466/4257, 16.9 s | 0.962; 81/906, 15.9 s | **FAIL** → budget reverted |
+| 91111 | 80 | 29 000 / 640 000 / 257; 450m; 1.75 | 1.6 / 29.4 / 63.3 / 265.8 | 43 / 122 / 222 / 519 | 0 | 32.5 % | 128.7 % | 232/4176, 10.5 s | 0.704; 19/909, 1.5 s | pass; list −16.0 % |
+| **91112** | **80** | **31 000 / 640 000 / 257; 450m; 1.75 (final)** | 1.7 / 30.8 / 62.3 / 249.8 | 43 / 103 / 196 / 449 | 0 | 33.5 % | 132.8 % | 400/4200, 13.2 s | 0.756; 28/907, 1.5 s | **pass, all within ±15 %** |
+| 91113 | 90 | final | 2.1 / 33.7 / 68.8 / 251.3 | 53 / 159 / 210 / 535 | 0 | 39.2 % | 136.2 % | 509/4344, 16.2 s | 0.865; 55/910, 6.8 s | pass (ceiling probe) |
+| 91114 | 100 | final | 4.7 / 63.2 / 89.1 / 280.6 | 75 / 508 / 320 / 596 | 3 (504) | 43.5 % | 139.6 % | 686/4385, 22.7 s | 1.017; 167/925, 24.6 s | **FAIL** (ceiling probe; list p99) |
+
+### 8.5 IT rate and measured throughput ceiling (D-036)
+
+- **Rule of 2026-12-04:** 300 req/s if the predicted svc CPU use is ≤ 60 %, else the highest rate giving ≤ 50 %. Predicted at
+  300 req/s with the final budget and constants: **128.7–139.6 %** (runs 91111–91114) → the rule's rate ≈ **107–117 req/s**
+  (measured svc CPU at 100 req/s: 43.5 %).
+- **Measured ceiling** (final constants and budget): highest rate that passed **90 req/s** (91113), lowest that failed
+  **100 req/s** (91114). Earlier budgets: 105 req/s passed once (91104) and failed twice (91107, 91108); 120 req/s failed (91106).
+- **CFS throttling evidence** (final settings; from `cpu.stat` of the pod cgroups, run window ≈ 95 s):
+
+  | Rate | Run | svc pods: throttled periods / periods, time | Postgres: use, throttled periods / periods, time | Outcome |
+  |---|---|---|---|---|
+  | 80 | 91112 | 400 / 4 200 (9.5 %), 13.2 s | 0.756 of 1.75 cores (43.2 %); 28 / 907 (3.1 %), 1.5 s | pass |
+  | 90 | 91113 | 509 / 4 344 (11.7 %), 16.2 s | 0.865 (49.4 %); 55 / 910 (6.0 %), 6.8 s | pass |
+  | 100 | 91114 | 686 / 4 385 (15.6 %), 22.7 s | 1.017 (58.1 %); 167 / 925 (18.1 %), 24.6 s | fail |
+
+- **Observation (not a decision):** the whole VM used ≈ 1.6–2.2 of 8 CPUs in these runs; the failures come from the per-pod CFS
+  quotas (requests = limits, noise control) under bursts — several 25–30 ms list queries at once in Postgres, and searches of
+  ≈ 30–40 ms CPU against a 40 ms-per-100 ms svc container quota, which also stalls read and list on the same pod — not from VM
+  CPU exhaustion.
+- **IT rate: 80 req/s** (user, 2026-12-04, D-036) — one step below the measured ceiling and the calibration rate. SLO thresholds
+  unchanged. The IT prints the predicted (300 req/s) and measured svc CPU use on every run.
+- Development IT (uncommitted tree, `it-svc-healthy-20261203t215152z`, 80 req/s, 60 s, seed 69011): PASS 6/6 — p99 read 39.72,
+  list 100.11, search 219.81, export 489.75 ms; 0 non-2xx of 4 772; 4 772/4 772 with x-graybench-pod; svc CPU 33.1 %.

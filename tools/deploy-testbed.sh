@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# Deploys the GrayBench testbed workloads onto the kind cluster (P-M1.3; `make deploy-testbed` runs `make images`
+# first). Idempotent:
+#   1. Secret graybench/postgres-auth has keys password (random, generated here once) and dsn (built from it);
+#      nothing secret is printed or written to disk.
+#   2. Objects that tools/kind-up.sh applied before P-M1.3 (Deployments/Services postgres and toxiproxy, not owned by
+#      Helm) are deleted: Postgres now comes from the chart and Toxiproxy is a sidecar per svc pod (W9).
+#   3. helm upgrade --install graybench deploy/helm/graybench, profile testbed (values-testbed.yaml), classes.yaml via
+#      --set-file, the svc image from bin/image/svc.ref; --wait, so the migration Job (post-install/upgrade hook)
+#      has completed when helm returns.
+#   4. Routes: `graybench routes render` | kubectl apply; waits until every HTTPRoute is Accepted with ResolvedRefs
+#      and the ClientTrafficPolicy is Accepted.
+# Needs `make kind-up` (cluster, Envoy Gateway, namespace, Gateway) and `make images`.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+KUBECTL="$ROOT/.tools/bin/kubectl"
+HELM="$ROOT/.tools/bin/helm"
+PY="$ROOT/.venv/bin/python"
+CTX=kind-graybench
+NS=graybench
+CHART="$ROOT/deploy/helm/graybench"
+REF_FILE="$ROOT/bin/image/svc.ref"
+
+k() { "$KUBECTL" --context "$CTX" "$@"; }
+
+for t in "$KUBECTL" "$HELM" "$PY"; do
+  [[ -x "$t" ]] || { echo "missing $t — run: make tools (and create .venv)" >&2; exit 1; }
+done
+[[ -f "$REF_FILE" ]] || { echo "missing $REF_FILE — run: make images" >&2; exit 1; }
+k get --raw /readyz >/dev/null 2>&1 || { echo "cluster '$CTX' not reachable — run: make kind-up" >&2; exit 1; }
+k get namespace "$NS" >/dev/null || { echo "namespace $NS missing — run: make kind-up" >&2; exit 1; }
+read -r IMAGE IMAGE_ID <"$REF_FILE"
+
+echo "== secret $NS/postgres-auth"
+dsn_for() { printf 'postgres://graybench:%s@postgres.%s.svc:5432/graybench?sslmode=disable' "$1" "$NS"; }
+if ! k -n "$NS" get secret postgres-auth >/dev/null 2>&1; then
+  pw="$(openssl rand -hex 24)"
+  k -n "$NS" create secret generic postgres-auth --from-literal=password="$pw" --from-literal=dsn="$(dsn_for "$pw")" \
+    >/dev/null
+  unset pw
+  echo "created (password + dsn)"
+elif [[ -z "$(k -n "$NS" get secret postgres-auth -o jsonpath='{.data.dsn}')" ]]; then
+  pw="$(k -n "$NS" get secret postgres-auth -o jsonpath='{.data.password}' | base64 -d)"
+  [[ "$pw" =~ ^[0-9a-f]+$ ]] || { echo "postgres-auth password is not hex; recreate the secret" >&2; exit 1; }
+  dsn_b64="$(dsn_for "$pw" | base64 | tr -d '\n')"
+  k -n "$NS" patch secret postgres-auth --type merge -p "{\"data\":{\"dsn\":\"$dsn_b64\"}}" >/dev/null
+  unset pw dsn_b64
+  echo "added key dsn (password kept)"
+else
+  echo "exists with password and dsn (kept)"
+fi
+k -n "$NS" label secret postgres-auth app.kubernetes.io/part-of=graybench app.kubernetes.io/managed-by=graybench \
+  --overwrite >/dev/null
+
+echo "== objects from before P-M1.3 (not owned by Helm)"
+for obj in deployment/postgres service/postgres deployment/toxiproxy service/toxiproxy; do
+  if k -n "$NS" get "$obj" >/dev/null 2>&1; then
+    owner="$(k -n "$NS" get "$obj" -o jsonpath='{.metadata.annotations.meta\.helm\.sh/release-name}')"
+    if [[ -z "$owner" ]]; then
+      k -n "$NS" delete "$obj" --wait=true --timeout=120s
+    fi
+  fi
+done
+
+echo "== helm upgrade --install graybench (profile testbed, image $IMAGE)"
+"$HELM" upgrade --install graybench "$CHART" --kube-context "$CTX" -n "$NS" \
+  -f "$CHART/values-testbed.yaml" \
+  --set-file classesYaml="$ROOT/deploy/classes.yaml" \
+  --set images.svc="$IMAGE" --set imageIDs.svc="$IMAGE_ID" \
+  --wait --timeout 6m
+k -n "$NS" rollout status deployment/svc --timeout=300s
+k -n "$NS" rollout status deployment/depstub --timeout=300s
+echo "-- migration Job log"
+k -n "$NS" logs job/postgres-migrate | sed 's/^/  /'
+
+echo "== routes (graybench routes render)"
+"$PY" -m graybench_runner routes render --classes "$ROOT/deploy/classes.yaml" | k apply -f -
+for r in $(k -n "$NS" get httproutes -l app.kubernetes.io/managed-by=graybench -o name); do
+  for cond in Accepted ResolvedRefs; do
+    k -n "$NS" wait "$r" --timeout=120s \
+      --for=jsonpath="{.status.parents[0].conditions[?(@.type==\"$cond\")].status}"=True >/dev/null
+  done
+  echo "$r: Accepted, ResolvedRefs"
+done
+k -n "$NS" wait clienttrafficpolicy/graybench-early-header-removal --timeout=120s \
+  --for=jsonpath='{.status.ancestors[0].conditions[?(@.type=="Accepted")].status}'=True >/dev/null
+echo "clienttrafficpolicy/graybench-early-header-removal: Accepted"
+
+echo "deploy-testbed: done"

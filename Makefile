@@ -24,10 +24,10 @@ EG_VERSION  := v1.9.4
 KIND_CONFIG := deploy/kind/cluster.yaml
 B0_DIR      := experiments/b0-realism
 
-# Container images (P-M1.6). Only loadgen has an image so far; svc and picker join when they stop being skeletons.
+# Container images (P-M1.6; svc since P-M1.3). picker joins when it stops being a skeleton.
 # The binary is cross-compiled for the Docker server's architecture (kind runs there), then copied onto the pinned
 # distroless/static base (deploy/images/go-static.Dockerfile, deploy/VERSIONS.md) and loaded into the kind cluster.
-IMAGES       := loadgen
+IMAGES       := loadgen svc
 KIND_CLUSTER := graybench
 IMAGE_DIR    := $(BIN_DIR)/image
 
@@ -40,14 +40,14 @@ GO_FMT_PKGS := $(foreach d,$(GO_OWN_DIRS),./$(d)/...)
 SIM_ENV     := PYTHONDONTWRITEBYTECODE=1
 
 .PHONY: help tools tool-versions build test lint fmt fmt-check golden verify-frozen sim-test sim-parity check \
-	kind-up kind-down up down it images clean venv-check
+	kind-up kind-down up down it images deploy-testbed clean venv-check
 
 help:
 	@echo "tools          - install pinned golangci-lint, ruff, kind, kubectl, helm into .tools/bin (SHA-256 checked)"
 	@echo "tool-versions  - print the versions of the installed tools"
 	@echo "build          - compile cmd/{$(GO_CMDS)} into $(BIN_DIR)/ and byte-compile the runner"
 	@echo "test           - go test -race; pytest runner/tests; pytest $(B0_DIR)/tests (needs .venv)"
-	@echo "lint           - golangci-lint, ruff check, mypy (strict) for graybench_runner"
+	@echo "lint           - golangci-lint, ruff check, mypy (strict) for graybench_runner, helm lint/template"
 	@echo "fmt / fmt-check - format / check formatting of own code only (cmd, internal, ruff include list)"
 	@echo "golden         - regenerate the C3-CG2.1 golden vectors in a temp dir, compare with sim/golden/vectors; Go parity"
 	@echo "verify-frozen  - check every frozen file (sim/PROVENANCE.json, PREREG5, FREEZE5, FREEZE3, PREREG4, AUDIT6)"
@@ -56,6 +56,7 @@ help:
 	@echo "kind-up / kind-down (aliases up / down) - idempotent testbed bring-up / tear-down (need Docker)"
 	@echo "it TEST=<name> - run tools/it/test_<name>.sh on kind"
 	@echo "images         - build the images ($(IMAGES)) on distroless/static and load them into kind $(KIND_CLUSTER)"
+	@echo "deploy-testbed - images + helm upgrade --install (profile testbed) + generated routes (needs kind-up)"
 	@echo "clean          - remove $(BIN_DIR)/ and runner bytecode"
 
 tools:
@@ -86,10 +87,19 @@ test: venv-check
 	$(PY) -m pytest -q -p no:cacheprovider runner/tests
 	cd $(B0_DIR) && $(PY) -m pytest -q -p no:cacheprovider tests
 
+# helm lint + helm template of the testbed profile (code-standards §10); the product profile must refuse to render
+# until P-M7.5.
+CHART       := deploy/helm/graybench
+CHART_ARGS  := -f $(CHART)/values-testbed.yaml --set-file classesYaml=deploy/classes.yaml --set images.svc=graybench/svc:lint
+
 lint: venv-check
 	$(GOLANGCI_LINT) run ./...
 	$(RUFF) check .
 	$(PY) -m mypy
+	$(HELM) lint $(CHART) $(CHART_ARGS)
+	$(HELM) template graybench $(CHART) -n graybench $(CHART_ARGS) >/dev/null
+	@if $(HELM) template graybench $(CHART) --set profile=product >/dev/null 2>&1; then \
+		echo "helm: profile=product rendered (must fail until P-M7.5)"; exit 1; fi
 
 fmt:
 	$(GOLANGCI_LINT) fmt $(GO_FMT_PKGS)
@@ -158,6 +168,11 @@ images:
 		printf '%s %s\n' "$$ref" "$$id" > "$(IMAGE_DIR)/$$c.ref"; \
 		echo "image $$ref $$id loaded into kind $(KIND_CLUSTER)"; \
 	done
+
+# Testbed workloads (P-M1.3): svc (+ Toxiproxy sidecar), depstub, Postgres + migration Job, HTTPRoutes and the
+# early-header-removal ClientTrafficPolicy (tools/deploy-testbed.sh; deploy/TESTBED.md §8).
+deploy-testbed: images venv-check
+	./tools/deploy-testbed.sh
 
 clean:
 	rm -rf $(BIN_DIR)

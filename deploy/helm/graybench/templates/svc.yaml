@@ -1,0 +1,132 @@
+{{- if include "graybench.testbed" . }}
+{{- $c := .Values.calibration }}
+{{- if not (trim .Values.classesYaml) }}{{ fail "classesYaml is required (--set-file classesYaml=deploy/classes.yaml)" }}{{ end }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: svc-config
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "graybench.labels" . | nindent 4 }}
+    app.kubernetes.io/name: svc
+data:
+  classes.yaml: |
+    {{- .Values.classesYaml | nindent 4 }}
+  # Toxiproxy sidecar (W9): proxy "dep" on 127.0.0.1:20001 → the dependency stub; API on 127.0.0.1:8474 (pod only).
+  toxiproxy.json: |
+    [{"name": "dep", "listen": "127.0.0.1:20001", "upstream": "depstub.{{ .Release.Namespace }}.svc:8080", "enabled": true}]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: svc
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "graybench.labels" . | nindent 4 }}
+    app.kubernetes.io/name: svc
+spec:
+  selector: {app.kubernetes.io/name: svc}
+  ports:
+    - {name: http, port: 8080, targetPort: http, protocol: TCP}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: svc
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "graybench.labels" . | nindent 4 }}
+    app.kubernetes.io/name: svc
+spec:
+  replicas: {{ .Values.svc.replicas }}
+  selector:
+    matchLabels: {app.kubernetes.io/name: svc}
+  template:
+    metadata:
+      labels:
+        {{- include "graybench.labels" . | nindent 8 }}
+        app.kubernetes.io/name: svc
+      annotations:
+        graybench.io/config-sha256: {{ printf "%s|%s" .Values.classesYaml (toJson $c) | sha256sum }}
+        # A rebuilt image keeps its tag during development (-dirty); its ID forces a new rollout.
+        graybench.io/image-id: {{ .Values.imageIDs.svc | quote }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 15
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile: {type: RuntimeDefault}
+      # Spread over the two workers (as the Envoy pods, deploy/TESTBED.md §3): 3 + 2.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          nodeTaintsPolicy: Honor
+          matchLabelKeys: [pod-template-hash]
+          labelSelector:
+            matchLabels: {app.kubernetes.io/name: svc}
+      initContainers:
+        # Native sidecar (restartPolicy Always): starts before svc and runs for the pod's lifetime.
+        - name: toxiproxy
+          image: {{ .Values.images.toxiproxy }}
+          restartPolicy: Always
+          args: ["-host=127.0.0.1", "-port=8474", "-config=/etc/toxiproxy/toxiproxy.json"]
+          resources:
+            {{- include "graybench.resources" .Values.svc.toxiproxyResources | nindent 12 }}
+          securityContext:
+            {{- include "graybench.containerSecurity" . | nindent 12 }}
+          volumeMounts:
+            - {name: config, mountPath: /etc/toxiproxy/toxiproxy.json, subPath: toxiproxy.json, readOnly: true}
+      containers:
+        - name: svc
+          image: {{ required "images.svc is required (make images; bin/image/svc.ref)" .Values.images.svc }}
+          imagePullPolicy: Never
+          command: ["/svc"]
+          args:
+            - --role=service
+            - --classes=/etc/graybench/classes.yaml
+            - --listen=:8080
+            - --admin-listen=127.0.0.1:9091
+            - --concurrency={{ .Values.svc.concurrency }}
+            - --db-dsn-file=/etc/graybench/db/dsn
+            - --dep-url=http://127.0.0.1:20001
+            - --echo-pod={{ .Values.svc.echoPod }}
+            - --feedback=off
+            - --list-base-rows={{ int64 $c.listBaseRows }}
+            - --search-base-iters={{ int64 $c.searchBaseIters }}
+          env:
+            - name: POD_UID
+              valueFrom:
+                fieldRef: {fieldPath: metadata.uid}
+            {{- with .Values.svc.gomaxprocs }}
+            - {name: GOMAXPROCS, value: {{ . | quote }}}
+            {{- end }}
+          ports:
+            - {name: http, containerPort: 8080}
+          readinessProbe:
+            httpGet: {path: /readyz, port: http}
+            periodSeconds: 5
+            timeoutSeconds: 2
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          resources:
+            {{- include "graybench.resources" .Values.svc.resources | nindent 12 }}
+          securityContext:
+            {{- include "graybench.containerSecurity" . | nindent 12 }}
+          volumeMounts:
+            - {name: config, mountPath: /etc/graybench/classes.yaml, subPath: classes.yaml, readOnly: true}
+            - {name: db, mountPath: /etc/graybench/db, readOnly: true}
+      volumes:
+        - name: config
+          configMap: {name: svc-config}
+        - name: db
+          secret:
+            secretName: postgres-auth
+            items: [{key: dsn, path: dsn}]
+{{- end }}

@@ -1,6 +1,6 @@
 # Envoy Gateway v1.9.4 entry point (see deploy/VERSIONS.md).
-# Per-class HTTPRoutes, ClientTrafficPolicy early header removal and ext_proc policies are NOT here:
-# the class table is not in the workspace yet, and the picker policies belong to Gate C0, not B0.
+# Per-class HTTPRoutes and the ClientTrafficPolicy early header removal are NOT here: they are generated from
+# deploy/classes.yaml by `graybench routes render` (P-M1.3; make deploy-testbed). ext_proc policies belong to Gate C0.
 #
 # kind has no load-balancer implementation, so the Envoy proxy Service is exposed as NodePort
 # (EnvoyProxy parametersRef) instead of the default LoadBalancer.
