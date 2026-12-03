@@ -1,7 +1,7 @@
 // Command loadgen generates the GrayBench workload and measures latency at the client.
 //
 // Status: skeleton only. The workload mix and request classes are defined in documents
-// that are not yet in the workspace (see PLAN.md §3), so nothing is implemented here yet.
+// that are not yet in the workspace (see docs/history/PLAN_2026-11-30.md §3), so nothing is implemented here yet.
 package main
 
 import (
