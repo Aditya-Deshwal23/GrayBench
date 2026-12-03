@@ -24,6 +24,10 @@ prefix; record D-026 vs PROVENANCE conflict (R6)"; CI run URL in a last docs com
   table. The pre-push gate piped `make verify-frozen` into `tail`, the failure exit code was lost, and 3b1551f was pushed
   with a failing check (rule 1 breached). CI run 47092675339 failed on exactly that check (all other steps passed on
   linux/amd64). Fix: the tracker is restored byte-for-byte (M0.1 stays `todo`). No frozen file was changed.
+- **CI green:** https://github.com/Aditya-Deshwal23/GrayBench/actions/runs/47093077400 — conclusion `success` on commit
+  32a5511 (ubuntu-24.04): 5/5 linux/amd64 `sha256 ok`; `make check` (golden SKIPPED, verify-frozen ALL OK);
+  `make sim-test` 34 OK / 11 passed / 9 passed + 1 xfailed. This is M0.1 evidence; the tracker cell cannot hold it
+  yet (row 22).
 
 Open / blocked:
 - **Conflict for the user (index §3 row 22):** D-026 allows tracker §2 status cells to be updated with evidence, but the
