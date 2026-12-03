@@ -209,3 +209,22 @@ same pins; `pip install -e '.[dev]'` was re-run on 2026-12-03 and the installed 
 No new tool: the JCS (RFC 8785) canonicaliser is implemented in the repo in both languages (`internal/classes/jcs.go`,
 `runner/graybench_runner/jcs.py`); Node.js v26.13.0 (local, not pinned, not a project dependency) was used once to
 compute the expected outputs in `internal/classes/testdata/jcs_expected.tsv`.
+
+## M1.6 (P-M1.6) — 2026-12-04: loadgen dependency and image base
+
+| Item | Pinned | Where | Source (accessed 2026-12-03) |
+|---|---|---|---|
+| pgregory.net/rapid (test-only Go dependency: schedule property tests; approved by the user 2026-12-03) | **v1.3.0** — `h1:vBvO0VSqti75J1jjYqpgPNBLKMd1+gxa9fYo7vk/Exc=`, go.mod `h1:dPlE4OBBxgXPqkP79flB6sJL1dx5azpI7HQ9MY9Z7uk=` (checked against sum.golang.org by `go get`) | `go.mod` `require`, `go.sum`; imported only by `internal/loadgen/*_test.go` | https://proxy.golang.org/pgregory.net/rapid/@latest — v1.3.0, tag of https://github.com/flyingmutant/rapid, commit `9bafe07343742c860ff53bf66075648f8ebb54a5`, 2026-03-30 (newest on the proxy) |
+| Image base for GrayBench Go binaries | `gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5` (OCI index; linux/arm64/v8 manifest `sha256:1bc76f0b74a48a40fc9856f2d412d6dded9c796c5bd36d7a3f4381f24b5f6bd3`, linux/amd64 `sha256:89e00a7e78df216bcbf495e7f43135f03ddbd3e98024a4104731872d6c8cf3c6`) | `deploy/images/go-static.Dockerfile` `FROM` | `docker buildx imagetools inspect gcr.io/distroless/static-debian13:nonroot`. Debian 13 = current Debian stable; static-debian12 also exists (index `sha256:afa5c872…`) and is not used |
+
+**loadgen image** (`make images`): built locally, not pushed to any registry, so it has no registry digest to pin. Tag =
+`git describe --always --dirty --abbrev=12` (also the binary's `-version`); the binary is cross-compiled with the pinned
+Go 1.27.3 (`CGO_ENABLED=0`, `-trimpath`) for the Docker server's architecture (linux/arm64 here) and loaded into kind
+with `kind load docker-image`. `bin/image/loadgen.ref` records the reference and the Docker image ID. On the kind node
+`kind load` re-imports the image under its own repo digest (`docker.io/library/import-<date>@sha256:…`), so the IT
+identifies it by tag, node repo digest and logged version (deploy/TESTBED.md §7). This supersedes the line "Container
+image digests for svc, picker and loadgen — no images exist yet" in "Not pinned yet" for loadgen only.
+
+No other new dependency: loadgen's HTTP/1.1 client is in the repo (`internal/loadgen/httpclient.go`, standard library
+only) because `net/http`'s Transport re-sends idempotent requests that fail on a reused connection
+(`$GOROOT/src/net/http/transport.go`, `(*persistConn).shouldRetryRequest`, Go 1.27.3), and loadgen never retries.

@@ -4,13 +4,14 @@ Research project on class-specific gray failures behind Envoy Gateway: whether c
 beats native load balancing when one request class is slow on some pods. Verdict **SELECT WITH CONDITIONS** (C1–C5,
 `docs/final-package/00_GRAYBENCH_FINAL_DECISION.md`); system under test **C3-CG2**, implemented as **C3-CG2.1**.
 
-**Status (2026-12-03): Phase R complete; M0.1–M0.3, M1.1 and M1.2 done; next P-M1.6.** Evidence so far is `SRC`, `UNIT` and `SIM`,
-plus `K8S` for the testbed infrastructure only (kind + Envoy Gateway v1.9.4 + 2 Envoy replicas; `deploy/TESTBED.md`). The Go
-commands and the runner are skeletons (they print "skeleton" / "not implemented" and exit); `internal/feedback` is a
+**Status (2026-12-04): Phase R complete; M0.1–M0.3, M1.1, M1.2 and M1.6 done; next P-M1.3.** Evidence so far is `SRC`, `UNIT` and `SIM`,
+plus `K8S` for the testbed infrastructure (kind + Envoy Gateway v1.9.4 + 2 Envoy replicas; `deploy/TESTBED.md`) and for loadgen
+sending 1 000 req/s to the two Envoy pods (no backend yet: every response 404; M1.6). `cmd/svc`, `cmd/picker`
+and the runner are skeletons (they print "skeleton" / "not implemented" and exit); `internal/feedback` is a
 partial, unit-tested package; the class table (`deploy/classes.yaml`) has Go and Python loaders that
 agree on 50 paths and the table hash (`UNIT`); `sim/golden/` holds 234 C3-CG2.1 golden vectors (`SIM`) for the future Go core; the Gate
-B0 pre-registration is a DRAFT with no B0 data. No GrayBench component has run on
-Envoy, Envoy Gateway or Kubernetes. Live status: `progress-tracker.md` Status log (D-029) and `docs/agent/HANDOFF.md`.
+B0 pre-registration is a DRAFT with no B0 data. No GrayBench service or picker has run on
+Envoy, Envoy Gateway or Kubernetes (only loadgen, whose requests Envoy answered with 404: no route yet). Live status: `progress-tracker.md` Status log (D-029) and `docs/agent/HANDOFF.md`.
 
 ## Starting a session
 
@@ -24,14 +25,15 @@ Envoy, Envoy Gateway or Kubernetes. Live status: `progress-tracker.md` Status lo
 
 | Folder | Language | What it is | Status |
 |---|---|---|---|
-| `cmd/` | Go | `svc/`, `picker/`, `loadgen/`: `main.go` only (flags, wiring) | skeleton banners |
+| `cmd/` | Go | `svc/`, `picker/`, `loadgen/`: `main.go` only (flags, wiring) | loadgen working (P-M1.6); svc, picker skeleton banners |
 | `internal/feedback/` | Go | receipt, clock-domain rule and the feedback middleware; the middleware moves to `internal/svc/` in P-M1.4 (W11) | documented parts only (`UNIT`) |
-| `internal/{classes,c3cg,prequal,picker,svc,faultd,loadgen}/` | Go | package comments only (`doc.go`); faultd runs inside svc (W10) | not started |
+| `internal/loadgen/` | Go | open-loop load generator: run spec, CRN schedule (ChaCha8 stream per dimension, exact Zipf), own HTTP/1.1 client (no retries), JSONL + summary (P-M1.6) | `UNIT`; `K8S` via `make it TEST=loadgen_rate` |
+| `internal/{c3cg,prequal,picker,svc,faultd}/` | Go | package comments only (`doc.go`); faultd runs inside svc (W10) | not started |
 | `runner/` | Python | `graybench_runner/` package, console script `graybench` (≡ `python -m graybench_runner`); subcommands print "not implemented" | skeleton |
 | `sim/` | Python, Go | **read-only** frozen code and evidence: `frozen/`, `gb5/`, `audit6/`, `gobench/`; `PROVENANCE.json`; `requirements-frozen.txt`; editable `golden/` (P-M0.2+); guide `sim/README.md` | frozen (except `golden/`) |
 | `deploy/` | YAML, Markdown | `kind/cluster.yaml` (template; run-data mount), `testbed/` (namespace, EnvoyProxy with 2 Envoy replicas, GatewayClass, Gateway, PostgreSQL; Toxiproxy until P-M1.3), `VERSIONS.md`, `TESTBED.md` (machine, C1, settings, timings), `EG_V1_9_4_DOC_CHECK.md` (report §9 vs EG v1.9.4 docs, `SRC`) | testbed infrastructure up (`K8S`, M1.1); no service or HTTPRoutes yet |
 | `experiments/` | — | `README.md`, `SEED_REGISTRY.md`, `b0-realism/` (Gate B0 DRAFT prereg; analysis tested on SYNTHETIC data) | draft |
-| `tools/` | bash, Python | `install.sh`, `kind-up.sh`, `kind-down.sh`, `verify_frozen.py`, `it/test_kind_up.sh` (P-M1.1) | working |
+| `tools/` | bash, Python | `install.sh`, `kind-up.sh`, `kind-down.sh`, `verify_frozen.py`, `it/test_kind_up.sh` (P-M1.1), `it/test_loadgen_rate.sh` (P-M1.6) | working |
 | `docs/` | — | `final-package/`, `refinement/` (+ `refinement/amendments/`), `research/`, `history/` (read-only); `agent/` (brief, prompt library, HANDOFF) | — |
 | `.github/` | — | `copilot-instructions.md`, `instructions/` (Go, Python, web path-scoped rules), `workflows/ci.yml` (CI: `make check`, `make sim-test` on linux/amd64), `workflows/sim-parity.yml` (540-row parity on demand and on `sim/` changes) | CI live (R6) |
 | root | — | the six source-of-truth files (append-only), `CLAUDE.md`, `AGENTS.md`, `PROJECT_FILE_INDEX.md`, this README | — |
@@ -52,6 +54,7 @@ make sim-test                # frozen suites in .venv: sim/frozen, sim/gb5, sim/
 make sim-parity              # 540-row C3-CG2.1 stored-row parity (slow; JOBS=8; not in check)
 make check                   # fmt-check lint test golden verify-frozen
 make kind-up / kind-down     # testbed up / down (aliases: make up / make down; need Docker)
+make images                  # build the loadgen image (distroless/static) and load it into kind (P-M1.6)
 make it TEST=<name>          # tools/it/test_<name>.sh, e.g. make it TEST=kind_up (P-M1.1; local only, D-031)
 ```
 

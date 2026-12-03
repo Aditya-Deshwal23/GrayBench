@@ -135,3 +135,27 @@ NCPU 8 now matches the user-set 8 CPUs (index §3 row 26); what changed between 
 9.703 GiB rather than the 12 GB the user set, is NOT VERIFIED (the Docker Desktop settings were not read). C1 is
 unaffected (D-032 binds the machine). The §2 "effective resources" figures (NCPU 10, 11.668 GiB) are superseded by this
 measurement for runs from now on; no testbed run used either figure. Nothing was re-run on the cluster in P-M1.2.
+
+## 7. loadgen Job (2026-12-04, P-M1.6; testbed settings, not frozen values)
+
+| Setting | Value | Where | Why |
+|---|---|---|---|
+| loadgen container resources | requests = limits **cpu "1", memory 1Gi** → QoS **Guaranteed** (read back by the IT) | `deploy/testbed/templates/loadgen-job.yaml` | noise control; no documented project value. 1 CPU: the run at 1 000 req/s used one in-flight peak of 30–240 requests (IT runs below). 1Gi: the run keeps one record per arrival in memory until the end (≈ 60 000 at 1 000 req/s × 60 s); longer runs must re-check it |
+| Job | `backoffLimit: 0`, `restartPolicy: Never` (a failed run is never re-run by Kubernetes), `activeDeadlineSeconds` = duration + 5 s + 120 s, `imagePullPolicy: Never` (image from `make images`) | same | no retries (code-standards §4 rule 6) |
+| Pod security | non-root 65532, `readOnlyRootFilesystem`, all capabilities dropped, no privilege escalation, seccomp RuntimeDefault, no service-account token | same | brief §R3 "Images" |
+| Inputs / outputs | ConfigMap `<job>`: `spec.json` + `classes.yaml` (copy of `deploy/classes.yaml`) at `/etc/graybench/run`; results to the spec's `out_dir` under hostPath `/graybench-data` | same | §3.1 run-data mount |
+| Targets | Envoy **pod IPs** and the Envoy Service's `targetPort` for port 80 (**10080**), discovered at run time; Host header `graybench.test` (the Gateway listener has no hostname) | `tools/it/test_loadgen_rate.sh` | brief §S2 "loadgen: … targeting Envoy pod IPs with configured shares" |
+
+Development IT runs (`make it TEST=loadgen_rate`, seed 69010, 1 000 req/s for 60 s, shares 0.5/0.5, image
+`graybench/loadgen:ed6ba38461fe-dirty`, i.e. the uncommitted P-M1.6 tree, before the summary's lag fields were renamed;
+the clean-tree run that counts as the M1.6 evidence is recorded below the table; both runs had the same schedule hash
+`5db187a1…`, 59 761 arrivals; every response 404, no route yet):
+
+| Run | Achieved rate (window [0, 60) s) | Dropped | Per gateway (req/s) | Send lag p50 / p99 / max (µs) | Max in flight |
+|---|---|---|---|---|---|
+| it-loadgen-rate-20261203t173517z (job check then failed on the image-ID comparison, since replaced) | 996.02 (−0.398 %) | 0 | 498.45 / 497.57 | 583 / 1 328 / 14 387 | 30 |
+| it-loadgen-rate-20261203t202151z — **PASS 5/5** | 996.00 (−0.400 %) | 0 | 498.45 / 497.57 | 590 / 23 415 / 163 420 | 240 |
+
+The −0.4 % is the Poisson count of this seed (59 761 scheduled for an expected 60 000), not sender loss: every arrival
+was sent. The second run's larger lag tail (p99 23 ms, max 163 ms; one request sent after 60 s) was not investigated
+(cause NOT VERIFIED); it did not change the achieved rate beyond 1 request.

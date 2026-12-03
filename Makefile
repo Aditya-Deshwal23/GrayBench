@@ -24,6 +24,13 @@ EG_VERSION  := v1.9.4
 KIND_CONFIG := deploy/kind/cluster.yaml
 B0_DIR      := experiments/b0-realism
 
+# Container images (P-M1.6). Only loadgen has an image so far; svc and picker join when they stop being skeletons.
+# The binary is cross-compiled for the Docker server's architecture (kind runs there), then copied onto the pinned
+# distroless/static base (deploy/images/go-static.Dockerfile, deploy/VERSIONS.md) and loaded into the kind cluster.
+IMAGES       := loadgen
+KIND_CLUSTER := graybench
+IMAGE_DIR    := $(BIN_DIR)/image
+
 # Only GrayBench's own Go code. sim/ and docs/ are frozen and never formatted:
 # `golangci-lint fmt ./...` would also rewrite sim/gobench (a separate module).
 GO_OWN_DIRS := cmd internal
@@ -33,7 +40,7 @@ GO_FMT_PKGS := $(foreach d,$(GO_OWN_DIRS),./$(d)/...)
 SIM_ENV     := PYTHONDONTWRITEBYTECODE=1
 
 .PHONY: help tools tool-versions build test lint fmt fmt-check golden verify-frozen sim-test sim-parity check \
-	kind-up kind-down up down it clean venv-check
+	kind-up kind-down up down it images clean venv-check
 
 help:
 	@echo "tools          - install pinned golangci-lint, ruff, kind, kubectl, helm into .tools/bin (SHA-256 checked)"
@@ -48,6 +55,7 @@ help:
 	@echo "check          - fmt-check lint test golden verify-frozen"
 	@echo "kind-up / kind-down (aliases up / down) - idempotent testbed bring-up / tear-down (need Docker)"
 	@echo "it TEST=<name> - run tools/it/test_<name>.sh on kind"
+	@echo "images         - build the images ($(IMAGES)) on distroless/static and load them into kind $(KIND_CLUSTER)"
 	@echo "clean          - remove $(BIN_DIR)/ and runner bytecode"
 
 tools:
@@ -132,6 +140,24 @@ it:
 	@if [ ! -d tools/it ]; then echo "it: no tests yet (P-M1.1)"; \
 	elif [ ! -x tools/it/test_$(TEST).sh ]; then echo "it: tools/it/test_$(TEST).sh not found" >&2; exit 1; \
 	else ./tools/it/test_$(TEST).sh; fi
+
+# Tag = git describe (with -dirty for uncommitted changes); the binary reports it with -version. Each image's
+# reference and image ID go to $(IMAGE_DIR)/<name>.ref for the ITs and the runner.
+images:
+	@arch="$$(docker version --format '{{.Server.Arch}}')" && tag="$$(git describe --always --dirty --abbrev=12)" && \
+	for c in $(IMAGES); do \
+		ctx="$(IMAGE_DIR)/$$c"; ref="graybench/$$c:$$tag"; \
+		rm -rf "$$ctx" && mkdir -p "$$ctx" || exit 1; \
+		echo "go build linux/$$arch ./cmd/$$c (version $$tag)"; \
+		CGO_ENABLED=0 GOOS=linux GOARCH="$$arch" $(GO) build -trimpath -ldflags "-s -w -X main.version=$$tag" \
+			-o "$$ctx/$$c" ./cmd/$$c || exit 1; \
+		docker build --platform "linux/$$arch" -f deploy/images/go-static.Dockerfile --build-arg BIN=$$c \
+			-t "$$ref" "$$ctx" || exit 1; \
+		$(KIND) load docker-image "$$ref" --name $(KIND_CLUSTER) || exit 1; \
+		id="$$(docker image inspect --format '{{.Id}}' "$$ref")" || exit 1; \
+		printf '%s %s\n' "$$ref" "$$id" > "$(IMAGE_DIR)/$$c.ref"; \
+		echo "image $$ref $$id loaded into kind $(KIND_CLUSTER)"; \
+	done
 
 clean:
 	rm -rf $(BIN_DIR)
