@@ -1,6 +1,6 @@
 # GrayBench — project file index
 
-Created 2026-11-30; updated 2026-11-30 after importing the refinement package. The folder is a git repository (branch
+Created 2026-11-30; updated 2026-11-30 after importing the refinement package; layout migration R3 on 2026-12-03 (§5). The folder is a git repository (branch
 `main`, remote `origin` = https://github.com/Aditya-Deshwal23/GrayBench, public; first push 2026-11-30, commit `c77f958`).
 `LOCAL_PATHS.md` is local-only and git-ignored. Push only on the user's explicit instruction (`CLAUDE.md`, rule 1).
 Current push policy: `CLAUDE.md` rule 1 with its note of 2026-12-03.
@@ -22,8 +22,8 @@ request after an unapproved move). The 39 evidence files were copied in on 2026-
 |---|---|---|---|---|---|---|
 | `CLAUDE.md` | Session instructions | Identity, authority, frozen decisions, working and verification rules | Procedural; derives all facts from the files below | Editable (only on user request) | Summarises the refinement package; defers to it | Every session, first |
 | `PROJECT_FILE_INDEX.md` | Index | This map | Procedural | Editable (update when files are added) | Indexes all files | Every session, to find the right document |
-| `GRAYBENCH_RECOVERY_CHECKPOINT.md` | Recovery record | 2026-11-30 integrity check, hash results, missing originals, predecessor investigation, files to obtain | Procedural record (not a decision) | Historical record (append, don't rewrite) | Complements §2 below | Before recovering or importing any research material |
-| `PLAN.md` | Plan | Months 1–3 plan to Gate B0: six components (language, folder, status), ordered steps, B0 values quoted with sources, conflicts C1–C4, 12 open questions | Supporting (plan; not a decision record) | Editable (on user request) | Derived from the action plan, test matrix, report, amendments; blocked items depend on the missing documents in §2 | Before any month 1–3 or Gate B0 work |
+| `docs/history/GRAYBENCH_RECOVERY_CHECKPOINT.md` (root until R3) | Recovery record | 2026-11-30 integrity check, hash results, missing originals, predecessor investigation, files to obtain | Procedural record (not a decision) | Historical record (append, don't rewrite) | Complements §2 below | Before recovering or importing any research material |
+| `docs/history/PLAN_2026-11-30.md` (`PLAN.md` until R3) | Plan | Months 1–3 plan to Gate B0: six components (language, folder, status), ordered steps, B0 values quoted with sources, conflicts C1–C4, 12 open questions | Supporting (plan; not a decision record) | History since R3 (append dated addenda only) | Derived from the action plan, test matrix, report, amendments; blocked items depend on the missing documents in §2 | Before any month 1–3 or Gate B0 work |
 
 ### Monorepo skeleton (created 2026-11-30; editable code, not research evidence)
 
@@ -31,27 +31,29 @@ request after an unapproved move). The 39 evidence files were copied in on 2026-
 |---|---|---|
 | `README.md` | Explains every folder, make targets, versions, rules | Editable |
 | `Makefile`, `go.mod`, `pyproject.toml`, `.python-version`, `.golangci.yml`, `.gitignore` | Build/test/lint/fmt targets (+ `verify-frozen`, 2026-12-03); Go module `graybench`; runner package and ruff config; golangci-lint v2 config; ignore rules (experiment results ignored except `manifest.json`). Since 2026-12-03 (R1): ruff and golangci-lint exclude `sim/` and `docs/`; `.gitignore` also ignores `.pytest_cache/`, `.claude/settings.local.json` and `experiments/*/raw/**` except `manifest.json` | Editable |
-| `service/`, `loadgen/`, `faultd/` | Go commands — skeleton `main.go` + one skeleton test each | Skeleton, not implemented |
-| `service/feedback/` | Feedback middleware, documented parts only: `Clock`/`Instant`/`Elapsed` (monotonic, refuses cross-domain subtraction), `Receipt` (fields pod, epoch, wait_us, svc_us, inf, acnt; no timestamps), `AcntDelta` (uint64 modular), `Middleware` (svc_us + per-epoch acnt). 18 unit tests (`UNIT`). Not implemented: header encoding, wait_us, inf, epoch format — they need `06` §4 / `architecture.md` §5.2 | Partial implementation |
-| `runner/` | Python package (`python -m runner`) + unittest skeleton test | Skeleton, not implemented |
-| `picker/` | `README.md` only — empty placeholder | Not started |
-| `deploy/VERSIONS.md` | All pinned versions with sources (EG v1.9.4, kind v0.33.0, node v1.36.4 by digest, Go 1.27.3, Python 3.14.7, golangci-lint v2.15.0, ruff 0.17.6, kubectl v1.36.4, helm v3.22.1) and tool SHA-256 values | Editable only on user instruction |
-| `deploy/kind/cluster.yaml`, `deploy/manifests/` | kind cluster (1 control plane + 2 workers; node count is a placeholder); namespace; EnvoyProxy (NodePort service), GatewayClass, Gateway; PostgreSQL 18.7 (emptyDir storage); Toxiproxy 2.13.0 (API only, no proxies) | Applied on kind 2026-11-30; no service Deployment or HTTPRoutes (class table missing) |
-| `scripts/up.sh`, `scripts/down.sh` | Idempotent testbed bring-up / tear-down (`make up`, `make down`); up.sh generates the Postgres password Secret once and skips Helm when EG v1.9.4 is already deployed | Working; idempotency verified 2026-11-30 |
-| `experiments/` (`prereg/`, `results/`) | Pre-registrations and results | Empty |
-| `experiments/b0/PREREG-B0.md`, `B0-CONFIG.json` | Gate B0 pre-registration (DRAFT): frozen criterion quoted; baseline, load rule, run length, seeds 90000–90009 / 90100–90109, fault types F-DEP/F-NET approved by the user 2026-11-30; C1 decided (matrix reading, `noise_gate_in_b0` = false); class table, fault intensities, R_B0 and target pods still UNKNOWN | DRAFT — final freeze blocked by the UNKNOWN items; do not run B0 or the pilot without instruction |
-| `experiments/b0/analyze_b0.py` | B0 analysis (stdlib): nearest-rank p99, paired geometric-mean ratios, t-intervals, H1 / A/A / decision; refuses SYNTHETIC input without a flag and refuses the incomplete real config | Tested on fake data only (`UNIT`) |
-| `experiments/b0/tests/` | 19 unit tests; `fixtures/` = SYNTHETIC (fake) CSVs, each marked on line 1; `make_fixtures.py` regenerates them byte-identically | Fake data — never results |
-| `experiments/b0/FREEZE-B0-DRAFT.json` | SHA-256 of the 10 files above (draft stamp; re-stamped once for a quote fix, noted inside). A final FREEZE-B0 manifest is required after approval | Draft freeze record |
-| `tools/verify_frozen.py` | `make verify-frozen` (R1, 2026-12-03): checks `sim/PROVENANCE.json` (147), PREREG5_STAMP (22), FREEZE5 (23), FREEZE3 (17), PREREG4_STAMP (15), AUDIT6 (6 + 3) and the AUDIT6 `frozen_manifests_sha256` (2). Standard library only; exit 0 only if all pass | Editable |
+| `cmd/svc/`, `cmd/loadgen/`, `cmd/picker/` | Go commands — skeleton `main.go` + one skeleton test each (`cmd/picker` new in R3; was `service/`, `loadgen/`; the `faultd/` binary was removed in R3, D-023 W10) | Skeleton, not implemented |
+| `internal/feedback/` | Feedback package (was `service/feedback/`), documented parts only: `Clock`/`Instant`/`Elapsed` (monotonic, refuses cross-domain subtraction), `Receipt` (fields pod, epoch, wait_us, svc_us, inf, acnt; no timestamps), `AcntDelta` (uint64 modular), `Middleware` (svc_us + per-epoch acnt). 18 unit tests (`UNIT`). Not implemented: header encoding, wait_us, inf, epoch format. The middleware moves to `internal/svc/` in P-M1.4 with the W11 boundary fix (D-023) | Partial implementation |
+| `internal/{classes,c3cg,prequal,picker,svc,faultd,loadgen}/doc.go` | Package comments only (purpose, purity rules, implementing task); `internal/picker/doc.go` carries the former `picker/README.md` text | Not started |
+| `runner/graybench_runner/` (`__init__`, `__main__`, `cli`), `runner/tests/` | Python package (was flat `runner/`); console script `graybench` ≡ `python -m graybench_runner`; 14 subcommands print "not implemented (task …)" and exit 2 (D-025); one skeleton test | Skeleton, not implemented |
+| `.venv/` | Python 3.13.18 virtualenv (`pip install -e '.[dev]' -r sim/requirements-frozen.txt`) | Generated; git-ignored |
+| `sim/requirements-frozen.txt` | Frozen-simulator pins (D-024) | Editable only with a decision |
+| `deploy/VERSIONS.md` | All pinned versions with sources (EG v1.9.4, kind v0.33.0, node v1.36.4 by digest, Go 1.27.3, Python 3.13.18 since D-024 (was 3.14.7), golangci-lint v2.15.0, ruff 0.17.6, kubectl v1.36.4, helm v3.22.1), tool SHA-256 values and the exact `.venv` package set | Editable only on user instruction |
+| `deploy/kind/cluster.yaml`, `deploy/testbed/` (was `deploy/manifests/`) | kind cluster (1 control plane + 2 workers; node count is a placeholder); namespace; EnvoyProxy (NodePort service), GatewayClass, Gateway; PostgreSQL 18.7 (emptyDir storage); Toxiproxy 2.13.0 (API only, no proxies; kept until P-M1.3, then a sidecar per svc pod, W9) | Applied on kind 2026-11-30; no service Deployment or HTTPRoutes (class table missing) |
+| `tools/kind-up.sh`, `tools/kind-down.sh` (were `scripts/up.sh`, `scripts/down.sh`) | Idempotent testbed bring-up / tear-down (`make kind-up`/`kind-down`, aliases `up`/`down`); kind-up.sh generates the Postgres password Secret once and skips Helm when EG v1.9.4 is already deployed | Working; idempotency verified 2026-11-30 (before the rename) |
+| `experiments/README.md`, `experiments/SEED_REGISTRY.md` | Experiment-folder layout and data formats (brief §E9); seed registry (brief §F6 + Source/Registered columns). `experiments/prereg/` and `experiments/results/` were removed in R3 | Editable (registry append-only) |
+| `experiments/b0-realism/prereg.md` (was `experiments/b0/PREREG-B0.md`), `B0-CONFIG.json` | Gate B0 pre-registration (DRAFT): frozen criterion quoted; baseline, load rule, run length, seeds 90000–90009 / 90100–90109, fault types F-DEP/F-NET approved by the user 2026-11-30; C1 decided (matrix reading, `noise_gate_in_b0` = false); class table, fault intensities, R_B0 and target pods still UNKNOWN. Content unchanged by R3 (old path mentions inside are history) | DRAFT — final freeze blocked by the UNKNOWN items; do not run B0 or the pilot without instruction |
+| `experiments/b0-realism/analyze_b0.py` | B0 analysis (stdlib): nearest-rank p99, paired geometric-mean ratios, t-intervals, H1 / A/A / decision; refuses SYNTHETIC input without a flag and refuses the incomplete real config | Tested on fake data only (`UNIT`) |
+| `experiments/b0-realism/tests/` | 19 unit tests (run with pytest in `.venv` since R3); `fixtures/` = SYNTHETIC (fake) CSVs, each marked on line 1; `make_fixtures.py` regenerates them byte-identically | Fake data — never results |
+| `experiments/b0-realism/FREEZE-B0-DRAFT.json` | SHA-256 of the 10 files above (draft stamp; revisions 1–3 in 2026-11-30; revision 4 on 2026-12-03 = path change only, key `PREREG-B0.md` → `prereg.md`, hashes unchanged). A final FREEZE-B0 manifest is required after approval | Draft freeze record |
+| `tools/verify_frozen.py` | `make verify-frozen` (R1, 2026-12-03): checks `sim/PROVENANCE.json` (147; 186 since R3 adds the 39 `sim/audit6`/`sim/gobench` files), PREREG5_STAMP (22), FREEZE5 (23), FREEZE3 (17), PREREG4_STAMP (15), AUDIT6 (6 + 3; `sim/audit6` only since R3) and the AUDIT6 `frozen_manifests_sha256` (2). Standard library only; exit 0 only if all pass | Editable |
 | `tools/install.sh` | Installs pinned golangci-lint, ruff, kind, kubectl, helm (darwin/arm64) into `.tools/bin`, checking pinned SHA-256 values | Editable only on user instruction (pins) |
 | `.tools/bin/` | Installed developer tools (`make tools`) | Generated; git-ignored |
 | `bin/`, `runner/**/__pycache__/` | Build output from `make build` / `make test` | Generated; git-ignored; removable with `make clean` |
 
-### Amendments — root, dated 2026-11-29-R1, append-only blocks (binding from 29 Nov 2026)
+### Amendments — `docs/refinement/amendments/` (root until R3), dated 2026-11-29-R1, append-only blocks (binding from 29 Nov 2026)
 
 Each header says "Append this block, unchanged, to the END of <file>". The target files are **not in this folder**;
-whether the blocks were ever appended is UNKNOWN.
+whether the blocks were ever appended is UNKNOWN. **Update 2026-12-03:** appended to the six root files in R2 (D-021).
 
 | File | Category | Purpose | Authority | Status | Relationships | Usage |
 |---|---|---|---|---|---|---|
@@ -63,7 +65,7 @@ whether the blocks were ever appended is UNKNOWN.
 | `AMENDMENT_ui-context.md` | Amendment | Console read-only; inspector, noise panel, audit additions; "stale" state; no invented metrics | Authoritative over `ui-context.md` | Frozen | Adds §5.5–§5.7, §6, §11 | Console/UI work |
 | `AMENDMENT_final-package.md` | Amendment | Per-file amendments to final package 00, 04, 06, 07, 08 (unchanged), 09, 10, 13, 15, 16 | Authoritative; amends the package without editing it | Frozen | Points to refinement docs for 08, 09, 16 | When consulting any 00–16 document |
 
-### Refinement documents — root, 29 Nov 2026
+### Refinement documents — `docs/refinement/` (root until R3), 29 Nov 2026
 
 | File | Category | Purpose | Authority | Status | Relationships | Usage |
 |---|---|---|---|---|---|---|
@@ -75,22 +77,22 @@ whether the blocks were ever appended is UNKNOWN.
 | `GRAYBENCH_UPDATED_RISK_REGISTER.md` | Risk | RR-01…RR-30 scored, re-assessed and closed risks | Supporting | Frozen (historical record) | Extends `09_…` and `architecture.md` §15 | Risk review |
 | `GRAYBENCH_PRODUCT_AND_DEPLOYMENT_STRATEGY.md` | Product strategy | Target customer, alternatives, Stages 1–3, deployment, friction, roles, claims evidence, what not to promise | Supporting (no customer evidence: `CUST` not reached) | Frozen (historical record) | Refines `13_…`; R-017 | Any product or external claim |
 
-### Evidence — `evidence/` (frozen, read-only; level 4 in R-001)
+### Evidence — `sim/audit6/`, `sim/gobench/` (`evidence/` until R3; frozen, read-only; level 4 in R-001)
 
 AUDIT6 stamp check on 2026-11-30: all 9 hashes in `AUDIT6_STAMP.json` and `AUDIT6_ADD1_STAMP.json` match. The scripts
 import `../frozen` and `../gb5` (`common6.py`), which are missing, so **nothing here can be rerun yet**; the result files are
-the outputs recorded on 29 Nov 2026.
+the outputs recorded on 29 Nov 2026. **Update 2026-12-03 (R3):** moved to `sim/`; `../frozen` and `../gb5` now resolve to `sim/frozen`, `sim/gb5`, and `make sim-test` runs `tests/` in place (9 passed, 1 xfailed). The 39 files are in `sim/PROVENANCE.json` (byte-identical to the refinement zip).
 
 | Path | Category | Purpose | Relationships | Usage |
 |---|---|---|---|---|
-| `evidence/audit6/PREREG_AUDIT6.md`, `PREREG_AUDIT6_ADD1.md` | Pre-registration | Hypotheses and metrics for AUDIT6 tests, EST-2, AUD-1 (first) and EST-2b (addendum) | Stamped by the two JSON files; decision log experiment-set records | Interpreting any audit number |
-| `evidence/audit6/AUDIT6_STAMP.json`, `AUDIT6_ADD1_STAMP.json` | Freeze record | SHA-256 of pre-registrations and scripts, written before runs (13:18:10 / 13:23:43 IST); also hashes of `PREREG5_STAMP.json` and `FREEZE5_MANIFEST.json` | Proves scripts predate results | Integrity checks |
-| `evidence/audit6/est2.py`, `est2b.py`, `aud1.py` | Experiment code | EST-2, EST-2b, AUD-1 | Report §3 A-1, A-2, A-5 | Reference only |
-| `evidence/audit6/c3cg2_1_candidate.py` | Reference code | `C3CG2_1` = C3-CG2 + share re-base (R-004); golden-vector source for M0.3 | `AMENDMENT_ai-workflow-rules.md` P03 | Before M0.3 / Go core work |
-| `evidence/audit6/common6.py`, `check_candidate_parity.py`, `analyze_*.py` | Support / analysis | Path setup; parity check; analysis written after stamps (deviation 3) | Need `../frozen`, `../gb5` | Reference only |
-| `evidence/audit6/tests/test_audit6.py` | Tests | 10 audit tests incl. strict XFAIL for finding A-3 and frozen-hash check | AT-U02, AT-U06–U08, AT-S01 | Reference only |
-| `evidence/audit6/results/` (20 files) | Raw results | CSVs/logs of EST-2, EST-2b, AUD-1, `calib_existing.csv`; recorded outputs `pytest_audit6.txt` (9 passed, 1 xfailed), `pytest_gb5_regression.txt` (11 passed), `candidate_parity.txt` (36/36 identical) | Numbers quoted in report §2–§4 | Verifying any audit figure |
-| `evidence/gobench/` (`go.mod`, `core_test.go`, `latency_test.go`, `bench.txt`, `latency.txt`) | Benchmark | Go re-implementation of the decision arithmetic only (not product code) and its latency results | AT-U04, AT-U13; report §7 | Performance discussions |
+| `sim/audit6/PREREG_AUDIT6.md`, `PREREG_AUDIT6_ADD1.md` | Pre-registration | Hypotheses and metrics for AUDIT6 tests, EST-2, AUD-1 (first) and EST-2b (addendum) | Stamped by the two JSON files; decision log experiment-set records | Interpreting any audit number |
+| `sim/audit6/AUDIT6_STAMP.json`, `AUDIT6_ADD1_STAMP.json` | Freeze record | SHA-256 of pre-registrations and scripts, written before runs (13:18:10 / 13:23:43 IST); also hashes of `PREREG5_STAMP.json` and `FREEZE5_MANIFEST.json` | Proves scripts predate results | Integrity checks |
+| `sim/audit6/est2.py`, `est2b.py`, `aud1.py` | Experiment code | EST-2, EST-2b, AUD-1 | Report §3 A-1, A-2, A-5 | Reference only |
+| `sim/audit6/c3cg2_1_candidate.py` | Reference code | `C3CG2_1` = C3-CG2 + share re-base (R-004); golden-vector source for M0.3 | `AMENDMENT_ai-workflow-rules.md` P03 | Before M0.3 / Go core work |
+| `sim/audit6/common6.py`, `check_candidate_parity.py`, `analyze_*.py` | Support / analysis | Path setup; parity check; analysis written after stamps (deviation 3) | Need `../frozen`, `../gb5` | Reference only |
+| `sim/audit6/tests/test_audit6.py` | Tests | 10 audit tests incl. strict XFAIL for finding A-3 and frozen-hash check | AT-U02, AT-U06–U08, AT-S01 | Reference only |
+| `sim/audit6/results/` (20 files) | Raw results | CSVs/logs of EST-2, EST-2b, AUD-1, `calib_existing.csv`; recorded outputs `pytest_audit6.txt` (9 passed, 1 xfailed), `pytest_gb5_regression.txt` (11 passed), `candidate_parity.txt` (36/36 identical) | Numbers quoted in report §2–§4 | Verifying any audit figure |
+| `sim/gobench/` (`go.mod`, `core_test.go`, `latency_test.go`, `bench.txt`, `latency.txt`) | Benchmark | Go re-implementation of the decision arithmetic only (not product code) and its latency results | AT-U04, AT-U13; report §7 | Performance discussions |
 
 ## 2. Referenced or related material NOT in this folder (search of 2026-11-30)
 
@@ -118,13 +120,13 @@ Searched read-only: `~/Desktop`, `~/Downloads`, `~/Documents`, iCloud Drive and 
 | 3 | Real-study seeds: tracker ≥ 10 vs `07` ≥ 20 | Resolved by R-016 (`n = max(10, n_power)`, cap 30) |
 | 4 | G-B2 month 17 vs 18 | Resolved by R-019 (decision 17, analysis complete 18) |
 | 5 | `acnt` epoch semantics vs reference snapshot | Resolved by R-004 (C3-CG2.1) |
-| 6 | Amendment location: README and zip use `amendments/`; this workspace keeps them at the root | Known, accepted difference (user decision 2026-11-30); contents identical to the zip |
+| 6 | Amendment location: README and zip use `amendments/`; this workspace keeps them at the root | Known, accepted difference (user decision 2026-11-30); contents identical to the zip. Update 2026-12-03: moved to `docs/refinement/amendments/` in R3 (D-023), matching the zip's `amendments/` |
 | 7 | Parity extension to 540 rows: AT-S02 says "in M0.2"; `AMENDMENT_ai-workflow-rules.md` puts it in P03 (M0.3); action plan P1-1 says M0.2, milestone M0 | UNRESOLVED minor milestone wording; both are inside M0 |
 | 8 | Envoy Gateway version: architecture pins v1.9.x; docs showed v1.10.0 on 29 Nov | Open by design: pin at M1.1, re-verify report §9 (RR-22) |
 | 9 | Pod-noise false-accusation rate 26.6 (EST-2) vs 29.0 (EST-2b "frozen" row); cell noise 4.57 vs 5.02 | Not a conflict: different experiment sets. Cite the set with every number |
 | 10 | P1-7 verify `grep -l "Amendment 2026-11-29" *.md` → 6 assumes the six source files | Run it where the source files live |
 | 11 | Whether the six amendments were appended (Step 0 exit criterion) | UNKNOWN. Update 2026-12-03: the six files imported in R1 are the 28 Nov originals (no amendment block); R2 appends them. Update 2026-12-03 (R2): resolved — appended (D-021) |
-| 12 | Path naming: README/report use `evidence/audit6` and `gb5/`, `frozen/` next to `audit6/`; `AMENDMENT_ai-workflow-rules.md` uses `sim/gb5/`, `sim/audit6/` | UNRESOLVED; the `sim/` layout is an M0.2 implementation task, not done. Update 2026-12-03: `sim/gb5/` and `sim/frozen/` exist (R1); `evidence/` moves to `sim/audit6`, `sim/gobench` in R3 |
+| 12 | Path naming: README/report use `evidence/audit6` and `gb5/`, `frozen/` next to `audit6/`; `AMENDMENT_ai-workflow-rules.md` uses `sim/gb5/`, `sim/audit6/` | UNRESOLVED; the `sim/` layout is an M0.2 implementation task, not done. Update 2026-12-03: `sim/gb5/` and `sim/frozen/` exist (R1); `evidence/` moves to `sim/audit6`, `sim/gobench` in R3. **Resolved 2026-12-03 (R3, D-023):** `sim/audit6`, `sim/gobench` |
 | 13 | FIXATIONS document not supplied; cited by R-020, the action plan and report §12 | Open gap (2026-12-03): its cited rules are covered by 00 §2, D-018, R-020; non-blocking |
 
 ## 4. Imported 2026-12-03 from GRAYBENCH_SOURCES_BUNDLE (`sim/PROVENANCE.json`)
@@ -150,3 +152,28 @@ bytes and SHA-256 for 147 files; `make verify-frozen` re-checks them. Authority 
 Not copied: `experiments_v2/gobench/` (identical subset of `evidence/gobench`: `go.mod`, `bench.txt`, `core_test.go` have
 equal SHA-256) and the refinement zip (already in the repo, 53/53 identical in R0). Still missing: the FIXATIONS document.
 
+## 5. Layout migration R3 (2026-12-03; decisions D-023…D-026) — old → new
+
+Moved with `git mv` (history kept; `git log --follow`). File contents unchanged except imports, package names, paths
+and the items marked *.
+
+| Old path | New path |
+|---|---|
+| `GRAYBENCH_{ACCEPTANCE_TEST_MATRIX,COMPLETE_REFINEMENT_REPORT,P0_P1_P2_ACTION_PLAN,PRODUCT_AND_DEPLOYMENT_STRATEGY,REFINEMENT_DECISION_LOG,UPDATED_RISK_REGISTER}.md`, `README_REFINEMENT.md` | `docs/refinement/` (same names) |
+| `AMENDMENT_*.md` (7) | `docs/refinement/amendments/` (same names) |
+| `GRAYBENCH_RECOVERY_CHECKPOINT.md` | `docs/history/GRAYBENCH_RECOVERY_CHECKPOINT.md` (+ dated addendum) |
+| `PLAN.md` | `docs/history/PLAN_2026-11-30.md` (+ dated "superseded" addendum) |
+| `evidence/audit6/`, `evidence/gobench/` | `sim/audit6/`, `sim/gobench/` |
+| `service/main.go`, `service/main_test.go` | `cmd/svc/main.go`, `cmd/svc/main_test.go` |
+| `loadgen/main.go`, `loadgen/main_test.go` | `cmd/loadgen/main.go`, `cmd/loadgen/main_test.go` |
+| `service/feedback/{clock,receipt,middleware}.go` + tests (6) | `internal/feedback/` |
+| `faultd/main.go`, `faultd/main_test.go` | removed (W10; `internal/faultd/doc.go`) |
+| `picker/README.md` | `internal/picker/doc.go`* (text → package comment) |
+| `runner/__init__.py`, `runner/__main__.py` | `runner/graybench_runner/`* (`__main__` calls the new `cli.py`) |
+| `scripts/up.sh`, `scripts/down.sh` | `tools/kind-up.sh`*, `tools/kind-down.sh` (*manifest path) |
+| `deploy/manifests/{00,10,20,30}-*.yaml` | `deploy/testbed/` (*`30-toxiproxy.yaml`: "kept until P-M1.3" header) |
+| `experiments/b0/` | `experiments/b0-realism/` (`PREREG-B0.md` → `prereg.md`; *`FREEZE-B0-DRAFT.json` revision 4) |
+| `experiments/prereg/README.md`, `experiments/results/README.md` | removed; `experiments/README.md`* rewritten, `experiments/SEED_REGISTRY.md` new |
+
+New: `cmd/picker/`, `internal/*/doc.go`, `runner/graybench_runner/cli.py`, `sim/requirements-frozen.txt`,
+`.venv/` (ignored). Frozen documents keep their old path mentions as history; this table maps them.

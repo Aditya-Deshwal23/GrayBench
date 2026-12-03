@@ -230,3 +230,14 @@ Consequences for this record (the sections above are kept unchanged as history):
 - `evidence/audit6` scripts still cannot run in place: `common6.py` expects sibling `../frozen` and `../gb5`, which exist only
   after the R3 move. No frozen simulator or audit test was run in R1 (`NOT RUN`: P-M0.2 / R3 `sim-test`).
 - `experiments_v2/gobench/` was not copied: it is an identical subset of `evidence/gobench` (3 files, equal SHA-256).
+
+## Addendum 2026-12-03 (R3 — layout migration; append-only)
+
+This file moved from the repo root to `docs/history/` (decision D-023). The sections above are unchanged history.
+- A4 is settled: `evidence/audit6` and `evidence/gobench` are now `sim/audit6` and `sim/gobench` (all 39 files
+  byte-identical to the refinement zip; recorded in `sim/PROVENANCE.json`, 186 entries).
+- The audit6 scripts now run in place (`../frozen`, `../gb5` resolve to `sim/frozen`, `sim/gb5`): `make sim-test` on
+  2026-12-03 in `.venv` (Python 3.13.18, D-024) gave frozen 34 OK, gb5 11 passed, audit6 9 passed + 1 xfailed — the
+  same counts as the recorded outputs (`pytest_audit6.txt`, `pytest_gb5_regression.txt`). Evidence level: test
+  execution of frozen code (`UNIT`); no new results.
+- Old → new paths: `PROJECT_FILE_INDEX.md` §5.

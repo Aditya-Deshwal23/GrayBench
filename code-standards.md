@@ -155,3 +155,30 @@ second layer.
 
 **§8 additions.** Property tests AT-U03 (churn), AT-U11 (exchange idempotency); fuzz AT-U10 (10 min); golden vectors from
 C3-CG2.1 including ≥ 3 epoch-change vectors (AT-U01).
+
+## Amendment 2026-12-03-W1 (workspace layout; append-only)
+
+Decisions D-023 (layout) and D-025 (names), recorded in `progress-tracker.md` "Decision log continuation". The layout
+in brief §R1 (`docs/agent/GRAYBENCH_AGENT_BRIEF.md`) applies. **§2 is superseded only where it differs:**
+
+- **New top-level folder `docs/`** (the only addition; §2 heading "do not add top-level folders" otherwise stands):
+  `docs/final-package/`, `docs/refinement/` (+ `amendments/`), `docs/research/`, `docs/history/`, `docs/agent/`,
+  `docs/design/`.
+- **`sim/`** holds read-only frozen code and evidence in `sim/frozen/` (research package `exp/`), `sim/gb5/`,
+  `sim/audit6/` and `sim/gobench/` (own `go.mod`), plus `PROVENANCE.json` and `requirements-frozen.txt`; only
+  `sim/golden/` is editable. §3 commands never format, lint or write into the frozen folders; their tests run with
+  `make sim-test`.
+- **`internal/feedback/`** also holds the feedback middleware until P-M1.4, when it moves to `internal/svc/` with the
+  W11 measurement-boundary fix (D-023).
+- **`internal/faultd/`** runs inside svc on a separate admin port; there is **no** `cmd/faultd` binary (W10).
+- **Toxiproxy** is a sidecar per svc pod from P-M1.3 (W9); until then `deploy/testbed/30-toxiproxy.yaml` keeps the
+  shared Deployment.
+- **`runner/graybench_runner/`** is the Python package, with console script `graybench` (≡ `python -m
+  graybench_runner`), as §2 already names it (D-025).
+- **`deploy/testbed/`** holds the testbed manifests (namespace, Gateway, Postgres; Toxiproxy until P-M1.3), next to
+  `deploy/kind/`, `deploy/helm/graybench/` and `deploy/arms/`; `deploy/VERSIONS.md` is authoritative for pins.
+- **`experiments/`** has `README.md`, `SEED_REGISTRY.md` and one folder per experiment (`experiments/<id>/`, e.g.
+  `experiments/b0-realism/` with `prereg.md`).
+- **`tools/`** also holds `kind-up.sh`, `kind-down.sh`, `install.sh`, `verify_frozen.py` and `it/test_<name>.sh`.
+- **Root** also holds `README.md`, `CLAUDE.md`, `PROJECT_FILE_INDEX.md`, `pyproject.toml`, `.python-version`,
+  `.golangci.yml`.

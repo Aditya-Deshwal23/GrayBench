@@ -2,6 +2,36 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-03 15:55 IST — R3 — Claude Code / Opus 5.5
+
+Done: layout migration to brief §R1 (evidence: `SRC` for moves/docs; `UNIT` for tests; frozen suites rerun, no new
+results). Decisions D-023 Layout, D-024 Python, D-025 Names, D-026 Context policy appended; code-standards.md
+"Amendment 2026-12-03-W1". Moves with `git mv` (map: `PROJECT_FILE_INDEX.md` §5). The documents and `evidence/` moves
+were run by the user (the agent's attempt was blocked by the tool permission classifier). Removed (approved):
+`faultd/main{,_test}.go`, `experiments/{prereg,results}/README.md`, `picker/README.md` (→ `internal/picker/doc.go`).
+- `.venv` Python 3.13.18; exact pins in `deploy/VERSIONS.md`. `graybench` CLI: 14 stub subcommands, exit 2.
+- `make test`: Go 21 tests (faultd banner test removed, picker banner test added), runner 1, B0 19 — same counts.
+- `make sim-test`: frozen 34 OK, gb5 11 passed, audit6 9 passed + 1 xfailed. `make verify-frozen`: ALL OK (PROVENANCE
+  186 = 147 + 39 audit6/gobench files, byte-identical to the refinement zip).
+- `FREEZE-B0-DRAFT.json` revision 4 (path change only; 10/10 hashes unchanged). `tools/verify_frozen.py`: `sim/audit6`
+  only (no `evidence/` fallback; negative-tested on a scratch copy).
+
+Commit(s): the R3 series (docs moves; sim moves; Go; Python; tooling; context) — SHAs in the R3 report.
+
+Open / blocked:
+- Stamped B0 files (`prereg.md`, `analyze_b0.py`, `make_fixtures.py`, B0-CONFIG `_comment`) still mention
+  `experiments/b0/…` and `PREREG-B0.md`: kept, because revision 4 is "no content change"; R4 may update them with a
+  re-stamp.
+- `cmd/svc/main.go` banner still says component "service" (behaviour unchanged by design; binary is `bin/svc`).
+- code-standards.md §1 "Python 3.12 (3.13 also tested)" is superseded by D-024 (Supersedes column); no separate
+  amendment block was requested.
+- `README.md` "Never push" line, brief/library "No push" lines: R5. FIXATIONS still missing.
+
+Decisions pending: B0 reconciliation (W6, W7) → R4, next free number D-027.
+
+Next prompt: R4.    Notes for the next session: activate nothing; use `.venv/bin/python` (Makefile does); run
+`make verify-frozen` and `make sim-test` first.
+
 ## 2026-12-03 15:10 IST — R2 — Claude Code / Opus 5.5
 
 Done: Step 0 (action plan P1-7) — evidence: `SRC` (document work only; nothing executed on infrastructure).

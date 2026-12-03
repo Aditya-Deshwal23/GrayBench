@@ -16,7 +16,7 @@ Do not rely on earlier conversations, another account, or personal auto-memory: 
    fails, a frozen item would change, or a document conflict needs a decision.
 2. **Never invent results.**
 3. **Label every result** as simulated (`SIM`), unit-tested (`UNIT`) or real-testbed. Real-testbed results use the frozen
-   evidence levels of §7 (`SEP`, `PROXY`, `K8S`, `RFAULT`); the shorthand `REAL` in `PLAN.md` means one of these.
+   evidence levels of §7 (`SEP`, `PROXY`, `K8S`, `RFAULT`); the shorthand `REAL` in `docs/history/PLAN_2026-11-30.md` means one of these.
 4. **Never change a frozen value without asking the user first** (§5).
 
 ## 1. Project identity
@@ -35,7 +35,7 @@ Do not rely on earlier conversations, another account, or personal auto-memory: 
 - **Architecture (as amended):** a picker service behind Envoy Gateway ext_proc. Integration path P2 = EnvoyExtensionPolicy
   ext_proc + BackendTrafficPolicy Endpoint Override (LeastRequest fallback); P1 = Gateway API Inference Extension path;
   P3 = standalone Envoy, research only. Gate C0 selects P1 or P2 (tie-break P2). Per-gateway pickers with pooled evidence
-  via an idempotent evidence exchange; two replicas for HA. Details: `AMENDMENT_architecture.md` A1–A11.
+  via an idempotent evidence exchange; two replicas for HA. Details: `docs/refinement/amendments/AMENDMENT_architecture.md` A1–A11.
 - **Current status (29–30 Nov 2026):** research, simulation and refinement audit complete. **No product code exists**
   (refinement report §1) beyond the monorepo skeleton created 2026-11-30 (`README.md`, `Makefile`; every component prints
   "skeleton, not implemented"; pinned versions in `deploy/VERSIONS.md`). Nothing has run on Envoy, Envoy Gateway or Kubernetes. Gate A: 0 of 8 interviews. All
@@ -66,19 +66,24 @@ root (unamended until R2); `docs/final-package/` (00–16, README, `results/`); 
 `sim/frozen/` (research `exp/`, incl. `gripsim2/`); `docs/research/` (`DECISION_AND_EVIDENCE.md`, …); agent brief and
 prompt library in `docs/agent/`. The text above is kept as history; R5 rewrites this file.
 
+**Note 2026-12-03 (R3, D-023…D-026): layout migration.** Refinement documents are in `docs/refinement/`, the amendment
+blocks in `docs/refinement/amendments/`, the checkpoint and `PLAN_2026-11-30.md` in `docs/history/`, the evidence in
+`sim/audit6/` and `sim/gobench/` (runnable in place: `make sim-test`). Code: `cmd/`, `internal/`, `runner/graybench_runner/`.
+Full old → new map: `PROJECT_FILE_INDEX.md` §5. Python is 3.13.18 in `.venv` (D-024).
+
 Related material outside this folder (not imported; see `PROJECT_FILE_INDEX.md` §2): the draft report `.docx` above, and
 an earlier CAPS-LB/GRIP research package in a local folder outside the workspace (path in the git-ignored `LOCAL_PATHS.md`) whose relationship to GrayBench is UNRESOLVED. Do not
 treat either as authoritative or import from it without the user's decision.
 
-`PLAN.md` (2026-11-30) is the working plan to Gate B0 (months 1–3): components, ordered steps, the B0 values quoted with
+`docs/history/PLAN_2026-11-30.md` (2026-11-30; `PLAN.md` until R3) is the working plan to Gate B0 (months 1–3): components, ordered steps, the B0 values quoted with
 sources, conflicts and open questions. It is a plan, not a decision record; where it marks a value UNKNOWN, it stays
 UNKNOWN until the missing documents are supplied.
 
 ## 3. Authority (R-001 precedence; highest first)
 
 1. `00_GRAYBENCH_FINAL_DECISION.md` (missing here).
-2. Later decision records: D-001…D-020 (`16_…`, missing) and R-001…R-022 (`GRAYBENCH_REFINEMENT_DECISION_LOG.md`).
-   Dated amendment blocks `AMENDMENT_*.md` carry these decisions into the source files and bind from 29 Nov 2026.
+2. Later decision records: D-001…D-020 (`16_…`, missing) and R-001…R-022 (`docs/refinement/GRAYBENCH_REFINEMENT_DECISION_LOG.md`).
+   Dated amendment blocks `docs/refinement/amendments/AMENDMENT_*.md` carry these decisions into the source files and bind from 29 Nov 2026.
 3. `architecture.md` / `project-overview.md` (missing) — as amended; their C3-CG v1 text is **historical** where it conflicts.
 4. Frozen specs and evidence (PREREG5, FREEZE5, AUDIT6 stamps, stored results).
 5. History / everything else.
@@ -91,16 +96,16 @@ disagrees with a decision record, the decision record wins — report the disagr
 
 | Task | Read first |
 |---|---|
-| Anything | this file, `PROJECT_FILE_INDEX.md`, `README_REFINEMENT.md` |
-| Algorithm / Go core | `AMENDMENT_architecture.md`, `AMENDMENT_code-standards.md`, decision log R-004–R-008, report §3, action plan P0-4, P1-1, P1-4, P1-5 |
-| Integration / Envoy Gateway | `AMENDMENT_architecture.md` A4, A6–A8, report §9 (re-verify every row against the pinned EG version), P0-1, P0-2 |
-| Tests and gates | `GRAYBENCH_ACCEPTANCE_TEST_MATRIX.md` (pass criteria are fixed), action plan milestone exit criteria |
-| Experiments / research | decision log (experiment-set records, deviations), report §3, §11, §14, P0-3, P1-9, P1-10; raw evidence in `evidence/audit6/` (pre-registrations, stamps, `results/`) and `evidence/gobench/` |
-| Implementation prompts | `AMENDMENT_ai-workflow-rules.md` (read "C3-CG" as C3-CG2.1) |
-| Planning / status | `PLAN.md` (months 1–3, Gate B0), `AMENDMENT_progress-tracker.md`, action plan sequence |
-| Risks / security | `GRAYBENCH_UPDATED_RISK_REGISTER.md`, report §5 (threats T1–T19) |
-| Console / UI | `AMENDMENT_ui-context.md`, report §8 metric catalog (R-021) |
-| Product / customers | `GRAYBENCH_PRODUCT_AND_DEPLOYMENT_STRATEGY.md` (§9 evidence per claim, §10 what not to promise) |
+| Anything | this file, `PROJECT_FILE_INDEX.md`, `docs/refinement/README_REFINEMENT.md` |
+| Algorithm / Go core | `docs/refinement/amendments/AMENDMENT_architecture.md`, `AMENDMENT_code-standards.md`, decision log R-004–R-008, report §3, action plan P0-4, P1-1, P1-4, P1-5 |
+| Integration / Envoy Gateway | `docs/refinement/amendments/AMENDMENT_architecture.md` A4, A6–A8, report §9 (re-verify every row against the pinned EG version), P0-1, P0-2 |
+| Tests and gates | `docs/refinement/GRAYBENCH_ACCEPTANCE_TEST_MATRIX.md` (pass criteria are fixed), action plan milestone exit criteria |
+| Experiments / research | decision log (experiment-set records, deviations), report §3, §11, §14, P0-3, P1-9, P1-10; raw evidence in `sim/audit6/` (pre-registrations, stamps, `results/`) and `sim/gobench/` |
+| Implementation prompts | `docs/refinement/amendments/AMENDMENT_ai-workflow-rules.md` (read "C3-CG" as C3-CG2.1) |
+| Planning / status | `docs/history/PLAN_2026-11-30.md` (months 1–3, Gate B0), `docs/refinement/amendments/AMENDMENT_progress-tracker.md`, action plan sequence |
+| Risks / security | `docs/refinement/GRAYBENCH_UPDATED_RISK_REGISTER.md`, report §5 (threats T1–T19) |
+| Console / UI | `docs/refinement/amendments/AMENDMENT_ui-context.md`, report §8 metric catalog (R-021) |
+| Product / customers | `docs/refinement/GRAYBENCH_PRODUCT_AND_DEPLOYMENT_STRATEGY.md` (§9 evidence per claim, §10 what not to promise) |
 
 ## 5. Frozen — do not change without an explicit new recorded decision from the user
 
@@ -117,7 +122,7 @@ From report §14 and the decision log:
 8. Rejected mechanisms (00 §2, FIXATION 4); no ML in the core.
 9. Fail-open semantics; class from trusted route configuration only; timestamps from different clock domains never subtracted.
 10. Conditions C1–C5 and all gate thresholds (B0, C0, G-P, G-B2); acceptance criteria in the test matrix.
-11. Evidence-level vocabulary; the AUDIT6 pre-registrations, stamps and results — everything under `evidence/` is
+11. Evidence-level vocabulary; the AUDIT6 pre-registrations, stamps and results — everything under `sim/audit6/` and `sim/gobench/` (`evidence/` until R3) is
     read-only (its hashes are recorded in `AUDIT6_STAMP.json` / `AUDIT6_ADD1_STAMP.json`).
 12. All existing documents in this folder: append-only; never rewritten or deleted; renamed or moved only with the
     user's explicit approval.
@@ -170,7 +175,7 @@ gate (R-009) and AT-R03/R04, AT-K01, AT-K02 before any enforce-mode run.
 3. Verify every numerical value and technical claim.
 4. Check terminology and naming (C3-CG2 vs C3-CG2.1, test IDs AT-*, risk IDs RR-*, decision IDs R-/D-).
 5. Check internal links and cross-references (§ numbers, file names, test/gate IDs).
-6. Confirm no frozen material changed unintentionally (`git status` / `git diff --stat`; for `evidence/`, also compare
+6. Confirm no frozen material changed unintentionally (`git status` / `git diff --stat`; for `sim/audit6/` and `sim/gobench/`, also compare
    against the refinement zip or the AUDIT6 stamps).
 7. Inspect the complete diff (`git diff`).
 8. Run relevant validation commands or document checks.

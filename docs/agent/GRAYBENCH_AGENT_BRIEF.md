@@ -290,6 +290,21 @@ approves it**:
 > (58 rows, columns ID | Requirement | Pass criterion | Gate | Status | Evidence) is appended to `progress-tracker.md`;
 > recorded under D-021.
 
+> **Applied 2026-12-03 (R3).** Statuses (user approval in the R3 prompt, 2026-12-03; rows in the `progress-tracker.md`
+> decision-log continuation):
+> - W1 — decided D-023 (Layout; with the change that all of `service/feedback` moves to `internal/feedback` now).
+> - W2 — decided D-024 (Python 3.13.18 everywhere).
+> - W3, W4, W5 — decided D-025 (Names).
+> - W8 — decided D-025 (`experiments/b0-realism/prereg.md`).
+> - W9, W10 — decided D-023 (Toxiproxy sidecar at P-M1.3; faultd in-process).
+> - W11 — decided D-023 (boundary fix applied in P-M1.4, when the middleware moves to `internal/svc`).
+> - W12 — decided D-026 (Context policy).
+> - W16 — decided D-023 (still true: `docs/` is the only new top-level folder).
+> - W13, W14 — approved by the user for their later prompts (W13: 540-row parity in P-M0.2; W14: `x-loadgen-id` in
+>   P-M1.6 / P-M1.4); recorded as D-rows when applied.
+> - Still open: W6, W7 (R4); W15 (G-P). The expected numbers in §A4 shifted by one (D-022 = Push policy); B0
+>   reconciliation takes the next free number (D-027).
+
 **External facts — verify on the pinned versions, never assume:**
 - every row of refinement report §9 on EG v1.9.4;
 - `selected_host_key`, served host and response flags in ext_proc (AT-I10);
