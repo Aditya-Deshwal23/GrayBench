@@ -286,6 +286,10 @@ approves it**:
 > into the tracker". The phrase is not in `progress-tracker.md` or `AMENDMENT_progress-tracker.md`; it is the Step 0 row of
 > the milestone exit criteria in `GRAYBENCH_P0_P1_P2_ACTION_PLAN.md:349` (R0 report §6, §9 item 1). The proposal is unchanged.
 
+> **Applied 2026-12-03 (R2).** W17 approved by the user (R2 prompt, 2026-12-03: "W17 is approved by me"). Appendix AT
+> (58 rows, columns ID | Requirement | Pass criterion | Gate | Status | Evidence) is appended to `progress-tracker.md`;
+> recorded under D-021.
+
 **External facts — verify on the pinned versions, never assume:**
 - every row of refinement report §9 on EG v1.9.4;
 - `selected_host_key`, served host and response flags in ext_proc (AT-I10);

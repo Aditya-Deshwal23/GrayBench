@@ -2,6 +2,31 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-03 15:10 IST — R2 — Claude Code / Opus 5.5
+
+Done: Step 0 (action plan P1-7) — evidence: `SRC` (document work only; nothing executed on infrastructure).
+- Amendment 2026-11-29-R1 appended to the six root source-of-truth files, without the one-line instruction comment,
+  one blank line before the block; appended bytes equal `AMENDMENT_<name>.md` minus line 1; prefixes intact
+  (`make verify-frozen` a) 147/147, 6 prefix checks).
+- `progress-tracker.md`: "Decision log continuation" (D-012…D-020 from 16 §1/§3, R-001…R-022 first sentences,
+  D-021 Step 0 applied, D-022 Push policy) and "Appendix AT" (58 rows: U17 S5 I11 K6 R9 O1 X7 P2). Rows extracted by
+  script from the sources, verified cell-by-cell; constant column count per table.
+- Brief §A3: W17 marked applied. `PROJECT_FILE_INDEX.md`: six-file row, §3 row 11 resolved, row 13 FIXATIONS gap.
+
+Commit(s): the R2 commit "docs: Step 0 — append 2026-11-29 amendments, decision log continuation, Appendix AT (R2)".
+
+Open / blocked:
+- R-rows cite `docs/refinement/GRAYBENCH_REFINEMENT_DECISION_LOG.md`, valid after the R3 move (noted in the table).
+- D-018…D-020 are in 16 §3, not §1 (R2 prompt said §1); copied from §3, noted in the table.
+- Matrix §2–§7 have no Gate column: Appendix AT Gate cell names the matrix section instead (no inferred gate).
+- `CLAUDE.md` §1 status ("Next … Step 0") and `README.md` not updated (R5 rewrites them).
+- FIXATIONS document still missing (non-blocking, index §3 row 13).
+
+Decisions pending: Layout, Python, Names, Context policy, B0 reconciliation (next free numbers from D-023); W1–W16.
+
+Next prompt: R3.    Notes for the next session: the six root files and the continuation are append-only, except
+Appendix AT Status/Evidence and tracker §2 status cells (W12, still a proposal).
+
 ## 2026-12-03 14:55 IST — R1 — Claude Code / Opus 5.5
 
 Done: imported the missing authoritative sources from `GRAYBENCH_SOURCES_BUNDLE` (evidence: `SRC`).

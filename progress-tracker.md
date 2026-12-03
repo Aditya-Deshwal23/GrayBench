@@ -158,3 +158,148 @@ Next task: <ID>
 ## 10. Changelog
 
 - 2026-11-28 — v1.0 of the six-file handoff created from the research package (simulation evidence only).
+
+---
+
+## Amendment 2026-11-29-R1 (refinement audit; append-only)
+
+**§1 verified status — additions (29 Nov 2026).**
+
+| Item | Status | Evidence |
+|---|---|---|
+| PREREG5 study (C3-CG2) | done | Simulator-tested; 9 720 confirmatory runs, 0 failed; all six hypotheses passed |
+| Stress family (32 scenarios × 8 arms × 20 seeds) | done | Simulator-tested, exploratory |
+| Refinement audit tests (10) | done | Unit-tested: 9 pass, 1 expected failure (share-estimator defect A-3) |
+| EST-2 / EST-2b / AUD-1 | done | Simulator-tested, exploratory |
+| C3-CG2.1 parity with stored confirmatory rows | 36/36 identical | Simulator-tested |
+| Go decision-arithmetic latency | measured | Unit-tested (arithmetic only) |
+| Anything on Envoy, Envoy Gateway or Kubernetes | not started | — |
+
+**§2 task changes.**
+- **M0.2** imports `gb5/` and `audit6/` with the simulator.
+- **M0.3** golden vectors come from **C3-CG2.1** (not `caps_policies.C3Caps`) and include ≥ 3 epoch-change vectors.
+- **M2.3** adds A/A receipt logging, slow-noise measurement and frozen-rule replay (AT-R03/R04).
+- **M5.1–M5.3** add the Gate C0 tests AT-I03, I05, I06, I07, I09, I10, with the spoof test in three picker states.
+- **M7.1** adds the churn property test AT-U03 and the class-table hash check.
+- **M8** adds the HA kill test AT-K01, the rolling-update test AT-K02 and the cold-start test AT-R05.
+- **M11.1** seed count `n = max(10, n_power)`, capped at 30.
+- **New, conditional:** PREREG6 (simulator v3 with slow noise; candidate rules; seeds 80000+). Run only if AT-R03/R04 fail; complete before PREREG-R.
+
+**§4 kill and re-scope rules — addition.** If AT-R03 or AT-R04 fails and no PREREG6 candidate meets its criteria by G-P
+(month 12), G-P fails on safety grounds and the existing G-P rule applies: stop C3-CG development; the study continues with
+native and Prequal-style arms; the calibration failure is reported as a result.
+
+**§8 decision log — append:**
+- D-012…D-020 as recorded in the final package `16_DECISION_LOG_AND_EXPERIMENT_DEVIATIONS.md`;
+- R-001…R-022 as recorded in `GRAYBENCH_REFINEMENT_DECISION_LOG.md`, one line each with ID, date 2026-11-29 and title.
+
+**§3 roadmap — clarification.** G-B2 decision at month 17; analysis complete at month 18 (R-019).
+
+## Decision log continuation (append-only, started 2026-12-03)
+
+Format: brief §A4. Never edit earlier rows; new decisions take the next free number.
+
+| ID | Date | Decision | Evidence + approval | Supersedes | Reversible? |
+|---|---|---|---|---|---|
+| note | — | D-006…D-011 are recorded in docs/final-package/16_DECISION_LOG_AND_EXPERIMENT_DEVIATIONS.md §1; Amendment 2026-11-29-R1 names D-012…D-020, copied below (D-012…D-017 from 16 §1, D-018…D-020 from 16 §3; 16 has no Supersedes column, shown as —) | — | — | — |
+| D-012 | 2026-11-29 | Confirmatory outcome and decision — see §3 | `results/gate5_eval.json` | — | per §3 |
+| D-013 | 2026-11-29 | Integration path P2 changed from EnvoyPatchPolicy to Envoy Gateway's documented **Endpoint Override** (header-based endpoint selection with the configured LB as fallback) + EnvoyExtensionPolicy ext_proc | EG load-balancing task docs (v1.10) | — | yes (Gate C0) |
+| D-014 | 2026-11-29 | Receipt header v=2 adds `inf` and `acnt`; parser accepts v=1 and v=2 for one release | needed by share estimator and occupancy guard | — | yes |
+| D-015 | 2026-11-29 | Name kept as "C3-CG2" for lineage although the tuned ranking (exponent 1) is no longer C3's cubic | validation | — | yes |
+| D-016 | 2026-11-29 | Recommend ≥ 2 picker replicas with stream partitioning and evidence exchange; a picker outage forfeits class-fault protection | stress family (crash2, flaky2, part2) | — | yes |
+| D-017 | 2026-11-29 | Envoy Gateway docs now at v1.10; testbed stays pinned to v1.9.x until M1.1 records exact versions | EG docs | — | yes |
+| D-018 | 2026-11-29 | The frozen selection (`c3cg2_pg`) is **not** changed after confirmatory results, although `c3cg2_sh` has the lower point estimate (1.048 vs 1.096, overlapping intervals) and is better in 4 scenarios. Choosing by confirmatory results would break the pre-registration. The shared mode is carried into the real study as H-R7 | `gate5_eval.json` H3, H8; PREREG5 §7 | — | yes, at G-B2 with new data |
+| D-019 | 2026-11-29 | The I6 fresh-evidence rule is kept on safety grounds only, as PREREG5 §6 requires for a component without a measured np99 benefit: without it, false-exclusion episodes rise from 0.044 to 0.086 per fault run and from 0.000 to 0.033 per control run | `08` T-F (pg_v1Detect) | — | yes |
+| D-020 | 2026-11-29 | Stress-family outcome (exploratory) accepted as stated in `08` §5: per-class Peak-EWMA has the lowest stress worst-case regret (1.89 vs C3-CG2 3.30, set by picker outages); C3-CG2 loses 8 of 32 stress scenarios to it (picker outage ×3, evidence-exchange outage/delay, short or moving faults, one gateway). Consequences: picker HA becomes a selection condition (C5 in `00`); a class-aware native fallback is added to Gate C0; the real study must include a picker-outage arm and a one-gateway arm | `results/stress_means_np99_aff.csv`, `stress_effects.csv` | — | yes |
+| note | — | R-001…R-022: first sentence of each decision; full text in `docs/refinement/GRAYBENCH_REFINEMENT_DECISION_LOG.md` (that path applies after the R3 move; until then the file is at the repo root as GRAYBENCH_REFINEMENT_DECISION_LOG.md) | — | — | — |
+| R-001 | 2026-11-29 | Document precedence for the refinement: 00 > later decision records (D-, R-) > architecture/project-overview > frozen specs and evidence > history. | see docs/refinement/GRAYBENCH_REFINEMENT_DECISION_LOG.md | — | — |
+| R-002 | 2026-11-29 | Anti-spoofing control: client-supplied override header and all `x-graybench-*` headers are removed with `ClientTrafficPolicy spec.headers.earlyRequestHeaders.remove` (before routing). | see docs/refinement/GRAYBENCH_REFINEMENT_DECISION_LOG.md | architecture §12 bullet 1, §7 Gate C0 header test; 06 §2 note | yes |
+| R-003 | 2026-11-29 | Fail-open is configured explicitly: `failOpen: true`, explicit `messageTimeout` (start 10 ms, fixed from C0 data in FREEZE-R), explicit `processingMode`. | see docs/refinement/GRAYBENCH_REFINEMENT_DECISION_LOG.md | architecture §7 ("picker error or > 5 ms" implicit) | yes |
+| R-004 | 2026-11-29 | **C3-CG2.1** = C3-CG2 + share-snapshot re-base on a pod epoch change (`cnt_snap ← acnt`, `own_snap ← own`). | see docs/refinement/GRAYBENCH_REFINEMENT_DECISION_LOG.md | ai-workflow-rules P03 "golden vectors from caps_policies.C3Caps" | yes |
+| R-005 | 2026-11-29 | Capacity guards use the current allow-listed, Ready pod count `R_k(t)`; a cap-release rule moves EXCLUDED → STAGE (smallest lower bound first) when `excluded_k > ⌊R_k/2⌋` | see docs/refinement/GRAYBENCH_REFINEMENT_DECISION_LOG.md | architecture §6.5 (R implicit) | yes |
+| R-006 | 2026-11-29 | Censoring only for upstream-attributable outcomes (UT, UR/UC, UF); never for downstream cancellation. | see docs/refinement/GRAYBENCH_REFINEMENT_DECISION_LOG.md | architecture §5.3 censoring sentence | yes |
+| R-007 | 2026-11-29 | Clock rule clarified: timestamps from different clock domains are never subtracted. | see docs/refinement/GRAYBENCH_REFINEMENT_DECISION_LOG.md | architecture §5.4 last sentence; code-standards §4.3 | yes |
+| R-008 | 2026-11-29 | Receipt binding: in-band receipts are bound to their ext_proc stream; out-of-band receipts need a picker-generated nonce; `x-request-id` is never used for binding; fallback-served receipts are dropped unless Envoy reports the served host | see docs/refinement/GRAYBENCH_REFINEMENT_DECISION_LOG.md | architecture §5.2 "(or the endpoint Envoy reports …)" | yes |
+| R-009 | 2026-11-29 | **Noise-calibration gate** before any enforce-mode run: from B0 A/A receipts, slow-noise sd ≤ 0.10 (per class and per pod) and frozen-rule replay ≤ 0.02 false accusations per healthy cell-hour. | see docs/refinement/GRAYBENCH_REFINEMENT_DECISION_LOG.md | — | yes |
+| R-010 | 2026-11-29 | The overload-recovery candidate (`cand_probe_hot`) is **not adopted**; it goes into PREREG6 | see docs/refinement/GRAYBENCH_REFINEMENT_DECISION_LOG.md | — | — |
+| R-011 | 2026-11-29 | Noise-robust attribution candidates (γ test + pod-level rule + calibrated floor) are **not adopted**; they go into PREREG6 if R-009 fails. | see docs/refinement/GRAYBENCH_REFINEMENT_DECISION_LOG.md | — | — |
+| R-012 | 2026-11-29 | C5 made measurable: two replicas, spread, PDB and the kill-one gate AT-K01. | see docs/refinement/GRAYBENCH_REFINEMENT_DECISION_LOG.md | 00 §1 C5 wording (kept; now testable) | — |
+| R-013 | 2026-11-29 | Gate C0 test list extended with AT-I03 (slow picker), AT-I05 (leak), AT-I06 (fallback binding), AT-I07 (config defaults), AT-I09 (header order), AT-I10 (flags). | see docs/refinement/GRAYBENCH_REFINEMENT_DECISION_LOG.md | architecture §7 Gate C0 list (kept, extended) | — |
+| R-014 | 2026-11-29 | Integration path selection criterion: Gate C0 selects the path that passes AT-I01…I11 with the lowest added latency; tie-break P2 (Service backendRefs kept, no InferencePool CRD). | see docs/refinement/GRAYBENCH_REFINEMENT_DECISION_LOG.md | architecture "P1 preferred" | yes |
+| R-015 | 2026-11-29 | Real competitor arms: EG BackendUtilization with genuine per-class ORCA in two metric variants; per-class Peak-EWMA on the contrib build (all arms on P3 standalone Envoy if the contrib build cannot run on EG); LeastRequest; outlier detection. | see docs/refinement/GRAYBENCH_REFINEMENT_DECISION_LOG.md | M4.1 arm list (extended) | — |
+| R-016 | 2026-11-29 | Real confirmatory seeds: `n = max(10, n_power)`, capped at 30, with `n_power` from the A/A sd at δ = 20 %, power 0.8, Holm-adjusted α | see docs/refinement/GRAYBENCH_REFINEMENT_DECISION_LOG.md | tracker M11.1 "≥ 10"; 07 "≥ 20" | — |
+| R-017 | 2026-11-29 | Stage 1 (Resilience Assessment) requires no application change and no picker; it depends on Gate B0 and the runner, not on Gate C0 | see docs/refinement/GRAYBENCH_REFINEMENT_DECISION_LOG.md | 13 §2 Offering 1 prerequisites | yes |
+| R-018 | 2026-11-29 | Dated amendments issued for the six source-of-truth files (append-only) | see docs/refinement/GRAYBENCH_REFINEMENT_DECISION_LOG.md | — | — |
+| R-019 | 2026-11-29 | G-B2: decision at month 17 (tracker), analysis complete at month 18 (00, 15); C4 wording "month 18" means analysis complete | see docs/refinement/GRAYBENCH_REFINEMENT_DECISION_LOG.md | — | — |
+| R-020 | 2026-11-29 | Rejected (D): shared picker as default; any coordination layer (Raft, etcd, Redis); ML noise models; adaptive switching; picker-side retries or hedging; Kafka/NATS; a second database; a service mesh; console routing controls; re-tuning PREREG5 parameters on confirmatory or audit data | see docs/refinement/GRAYBENCH_REFINEMENT_DECISION_LOG.md | — | — |
+| R-021 | 2026-11-29 | The observability catalog (report §8) is the specification for M7.5 and M9; no metric outside it is shown in the console | see docs/refinement/GRAYBENCH_REFINEMENT_DECISION_LOG.md | — | yes |
+| R-022 | 2026-11-29 | Allow-list staleness > 30 s → fail open; class-table hash annotations, with the picker entering shadow mode on mismatch | see docs/refinement/GRAYBENCH_REFINEMENT_DECISION_LOG.md | — | yes |
+| D-021 | 2026-12-03 | Step 0 applied on 2026-12-03: amendment blocks appended to the six source-of-truth files without their one-line instruction comment; D-012…D-020, R-001…R-022 and Appendix AT appended to progress-tracker.md | commit "docs: Step 0 — append 2026-11-29 amendments, decision log continuation, Appendix AT (R2)"; user, 2026-12-03: "Execute R2 as written" … "Pre-approved: do not stop for approval." | — | no (append-only) |
+| D-022 | 2026-12-03 | Push policy: user-authored rule in CLAUDE.md (commit 9536314) — after a task's acceptance passes, run `git push origin main`; never force, never with failing checks, never secrets/LOCAL_PATHS.md/settings.local.json/raw run data; prompts pre-approved; open publication accepted (00 §12, doc 11 noted) | commit 9536314 + user instruction 2026-12-03 | CLAUDE.md rule 1 (2026-11-30), brief §0.2 item 4 and §W6, library "No push" lines | yes |
+
+Note: later Phase R decisions (Layout, Python, Names, Context policy, B0 reconciliation) take the next free numbers and are referred to by name.
+
+## Appendix AT — acceptance tests (copied 2026-12-03 from GRAYBENCH_ACCEPTANCE_TEST_MATRIX.md; Status is updated only with evidence)
+
+Pass criteria are fixed (matrix). Where a matrix section has no Gate column, the Gate cell names the matrix section. Only Status and Evidence may change (brief §A3 W12).
+
+| ID | Requirement | Pass criterion | Gate | Status | Evidence |
+|---|---|---|---|---|---|
+| AT-U01 | Go core equals the C3-CG2.1 reference | \|Δ\| ≤ 1e-9 on every vector | M6.4 | NOT RUN |  |
+| AT-U02 | Share estimate re-bases on an epoch change (P1-1) | Snapshot ≤ counter within 1 receipt; updates resume within 8 admissions | M6.2 | Reference: frozen XFAIL (defect shown), candidate **PASSED** `UNIT`; Go NOT RUN |  |
+| AT-U03 | I3 under endpoint churn (P0-4) | After every event `excluded_k ≤ ⌊R_k/2⌋` and candidates ≥ ⌈R_k/2⌉ | M7.1 | NOT RUN |  |
+| AT-U04 | I1: only allow-listed endpoints | 0 picks outside the allow-list | M7.1 | Bench core: `TestRouteNeverPicksExcluded` **PASSED** `UNIT` (checks excluded cells, not the allow-list); product NOT RUN |  |
+| AT-U05 | I2: client headers never influence decisions | Decision identical to the same request without them | M7.1 | NOT RUN |  |
+| AT-U06 | Guards at small R | as stated | M7.1 | Reference **PASSED** `UNIT`; Go NOT RUN |  |
+| AT-U07 | I6: 2 fresh ticks before an exclusion | No FULL → EXCLUDED transition | M7.1 | Reference **PASSED** `UNIT` (PREREG5 tests); Go NOT RUN |  |
+| AT-U08 | No recovery from evidence decay alone | Stays EXCLUDED | M7.1 | Reference **PASSED** `UNIT`; Go NOT RUN |  |
+| AT-U09 | Clock typing (P2-1) | No arithmetic between pod and picker clock types except `PlausibleService` | M6.1 | NOT RUN |  |
+| AT-U10 | Receipt parser robustness (P1-11) | 0 panics; ≤ 4 KB allocated per receipt; > 512 B rejected | M7.2 | NOT RUN |  |
+| AT-U11 | Evidence exchange idempotency (P1-12) | Totals equal in-order delivery or the message is dropped; never double counted | M7.3 | NOT RUN |  |
+| AT-U12 | Censoring rules (P1-4) | UT, UR/UC, UF censored; DC and other downstream outcomes not; flags unavailable → censoring off | M7.2 | NOT RUN |  |
+| AT-U13 | Decision arithmetic within budget | p99 ≤ 2 µs | M6 | Bench core **PASSED** `UNIT`: p50 451 ns, p99 945 ns, p99.9 5.1 µs; product NOT RUN |  |
+| AT-U14 | No mis-binding under duplicate request IDs (P1-5) | 0 receipts attributed to the wrong request | M7.2 | NOT RUN |  |
+| AT-U15 | Out-of-band receipt flood limit (P1-5) | Rejected; picker CPU ≤ +10 % | M7.2 | NOT RUN |  |
+| AT-U16 | Gateway state garbage collection (P2-6) | State dropped after 60 s | M7.3 | NOT RUN |  |
+| AT-U17 | Probes stop while util_high (current frozen behaviour) | No probe tokens while util_high | changes only if PREREG6 adopts P1-2 | Reference **PASSED** `UNIT` (documents behaviour) |  |
+| AT-S01 | PREREG5 reproduction and frozen integrity | 11/11 PREREG5 tests; 22 + 23 hashes unchanged | — (matrix §2: Simulation tests and experiments) | **PASSED** `UNIT`/`SIM` (29 Nov, after the audit runs) |  |
+| AT-S02 | C3-CG2.1 equals frozen C3-CG2 on stored confirmatory rows | identical np99_aff | — (matrix §2: Simulation tests and experiments) | **PASSED** `SIM` 36/36; extend to all 540 rows in M0.2 |  |
+| AT-S03 | EST-2 / EST-2b calibration under noise | exploratory tables | — (matrix §2: Simulation tests and experiments) | **DONE** `SIM` |  |
+| AT-S04 | AUD-1 edge cases (majority-of-classes, capacity drop, recovery under surge, gateway join) | exploratory tables | — (matrix §2: Simulation tests and experiments) | **DONE** `SIM` |  |
+| AT-S05 | PREREG6 (only if AT-R03/R04 fail) | hypotheses in P1-10 | — (matrix §2: Simulation tests and experiments) | NOT RUN |  |
+| AT-I01 | Dispatch accuracy | Serving pod (svc echo, testbed only) equals the picker's choice for ≥ 99.9 % of 10 000 requests | — (matrix §3: Integration tests — Gate C0 (real proxy)) | NOT RUN |  |
+| AT-I02 | Fail-open on picker loss | Killing the picker mid-run adds 0 non-2xx | — (matrix §3: Integration tests — Gate C0 (real proxy)) | NOT RUN |  |
+| AT-I03 | Slow picker (P0-2) | With 50 ms injected picker delay: added p99 ≤ `messageTimeout` + 1 ms, 0 non-2xx | — (matrix §3: Integration tests — Gate C0 (real proxy)) | NOT RUN |  |
+| AT-I04 | Spoofing (P0-1) | 1 000 requests with a forged override header per picker state → 0 dispatches to the forged target | — (matrix §3: Integration tests — Gate C0 (real proxy)) | NOT RUN |  |
+| AT-I05 | No feedback leak (P1-6) | 0 `x-graybench-feedback` headers at clients, in all three states | — (matrix §3: Integration tests — Gate C0 (real proxy)) | NOT RUN |  |
+| AT-I06 | Fallback receipt binding (P1-5) | Receipts of fallback-served requests are rejected, or attributed to the host Envoy reports — never to the picker's choice | — (matrix §3: Integration tests — Gate C0 (real proxy)) | NOT VERIFIED (needs `selected_host_key` or attributes) |  |
+| AT-I07 | Configuration defaults overridden | Envoy config dump shows `failure_mode_allow: true`, the configured message timeout and the processing mode | — (matrix §3: Integration tests — Gate C0 (real proxy)) | NOT RUN |  |
+| AT-I08 | Added latency | p99 ≤ 2 ms and p99.9 ≤ 5 ms at 1 000 req/s per gateway (end to end, both phases) | — (matrix §3: Integration tests — Gate C0 (real proxy)) | NOT RUN |  |
+| AT-I09 | Header order | Client-sent override and `x-graybench-*` headers absent from the ext_proc request message and from the upstream request | — (matrix §3: Integration tests — Gate C0 (real proxy)) | NOT RUN |  |
+| AT-I10 | Response flags and served host available to the picker | Availability recorded; pass = documented either way | — (matrix §3: Integration tests — Gate C0 (real proxy)) | NOT VERIFIED |  |
+| AT-I11 | Class from the route only | A forged class header changes nothing | — (matrix §3: Integration tests — Gate C0 (real proxy)) | NOT RUN |  |
+| AT-K01 | Picker HA, C5 (P0-5) | Kill one of two replicas during a class fault, 10 paired runs: 0 GrayBench non-2xx; fail-open ≤ 2 % in the next 60 s; affected-class np99 ≤ +10 % vs no kill; streams back ≤ 2 s. Thresholds fixed in the stamped M8 safety protocol before the first enforce run | — (matrix §4: Kubernetes tests — M8 (testbed)) | NOT RUN |  |
+| AT-K02 | Endpoint churn (P0-4) | Rolling update of the svc Deployment during a class fault: I3 holds at every tick; 0 non-2xx | — (matrix §4: Kubernetes tests — M8 (testbed)) | NOT RUN |  |
+| AT-K03 | Gateway restart | Restart one Envoy pod during a class fault: 0 GrayBench non-2xx; exclusion state intact | — (matrix §4: Kubernetes tests — M8 (testbed)) | NOT RUN |  |
+| AT-K04 | Allow-list staleness (P2-4) | Block the API server: fail open within 30 s, recover on resync | — (matrix §4: Kubernetes tests — M8 (testbed)) | NOT RUN |  |
+| AT-K05 | Rollback (existing) | Mode `baseline` takes effect ≤ 5 s | — (matrix §4: Kubernetes tests — M8 (testbed)) | NOT RUN |  |
+| AT-K06 | Class-table mismatch (P2-4) | Picker enters shadow mode when route and picker hashes differ | — (matrix §4: Kubernetes tests — M8 (testbed)) | NOT RUN |  |
+| AT-R01 | Fault realism (H1) | ≥ 3 of 5 fault types: affected-class p99 ≥ 2× baseline with every other class ≤ 1.25× | — (matrix §5: Real-resource-fault tests — Gate B0, M8.5, M11) | NOT RUN |  |
+| AT-R02 | A/A control | Two identical arms do not differ (95 % CI includes 0) | — (matrix §5: Real-resource-fault tests — Gate B0, M8.5, M11) | NOT RUN |  |
+| AT-R03 | Slow-noise level (P0-3) | sd of decayed means minus the i.i.d. prediction ≤ 0.10 log-units, per class and per pod | — (matrix §5: Real-resource-fault tests — Gate B0, M8.5, M11) | NOT RUN |  |
+| AT-R04 | Replayed false accusations (P0-3) | Frozen rule on logged A/A receipts ≤ 0.02 per healthy cell-hour | — (matrix §5: Real-resource-fault tests — Gate B0, M8.5, M11) | NOT RUN |  |
+| AT-R05 | Warm-up (P1-3) | Restarted healthy pod FULL for all classes ≤ 60 s in ≥ 95 % of 20 restarts | — (matrix §5: Real-resource-fault tests — Gate B0, M8.5, M11) | NOT RUN |  |
+| AT-R06 | Recovery after a fault at normal load | Restore ≤ 30 s (target) | — (matrix §5: Real-resource-fault tests — Gate B0, M8.5, M11) | NOT RUN |  |
+| AT-R07 | Negative controls | Class-wide dependency slowdown, fleet-wide CPU and a 3-of-5-pod majority fault → 0 exclusions | — (matrix §5: Real-resource-fault tests — Gate B0, M8.5, M11) | NOT RUN |  |
+| AT-R08 | Lying pod (P2-2) | Fast lies: bound restores exclusion. Wait lies: traffic still moves away (ψ) or the class is excluded | — (matrix §5: Real-resource-fault tests — Gate B0, M8.5, M11) | NOT RUN |  |
+| AT-R09 | Probe load | ≤ 1.5 % (+1 slot-second) in every run | — (matrix §5: Real-resource-fault tests — Gate B0, M8.5, M11) | NOT RUN (simulated max 1.19 % conf, 1.39 % stress) |  |
+| AT-O01 | Metric catalog (report §8) | Every metric exported with unit and age; console marks stale data; no unlisted metric shown | — (matrix §6: Observability, security and operations) | NOT RUN |  |
+| AT-X01 | Least privilege | `kubectl auth can-i` matrix: picker reads EndpointSlices/Services in its namespace only; product chart has no runner or faultd | — (matrix §6: Observability, security and operations) | NOT RUN |  |
+| AT-X02 | No sensitive data in logs | Scan: no query strings, auth/cookie headers or client IPs; request IDs hashed in traces | — (matrix §6: Observability, security and operations) | NOT RUN |  |
+| AT-X03 | Dependencies | govulncheck, pip-audit, npm audit: no high or critical findings | — (matrix §6: Observability, security and operations) | NOT RUN |  |
+| AT-X04 | Fault-injection authorisation | faultd: 401 without token; NetworkPolicy blocks everything but the runner | — (matrix §6: Observability, security and operations) | NOT RUN |  |
+| AT-X05 | Image provenance | All images pinned by digest; contrib Envoy image only in the testbed | — (matrix §6: Observability, security and operations) | NOT RUN |  |
+| AT-X06 | Misbehaving-picker alarm (P3-1) | Alert when a pod gets > 3× its fair class share for > 30 s | — (matrix §6: Observability, security and operations) | NOT RUN (P3) |  |
+| AT-X07 | override_host security review (P1-13) | Written review of T1–T19 with test results, signed off | — (matrix §6: Observability, security and operations) | NOT RUN |  |
+| AT-P01 | Gate A (customer problem) | ≥ 5 of 8 platform/SRE interviews confirm the problem | — (matrix §7: Product) | NOT RUN (0 interviews) |  |
+| AT-P02 | Stage 1 without application changes (P2-8) | Full assessment dry run on the testbed with external faults only | — (matrix §7: Product) | NOT RUN |  |

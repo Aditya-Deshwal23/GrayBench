@@ -110,3 +110,24 @@ No fake, sample or placeholder data in the running app (fixtures only in tests).
 ## 12. Build sequencing
 
 M12.1 API contracts → M12.2 skeleton + tokens + state components → M12.3 Experiments + Results → M12.4 Run monitor + Picker inspector (+ Testbed, Audit) → M12.5 polish. Earlier than M12.1, the only UI is the runner's generated Markdown report.
+
+---
+
+## Amendment 2026-11-29-R1 (refinement audit; append-only)
+
+The console stays strictly read-only with respect to routing decisions. It shows only metrics from the catalog in the
+refinement report §8, each with its unit and age; values older than twice their update period are shown as **stale**.
+
+**Additions:**
+- **§5.5 Picker inspector:**
+  - fail-open counts by reason;
+  - evidence freshness per cell (`graybench_cell_last_receipt_age_seconds`);
+  - guard blocks by guard;
+  - cap releases;
+  - share estimates per gateway with their age;
+  - evidence-exchange age per peer;
+  - class-table hash.
+- **§5.6 Testbed:** a noise-calibration panel from A/A runs — slow-noise sd per class and per pod, and the replayed false-accusation rate with its 95 % interval — clearly labelled as measurement, not control.
+- **§5.7 Audit:** `cap_release` events and mode changes alongside exclusions and recoveries.
+- **§6 States:** "stale" is a first-class state for every metric widget.
+- **§11 Strict rules:** no invented, interpolated or decorative metrics; simulation results are always labelled `SIM`.

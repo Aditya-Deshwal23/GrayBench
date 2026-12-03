@@ -123,8 +123,9 @@ Searched read-only: `~/Desktop`, `~/Downloads`, `~/Documents`, iCloud Drive and 
 | 8 | Envoy Gateway version: architecture pins v1.9.x; docs showed v1.10.0 on 29 Nov | Open by design: pin at M1.1, re-verify report §9 (RR-22) |
 | 9 | Pod-noise false-accusation rate 26.6 (EST-2) vs 29.0 (EST-2b "frozen" row); cell noise 4.57 vs 5.02 | Not a conflict: different experiment sets. Cite the set with every number |
 | 10 | P1-7 verify `grep -l "Amendment 2026-11-29" *.md` → 6 assumes the six source files | Run it where the source files live |
-| 11 | Whether the six amendments were appended (Step 0 exit criterion) | UNKNOWN. Update 2026-12-03: the six files imported in R1 are the 28 Nov originals (no amendment block); R2 appends them |
+| 11 | Whether the six amendments were appended (Step 0 exit criterion) | UNKNOWN. Update 2026-12-03: the six files imported in R1 are the 28 Nov originals (no amendment block); R2 appends them. Update 2026-12-03 (R2): resolved — appended (D-021) |
 | 12 | Path naming: README/report use `evidence/audit6` and `gb5/`, `frozen/` next to `audit6/`; `AMENDMENT_ai-workflow-rules.md` uses `sim/gb5/`, `sim/audit6/` | UNRESOLVED; the `sim/` layout is an M0.2 implementation task, not done. Update 2026-12-03: `sim/gb5/` and `sim/frozen/` exist (R1); `evidence/` moves to `sim/audit6`, `sim/gobench` in R3 |
+| 13 | FIXATIONS document not supplied; cited by R-020, the action plan and report §12 | Open gap (2026-12-03): its cited rules are covered by 00 §2, D-018, R-020; non-blocking |
 
 ## 4. Imported 2026-12-03 from GRAYBENCH_SOURCES_BUNDLE (`sim/PROVENANCE.json`)
 
@@ -135,7 +136,7 @@ bytes and SHA-256 for 147 files; `make verify-frozen` re-checks them. Authority 
 
 | Path | Files | Source (archive → path) | Authority | Status |
 |---|---|---|---|---|
-| `project-overview.md`, `architecture.md`, `code-standards.md`, `progress-tracker.md`, `ai-workflow-rules.md`, `ui-context.md` (root) | 6 | `graybench-copilot-starter.zip` → six files of 28 Nov 2026 | **Authoritative**, level 3 (architecture/project-overview, as amended); the other four are source-of-truth files below the decision records. Their C3-CG v1 text is historical where amendments supersede it | Append-only (amendments appended in R2; provenance check is a prefix check) |
+| `project-overview.md`, `architecture.md`, `code-standards.md`, `progress-tracker.md`, `ai-workflow-rules.md`, `ui-context.md` (root) | 6 | `graybench-copilot-starter.zip` → six files of 28 Nov 2026 | **Authoritative**, level 3 (architecture/project-overview, as amended); the other four are source-of-truth files below the decision records. Their C3-CG v1 text is historical where amendments supersede it | Append-only. Amended 2026-12-03, Amendment 2026-11-29-R1 appended (R2, D-021); `progress-tracker.md` also holds the decision log continuation (D-012…D-022, R-001…R-022) and Appendix AT. Provenance check is a prefix check |
 | `docs/final-package/` (`00_…`–`16_…`, `README_GRAYBENCH_FINAL_PACKAGE.md`, `results/`) | 36 | `GrayBench_Final_Package.zip` | `00` = level 1; `16` (D-001…D-020) = level 2; others supporting; `results/` = level 4 stored results. Amended by `AMENDMENT_final-package.md` | Read-only |
 | `sim/gb5/` | 46 | `GrayBench_Final_Package.zip` → `experiments_v2/gb5/` | Level 4: PREREG5, FREEZE5, reference code `c3cg2.py`, `simx.py`, raw results, `tuned5.json` | Read-only (PREREG5_STAMP 22/22, FREEZE5 23/23) |
 | `sim/README_experiments_v2.md` | 1 | same → `experiments_v2/README.md` | Supporting | Read-only |
