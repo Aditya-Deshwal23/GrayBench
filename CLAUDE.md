@@ -7,6 +7,13 @@ Do not rely on earlier conversations, another account, or personal auto-memory: 
 
 1. **Never push to a remote.** No `git push`, no publishing to GitHub or any other remote. Git and GitHub work happens only on
    the user's explicit instruction.
+
+   **Superseded by the user on 2026-12-03 (push policy, user-authored):** after a task's acceptance criteria pass and its
+   local commits exist, run exactly `git push origin main` without asking. Never force-push; never push when any check or
+   `make verify-frozen` fails; never push secrets, `LOCAL_PATHS.md`, `.claude/settings.local.json`, `.venv/`, `.tools/`,
+   `bin/` or testbed raw run data (frozen `sim/` evidence is not raw data). Open publication accepted (00 §12). Releases
+   (P-M14.6) still need explicit instruction. Task prompts are pre-approved: do not stop for plan approval unless a check
+   fails, a frozen item would change, or a document conflict needs a decision.
 2. **Never invent results.**
 3. **Label every result** as simulated (`SIM`), unit-tested (`UNIT`) or real-testbed. Real-testbed results use the frozen
    evidence levels of §7 (`SEP`, `PROXY`, `K8S`, `RFAULT`); the shorthand `REAL` in `PLAN.md` means one of these.
