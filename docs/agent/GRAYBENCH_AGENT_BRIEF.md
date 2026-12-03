@@ -2,6 +2,7 @@
 
 `v1.0 · 2026-11-30 · written from repo main@f9f7083 + the hash-verified final package, research package, six source-of-truth files and refinement package`
 `v1.1 · 2026-12-03 · R4: §E5 draft status updated to prereg Revision 5 (D-027); §A3 W6/W7 applied; §F6 B0 seed rows`
+`v1.2 · 2026-12-03 · R5: push-policy pointer (D-022) in §0.2 item 4 and §W6; §0.4 superseded by HANDOFF`
 
 **What this is.** A dense digest so that any coding agent, in any account or tool, can work on GrayBench without chat
 history. It is **not an authority**: if it disagrees with a source document (§A1), the source wins. Report the
@@ -38,6 +39,7 @@ Location: `docs/agent/GRAYBENCH_AGENT_BRIEF.md` (after Phase R). Companion: `doc
    conflicts with a frozen item, STOP and report it.
 4. **Never push.** No `git push`, publishing, remote creation, releases or PRs unless the user says so in the current
    session. Never commit secrets.
+   2026-12-03: push policy is D-022 / CLAUDE.md §2 rule 1.
 5. **Inspect before editing** (§W1). One bounded task at a time. No unrelated edits, renames, reformatting or
    "improvements".
 6. **Read-only trees.** Never edit, format or lint:
@@ -73,6 +75,9 @@ Location: `docs/agent/GRAYBENCH_AGENT_BRIEF.md` (after Phase R). Companion: `doc
 | Security | §S7 | report §5 (T1–T19), risk register, matrix §6 |
 
 ### 0.4 Status snapshot (2026-11-30)
+
+> Superseded by HANDOFF from 2026-12-03 (`docs/agent/HANDOFF.md`, newest entry); the snapshot below is kept as
+> history.
 
 Live status is in `progress-tracker.md` and `docs/agent/HANDOFF.md`, not here.
 
@@ -181,6 +186,7 @@ Commit rules:
 - Never run `git add -A` blindly.
 - Never commit `.tools/`, `bin/`, `node_modules/`, raw run data, secrets or `LOCAL_PATHS.md`.
 - Never push unless told to in this session.
+- 2026-12-03: push policy is D-022 / CLAUDE.md §2 rule 1.
 
 HANDOFF entry (`docs/agent/HANDOFF.md`, newest first, append only):
 ```

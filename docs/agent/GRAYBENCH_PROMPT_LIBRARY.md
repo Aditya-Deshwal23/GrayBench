@@ -17,6 +17,8 @@ context sync so the next session (any account, any tool) starts from accurate fi
    failed and was glossed over.
 6. **You want to change a frozen item or a decision:** paste **S3**.
 
+2026-12-03: push policy is D-022 / CLAUDE.md §2 rule 1.
+
 Rules:
 - Never paste two task prompts at once.
 - Never skip a gate.

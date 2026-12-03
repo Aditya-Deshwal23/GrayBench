@@ -2,6 +2,34 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-03 16:22 IST — R5 — Claude Code / Opus 5.5
+
+Done: permanent agent context v2 (evidence: `SRC`; checks `UNIT`). Decision D-028 "Agent context v2" appended.
+- `CLAUDE.md` v2 (118 lines) from library Appendix A; §2 rule 1 = the user-authored push-policy paragraph of commit
+  `9536314`, verbatim (checked with `cmp`), cited as D-022; status "Phase R through R4 done (2026-12-03); next R6"
+  (wording set by the user). Where each v1 passage lives: checkpoint addendum R5.
+- `AGENTS.md` (6 lines, Appendix B; push line per D-022). `.github/copilot-instructions.md` = ai-workflow §5 block exact
+  + one W16 line; `.github/instructions/{go,python,web}.instructions.md` (python applyTo uses `sim/golden`, D-028).
+- `PROJECT_FILE_INDEX.md` v2 (every tracked file outside `sim/frozen`, `sim/gb5`; §2, §3 carried forward, rows 14–18
+  new); `README.md` v2 (old "Never push" line dropped). Brief v1.2 and library: dated D-022 pointer lines; brief §0.4
+  marked superseded by HANDOFF.
+- Separate commit: `experiments/b0-realism/prereg.md` §13.13 (F-POOL may spill into read via cache misses; expectation
+  only, H1 unchanged); `FREEZE-B0-DRAFT.json` revision 6 (prereg.md hash only). No B0 data exists.
+
+Commit(s): "docs: agent context v2 — CLAUDE.md, AGENTS.md, .github, index, README (R5)"; "exp: B0 prereg note — F-POOL
+read spill expectation (R5)" — SHAs in the R5 report; pushed per D-022 after the pre-push gate.
+
+Open / blocked:
+- Library Appendix A names `docs/design/` and `deploy/TESTBED.md` (not yet created): omitted from CLAUDE.md (index §3
+  row 17). `cmd/svc` banner "service" (row 18). FIXATIONS still missing (row 13).
+- The path checker used for R5 lives outside the repo (session scratchpad); R6 may add a permanent one.
+- tracker M0.1 stays `todo`: CI (`.github/workflows/ci.yml`) and a cross-platform green `make check` are R6.
+
+Decisions pending: W15 at G-P; B0 values at P-M2.3b.
+
+Next prompt: R6.    Notes for the next session: run `make verify-frozen` and `make sim-test` first; B0 must not run
+(pilot included) without the user's instruction.
+
 ## 2026-12-03 — R4 — Claude Code / Opus 5.5
 
 Done: Gate B0 draft reconciled with the source documents (evidence: `SRC` for documents; `UNIT` for analyze_b0 tests on

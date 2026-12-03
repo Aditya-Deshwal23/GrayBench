@@ -241,3 +241,43 @@ This file moved from the repo root to `docs/history/` (decision D-023). The sect
   same counts as the recorded outputs (`pytest_audit6.txt`, `pytest_gb5_regression.txt`). Evidence level: test
   execution of frozen code (`UNIT`); no new results.
 - Old → new paths: `PROJECT_FILE_INDEX.md` §5.
+
+## Addendum 2026-12-03 (R5 — Phase R completed up to R5; append-only)
+
+The sections above are unchanged history. Phase R status after R5 (evidence `SRC` for documents, `UNIT` for tests):
+- **R1** imported the missing sources from `GRAYBENCH_SOURCES_BUNDLE` (six source-of-truth files at the root,
+  `docs/final-package/`, `docs/research/`, `sim/frozen/`, `sim/gb5/`, `docs/agent/`); 147 copies hash-verified
+  (`sim/PROVENANCE.json`). FIXATIONS is still missing.
+- **R2** appended Amendment 2026-11-29-R1 to the six files, the decision-log continuation and Appendix AT (D-021);
+  push policy recorded as D-022.
+- **R3** moved the refinement documents to `docs/refinement/` (+ `amendments/`), this file and the plan to
+  `docs/history/`, `evidence/` to `sim/audit6` and `sim/gobench`, and the code to `cmd/`, `internal/`,
+  `runner/graybench_runner/` (D-023…D-026; old → new map: `PROJECT_FILE_INDEX.md` §5).
+- **R4** reconciled the Gate B0 draft (`experiments/b0-realism/prereg.md` Revision 5, D-027); no B0 data exists.
+- **R5** installed the agent context v2 (D-028): `CLAUDE.md` v2, `AGENTS.md`, `.github/copilot-instructions.md`,
+  `.github/instructions/{go,python,web}.instructions.md`, `PROJECT_FILE_INDEX.md` v2, `README.md` v2; a dated
+  push-policy pointer in the brief and the library; and a B0 prereg note (§13.13, F-POOL read-spill expectation).
+
+Verification on 2026-12-03 (R5, before the commits): `make check` — ruff format/check, golangci-lint 0 issues, mypy
+OK, Go tests ok (cmd/loadgen, cmd/picker, cmd/svc, internal/feedback), runner 1 passed, B0 22 passed, golden SKIPPED
+(P-M0.3), verify-frozen ALL OK (186/186, 22/22, 23/23, 17/17, 15/15, 6/6, 3/3, 2/2). A path checker over `CLAUDE.md`,
+`AGENTS.md`, `README.md` and `PROJECT_FILE_INDEX.md` found 0 missing paths. Final results after the commits: R5 report and
+HANDOFF.
+
+**Where each `CLAUDE.md` v1 passage now lives** (v1: `git show a37b4dd:CLAUDE.md`):
+
+| v1 passage | v2 location |
+|---|---|
+| Header ("read this file, then `PROJECT_FILE_INDEX.md`"; nothing outside the folder counts) | v2 header (brief §0, §W, HANDOFF; index in §3) |
+| Rule 1 "Never push" and its 2026-12-03 "Superseded by the user" note | v2 §2 rule 1 = the note, verbatim (D-022); the old rule is superseded |
+| Rules 2–4 (no invented results; labels; frozen values) | v2 §2 rules 2–4 |
+| §1 identity, decision, SUT, architecture, team | v2 §1; brief §0.1 |
+| §1 formal-title source (`.docx`, NOT VERIFIED) and "current status 29–30 Nov" | `PROJECT_FILE_INDEX.md` §2; status now v2 §1, the tracker and HANDOFF; brief §0.4 (history) |
+| §2 where things are, with the R1 and R3 notes | v2 §3; `PROJECT_FILE_INDEX.md` §1, §2, §4, §5 |
+| §3 authority (R-001) | v2 §4; brief §A1 |
+| §4 mandatory reading by task | brief §0.3 (pointer in v2 §3) |
+| §5 frozen items 1–12, rejected list, PREREG6 candidates, technical invariants | v2 §5; brief §F1–§F4, §F6 |
+| §6 working procedure (incl. "propose restructuring first; move nothing without approval") | v2 §2 rule 5 and §6 (W2); brief §W |
+| §7 accuracy rules | v2 §2 rules 2, 3, 10; brief §F5 |
+| §8 mandatory verification | v2 §7 (frozen check via `make verify-frozen`) |
+| §9 documentation rules (incl. dated handoff notes in the folder) | v2 §8 (`docs/agent/HANDOFF.md`) |
