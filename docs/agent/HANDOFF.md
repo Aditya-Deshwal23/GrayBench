@@ -17,15 +17,25 @@ Done: CI and linux/amd64 tool pins (evidence: `UNIT`; CI = the same checks on Gi
 - Local: `make check` exit 0 (golden SKIPPED until P-M0.3, as expected); `make sim-test` 34 OK / 11 passed / 9 passed
   + 1 xfailed; `make verify-frozen` ALL OK. actionlint and yamllint not installed: NOT RUN (PyYAML parse only).
 
-Commit(s): "ci: workflow and linux/amd64 tool pins; make check green (R6)" (+ a follow-up commit with the CI run URL).
+Commit(s): "ci: workflow and linux/amd64 tool pins; make check green (R6)" (3b1551f); "fix: restore progress-tracker.md
+prefix; record D-026 vs PROVENANCE conflict (R6)"; CI run URL in a last docs commit.
+- **Correction (fix round 1).** 3b1551f also set tracker M0.1 to `in-progress`. That broke `make verify-frozen`:
+  `sim/PROVENANCE.json` hash-checks the first 14 527 bytes of `progress-tracker.md` (prefix check), which include the §2
+  table. The pre-push gate piped `make verify-frozen` into `tail`, the failure exit code was lost, and 3b1551f was pushed
+  with a failing check (rule 1 breached). CI run 47092675339 failed on exactly that check (all other steps passed on
+  linux/amd64). Fix: the tracker is restored byte-for-byte (M0.1 stays `todo`). No frozen file was changed.
 
 Open / blocked:
-- Tracker M0.1 stays `in-progress`: layout criterion not met (`console/{api,web}`, `deploy/helm/graybench/`,
-  `deploy/arms/`, `go.sum` absent) and P01's "Go toolchain version recorded in progress-tracker.md §1" not met (Go
-  1.27.3 is in `deploy/VERSIONS.md`; §1 is append-only). Needs the user's decision (index §3 row 21).
+- **Conflict for the user (index §3 row 22):** D-026 allows tracker §2 status cells to be updated with evidence, but the
+  frozen `sim/PROVENANCE.json` prefix check makes any change inside the first 14 527 bytes fail `make verify-frozen`.
+  No tracker §2 status cell can change until the user decides (e.g. record status in an appended section, or a decision
+  to re-scope the prefix check — the latter changes frozen material).
+- M0.1 would be `in-progress`, not `done`, even without that conflict: layout criterion not met (`console/{api,web}`,
+  `deploy/helm/graybench/`, `deploy/arms/`, `go.sum` absent) and P01's "Go toolchain version recorded in
+  progress-tracker.md §1" not met (Go 1.27.3 is in `deploy/VERSIONS.md`). Index §3 row 21.
 - Library R6 decision-number slips (Python = D-024, layout = D-023): index §3 row 20.
 
-Decisions pending: M0.1 remainder (row 21); W15 at G-P; B0 values at P-M2.3b.
+Decisions pending: tracker status updates vs PROVENANCE prefix (row 22); M0.1 remainder (row 21); W15 at G-P; B0 values at P-M2.3b.
 
 Next prompt: P-M0.2.    Notes for the next session: run `make verify-frozen` and `make sim-test` first; B0 must not
 run (pilot included) without the user's instruction.

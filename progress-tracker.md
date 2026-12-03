@@ -23,7 +23,7 @@ Status values: `todo` · `in-progress` · `blocked` · `done`. Evidence levels a
 | ID | Task | Depends on | Acceptance criteria | Status | Evidence | Date |
 |---|---|---|---|---|---|---|
 | **M0** | **Bootstrap** | | | | | |
-| M0.1 | Repo skeleton, six docs at root, `AGENTS.md`, `.github/copilot-instructions.md`, path-scoped instructions, Makefile, CI with `make check` | — | `make check` green on empty packages; files match `code-standards.md` §2 | in-progress | `UNIT`: `make check` and `make sim-test` green locally (darwin/arm64) and in CI (linux/amd64; run URL in HANDOFF R6). Not met: `console/{api,web}`, `deploy/helm/graybench/`, `deploy/arms/`, `go.sum` absent; Go 1.27.3 recorded in `deploy/VERSIONS.md`, not in §1 (index §3 row 21) | 2026-12-03 |
+| M0.1 | Repo skeleton, six docs at root, `AGENTS.md`, `.github/copilot-instructions.md`, path-scoped instructions, Makefile, CI with `make check` | — | `make check` green on empty packages; files match `code-standards.md` §2 | todo | | |
 | M0.2 | Import `sim/` (gripsim2 + tests) from the research package | M0.1 | `pytest -q sim` passes; stored cell `cell2/c3caps/50003` reproduces np99_aff 0.595726 exactly | todo | | |
 | M0.3 | Golden-vector generator for C3-CG (inputs, estimates, states, decisions) | M0.2 | ≥ 200 vectors covering FULL/EXCLUDED/STAGE transitions, fleet-wide and class-wide negatives | todo | | |
 | **M1** | **Testbed foundation** | | | | | |

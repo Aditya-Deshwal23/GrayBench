@@ -185,7 +185,8 @@ are one row each with a file count and their manifest.
 | 18 | `cmd/svc/main.go` banner says component "service" (binary `bin/svc`) | Open (R3 HANDOFF); behaviour unchanged by design |
 | 19 | Brief §E5 (R4 update) says `FREEZE-B0-DRAFT.json` revision 5; it is revision 6 since R5 (prereg §13.13) | Resolved in R6 (2026-12-03): brief §E5 now says revision 6; brief v1.3 |
 | 20 | Library R6 says "Python per D-023" and "code-standards §2 as amended by D-022"; the Python decision is D-024 and the layout amendment is D-023 (D-022 is the push policy) | Applied by name (Python 3.13.18, D-024; layout D-023); library not edited |
-| 21 | Tracker M0.1 acceptance ("files match code-standards §2"; P01: "Go toolchain version recorded in progress-tracker.md §1") not yet met: `console/{api,web}`, `deploy/helm/graybench/`, `deploy/arms/`, `go.sum` absent; tracker §1 has no Go version (it is in `deploy/VERSIONS.md`) | Open: M0.1 left `in-progress` in R6; needs the user's decision (create the skeletons in a later prompt, or record a deferral) |
+| 21 | Tracker M0.1 acceptance ("files match code-standards §2"; P01: "Go toolchain version recorded in progress-tracker.md §1") not yet met: `console/{api,web}`, `deploy/helm/graybench/`, `deploy/arms/`, `go.sum` absent; tracker §1 has no Go version (it is in `deploy/VERSIONS.md`) | Open: M0.1 not `done`; its status cell stays `todo` because of row 22; needs the user's decision (create the skeletons in a later prompt, or record a deferral) |
+| 22 | D-026 allows `progress-tracker.md` §2 status cells to change with evidence; `sim/PROVENANCE.json` (frozen) prefix-checks the first 14 527 bytes of `progress-tracker.md`, which include §2, so any status change fails `make verify-frozen` (found in R6: commit 3b1551f, CI run 47092675339) | Open: needs the user's decision; R6 restored the tracker byte-for-byte |
 
 ## 4. Imported 2026-12-03 from GRAYBENCH_SOURCES_BUNDLE (history; task R1)
 
