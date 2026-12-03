@@ -4,14 +4,15 @@ Research project on class-specific gray failures behind Envoy Gateway: whether c
 beats native load balancing when one request class is slow on some pods. Verdict **SELECT WITH CONDITIONS** (C1–C5,
 `docs/final-package/00_GRAYBENCH_FINAL_DECISION.md`); system under test **C3-CG2**, implemented as **C3-CG2.1**.
 
-**Status (2026-12-04): Phase R complete; M0.1–M0.3, M1.1, M1.2 and M1.6 done; next P-M1.3.** Evidence so far is `SRC`, `UNIT` and `SIM`,
-plus `K8S` for the testbed infrastructure (kind + Envoy Gateway v1.9.4 + 2 Envoy replicas; `deploy/TESTBED.md`) and for loadgen
-sending 1 000 req/s to the two Envoy pods (no backend yet: every response 404; M1.6). `cmd/svc`, `cmd/picker`
-and the runner are skeletons (they print "skeleton" / "not implemented" and exit); `internal/feedback` is a
-partial, unit-tested package; the class table (`deploy/classes.yaml`) has Go and Python loaders that
-agree on 50 paths and the table hash (`UNIT`); `sim/golden/` holds 234 C3-CG2.1 golden vectors (`SIM`) for the future Go core; the Gate
-B0 pre-registration is a DRAFT with no B0 data. No GrayBench service or picker has run on
-Envoy, Envoy Gateway or Kubernetes (only loadgen, whose requests Envoy answered with 404: no route yet). Live status: `progress-tracker.md` Status log (D-029) and `docs/agent/HANDOFF.md`.
+**Status (2026-12-04): Phase R complete; M0.1–M0.3, M1.1, M1.2, M1.6 and M1.3 done; next P-M1.4.** Evidence so far is `SRC`, `UNIT` and `SIM`,
+plus `K8S` for the testbed infrastructure (kind + Envoy Gateway v1.9.4 + 2 Envoy replicas; `deploy/TESTBED.md`), for loadgen
+sending 1 000 req/s to the two Envoy pods (M1.6), and for svc behind Envoy Gateway (M1.3: four classes on real resources —
+pod-local cache + Postgres, Postgres pool, CPU, a dependency stub through a per-pod Toxiproxy sidecar — healthy p99 within
+SLO at 80 req/s; 300 req/s is not feasible on the 8-CPU Docker VM, D-036; calibration v1, D-035). `cmd/picker` and most runner
+subcommands are skeletons (`graybench routes render` works); `internal/feedback` is a partial, unit-tested package (receipts
+come with P-M1.4); the class table (`deploy/classes.yaml`) has Go and Python loaders that agree on 50 paths and the table
+hash (`UNIT`); `sim/golden/` holds 234 C3-CG2.1 golden vectors (`SIM`) for the future Go core; the Gate B0 pre-registration
+is a DRAFT with no B0 data. No picker has run and no fault has been injected. Live status: `progress-tracker.md` Status log (D-029) and `docs/agent/HANDOFF.md`.
 
 ## Starting a session
 

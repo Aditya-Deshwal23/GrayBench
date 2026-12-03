@@ -285,3 +285,24 @@ request × 300 req/s ÷ svc limits; throttling = CFS periods throttled / periods
   unchanged. The IT prints the predicted (300 req/s) and measured svc CPU use on every run.
 - Development IT (uncommitted tree, `it-svc-healthy-20261203t215152z`, 80 req/s, 60 s, seed 69011): PASS 6/6 — p99 read 39.72,
   list 100.11, search 219.81, export 489.75 ms; 0 non-2xx of 4 772; 4 772/4 772 with x-graybench-pod; svc CPU 33.1 %.
+
+### 8.6 Clean-tree IT (M1.3 evidence, 2026-12-04)
+
+After commit 3aa9b71: `make deploy-testbed` (images `graybench/svc:3aa9b71d48c2`, `graybench/loadgen:3aa9b71d48c2`; Helm
+revision 14; migration content md5 `c2493c97fffa18e2eb741168774fed58`; 4 HTTPRoutes Accepted + ResolvedRefs,
+ClientTrafficPolicy Accepted), then `make it TEST=svc_healthy` — run `it-svc-healthy-20261203t220232z`, seed 69011,
+80 req/s for 60 s (no warm-up), **"IT svc_healthy (it): PASS 6/6 checks"**:
+
+| Class | n | non-2xx | Mean (ms) | p50 | p99 | Max | SLO (p99) | p99 ≤ SLO |
+|---|---|---|---|---|---|---|---|---|
+| read | 1 832 | 0 | 2.12 | 0.32 | 51.40 | 151.28 | 100 | yes |
+| list | 1 746 | 0 | 30.70 | 26.05 | 101.27 | 182.42 | 250 | yes |
+| search | 1 089 | 0 | 62.88 | 39.99 | 244.62 | 351.05 | 400 | yes |
+| export | 105 | 0 | 258.40 | 255.82 | 479.02 | 548.80 | 1 500 | yes |
+
+Achieved 79.53 req/s (= the seed's scheduled count; −0.58 % vs nominal), 4 772 sent, 0 dropped, send lag p99 2 342 µs;
+4 772/4 772 responses carry `x-graybench-pod`, each a current svc pod UID; all 5 pods served (929–974 each; pods 2 + 3 on
+the two workers, each 2/2 Ready, QoS Guaranteed). CPU: svc pods 33.8 % of 2.25 cores (10.195 ms CPU per request; predicted
+at 300 req/s 135.9 %, rate for 50 % ≈ 110 req/s); Postgres 0.710 of 1.75 cores, throttled 15/617 periods (0.77 s); svc pods
+throttled 16–66 of ≈ 560 periods each. Then `make it TEST=kind_up`: **"IT kind_up: PASS 7/7 checks"** (image_digests: 12
+containers match VERSIONS.md digests incl. the 5 Toxiproxy sidecars, 6 own-image containers match `bin/image/*.ref`).

@@ -2,6 +2,57 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-04 — P-M1.3 — Claude Code / Opus 5.5
+
+Done (evidence: `UNIT` + `K8S`; tracker M1.3 → done in the Status log, citing D-036):
+- svc (`internal/svc`, `cmd/svc`): read = LRU (capacity from classes.yaml, on/off switch + flush for F-CACHE) with a
+  primary-key SELECT on a miss; list = `SELECT md5(payload) FROM items ORDER BY id LIMIT n` through a pgx/v5 pool
+  (MaxConns = MinConns = 8); search = chained SHA-256 loop; export = `GET dep-url/dep?bytes=N` through the pod's Toxiproxy
+  link (keep-alives off, so net/http never re-sends: no retries), `exportMu` only around the copy step; admission semaphore
+  C = 8 in front of every class; `x-graybench-pod` echo only with `--echo-pod=true`; `/healthz`, `/readyz` (DB ping +
+  Toxiproxy proxy `dep` present); depstub role (timer wait base delay × N / 16 384 B). Flags validated; unknown flags and
+  flags of the other role are errors; `POD_UID` required; `--admin-listen` reserved (not opened); `--feedback` only `off`.
+- Helm chart `deploy/helm/graybench` (profile testbed; product refuses to render until P-M7.5): svc × 5 (spread 3 + 2,
+  non-root, read-only rootfs, requests = limits) with a Toxiproxy **native sidecar** (pinned digest; API 127.0.0.1:8474),
+  depstub, Postgres (moved from `deploy/testbed/20-postgres.yaml`), migration Job (hook; 200 000 rows × 256 B,
+  deterministic, convergent), Services; all objects labelled part-of / managed-by graybench. `deploy/testbed/30-toxiproxy.yaml`
+  removed (W9). Secret `postgres-auth` now holds `password` + `dsn` (generated in-cluster; nothing in the repo).
+- `graybench routes render` (`runner/graybench_runner/routes.py`): 4 HTTPRoutes (Exact path + method, `timeouts.request`
+  = route_timeout_ms, backendRef svc:8080, class-hash annotation) + ClientTrafficPolicy `earlyRequestHeaders.remove`
+  (x-gateway-destination-endpoint, x-graybench-class, x-graybench-feedback, x-graybench-pod); canonical list
+  `internal/feedback/headers.go`, Python mirror + xlang test; golden YAML test; fields G1–G8 checked in
+  `deploy/EG_V1_9_4_DOC_CHECK.md` §3 (EG v1.9 docs + installed CRDs; header removal behaviour NOT TESTED).
+- `make deploy-testbed` (images + helm + routes), `make lint` adds helm lint/template; `make it TEST=svc_healthy`
+  (`tools/it/test_svc_healthy.sh` + `svc_healthy_report.py`: per-class table, CPU and CFS throttling per pod, predicted svc
+  CPU at 300 req/s); `make it TEST=kind_up` now checks own images (`graybench/<name>`) by `bin/image/<name>.ref`.
+- Calibration v1 (D-035): list 31 000 rows, search 640 000 rounds, depstub 257 ms; seeds 91100–91199 registered, 91100–91114
+  used (15 healthy runs, `deploy/TESTBED.md` §8.4); final 91112 at 80 req/s: list −12.0 %, search −11.0 %, export −3.9 %;
+  read not calibrated (1.65 ms vs 12; user). Constants in `values-testbed.yaml` + TESTBED.md, not classes.yaml (hash
+  `232d0370…` unchanged).
+- IT rate deviation (D-036): 300 req/s / the ≤ 50 % rule (≈ 107–117 req/s) not SLO-feasible on the 8-CPU VM; measured
+  ceiling 90 req/s pass (91113), 100 req/s fail (91114; Postgres throttled 167/925 periods); IT at 80 req/s.
+- **Clean-tree evidence** (3aa9b71, images `…:3aa9b71d48c2`): `make it TEST=svc_healthy` "PASS 6/6" — 80 req/s × 60 s,
+  p99 read 51.40 / list 101.27 / search 244.62 / export 479.02 ms, 0 non-2xx of 4 772, 100 % `x-graybench-pod` (5/5 pods),
+  svc CPU 33.8 %, predicted at 300 req/s 135.9 %; `make it TEST=kind_up` "PASS 7/7"; `make check` exit 0; verify-frozen ALL OK.
+
+Commit(s): 3aa9b71 "svc: four classes on real resources, depstub, toxiproxy sidecar, helm testbed profile, routes
+(P-M1.3)"; "docs: P-M1.3 clean-tree IT evidence (P-M1.3)"; CI URL in the "docs: P-M1.3 CI evidence" commit.
+
+Open:
+- **B0 load risk** — the B0 rule (baseline pod CPU ≈ 0.5) may fall in the unstable zone; P-M2.3b pilot must measure
+  stability at the candidate R_B0 and, before the B0 freeze, the user decides via a D-row among: Docker 10 CPUs, P-OPS1
+  Linux host, or a recorded lower load rule. No B0 value changed (user, 2026-12-04; `PROJECT_FILE_INDEX.md` §3 row 28).
+  Observation for that decision: the VM used ≈ 1.6–2.2 of 8 CPUs in the failing and passing runs; the failures come from
+  per-pod CFS quotas (requests = limits), not VM exhaustion (`deploy/TESTBED.md` §8.5).
+- Healthy means are client-side latencies (loadgen through Envoy); svc-side service time comes with the receipts (P-M1.4).
+  list and search sit near −11/−12 % at 80 req/s (inside ±15 %); the means rise with load (§8.4).
+- Seeds: IT 69011 from the unit-test block 69000–69099 (as the loadgen IT's 69010); no registry row added.
+- `svc.gomaxprocs` value exists (default = Go's 2 under the 400m limit); GOMAXPROCS 1 was tried once (91108) and not kept.
+- Library P-M1.3 deviations, all per the user: constants not in classes.yaml (D-035); read uncalibrated (D-035); IT rate 80
+  (D-036); push per D-022 instead of "No push".
+
+Next prompt: P-M1.4.
+
 ## 2026-12-04 — P-M1.6 (push and CI evidence) — Claude Code / Opus 5.5
 
 Pushed a900c1f and 81f8f7c (`ed6ba38..81f8f7c`); pre-push `make verify-frozen` ALL OK. CI
