@@ -2,7 +2,7 @@
 
 import unittest
 
-import runner
+import graybench_runner as runner
 
 
 class SkeletonTest(unittest.TestCase):

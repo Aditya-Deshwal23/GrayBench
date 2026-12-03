@@ -1,0 +1,10 @@
+# Frozen-simulator environment (decision D-024, 2026-12-03). Python 3.13.18.
+# Pins as recorded in the research package requirements.txt (docs/research/package-extras/requirements.txt) and the
+# final package (sim/README_experiments_v2.md), plus pytest for the gb5 and audit6 suites.
+# Install:  python3.13 -m venv .venv && .venv/bin/pip install -e '.[dev]' -r sim/requirements-frozen.txt
+numpy==2.5.3
+scipy==1.18.1
+scikit-learn==1.9.1
+pandas==3.0.5
+matplotlib==3.11.2
+pytest==9.1.1

@@ -1,22 +1,48 @@
+[build-system]
+requires = ["setuptools==84.2.1"]
+build-backend = "setuptools.build_meta"
+
 [project]
-name = "graybench-runner"
+name = "graybench"
 version = "0.0.0"
 description = "GrayBench runner (skeleton)"
-requires-python = ">=3.14,<3.15"
+# Python 3.13.18 everywhere: runner, console API, frozen simulator (decision D-024).
+requires-python = ">=3.13,<3.14"
 dependencies = []
 
-# Tests use the standard-library unittest runner, so `make test` needs no third-party packages.
+[project.optional-dependencies]
+# Exact pins; recorded in deploy/VERSIONS.md.
+dev = [
+  "pytest==9.1.1",
+  "hypothesis==6.170.27",
+  "mypy==2.4.1",
+  "ruff==0.17.6",
+  "pyyaml==6.0.4",
+  "jsonschema==4.26.0",
+]
+
+[project.scripts]
+graybench = "graybench_runner.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["runner"]
+include = ["graybench_runner*"]
 
 [tool.ruff]
 required-version = "==0.17.6"
-target-version = "py314"
+target-version = "py313"
 line-length = 100
-include = ["runner/**/*.py", "experiments/**/*.py"]
+include = ["runner/**/*.py", "experiments/**/*.py", "tools/**/*.py"]
 # Frozen research evidence and imported read-only trees: never lint or reformat.
-extend-exclude = ["evidence", "sim/frozen", "sim/gb5", "sim/audit6", "sim/gobench", "docs"]
+extend-exclude = ["sim/frozen", "sim/gb5", "sim/audit6", "sim/gobench", "docs"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP"]
 
 [tool.ruff.format]
 quote-style = "double"
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+files = ["runner/graybench_runner"]

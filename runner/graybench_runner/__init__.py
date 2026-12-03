@@ -1,6 +1,6 @@
 """GrayBench runner: scenario execution, A/A runs, replay and statistics.
 
-Status: skeleton only. Nothing is implemented yet (see PLAN.md).
+Status: skeleton only. Nothing is implemented yet (see docs/history/PLAN_2026-11-30.md).
 """
 
 COMPONENT = "runner"
