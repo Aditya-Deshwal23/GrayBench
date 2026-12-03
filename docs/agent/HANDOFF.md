@@ -2,6 +2,20 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-03 21:00 IST — P-M0.3 (push and CI evidence) — Claude Code / Opus 5.5
+
+Pushed 9c2bcad (pre-push `make check` passed). Evidence:
+- ci https://github.com/Aditya-Deshwal23/GrayBench/actions/runs/47137643731 — success. linux/amd64 `make golden`:
+  234 vectors + INDEX.json match (structure, states, decisions, reasons, draws exact); 2 467 143 floats, 21 828 differ in
+  the last places, max |d|/max(1,|x|) 1.2e-13 ≤ 1e-12. `make sim-test` incl. `sim/golden/tests` 22 passed.
+- sim-parity https://github.com/Aditya-Deshwal23/GrayBench/actions/runs/47137643444 — success (triggered by the push;
+  sim/** changed). 540-row C3CG2_1 vs `conf.csv` on linux/amd64: 540/540 within 1e-12 rel, 540/540 bit-identical
+  (wall 125.5 s, 4 cores). Index §3 row 23 updated: the darwin 41-ULP row is a platform difference.
+
+Open: none for P-M0.3. Index §3 row 24 (guard/cap never binding in the reference) is carried to P-M6.3 (AT-U03).
+
+Next prompt: P-M1.1.
+
 ## 2026-12-03 19:30 IST — P-M0.3 — Claude Code / Opus 5.5
 
 Done (evidence: `SIM`/`UNIT`; tracker M0.3 → done in the Status log): `sim/golden/` recorder.py (super()-only recording
