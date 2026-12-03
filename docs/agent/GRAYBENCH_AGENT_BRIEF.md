@@ -4,6 +4,7 @@
 `v1.1 · 2026-12-03 · R4: §E5 draft status updated to prereg Revision 5 (D-027); §A3 W6/W7 applied; §F6 B0 seed rows`
 `v1.2 · 2026-12-03 · R5: push-policy pointer (D-022) in §0.2 item 4 and §W6; §0.4 superseded by HANDOFF`
 `v1.3 · 2026-12-03 · R6: §E5 FREEZE-B0-DRAFT revision 6 (R5, prereg §13.13); CI and linux/amd64 pins live (deploy/VERSIONS.md)`
+`v1.5 · 2026-12-03 · P-M0.2: §C4 stored-row parity re-run in the repo`
 `v1.4 · 2026-12-03 · R6b: §W5 task status → tracker Status log (D-029); file-status table; §A3 W12 note; pre-push hook (§W6)`
 
 **What this is.** A dense digest so that any coding agent, in any account or tool, can work on GrayBench without chat
@@ -923,6 +924,9 @@ Any constant not listed here (for example the occupancy EWMA): read it from the 
 **Stored-row parity.** All 540/540 `c3cg2_pg` confirmatory rows of `sim/gb5/results/conf.csv` reproduce bit-identically
 with `C3CG2_1`. This was verified in a scratch copy of the §R1 `sim/` layout on 2026-11-30 (Python 3.13.18, numpy 2.5.3,
 scipy 1.18.1, pandas 3.0.5; 127 s on 2 cores). It must be re-run in the repo at M0.2.
+Re-run in the repo on 2026-12-03 (P-M0.2, `make sim-parity`, darwin/arm64, same pins): 540/540 within 1e-12 relative,
+539/540 bit-identical; `classw2`/72004 differs by 41 ULP, and the frozen `C3CG2` gives the same value as `C3CG2_1` there
+(platform difference vs the run that wrote `conf.csv`; cause NOT VERIFIED). `sim/golden/results/parity_540.txt`.
 
 ---
 

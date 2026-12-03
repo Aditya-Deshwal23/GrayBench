@@ -2,6 +2,34 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-03 17:20 IST — P-M0.2 — Claude Code / Opus 5.5
+
+R6b CI (recorded here as asked): https://github.com/Aditya-Deshwal23/GrayBench/actions/runs/47095245256 — success on cd6dcbe.
+
+Done (evidence: `UNIT`/`SIM`; tracker M0.2 → done in the Status log, D-029):
+- `sim/README.md` (subfolders, frozen rules, D-024 environment, how to run each suite, evidence level, parity result).
+- Frozen suites in `.venv` (`make sim-test`): sim/frozen 34 OK; sim/gb5 11 passed; sim/audit6 9 passed + 1 xfailed (A-3).
+- `sim/golden/tests/test_repro_cell.py`: cell2 / c3caps / 50003 via frozen `run3.run_one` + `frozen3.json` params →
+  np99_aff 0.5957257054950169 (0.595726 to 6 d.p.); 1 passed; added to `make sim-test`.
+- `tools/sim/parity_c3cg2_1.py` + `make sim-parity` (`--jobs 8`; 10 logical cores; wall 27.7 s):
+  540/540 within 1e-12 relative; 539/540 bit-identical. `classw2`/72004: 1.5126874004044293 vs stored
+  1.5126874004044384 (41 ULP). Read-only diagnosis: frozen `gb5/c3cg2.C3CG2` with the same PG options gives
+  1.5126874004044293 too (deterministic on rerun), so C3-CG2.1 = C3-CG2 on that row; the gap is this platform vs the run
+  that wrote `conf.csv` (cause NOT VERIFIED). Not a stop: the library's criterion is 1e-12 relative; nothing adjusted.
+  The first run reported 410/540 bit-identical only because pandas' default CSV float parser is not round-trip exact;
+  the script now parses with `float_precision="round_trip"` and lists ULPs per row.
+- AT-S01, AT-S02 re-verified in repo 2026-12-03 (Appendix AT, in place, D-026). Brief §C4 v1.5; index §3 row 23.
+- No file under sim/frozen, sim/gb5, sim/audit6, sim/gobench changed (git status; `make verify-frozen` ALL OK).
+- Library P02 (ai-workflow-rules) names `sim/tests/test_repro_cell.py` and `pytest -q sim`; the library P-M0.2 prompt
+  places it in `sim/golden/tests/` (frozen trees not editable, D-023) — followed the library.
+
+Commit(s): "sim: frozen suites, repro cell, 540-row C3-CG2.1 parity (P-M0.2)".
+
+Open: index §3 row 23 (bit-identity claim from 2026-11-30 vs 539/540 here; could be checked on linux/amd64 in CI if
+wanted — `sim-parity` is not in CI). M0.3 still needs `make golden`.
+
+Next prompt: P-M0.3.
+
 ## 2026-12-03 16:55 IST — R6b — Claude Code / Opus 5.5
 
 Done (evidence: `SRC` documents; `UNIT` hook demo + `make check`): closed index §3 rows 20–22.

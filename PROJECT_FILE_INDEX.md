@@ -48,7 +48,7 @@ are one row each with a file count and their manifest.
 
 | Path | Category | Purpose | Authority | Status | Relationships | Use when |
 |---|---|---|---|---|---|---|
-| `Makefile` | Build | Targets of brief §R4 (D-025): tools, build, test, lint, fmt, golden (skipped), verify-frozen, sim-test, check, kind-up/down, it | Code | editable | implements code-standards §3 (as amended) | any build or check |
+| `Makefile` | Build | Targets of brief §R4 (D-025): tools, build, test, lint, fmt, golden (skipped), verify-frozen, sim-test (+ repro cell), sim-parity (slow), check, kind-up/down, it | Code | editable | implements code-standards §3 (as amended) | any build or check |
 | `go.mod` | Build | Go module `graybench`, Go 1.27.3 | Code | editable | pins in `deploy/VERSIONS.md` | Go work |
 | `pyproject.toml`, `.python-version` | Build | Runner package, console script `graybench`, ruff/mypy config; Python 3.13.18 (D-024) | Code | editable | `deploy/VERSIONS.md` | Python work |
 | `.golangci.yml` | Lint | golangci-lint v2 config; excludes `sim/` and `docs/` | Code | editable | — | lint issues |
@@ -96,7 +96,11 @@ are one row each with a file count and their manifest.
 | `tools/install.sh` | Tooling | Pinned golangci-lint, ruff, kind, kubectl, helm (darwin/arm64, linux/amd64; selected by `uname`, others refused) into `.tools/bin`, SHA-256 checked | Code | editable (pins on user instruction) | `deploy/VERSIONS.md` | `make tools` |
 | `tools/kind-up.sh`, `tools/kind-down.sh` | Tooling | Idempotent testbed bring-up / tear-down; generates the Postgres Secret once | Code | editable | `deploy/` | `make kind-up` / `kind-down` |
 | `tools/git-hooks/pre-push` | Tooling | Pre-push guard: runs `make check` (`set -euo pipefail`); non-zero exit blocks the push; enabled by `git config core.hooksPath tools/git-hooks` (README) | Code | editable | push rule (D-022) | every clone, once |
-| `tools/verify_frozen.py` | Tooling | `make verify-frozen`: PROVENANCE (186), PREREG5_STAMP 22, FREEZE5 23, FREEZE3 17, PREREG4_STAMP 15, AUDIT6 6 + 3, manifest self-hashes 2 | Code | editable | `sim/PROVENANCE.json` | every session and before every push |
+| `tools/sim/parity_c3cg2_1.py` | Tooling | 540-row stored-row parity (P-M0.2): C3CG2_1 with PG options on 18 PRIMARY × seeds 72000–72029 vs `sim/gb5/results/conf.csv`; `--jobs N`; tolerance 1e-12 rel, bit-identity counted | Code | editable | imports `sim/audit6`, `sim/gb5`, `sim/frozen` read-only | `make sim-parity` |
+| `tools/verify_frozen.py` | Tooling | `make verify-frozen`: PROVENANCE (186), PREREG5_STAMP 22, FREEZE5 23, FREEZE3 17, PREREG4_STAMP 15, AUDIT6 6 + 3, manifest self-hashes 2 | Code | editable | `sim/README.md` | Guide | sim/ subfolders, frozen rules, environment (D-024), how to run each suite, evidence level, parity result | Procedural | editable | describes `sim/` | orientation in sim/ |
+| `sim/golden/tests/test_repro_cell.py` | Tests | P02 reproduction cell: cell2/c3caps/50003 via frozen `run3.run_one` + `frozen3.json` → np99_aff 0.595726 | Code | editable | imports `sim/frozen` read-only; AT-S01 | `make sim-test` |
+| `sim/golden/results/parity_540.txt` | Result (`SIM`) | 540-row C3CG2_1 vs `conf.csv` `c3cg2_pg` parity: date, environment, cores, wall time, per-row values and ULPs | Evidence record | regenerated only by `make sim-parity` | AT-S02; brief §C4 | citing the parity |
+| `sim/PROVENANCE.json` | every session and before every push |
 
 ### 1.9 sim (read-only frozen code and evidence)
 
@@ -188,6 +192,7 @@ are one row each with a file count and their manifest.
 | 20 | Library R6 says "Python per D-023" and "code-standards §2 as amended by D-022"; the Python decision is D-024 and the layout amendment is D-023 (D-022 is the push policy) | Resolved (R6b): applied by name — Python 3.13.18 = D-024, layout = D-023, push = D-022; library not edited |
 | 21 | Tracker M0.1 acceptance ("files match code-standards §2"; P01: "Go toolchain version recorded in progress-tracker.md §1") not yet met: `console/{api,web}`, `deploy/helm/graybench/`, `deploy/arms/`, `go.sum` absent; tracker §1 has no Go version (it is in `deploy/VERSIONS.md`) | Resolved by D-030 (R6b): folders and `go.sum` deferred to their owning tasks (M12, M7.5, M4.1, first Go dependency); Go 1.27.3 and M0.1 `done` recorded in the tracker Status log (CI run 47093077400) |
 | 22 | D-026 allows `progress-tracker.md` §2 status cells to change with evidence; `sim/PROVENANCE.json` (frozen) prefix-checks the first 14 527 bytes of `progress-tracker.md`, which include §2, so any status change fails `make verify-frozen` (found in R6: commit 3b1551f, CI run 47092675339) | Resolved by D-029 (R6b): prefix stays byte-identical; status goes to the appended Status log; Appendix AT (outside the prefix) stays in place under D-026 |
+| 23 | Brief §C4 (from the 2026-11-30 scratch copy) says all 540 rows reproduce **bit-identically**; the in-repo re-run (P-M0.2, darwin/arm64) gives 540/540 within the specified 1e-12 relative tolerance but 539/540 bit-identical (`classw2`/72004, 41 ULP; frozen `C3CG2` = `C3CG2_1` on that row) | Observation, not blocking: acceptance (1e-12) met; brief §C4 now states both counts (v1.5). Platform cause NOT VERIFIED |
 
 ## 4. Imported 2026-12-03 from GRAYBENCH_SOURCES_BUNDLE (history; task R1)
 

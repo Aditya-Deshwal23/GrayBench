@@ -32,7 +32,7 @@ GO_FMT_PKGS := $(foreach d,$(GO_OWN_DIRS),./$(d)/...)
 # The frozen suites must not leave bytecode or caches inside sim/.
 SIM_ENV     := PYTHONDONTWRITEBYTECODE=1
 
-.PHONY: help tools tool-versions build test lint fmt fmt-check golden verify-frozen sim-test check \
+.PHONY: help tools tool-versions build test lint fmt fmt-check golden verify-frozen sim-test sim-parity check \
 	kind-up kind-down up down it clean venv-check
 
 help:
@@ -103,6 +103,11 @@ sim-test: venv-check
 	cd sim/frozen && $(SIM_ENV) $(PY) -m unittest discover -s tests
 	cd sim/gb5 && $(SIM_ENV) $(PY) -m pytest -q -p no:cacheprovider tests
 	cd sim/audit6 && $(SIM_ENV) $(PY) -m pytest -q -p no:cacheprovider -rx tests
+	$(SIM_ENV) $(PY) -m pytest -q -p no:cacheprovider sim/golden/tests/test_repro_cell.py
+
+# 540-row C3-CG2.1 stored-row parity (P-M0.2, AT-S02); slow, not part of check. JOBS defaults to 8.
+sim-parity: venv-check
+	$(SIM_ENV) $(PY) tools/sim/parity_c3cg2_1.py --jobs $(or $(JOBS),8)
 
 check: fmt-check lint test golden verify-frozen
 
