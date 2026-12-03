@@ -2,6 +2,17 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-04 — P-M1.3 (push and CI evidence) — Claude Code / Opus 5.5
+
+Pushed 3aa9b71 and ac7f690 (`39efb96..ac7f690`); pre-push `make check` passed (verify-frozen ALL OK). CI
+https://github.com/Aditya-Deshwal23/GrayBench/actions/runs/47213743214 — success on ac7f690 (ubuntu-24.04, linux/amd64:
+`make check` incl. helm lint (1 chart linted, 0 failed), `ok graybench/internal/svc`, `ok graybench/cmd/svc`,
+`ok graybench/internal/feedback`, pytest 64 + 22 passed, golden match, verify-frozen ALL OK; `make sim-test`). CI runs no
+kind job (D-031); the `K8S` evidence is the local clean-tree IT in the entry below. Cluster `graybench` left up with the
+testbed profile deployed (Helm revision 14).
+
+Next prompt: P-M1.4.
+
 ## 2026-12-04 — P-M1.3 — Claude Code / Opus 5.5
 
 Done (evidence: `UNIT` + `K8S`; tracker M1.3 → done in the Status log, citing D-036):
