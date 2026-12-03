@@ -201,3 +201,32 @@ development machine in the git-ignored `LOCAL_PATHS.md`.
 At the user's instruction the workspace was initialised as a git repository (branch `main`) and pushed to the public
 GitHub repository https://github.com/Aditya-Deshwal23/GrayBench (first commit `c77f958`). §1 ("not a git repository")
 and §10 item 5 ("whether to initialise git") describe the state before this and are kept unchanged as history.
+
+## Addendum 2026-12-03 — missing sources supplied and imported (task R1)
+
+The user supplied `GRAYBENCH_SOURCES_BUNDLE` (location in the git-ignored `LOCAL_PATHS.md`). Its archives were extracted
+outside the repository and copied byte-identically into the repo; every copy is recorded in `sim/PROVENANCE.json` and
+re-checked by `make verify-frozen` (`tools/verify_frozen.py`). Verification on 2026-12-03 (evidence level `SRC`):
+
+| Check | Result |
+|---|---|
+| bundle `SHA256SUMS.txt` | 9/9 OK |
+| extracted files vs `verification/inner_sha256.txt` (final package 86, research package 58, starter 6) | 150/150 OK |
+| `PREREG5_STAMP.json` / `FREEZE5_MANIFEST.json` self-hash vs `evidence/audit6/AUDIT6_STAMP.json` | 2/2 equal (`c875fad3…`, `48572ac5…`) |
+| PREREG5_STAMP / FREEZE5 entries (`gb5/` → `sim/gb5/`, `frozen/` → `sim/frozen/`) | 22/22, 23/23 |
+| `sim/frozen/FREEZE3_MANIFEST.json` / `PREREG4_STAMP.json` | 17/17, 15/15 |
+| repo copies vs archive members (`sim/PROVENANCE.json`) | 147/147 |
+| AUDIT6 / AUDIT6_ADD1 stamps (`evidence/audit6`) | 6/6, 3/3 |
+
+Supplied, against §3 and §9: the final decision package (`docs/final-package/`, `sim/gb5/`), the research evidence
+package (`sim/frozen/`, `docs/research/`) and the six source-of-truth files (repo root, as of 28 Nov 2026, without the
+amendment blocks; R2 appends them). **Not supplied:** the FIXATIONS document — still missing.
+
+Consequences for this record (the sections above are kept unchanged as history):
+- `sim/frozen/` (= research package `exp/`) is the authoritative frozen simulator. Reproduction no longer depends on the
+  predecessor-folder question of §7 / A6; that lineage question remains open only as history and is not needed.
+- A2 is now answerable: the six imported files carry no amendment block; appending them is R2 (Step 0).
+- A4 is partly settled: `sim/gb5/` and `sim/frozen/` exist; `evidence/audit6` and `evidence/gobench` move to `sim/` in R3.
+- `evidence/audit6` scripts still cannot run in place: `common6.py` expects sibling `../frozen` and `../gb5`, which exist only
+  after the R3 move. No frozen simulator or audit test was run in R1 (`NOT RUN`: P-M0.2 / R3 `sim-test`).
+- `experiments_v2/gobench/` was not copied: it is an identical subset of `evidence/gobench` (3 files, equal SHA-256).

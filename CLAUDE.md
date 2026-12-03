@@ -59,6 +59,13 @@ iCloud Drive and other home project folders (do not invent their contents; ask t
   the FIXATIONS document;
 - `gb5/` (PREREG5, FREEZE5 manifest, `c3cg2.py`, `simx.py`, `tuned5.json`, `results/conf.csv`) and `frozen/gripsim2/`.
 
+**Note 2026-12-03 (R1): the files listed above are now in the repo**, except the FIXATIONS document (not in the bundle;
+still missing). Imported byte-identically from `GRAYBENCH_SOURCES_BUNDLE` and hash-verified; every copy is recorded in
+`sim/PROVENANCE.json` (147 entries) and checked by `make verify-frozen`. Locations: the six source-of-truth files at the
+root (unamended until R2); `docs/final-package/` (00–16, README, `results/`); `sim/gb5/` (PREREG5, FREEZE5, `c3cg2.py`, …);
+`sim/frozen/` (research `exp/`, incl. `gripsim2/`); `docs/research/` (`DECISION_AND_EVIDENCE.md`, …); agent brief and
+prompt library in `docs/agent/`. The text above is kept as history; R5 rewrites this file.
+
 Related material outside this folder (not imported; see `PROJECT_FILE_INDEX.md` §2): the draft report `.docx` above, and
 an earlier CAPS-LB/GRIP research package in a local folder outside the workspace (path in the git-ignored `LOCAL_PATHS.md`) whose relationship to GrayBench is UNRESOLVED. Do not
 treat either as authoritative or import from it without the user's decision.

@@ -20,7 +20,7 @@ BIN_DIR     := bin
 EG_VERSION  := v1.9.4
 KIND_CONFIG := deploy/kind/cluster.yaml
 
-.PHONY: help tools tool-versions build test lint fmt clean up down
+.PHONY: help tools tool-versions build test lint fmt clean up down verify-frozen
 
 help:
 	@echo "tools  - install pinned golangci-lint, ruff, kind, kubectl, helm into .tools/bin (SHA-256 checked)"
@@ -29,6 +29,7 @@ help:
 	@echo "test   - go test ./... and the runner unittest suite"
 	@echo "lint   - golangci-lint v2.15.0 and ruff 0.17.6 (must be installed)"
 	@echo "fmt    - format Go (gofmt) and Python (ruff format)"
+	@echo "verify-frozen - check every frozen file (sim/PROVENANCE.json, PREREG5, FREEZE5, FREEZE3, PREREG4, AUDIT6)"
 	@echo "up / down - idempotent testbed bring-up / tear-down (scripts/up.sh, scripts/down.sh; need Docker)"
 
 tools:
@@ -61,7 +62,8 @@ lint:
 	$(RUFF) check .
 	$(RUFF) format --check .
 
-# Formats only GrayBench's own code. evidence/ is frozen and must never be formatted:
+# Formats only GrayBench's own code (the packages in GO_CMDS; ruff is limited by pyproject.toml).
+# evidence/, sim/ and docs/ are frozen and must never be formatted:
 # `golangci-lint fmt ./...` would also rewrite evidence/gobench (a separate module).
 GO_FMT_PKGS := $(foreach c,$(GO_CMDS),./$(c)/...)
 
@@ -80,3 +82,7 @@ up:
 
 down:
 	./scripts/down.sh
+
+# Frozen-file integrity (R1). Standard library only; exit code 0 only if every check passes.
+verify-frozen:
+	python3 -I tools/verify_frozen.py

@@ -7,6 +7,7 @@ __pycache__/
 *.pyc
 .venv/
 .ruff_cache/
+.pytest_cache/
 
 # macOS
 .DS_Store
@@ -17,5 +18,12 @@ experiments/results/**
 !experiments/results/README.md
 !experiments/results/**/manifest.json
 
+# Testbed raw run data (never committed or pushed), except each run manifest.
+experiments/*/raw/**
+!experiments/*/raw/manifest.json
+
 # Local-only notes (paths redacted from the public repository)
 /LOCAL_PATHS.md
+
+# Per-user Claude Code settings
+.claude/settings.local.json

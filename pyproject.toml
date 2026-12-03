@@ -12,7 +12,8 @@ required-version = "==0.17.6"
 target-version = "py314"
 line-length = 100
 include = ["runner/**/*.py", "experiments/**/*.py"]
-extend-exclude = ["evidence"] # frozen research evidence: never lint or reformat
+# Frozen research evidence and imported read-only trees: never lint or reformat.
+extend-exclude = ["evidence", "sim/frozen", "sim/gb5", "sim/audit6", "sim/gobench", "docs"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP"]

@@ -3,6 +3,7 @@
 Created 2026-11-30; updated 2026-11-30 after importing the refinement package. The folder is a git repository (branch
 `main`, remote `origin` = https://github.com/Aditya-Deshwal23/GrayBench, public; first push 2026-11-30, commit `c77f958`).
 `LOCAL_PATHS.md` is local-only and git-ignored. Push only on the user's explicit instruction (`CLAUDE.md`, rule 1).
+Current push policy: `CLAUDE.md` rule 1 with its note of 2026-12-03.
 Precedence follows R-001 (`GRAYBENCH_REFINEMENT_DECISION_LOG.md`): 00 > later decision records (D-, R-) >
 architecture/project-overview > frozen specs and evidence > history. Status values: **Frozen** (append-only or read-only;
 never rewrite), **Reference-only**, **Editable**.
@@ -29,7 +30,7 @@ request after an unapproved move). The 39 evidence files were copied in on 2026-
 | Path | Purpose | Status |
 |---|---|---|
 | `README.md` | Explains every folder, make targets, versions, rules | Editable |
-| `Makefile`, `go.mod`, `pyproject.toml`, `.python-version`, `.golangci.yml`, `.gitignore` | Build/test/lint/fmt targets; Go module `graybench`; runner package and ruff config; golangci-lint v2 config; ignore rules (experiment results ignored except `manifest.json`) | Editable |
+| `Makefile`, `go.mod`, `pyproject.toml`, `.python-version`, `.golangci.yml`, `.gitignore` | Build/test/lint/fmt targets (+ `verify-frozen`, 2026-12-03); Go module `graybench`; runner package and ruff config; golangci-lint v2 config; ignore rules (experiment results ignored except `manifest.json`). Since 2026-12-03 (R1): ruff and golangci-lint exclude `sim/` and `docs/`; `.gitignore` also ignores `.pytest_cache/`, `.claude/settings.local.json` and `experiments/*/raw/**` except `manifest.json` | Editable |
 | `service/`, `loadgen/`, `faultd/` | Go commands — skeleton `main.go` + one skeleton test each | Skeleton, not implemented |
 | `service/feedback/` | Feedback middleware, documented parts only: `Clock`/`Instant`/`Elapsed` (monotonic, refuses cross-domain subtraction), `Receipt` (fields pod, epoch, wait_us, svc_us, inf, acnt; no timestamps), `AcntDelta` (uint64 modular), `Middleware` (svc_us + per-epoch acnt). 18 unit tests (`UNIT`). Not implemented: header encoding, wait_us, inf, epoch format — they need `06` §4 / `architecture.md` §5.2 | Partial implementation |
 | `runner/` | Python package (`python -m runner`) + unittest skeleton test | Skeleton, not implemented |
@@ -42,6 +43,7 @@ request after an unapproved move). The 39 evidence files were copied in on 2026-
 | `experiments/b0/analyze_b0.py` | B0 analysis (stdlib): nearest-rank p99, paired geometric-mean ratios, t-intervals, H1 / A/A / decision; refuses SYNTHETIC input without a flag and refuses the incomplete real config | Tested on fake data only (`UNIT`) |
 | `experiments/b0/tests/` | 19 unit tests; `fixtures/` = SYNTHETIC (fake) CSVs, each marked on line 1; `make_fixtures.py` regenerates them byte-identically | Fake data — never results |
 | `experiments/b0/FREEZE-B0-DRAFT.json` | SHA-256 of the 10 files above (draft stamp; re-stamped once for a quote fix, noted inside). A final FREEZE-B0 manifest is required after approval | Draft freeze record |
+| `tools/verify_frozen.py` | `make verify-frozen` (R1, 2026-12-03): checks `sim/PROVENANCE.json` (147), PREREG5_STAMP (22), FREEZE5 (23), FREEZE3 (17), PREREG4_STAMP (15), AUDIT6 (6 + 3) and the AUDIT6 `frozen_manifests_sha256` (2). Standard library only; exit 0 only if all pass | Editable |
 | `tools/install.sh` | Installs pinned golangci-lint, ruff, kind, kubectl, helm (darwin/arm64) into `.tools/bin`, checking pinned SHA-256 values | Editable only on user instruction (pins) |
 | `.tools/bin/` | Installed developer tools (`make tools`) | Generated; git-ignored |
 | `bin/`, `runner/**/__pycache__/` | Build output from `make build` / `make test` | Generated; git-ignored; removable with `make clean` |
@@ -97,11 +99,11 @@ Searched read-only: `~/Desktop`, `~/Downloads`, `~/Documents`, iCloud Drive and 
 
 | Item | Found? | Location / note |
 |---|---|---|
-| `00_GRAYBENCH_FINAL_DECISION.md`, final package `01_…`–`16_…` | No | Not on disk, not in any archive. The `00_…`–`19_…` files in two unrelated local projects (paths in `LOCAL_PATHS.md`) are a different design set (HAProxy, patent docs) — **not** GrayBench |
-| Six source-of-truth files | No | Same-named files exist in a blank template folder and in three unrelated local projects (paths in `LOCAL_PATHS.md`) — none mention GrayBench; not GrayBench |
-| `DECISION_AND_EVIDENCE.md`, FIXATIONS, `exp/results3`, `exp/results4` | No | — |
-| `gb5/` (PREREG5, FREEZE5, `c3cg2.py`, `simx.py`, `tuned5.json`, `results/conf.csv`) | No | Only its manifest hashes are known (`AUDIT6_STAMP.json`; partial prefixes in the `.docx` Appendix B) |
-| `frozen/gripsim2/` | No (as such) | See CAPS-LB row |
+| `00_GRAYBENCH_FINAL_DECISION.md`, final package `01_…`–`16_…` | No | Not on disk, not in any archive. The `00_…`–`19_…` files in two unrelated local projects (paths in `LOCAL_PATHS.md`) are a different design set (HAProxy, patent docs) — **not** GrayBench — **Supplied 2026-12-03** (§4): `docs/final-package/` |
+| Six source-of-truth files | No | Same-named files exist in a blank template folder and in three unrelated local projects (paths in `LOCAL_PATHS.md`) — none mention GrayBench; not GrayBench — **Supplied 2026-12-03** (§4): repo root |
+| `DECISION_AND_EVIDENCE.md`, FIXATIONS, `exp/results3`, `exp/results4` | No | **Supplied 2026-12-03** (§4), except FIXATIONS (not in the bundle; still missing): `docs/research/DECISION_AND_EVIDENCE.md`, `sim/frozen/results3`, `sim/frozen/results4` |
+| `gb5/` (PREREG5, FREEZE5, `c3cg2.py`, `simx.py`, `tuned5.json`, `results/conf.csv`) | No | Only its manifest hashes are known (`AUDIT6_STAMP.json`; partial prefixes in the `.docx` Appendix B) — **Supplied 2026-12-03** (§4): `sim/gb5/` |
+| `frozen/gripsim2/` | No (as such) | See CAPS-LB row — **Supplied 2026-12-03** (§4): `sim/frozen/gripsim2/` |
 | Refinement zip `~/Downloads/GrayBench_Refinement_2026-11-29.zip` | Yes | Source of this folder; identical. Unzipped copy `~/Downloads/GrayBench_Refinement_2026-11-29/` holds only `evidence/` (identical) and an empty `amendments/` |
 | `~/Downloads/GRAYBENCH_COMPLETE_REFINEMENT_REPORT.md` | Yes | Duplicate, byte-identical to the root copy |
 | `~/Downloads/GRAYBENCH_COMPLETE_PROJECT_REPORT.docx` (5.2 MB, 29 Nov 2026 18:21) | Yes | Draft academic project report (placeholders for names, degree, guide). Gives the formal title; Appendix D says the evidence lives in three archives: research evidence package (PREREG3/4), final decision package (00–16, `experiments_v2/`, PREREG5) and this refinement package. Derived document — not authoritative |
@@ -121,5 +123,29 @@ Searched read-only: `~/Desktop`, `~/Downloads`, `~/Documents`, iCloud Drive and 
 | 8 | Envoy Gateway version: architecture pins v1.9.x; docs showed v1.10.0 on 29 Nov | Open by design: pin at M1.1, re-verify report §9 (RR-22) |
 | 9 | Pod-noise false-accusation rate 26.6 (EST-2) vs 29.0 (EST-2b "frozen" row); cell noise 4.57 vs 5.02 | Not a conflict: different experiment sets. Cite the set with every number |
 | 10 | P1-7 verify `grep -l "Amendment 2026-11-29" *.md` → 6 assumes the six source files | Run it where the source files live |
-| 11 | Whether the six amendments were appended (Step 0 exit criterion) | UNKNOWN |
-| 12 | Path naming: README/report use `evidence/audit6` and `gb5/`, `frozen/` next to `audit6/`; `AMENDMENT_ai-workflow-rules.md` uses `sim/gb5/`, `sim/audit6/` | UNRESOLVED; the `sim/` layout is an M0.2 implementation task, not done |
+| 11 | Whether the six amendments were appended (Step 0 exit criterion) | UNKNOWN. Update 2026-12-03: the six files imported in R1 are the 28 Nov originals (no amendment block); R2 appends them |
+| 12 | Path naming: README/report use `evidence/audit6` and `gb5/`, `frozen/` next to `audit6/`; `AMENDMENT_ai-workflow-rules.md` uses `sim/gb5/`, `sim/audit6/` | UNRESOLVED; the `sim/` layout is an M0.2 implementation task, not done. Update 2026-12-03: `sim/gb5/` and `sim/frozen/` exist (R1); `evidence/` moves to `sim/audit6`, `sim/gobench` in R3 |
+
+## 4. Imported 2026-12-03 from GRAYBENCH_SOURCES_BUNDLE (`sim/PROVENANCE.json`)
+
+Task R1 (prompt library). Source: `GRAYBENCH_SOURCES_BUNDLE` (location in the git-ignored `LOCAL_PATHS.md`), bundle
+`SHA256SUMS.txt` 9/9 OK; archives extracted outside the repo and checked against `verification/inner_sha256.txt` (150/150).
+Every copy is byte-identical to its archive member; `sim/PROVENANCE.json` records archive, archive SHA-256, path in archive,
+bytes and SHA-256 for 147 files; `make verify-frozen` re-checks them. Authority levels follow R-001 and brief §A2.
+
+| Path | Files | Source (archive → path) | Authority | Status |
+|---|---|---|---|---|
+| `project-overview.md`, `architecture.md`, `code-standards.md`, `progress-tracker.md`, `ai-workflow-rules.md`, `ui-context.md` (root) | 6 | `graybench-copilot-starter.zip` → six files of 28 Nov 2026 | **Authoritative**, level 3 (architecture/project-overview, as amended); the other four are source-of-truth files below the decision records. Their C3-CG v1 text is historical where amendments supersede it | Append-only (amendments appended in R2; provenance check is a prefix check) |
+| `docs/final-package/` (`00_…`–`16_…`, `README_GRAYBENCH_FINAL_PACKAGE.md`, `results/`) | 36 | `GrayBench_Final_Package.zip` | `00` = level 1; `16` (D-001…D-020) = level 2; others supporting; `results/` = level 4 stored results. Amended by `AMENDMENT_final-package.md` | Read-only |
+| `sim/gb5/` | 46 | `GrayBench_Final_Package.zip` → `experiments_v2/gb5/` | Level 4: PREREG5, FREEZE5, reference code `c3cg2.py`, `simx.py`, raw results, `tuned5.json` | Read-only (PREREG5_STAMP 22/22, FREEZE5 23/23) |
+| `sim/README_experiments_v2.md` | 1 | same → `experiments_v2/README.md` | Supporting | Read-only |
+| `sim/frozen/` | 48 | `graybench-research-evidence.zip` → `exp/` | Level 4: frozen simulator (`gripsim2/`, `caps/`, tests), PREREG3/4, FREEZE3, `results3/`, `results4/`. The authoritative frozen simulator | Read-only (FREEZE3 17/17, PREREG4_STAMP 15/15) |
+| `docs/research/` (`DECISION_AND_EVIDENCE.md`, `PRIOR_ART_MATRIX.csv`, `README.md`) | 3 | `graybench-research-evidence.zip` | Supporting / history (research decision record before 00) | Read-only |
+| `docs/research/package-extras/` (`audits/`, `tools/`, `reproduce.sh`, `requirements.txt`) | 7 | same | History / reproduction aids | Read-only |
+| `sim/PROVENANCE.json` | 1 | written in R1 | Procedural record | Append entries for anything added under `sim/` |
+| `docs/agent/GRAYBENCH_AGENT_BRIEF.md`, `GRAYBENCH_PROMPT_LIBRARY.md` | 2 | bundle `agent/` (not in PROVENANCE: edited after import) | Not an authority (digest and prompts); sources win | Editable; keep accurate. Brief §A3 W17 citation corrected 2026-12-03 |
+| `docs/agent/HANDOFF.md` | 1 | written in R1 | Session log | Append-only, newest first |
+
+Not copied: `experiments_v2/gobench/` (identical subset of `evidence/gobench`: `go.mod`, `bench.txt`, `core_test.go` have
+equal SHA-256) and the refinement zip (already in the repo, 53/53 identical in R0). Still missing: the FIXATIONS document.
+

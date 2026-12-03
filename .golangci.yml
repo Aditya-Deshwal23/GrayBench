@@ -13,6 +13,8 @@ linters:
   exclusions:
     paths:
       - evidence # frozen research evidence: never lint or rewrite
+      - sim # frozen simulator and evidence (R1): never lint
+      - docs # imported read-only documents (R1): never lint
 
 formatters:
   enable:
@@ -21,3 +23,5 @@ formatters:
   exclusions:
     paths:
       - evidence # frozen research evidence: never reformat
+      - sim # frozen simulator and evidence (R1): never reformat
+      - docs # imported read-only documents (R1): never reformat

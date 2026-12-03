@@ -280,7 +280,11 @@ approves it**:
 | W14 | Correlating loadgen and receipts when `x-graybench-*` headers are removed before routing (R-002). | loadgen sends `x-loadgen-id` (not an `x-graybench-*` name); svc writes it only to the testbed receipt log; the picker never reads it. |
 | W15 | The second application (15, months 13–14) is not in the tracker. | Optional; decide at G-P. |
 | W16 | `ai-workflow-rules.md` §5 tells Copilot "never introduce new top-level folders". | Still true after W1's single recorded addition. |
-| W17 | `progress-tracker.md` Step 0 says "acceptance matrix copied into the tracker". | Append it as "Appendix AT" with a status column. |
+| W17 | The Step 0 exit criterion in `GRAYBENCH_P0_P1_P2_ACTION_PLAN.md` (line 349) says "acceptance matrix copied into the tracker". | Append it as "Appendix AT" with a status column. |
+
+> **Correction 2026-12-03 (R1).** W17 originally cited `progress-tracker.md` as the source of "acceptance matrix copied
+> into the tracker". The phrase is not in `progress-tracker.md` or `AMENDMENT_progress-tracker.md`; it is the Step 0 row of
+> the milestone exit criteria in `GRAYBENCH_P0_P1_P2_ACTION_PLAN.md:349` (R0 report §6, §9 item 1). The proposal is unchanged.
 
 **External facts — verify on the pinned versions, never assume:**
 - every row of refinement report §9 on EG v1.9.4;
