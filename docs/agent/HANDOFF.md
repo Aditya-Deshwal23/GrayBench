@@ -2,6 +2,16 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-04 — P-M1.6 (push and CI evidence) — Claude Code / Opus 5.5
+
+Pushed a900c1f and 81f8f7c (`ed6ba38..81f8f7c`); pre-push `make verify-frozen` ALL OK. CI
+https://github.com/Aditya-Deshwal23/GrayBench/actions/runs/47197536304 — success on 81f8f7c (ubuntu-24.04, linux/amd64:
+`make check` incl. `ok graybench/internal/loadgen` (golden schedule hash, rate and open-loop tests) and
+`ok graybench/cmd/loadgen`, golden match, verify-frozen ALL OK; `make sim-test`). CI runs no kind job (D-031); the
+`K8S` evidence is the local clean-tree IT in the entry below. Cluster `graybench` left up.
+
+Next prompt: P-M1.3.
+
 ## 2026-12-04 — P-M1.6 — Claude Code / Opus 5.5
 
 Done (evidence: `UNIT` + `K8S`; tracker M1.6 → done in the Status log):
