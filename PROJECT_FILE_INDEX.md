@@ -40,7 +40,7 @@ are one row each with a file count and their manifest.
 | `project-overview.md` | Source of truth | Problem, scope, claims, evidence levels | L3 (as amended) | append-only | amended-by its 2026-11-29-R1 block (= `AMENDMENT_project-overview.md`) | framing, claims |
 | `architecture.md` | Source of truth | Components, classes (§4), receipt (§5), algorithm, integration, faults (§10) | L3 (as amended) | append-only | amended-by its block A1–A11 (= `AMENDMENT_architecture.md`) | any design work |
 | `code-standards.md` | Source of truth | Stack, layout, commands, coding, testing, data rules | Domain | append-only | amended-by 2026-11-29-R1 and 2026-12-03-W1 (layout, D-023/D-025); §1 Python superseded by D-024 | writing or reviewing code |
-| `progress-tracker.md` | Source of truth | Status, tasks (§2), gates, kill rules; decision-log continuation (D-012…D-020, R-rows, D-021…D-028); Appendix AT (58 tests) | Domain; continuation rows = L2 | append-only, except §2 status cells and Appendix AT status (D-026) | amended-by its block | status, decisions, acceptance tests |
+| `progress-tracker.md` | Source of truth | Status, tasks (§2), gates, kill rules; decision-log continuation (D-012…D-020, R-rows, D-021…D-030); Appendix AT (58 tests); Status log (D-029) | Domain; continuation rows = L2 | append-only; first 14 527 bytes (header–§10) frozen by prefix check; task status = appended Status log (D-029); Appendix AT status in place (D-026) | amended-by its block | status, decisions, acceptance tests |
 | `ai-workflow-rules.md` | Source of truth | Agent rules, Copilot setup (§5), prompts P01–P31 | Domain | append-only | amended-by its block (read "C3-CG" as C3-CG2.1) | before implementation prompts |
 | `ui-context.md` | Source of truth | Console UX, states, API, charts | Domain | append-only | amended-by its block | console work |
 
@@ -95,6 +95,7 @@ are one row each with a file count and their manifest.
 |---|---|---|---|---|---|---|
 | `tools/install.sh` | Tooling | Pinned golangci-lint, ruff, kind, kubectl, helm (darwin/arm64, linux/amd64; selected by `uname`, others refused) into `.tools/bin`, SHA-256 checked | Code | editable (pins on user instruction) | `deploy/VERSIONS.md` | `make tools` |
 | `tools/kind-up.sh`, `tools/kind-down.sh` | Tooling | Idempotent testbed bring-up / tear-down; generates the Postgres Secret once | Code | editable | `deploy/` | `make kind-up` / `kind-down` |
+| `tools/git-hooks/pre-push` | Tooling | Pre-push guard: runs `make check` (`set -euo pipefail`); non-zero exit blocks the push; enabled by `git config core.hooksPath tools/git-hooks` (README) | Code | editable | push rule (D-022) | every clone, once |
 | `tools/verify_frozen.py` | Tooling | `make verify-frozen`: PROVENANCE (186), PREREG5_STAMP 22, FREEZE5 23, FREEZE3 17, PREREG4_STAMP 15, AUDIT6 6 + 3, manifest self-hashes 2 | Code | editable | `sim/PROVENANCE.json` | every session and before every push |
 
 ### 1.9 sim (read-only frozen code and evidence)
@@ -184,9 +185,9 @@ are one row each with a file count and their manifest.
 | 17 | Library Appendix A names `docs/design/` and `deploy/TESTBED.md`, which do not exist yet | Open: omitted from `CLAUDE.md` v2 until a later prompt creates them (P-M12.0, P-M1.1) |
 | 18 | `cmd/svc/main.go` banner says component "service" (binary `bin/svc`) | Open (R3 HANDOFF); behaviour unchanged by design |
 | 19 | Brief §E5 (R4 update) says `FREEZE-B0-DRAFT.json` revision 5; it is revision 6 since R5 (prereg §13.13) | Resolved in R6 (2026-12-03): brief §E5 now says revision 6; brief v1.3 |
-| 20 | Library R6 says "Python per D-023" and "code-standards §2 as amended by D-022"; the Python decision is D-024 and the layout amendment is D-023 (D-022 is the push policy) | Applied by name (Python 3.13.18, D-024; layout D-023); library not edited |
-| 21 | Tracker M0.1 acceptance ("files match code-standards §2"; P01: "Go toolchain version recorded in progress-tracker.md §1") not yet met: `console/{api,web}`, `deploy/helm/graybench/`, `deploy/arms/`, `go.sum` absent; tracker §1 has no Go version (it is in `deploy/VERSIONS.md`) | Open: M0.1 not `done`; its status cell stays `todo` because of row 22; needs the user's decision (create the skeletons in a later prompt, or record a deferral) |
-| 22 | D-026 allows `progress-tracker.md` §2 status cells to change with evidence; `sim/PROVENANCE.json` (frozen) prefix-checks the first 14 527 bytes of `progress-tracker.md`, which include §2, so any status change fails `make verify-frozen` (found in R6: commit 3b1551f, CI run 47092675339) | Open: needs the user's decision; R6 restored the tracker byte-for-byte |
+| 20 | Library R6 says "Python per D-023" and "code-standards §2 as amended by D-022"; the Python decision is D-024 and the layout amendment is D-023 (D-022 is the push policy) | Resolved (R6b): applied by name — Python 3.13.18 = D-024, layout = D-023, push = D-022; library not edited |
+| 21 | Tracker M0.1 acceptance ("files match code-standards §2"; P01: "Go toolchain version recorded in progress-tracker.md §1") not yet met: `console/{api,web}`, `deploy/helm/graybench/`, `deploy/arms/`, `go.sum` absent; tracker §1 has no Go version (it is in `deploy/VERSIONS.md`) | Resolved by D-030 (R6b): folders and `go.sum` deferred to their owning tasks (M12, M7.5, M4.1, first Go dependency); Go 1.27.3 and M0.1 `done` recorded in the tracker Status log (CI run 47093077400) |
+| 22 | D-026 allows `progress-tracker.md` §2 status cells to change with evidence; `sim/PROVENANCE.json` (frozen) prefix-checks the first 14 527 bytes of `progress-tracker.md`, which include §2, so any status change fails `make verify-frozen` (found in R6: commit 3b1551f, CI run 47092675339) | Resolved by D-029 (R6b): prefix stays byte-identical; status goes to the appended Status log; Appendix AT (outside the prefix) stays in place under D-026 |
 
 ## 4. Imported 2026-12-03 from GRAYBENCH_SOURCES_BUNDLE (history; task R1)
 

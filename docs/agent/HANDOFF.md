@@ -2,6 +2,26 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-03 16:55 IST — R6b — Claude Code / Opus 5.5
+
+Done (evidence: `SRC` documents; `UNIT` hook demo + `make check`): closed index §3 rows 20–22.
+- D-029 Status log: tracker prefix (first 14 527 bytes = header–§10, incl. §1 and §2) untouched; appended section
+  "## Status log (append-only; supersedes D-026's in-place status updates)". Checked: Appendix AT is outside the prefix,
+  so its status stays in place (D-026). Brief §W5 + file table + §A3 W12 note (v1.4), `CLAUDE.md` §1/§3/§5 updated.
+- D-030 M0.1 layout deferral; Status log rows: Go 1.27.3 recorded; M0.1 `done` (CI run 47093077400, success on 32a5511).
+- Pre-push guard `tools/git-hooks/pre-push` (`make check`, `set -euo pipefail`, no pipes); `core.hooksPath` set in this
+  clone; README documents it. Demo on a scratch clone with a bare scratch remote: tampered
+  `sim/frozen/FREEZE3_MANIFEST.json` → verify-frozen FAILED, hook "push blocked", `git push` exit 1, 0 refs pushed;
+  after revert → verify-frozen ALL OK, `git push` exit 0.
+- Index §3 rows 20 (by name), 21 (D-030), 22 (D-029) resolved; index rows for the hook and tracker updated.
+
+Commit(s): "docs/tools: status log, M0.1 deferral, pre-push guard (R6b)".
+
+Open / blocked: library R3 text (D-025 "Context policy" bullet: §2 status cells updatable) is executed history; not
+edited — D-029 supersedes it. `core.hooksPath` is local git config: each new clone must run it once (README).
+
+Next prompt: P-M0.2.
+
 ## 2026-12-03 16:36 IST — R6 — Claude Code / Opus 5.5
 
 Done: CI and linux/amd64 tool pins (evidence: `UNIT`; CI = the same checks on GitHub-hosted linux/amd64).

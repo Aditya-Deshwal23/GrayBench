@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# GrayBench pre-push guard (R6b). Enabled with: git config core.hooksPath tools/git-hooks
+# Runs `make check` (fmt-check lint test golden verify-frozen) in the repository root. Any failure exits
+# non-zero, which makes git refuse the push. No pipes: the exit status of `make check` is the hook's verdict.
+set -euo pipefail
+
+root="$(git rev-parse --show-toplevel)"
+cd "$root"
+
+echo "pre-push: running make check in $root" >&2
+if ! make check; then
+	echo "pre-push: make check FAILED — push blocked (CLAUDE.md §2 rule 1)." >&2
+	exit 1
+fi
+echo "pre-push: make check passed." >&2

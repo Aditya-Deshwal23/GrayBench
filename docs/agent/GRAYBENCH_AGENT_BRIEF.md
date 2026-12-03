@@ -4,6 +4,7 @@
 `v1.1 · 2026-12-03 · R4: §E5 draft status updated to prereg Revision 5 (D-027); §A3 W6/W7 applied; §F6 B0 seed rows`
 `v1.2 · 2026-12-03 · R5: push-policy pointer (D-022) in §0.2 item 4 and §W6; §0.4 superseded by HANDOFF`
 `v1.3 · 2026-12-03 · R6: §E5 FREEZE-B0-DRAFT revision 6 (R5, prereg §13.13); CI and linux/amd64 pins live (deploy/VERSIONS.md)`
+`v1.4 · 2026-12-03 · R6b: §W5 task status → tracker Status log (D-029); file-status table; §A3 W12 note; pre-push hook (§W6)`
 
 **What this is.** A dense digest so that any coding agent, in any account or tool, can work on GrayBench without chat
 history. It is **not an authority**: if it disagrees with a source document (§A1), the source wins. Report the
@@ -157,7 +158,7 @@ TODO stubs presented as done. Pure packages stay pure.
 | If you… | Update |
 |---|---|
 | added, moved or removed a file | `PROJECT_FILE_INDEX.md` row; `README.md` folder table if a component folder changed; `sim/PROVENANCE.json` for anything under `sim/` |
-| passed every acceptance criterion of a tracker task | `progress-tracker.md` §2 row (status, evidence level, ISO date) and the Appendix AT test status. Never before. |
+| passed every acceptance criterion of a tracker task | a new row in the `progress-tracker.md` Status log at the end of the file (task, status, evidence level, ISO date, commit; D-029 — never edit the §2 table, it is in the frozen prefix) and the Appendix AT test status (in place, D-026). Never before. |
 | needed or made a decision | append a `D-0NN` row to the decision-log continuation at the end of `progress-tracker.md` (§A4); if a source-of-truth file's meaning changes, append a dated amendment block to that file |
 | pinned or changed a tool, library or image | `deploy/VERSIONS.md` (version, checksum or digest, source URL, date) |
 | allocated seeds | `experiments/SEED_REGISTRY.md`, before first use |
@@ -188,6 +189,8 @@ Commit rules:
 - Never commit `.tools/`, `bin/`, `node_modules/`, raw run data, secrets or `LOCAL_PATHS.md`.
 - Never push unless told to in this session.
 - 2026-12-03: push policy is D-022 / CLAUDE.md §2 rule 1.
+- 2026-12-03 (R6b): `tools/git-hooks/pre-push` runs `make check` and blocks the push on failure; enable once per clone with
+  `git config core.hooksPath tools/git-hooks` (README).
 
 HANDOFF entry (`docs/agent/HANDOFF.md`, newest first, append only):
 ```
@@ -238,7 +241,7 @@ If two documents at the same level disagree, quote both and ask the user.
 
 | Path | Contents | Mutability |
 |---|---|---|
-| `project-overview.md`, `architecture.md`, `code-standards.md`, `progress-tracker.md`, `ai-workflow-rules.md`, `ui-context.md` (root) | six-file handoff of 28 Nov 2026, each with Amendment 2026-11-29-R1 appended (Phase R) | append-only, except tracker §2 status cells and Appendix AT status (W12) |
+| `project-overview.md`, `architecture.md`, `code-standards.md`, `progress-tracker.md`, `ai-workflow-rules.md`, `ui-context.md` (root) | six-file handoff of 28 Nov 2026, each with Amendment 2026-11-29-R1 appended (Phase R) | append-only, except Appendix AT status (W12, D-026); tracker task status goes to the appended Status log (D-029) |
 | `CLAUDE.md`, `AGENTS.md`, `.github/copilot-instructions.md`, `.github/instructions/*.instructions.md` | agent rules | on user request |
 | `PROJECT_FILE_INDEX.md`, `README.md` | file map with authority and conflicts; human entry point | keep current |
 | `docs/final-package/` | 00–16, README, `results/` (tables, figures, gate5_eval.json) | read-only |
@@ -306,7 +309,7 @@ approves it**:
 > - W8 — decided D-025 (`experiments/b0-realism/prereg.md`).
 > - W9, W10 — decided D-023 (Toxiproxy sidecar at P-M1.3; faultd in-process).
 > - W11 — decided D-023 (boundary fix applied in P-M1.4, when the middleware moves to `internal/svc`).
-> - W12 — decided D-026 (Context policy).
+> - W12 — decided D-026 (Context policy); §2 status cells superseded by D-029 (Status log, R6b).
 > - W16 — decided D-023 (still true: `docs/` is the only new top-level folder).
 > - W13, W14 — approved by the user for their later prompts (W13: 540-row parity in P-M0.2; W14: `x-loadgen-id` in
 >   P-M1.6 / P-M1.4); recorded as D-rows when applied.

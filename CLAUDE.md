@@ -16,7 +16,7 @@ passage now lives: `docs/history/GRAYBENCH_RECOVERY_CHECKPOINT.md`, addendum "Ph
   P2 = EnvoyExtensionPolicy ext_proc + BackendTrafficPolicy Endpoint Override (LeastRequest fallback); P1 = Gateway API
   Inference Extension; P3 = standalone Envoy, research only. Gate C0 selects P1 or P2 (tie-break P2). Per-gateway
   pickers with pooled evidence via an idempotent evidence exchange; two replicas for HA.
-- Status: Phase R complete (2026-12-03); next P-M0.2. Details: `progress-tracker.md` §2 and HANDOFF.
+- Status: Phase R complete (2026-12-03); next P-M0.2. Details: `progress-tracker.md` §2 + Status log (D-029) and HANDOFF.
 - Evidence so far: `SRC`, `UNIT` and `SIM` only. Code is skeletons plus the partial `internal/feedback` package and the
   B0 analysis (unit tests on SYNTHETIC data). No GrayBench component has run on Envoy, Envoy Gateway or Kubernetes;
   Gate A: 0 of 8 interviews. Never state more.
@@ -53,7 +53,7 @@ passage now lives: `docs/history/GRAYBENCH_RECOVERY_CHECKPOINT.md`, addendum "Ph
 | Decision, conditions | `docs/final-package/00_GRAYBENCH_FINAL_DECISION.md` (+ `docs/refinement/amendments/AMENDMENT_final-package.md`) |
 | Decision logs | `docs/final-package/16_…` (D-001…D-020), `docs/refinement/GRAYBENCH_REFINEMENT_DECISION_LOG.md` (R-001…R-022), continuation at the end of `progress-tracker.md` (D-021…) |
 | Design | `architecture.md` (+ amendment), `docs/final-package/{04,05,06,09,10}_…` |
-| Tasks, gates, tests | `progress-tracker.md` (§2 tasks, §4 kill rules, Appendix AT), `docs/refinement/GRAYBENCH_ACCEPTANCE_TEST_MATRIX.md` |
+| Tasks, gates, tests | `progress-tracker.md` (§2 tasks, §4 kill rules, Appendix AT, Status log at the end), `docs/refinement/GRAYBENCH_ACCEPTANCE_TEST_MATRIX.md` |
 | Refinement (report, action plan, risks, strategy) | `docs/refinement/` (+ `amendments/`, the seven 2026-11-29 blocks) |
 | Code rules | `code-standards.md` (+ amendments), `.github/instructions/` |
 | Prompt rules | `ai-workflow-rules.md` (+ amendment: read "C3-CG" as C3-CG2.1) |
@@ -80,8 +80,8 @@ EST-1 74000+, audit 69100–69199 and 75000–78124; new sets from `experiments/
 exponent 1, Peak-EWMA τ 30 s, Prequal q 0.5, class-C3 a 0.25; brief §F1); detection constants (z 1.645, ln 1.5,
 restore ln 1.4 for 3 ticks, 2 fresh ticks, τ 4 s, τ²_γ 0.36, W_min 3, probe 1.5 %, guards ⌈R/2⌉/⌊R/2⌋); per-gateway
 default (D-018); fail-open; class from routes only; clock rule; C1–C5 and all gate thresholds; acceptance criteria;
-evidence vocabulary; the AUDIT6 sets and everything under `sim/`; all existing documents append-only (except tracker
-§2 status cells and Appendix AT status, D-026).
+evidence vocabulary; the AUDIT6 sets and everything under `sim/`; all existing documents append-only (except Appendix AT
+status, D-026; task status = new rows in the tracker Status log, D-029; the tracker prefix incl. §2 is frozen).
 Rejected: C3-CG v1 mechanisms (`G_eff·inf`, VOI probes, 3-tick I6, golden vectors from `caps_policies.C3Caps`),
 leases/certificates, EnvoyPatchPolicy for P2, route-only header stripping, z 2.326, 6 ticks, γ alone, shared picker by
 default, coordinators (Raft/etcd/Redis), ML, adaptive switching, picker retries/hedging, Kafka/NATS, second database,
