@@ -418,3 +418,11 @@ CONFIRMED = matches the source. NO SOURCE = not given by any of the three source
 
 Prerequisites outside this document: svc class handlers and routes, loadgen (with `t0_us`), faultd, receipt logging,
 the runner conversion (§13.10) and the replay harness.
+
+### 13.13 Addendum 2026-12-03 (R5) to Revision 5 — written before any data
+
+Written 2026-12-03 (task R5), **before any B0 data, pilot run or fault injection exists**; status remains **DRAFT**.
+The user's note, added as stated: "F-POOL may also spill into read via cache misses (read uses Postgres on miss,
+architecture §4); stated as an expectation; H1 rules unchanged." (`architecture.md` §4: `read` = "pod-local cache, DB
+on miss".) Like §13.5, this is an expectation, not a change: H1's rules and thresholds (§3, §3.1) are unchanged, and a
+fault type that spills is reported as not class-specific.
