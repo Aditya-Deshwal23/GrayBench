@@ -1,0 +1,30 @@
+# GrayBench seed registry (authoritative copy)
+
+Created 2026-12-03 (R3) from brief §F6 (`docs/agent/GRAYBENCH_AGENT_BRIEF.md`). Append-only: a new block is added here
+**before its first use**; existing rows are never edited, reused or deleted.
+
+Rules:
+- Never reuse a range.
+- Never tune on confirmatory seeds.
+- Validation and confirmatory ranges are disjoint and declared in the experiment's prereg.
+- New allocations: blocks of 100 from 91000, registered here before first use (`graybench seeds allocate --confirm`,
+  task P-M2.1; until then, by hand with the user's approval).
+
+| Range | Use | Source | Registered |
+|---|---|---|---|
+| 50000–50015 | set A (PREREG3 decision experiment) | `docs/final-package/07_EXPERIMENTAL_PROTOCOL.md` | 2026-12-03 (copied; defined earlier in the source) |
+| 60000–60015 | set B (PREREG4) | `docs/final-package/07_EXPERIMENTAL_PROTOCOL.md` | 2026-12-03 (copied) |
+| 69000–69099 | PREREG5 unit tests | `sim/gb5/PREREG5.md` (line 34) | 2026-12-03 (copied) |
+| 69999 | PREREG5 smoke | `sim/gb5/PREREG5.md` (line 34); **not in brief §F6** — added here from the source | 2026-12-03 (copied) |
+| 69100–69199 | AUDIT6 tests | audit6 `tests/test_audit6.py`; `CLAUDE.md` §5 item 4 | 2026-12-03 (copied) |
+| 70000–70007 | PREREG5 dev | `docs/final-package/07_EXPERIMENTAL_PROTOCOL.md`, `08_BENCHMARK_AND_RESULTS.md` | 2026-12-03 (copied) |
+| 71000–71011 | PREREG5 validation | same | 2026-12-03 (copied) |
+| 72000–72029 | PREREG5 confirmatory | same; `02_RESEARCH_QUESTIONS_AND_HYPOTHESES.md` | 2026-12-03 (copied) |
+| 73000–73019 | PREREG5 stress | `07_EXPERIMENTAL_PROTOCOL.md`, `08_BENCHMARK_AND_RESULTS.md` | 2026-12-03 (copied) |
+| 74000–74999 | EST-1 (documented as "74000+"; this upper bound is a reservation) | `07_EXPERIMENTAL_PROTOCOL.md` (line 59) | 2026-12-03 (copied) |
+| 75000–75417, 75900–76099 | EST-2 healthy, detection | audit6 `PREREG_AUDIT6.md` (lines 15, 17) | 2026-12-03 (copied) |
+| 76000–76011 | AUD-1 (overlaps EST-2 detection numerically; deviation 4) | audit6 `PREREG_AUDIT6.md` (line 36); `GRAYBENCH_REFINEMENT_DECISION_LOG.md` deviation 4 | 2026-12-03 (copied) |
+| 77000–77127, 77900–78124 | EST-2b | audit6 `PREREG_AUDIT6_ADD1.md`; `GRAYBENCH_COMPLETE_REFINEMENT_REPORT.md` | 2026-12-03 (copied) |
+| 80000–89999 | reserved for PREREG6 (only if triggered) | brief §F6; "future sets start at 80000" (`GRAYBENCH_REFINEMENT_DECISION_LOG.md` deviation 4) | 2026-12-03 (reservation) |
+| 90000–90009 / 90100–90109 | Gate B0 pair seeds / A/A seeds (DRAFT, approved 2026-11-30) | `experiments/b0-realism/prereg.md`, `B0-CONFIG.json` | 2026-12-03 (copied; approved 2026-11-30) |
+| 91000+ | next allocations, in blocks of 100, registered before first use | brief §F6 | 2026-12-03 (rule) |
