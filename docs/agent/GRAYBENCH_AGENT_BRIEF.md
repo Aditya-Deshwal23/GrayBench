@@ -7,6 +7,7 @@
 `v1.5 · 2026-12-03 · P-M0.2: §C4 stored-row parity re-run in the repo`
 `v1.4 · 2026-12-03 · R6b: §W5 task status → tracker Status log (D-029); file-status table; §A3 W12 note; pre-push hook (§W6)`
 `v1.6 · 2026-12-03 · P-M0.3: §C4 golden vectors (location, schema, drift check, coverage note); §F6 seed block 91000–91099`
+`v1.7 · 2026-12-03 · P-M1.1: §S2 run-data path, C1 status (D-032), Envoy settings (2 replicas, resources, spread, concurrency); §0.1 evidence line; §A3 external-facts note`
 
 **What this is.** A dense digest so that any coding agent, in any account or tool, can work on GrayBench without chat
 history. It is **not an authority**: if it disagrees with a source document (§A1), the source wins. Report the
@@ -32,7 +33,7 @@ Location: `docs/agent/GRAYBENCH_AGENT_BRIEF.md` (after Phase R). Companion: `doc
 | Deliverable | A **pre-registered empirical systems study** with an open Kubernetes testbed. A positive or a negative real result is equally valid. |
 | System under test | **C3-CG2** (`c3cg2_pg`: per-gateway, queue exponent x = 1), implemented as **C3-CG2.1** (R-004). C3-CG2.1 = C3-CG2 plus a share-snapshot re-base on pod epoch change. It is a deterministic, fail-open, per-request endpoint picker behind Envoy Gateway ext_proc. |
 | Verdict | **SELECT WITH CONDITIONS** (00, 29 Nov 2026). The five conditions:<br>**C1** a machine with Docker and ≥ 8 cores / 16 GB by month 1.<br>**C2** Gate B0 by month 3; otherwise re-scope to a fault-characterisation study.<br>**C3** Gate C0 by month 5; otherwise standalone Envoy and no deployability claims.<br>**C4** every claim stays at "simulation" level until G-B2 passes (decision month 17, analysis month 18; R-019).<br>**C5** ≥ 2 picker replicas in any enforce-mode use, plus a recorded class-aware native fallback (measured by AT-K01; R-012). |
-| Evidence so far | Only `SRC`, `UNIT` and `SIM`.<br>**PREREG5 confirmatory (`SIM`):** 30 paired seeds, 9 720 runs, 0 failed. Worst-case regret: c3cg2_pg **1.096 [1.065, 1.202]** (rounded 1.10 [1.07, 1.20]); per-class Peak-EWMA 2.451; Prequal-style 2.419; C3-CG v1 2.092; LeastRequest 3.928. H1–H6 passed.<br>**Exploratory stress (`SIM`):** Peak-EWMA has the lower worst case (1.89 vs 3.30), driven by picker outages.<br>**Real systems:** nothing has carried traffic through Envoy, Envoy Gateway or Kubernetes; 0 of 8 Gate A interviews held. |
+| Evidence so far | Only `SRC`, `UNIT` and `SIM` (2026-12-03, M1.1: plus `K8S` for the testbed infrastructure only — kind + EG v1.9.4 + 2 Envoy replicas, `deploy/TESTBED.md`).<br>**PREREG5 confirmatory (`SIM`):** 30 paired seeds, 9 720 runs, 0 failed. Worst-case regret: c3cg2_pg **1.096 [1.065, 1.202]** (rounded 1.10 [1.07, 1.20]); per-class Peak-EWMA 2.451; Prequal-style 2.419; C3-CG v1 2.092; LeastRequest 3.928. H1–H6 passed.<br>**Exploratory stress (`SIM`):** Peak-EWMA has the lower worst case (1.89 vs 3.30), driven by picker outages.<br>**Real systems:** nothing has carried traffic through Envoy, Envoy Gateway or Kubernetes; 0 of 8 Gate A interviews held. |
 
 ### 0.2 Non-negotiables
 
@@ -330,6 +331,12 @@ approves it**:
 - the ORCA header name and format;
 - kind `extraMounts` for run data.
 
+> **2026-12-03 (P-M1.1).** Docs part done: every §9 row and the 5-item P2 checklist on EG v1.9 / Envoy v1.39.6 docs in
+> `deploy/EG_V1_9_4_DOC_CHECK.md` (`SRC`; none DIFFERENT). Not documented in v1.9: an EG field for `selected_host_key`,
+> the `lateResponseHeaders` order vs ext_proc, and any InferencePool support (no CRD on v1.9.4; index §3 row 27, user
+> decision pending). Response flags / upstream host have a documented path (`processingMode.response.attributes`), still
+> a cluster test (AT-I10). kind `extraMounts` verified on the cluster (`K8S`, `deploy/TESTBED.md` §3.1).
+
 ### A4 Recording decisions
 
 Append one row to the **"Decision log continuation"** table at the end of `progress-tracker.md`:
@@ -553,6 +560,9 @@ Supporting pieces, not components:
 
 **Workloads.**
 - **EnvoyProxy:** NodePort Service; **2 replicas** (2–4 in multi-gateway scenarios); explicit resources.
+  As built at M1.1 (`deploy/TESTBED.md` §3; testbed settings, not frozen): envoy requests = limits 1 CPU / 512Mi,
+  shutdown-manager 100m / 128Mi (StrategicMerge patch) → QoS Guaranteed; `concurrency: 1`; topology spread over the two
+  workers (hostname, maxSkew 1, DoNotSchedule, `nodeTaintsPolicy: Honor`, `matchLabelKeys: [pod-template-hash]`).
 - **svc Deployment:**
   - R = 5 by default; admission semaphore C = 8; Postgres pool of 8 per pod;
   - a Toxiproxy sidecar per pod (localhost dependency link);
@@ -564,9 +574,16 @@ Supporting pieces, not components:
 
 **Run data.** Files are written to a host-visible path under `experiments/<id>/raw/<run_id>/`. Use kind `extraMounts`
 → hostPath; verify this at M1.1, and if it fails choose an alternative and record it.
+Verified at M1.1 (2026-12-03, `K8S`): host `<repo>/.graybench-data` (git-ignored staging area) → `/graybench-data` on both
+workers; pods use a hostPath volume (`type: Directory`); root and UID 65532 can write (host owner shows the macOS user).
+`deploy/kind/cluster.yaml` is a template rendered by `tools/kind-up.sh`; the runner moves files into
+`experiments/<id>/raw/<run_id>/` (P-M2.1 step g).
 
 **C1 check.** Record machine cores, RAM and Docker resources in `deploy/TESTBED.md`. If they are below 8 cores / 16 GB,
 say C1 is not met; never hide it. Optional Linux host: prompt P-OPS1.
+Status (2026-12-03, D-032): C1 binds the machine → **C1 met** (10 cores, `hw.memsize` 17179869184 bytes). Docker VM =
+effective testbed resources, not C1: `docker info` NCPU 10 (user-set 8), MemTotal 12528381952 bytes (11.668 GiB);
+revisit via P-OPS1 on CPU throttling or memory pressure.
 
 ### S3 Request classes
 

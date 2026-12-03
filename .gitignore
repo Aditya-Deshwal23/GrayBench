@@ -17,6 +17,10 @@ __pycache__/
 experiments/*/raw/**
 !experiments/*/raw/manifest.json
 
+# Run-data staging area mounted into the kind workers at /graybench-data (tools/kind-up.sh, deploy/TESTBED.md);
+# the runner moves files from here into experiments/<id>/raw/<run_id>/.
+/.graybench-data/
+
 # Local-only notes (paths redacted from the public repository)
 /LOCAL_PATHS.md
 

@@ -116,7 +116,8 @@ sim-parity: venv-check
 check: fmt-check lint test golden verify-frozen
 
 # Testbed lifecycle. Both scripts are idempotent; versions are pinned inside them and in
-# deploy/VERSIONS.md (EG $(EG_VERSION), cluster config $(KIND_CONFIG)).
+# deploy/VERSIONS.md (EG $(EG_VERSION), cluster config template $(KIND_CONFIG), which tools/kind-up.sh renders with
+# the absolute run-data path; P-M1.1, deploy/TESTBED.md).
 kind-up:
 	./tools/kind-up.sh
 

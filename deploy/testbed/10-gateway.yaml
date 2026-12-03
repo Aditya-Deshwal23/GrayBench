@@ -4,17 +4,60 @@
 #
 # kind has no load-balancer implementation, so the Envoy proxy Service is exposed as NodePort
 # (EnvoyProxy parametersRef) instead of the default LoadBalancer.
+#
+# P-M1.1 testbed settings (deploy/TESTBED.md; testbed settings, not frozen values — D-027 lists pod limits as open).
+# Every field name was checked against the EG v1.9 API reference and the installed v1.9.4 CRD schema
+# (deploy/VERSIONS.md, section "M1.1 (P-M1.1)"):
+# - 2 Envoy replicas (brief §S2), spread over the two workers: maxSkew 1 per hostname, DoNotSchedule,
+#   nodeTaintsPolicy Honor (the tainted control plane is not counted as an empty domain), matchLabelKeys
+#   pod-template-hash (only pods of the same revision are counted, so a rolling update keeps the spread).
+#   No required pod anti-affinity: with 2 workers it would block the rolling update's surge pod.
+# - Guaranteed QoS (noise control): requests = limits on both containers. envoy: 1 CPU / 512Mi.
+#   shutdown-manager (added by EG; requests 10m/32Mi, no limits by default) gets 100m / 128Mi through the
+#   documented StrategicMerge patch (it used about 57 MB on 2026-12-03, so 32Mi as a limit would be killed).
+# - concurrency 1 = one Envoy worker thread for the 1-CPU limit (default: one per visible CPU).
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: EnvoyProxy
 metadata:
   name: graybench-proxy
   namespace: graybench
 spec:
+  concurrency: 1
   provider:
     type: Kubernetes
     kubernetes:
       envoyService:
         type: NodePort
+      envoyDeployment:
+        replicas: 2
+        container:
+          resources:
+            requests: {cpu: "1", memory: 512Mi}
+            limits: {cpu: "1", memory: 512Mi}
+        pod:
+          topologySpreadConstraints:
+            - maxSkew: 1
+              topologyKey: kubernetes.io/hostname
+              whenUnsatisfiable: DoNotSchedule
+              nodeTaintsPolicy: Honor
+              matchLabelKeys: [pod-template-hash]
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/name: envoy
+                  app.kubernetes.io/component: proxy
+                  gateway.envoyproxy.io/owning-gateway-name: graybench
+                  gateway.envoyproxy.io/owning-gateway-namespace: graybench
+        patch:
+          type: StrategicMerge
+          value:
+            spec:
+              template:
+                spec:
+                  containers:
+                    - name: shutdown-manager
+                      resources:
+                        requests: {cpu: 100m, memory: 128Mi}
+                        limits: {cpu: 100m, memory: 128Mi}
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: GatewayClass

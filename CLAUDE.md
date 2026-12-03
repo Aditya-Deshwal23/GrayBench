@@ -16,8 +16,9 @@ passage now lives: `docs/history/GRAYBENCH_RECOVERY_CHECKPOINT.md`, addendum "Ph
   P2 = EnvoyExtensionPolicy ext_proc + BackendTrafficPolicy Endpoint Override (LeastRequest fallback); P1 = Gateway API
   Inference Extension; P3 = standalone Envoy, research only. Gate C0 selects P1 or P2 (tie-break P2). Per-gateway
   pickers with pooled evidence via an idempotent evidence exchange; two replicas for HA.
-- Status: Phase R complete (2026-12-03); M0.1–M0.3 done (2026-12-03); next P-M1.1. Details: `progress-tracker.md` §2 + Status log (D-029) and HANDOFF.
-- Evidence so far: `SRC`, `UNIT` and `SIM` only. Code is skeletons plus the partial `internal/feedback` package, the
+- Status: Phase R complete (2026-12-03); M0.1–M0.3 done (2026-12-03); M1.1 done (2026-12-03); next P-M1.2. Details: `progress-tracker.md` §2 + Status log (D-029) and HANDOFF.
+- Evidence so far: `SRC`, `UNIT` and `SIM`; `K8S` for the testbed infrastructure only (kind + EG v1.9.4 + 2 Envoy
+  replicas, M1.1). Code is skeletons plus the partial `internal/feedback` package, the
   B0 analysis (unit tests on SYNTHETIC data) and the C3-CG2.1 golden-vector generator with 234 vectors (`sim/golden`, `SIM`). No GrayBench component has run on Envoy, Envoy Gateway or Kubernetes;
   Gate A: 0 of 8 interviews. Never state more.
 
@@ -61,6 +62,7 @@ passage now lives: `docs/history/GRAYBENCH_RECOVERY_CHECKPOINT.md`, addendum "Ph
 | Frozen code/data | `sim/` (`sim/PROVENANCE.json`, `make verify-frozen`, `make sim-test`) |
 | Experiments | `experiments/README.md`, `experiments/SEED_REGISTRY.md`, `experiments/b0-realism/` |
 | Versions | `deploy/VERSIONS.md` |
+| Testbed machine, C1, run-data path | `deploy/TESTBED.md` |
 | Reading list per task | brief §0.3 |
 | History | `docs/history/` (recovery checkpoint, `PLAN_2026-11-30.md`), `docs/research/` |
 | Session log | `docs/agent/HANDOFF.md` |

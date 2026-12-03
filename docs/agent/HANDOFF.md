@@ -2,6 +2,49 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-03 22:07 IST — P-M1.1 — Claude Code / Opus 5.5
+
+Done (evidence: `K8S` for the testbed infrastructure only — kind v0.33.0 + EG v1.9.4 + 2 Envoy replicas, no GrayBench
+component ran; doc check `SRC`; tracker M1.1 → done in the Status log):
+- `deploy/TESTBED.md`: machine Mac17,3 / Apple M5, `hw.ncpu` 10 (4 Super + 6 Efficiency), `hw.memsize` 17179869184,
+  macOS 27.0.1; Docker Desktop 4.82.0 / Engine 29.6.1; `docker info` NCPU 10, MemTotal 12528381952 (11.668 GiB); kind
+  node view nproc 10, MemTotal 12234748 kB. **C1 machine met** (D-032 "C1 interpretation", user decision); Docker VM =
+  effective testbed resources. Settings, run-data path, timings, re-observed digests.
+- EnvoyProxy `graybench-proxy`: 2 replicas; envoy requests = limits 1 CPU / 512Mi; shutdown-manager 100m / 128Mi via the
+  documented StrategicMerge patch (EG gives it requests 10m/32Mi and no limits → Burstable; it used ≈ 57 MB) → QoS
+  Guaranteed; `concurrency: 1` (Envoy runs `--concurrency 1`); spread hostname / maxSkew 1 / DoNotSchedule /
+  `nodeTaintsPolicy: Honor` / `matchLabelKeys: [pod-template-hash]`. Fields checked in the v1.9 API reference and with
+  `kubectl explain` + `apply --dry-run=server --validate=strict` (a misspelled field was rejected).
+- Run data: `deploy/kind/cluster.yaml` is now a template (placeholder, rendered by `tools/kind-up.sh` into a `mktemp`
+  file); `.graybench-data/` (git-ignored) → `/graybench-data` on both workers. kind-up refuses a cluster without the
+  mount (shown on the 2026-11-30 cluster) and now waits for the Envoy rollout. Root and UID 65532 can write; on the host
+  every file is owned by 501:20 (Docker Desktop maps ownership). No fix needed.
+- `tools/it/test_kind_up.sh` (`make it TEST=kind_up`): 7 checks, "IT kind_up: PASS 7/7 checks" after each clean bring-up.
+- Timings: old cluster deleted (2 s); cycle 1 clean `make kind-up` **106 s**, re-run **3 s** with nothing changed (helm
+  skipped, revision 1; every apply "unchanged"); cycle 2 clean **108 s**. Node image cached; other images pulled fresh.
+  One development cluster (83 s, before two script fixes) was built and deleted in between — not counted.
+- `deploy/EG_V1_9_4_DOC_CHECK.md`: 15 §9 rows + 5 P2 checklist items, versioned v1.9 EG docs and Envoy v1.39.6 docs,
+  accessed 2026-12-03, 40 cited sentences re-checked verbatim against the fetched pages. **No row DIFFERENT** (so no
+  step-8 D-rows). NOT DOCUMENTED: `lateResponseHeaders` order vs ext_proc; EG exposure of `selected_host_key`; GIE rows
+  (EG v1.9 names no GIE version → UNKNOWN); EG InferencePool support (none documented, no CRD).
+- D-031 (CI kind `it` job not added; revisit P-M5.1 / Gate C0), D-032 (C1 interpretation). VERSIONS.md "M1.1 (P-M1.1)"
+  section (API reference + kind docs URLs, digests re-observed, CI decision). Brief v1.7 (§S2, §A3 note). Index rows +
+  §3 rows 8, 17 updated, 25–27 added. `make check` exit 0; `make verify-frozen` ALL OK. Cluster left up.
+
+Commit(s): "deploy: 2 Envoy replicas, run-data mount, EG v1.9.4 doc check, kind_up IT (P-M1.1)".
+
+Open:
+- Index §3 row 26: Docker Desktop reported NCPU 10 although the user set 8 CPUs (cause NOT VERIFIED; reading the Docker
+  Desktop settings file was refused in this session). Not blocking under D-032.
+- Index §3 row 27: P1 has no documented InferencePool support on EG v1.9.4 and no CRD — C0 plan impact: pending user
+  decision; no plan changed.
+- The IT has no automated negative test for a digest mismatch (a development run showed the FAIL line with both values).
+  Shell scripts are not linted (shellcheck not installed).
+
+Decisions pending: index §3 row 27 (P1 on v1.9.4).
+
+Next prompt: P-M1.2.
+
 ## 2026-12-03 21:00 IST — P-M0.3 (push and CI evidence) — Claude Code / Opus 5.5
 
 Pushed 9c2bcad (pre-push `make check` passed). Evidence:

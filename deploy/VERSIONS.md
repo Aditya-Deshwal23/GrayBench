@@ -157,3 +157,38 @@ Go comes from `go.mod` (`go-version-file`, 1.27.3; module cache off, no `go.sum`
 ubuntu 24.04 x64 in https://raw.githubusercontent.com/actions/python-versions/main/versions-manifest.json, accessed
 2026-12-03). The job creates `.venv` exactly as above, runs `./tools/install.sh`, `make tool-versions`, `make check`
 and `make sim-test`. No secrets; `permissions: contents: read`. The nightly kind `it` job is not added (P-M1.1 decides).
+
+## M1.1 (P-M1.1) — 2026-12-03
+
+The sentence at the top of this file ("that re-verification has NOT been done yet") is kept as history: the refinement
+report §9 re-verification against EG v1.9.4 is now recorded in `deploy/EG_V1_9_4_DOC_CHECK.md` (documentation evidence,
+`SRC`; 15 rows + 5 P2 checklist items; no row DIFFERENT). Machine, C1 and testbed settings: `deploy/TESTBED.md`.
+
+**Documentation sources (accessed 2026-12-03):**
+
+| What | URL | Used for |
+|---|---|---|
+| EG v1.9 API reference | https://gateway.envoyproxy.io/v1.9/api/extension_types/ | every EnvoyProxy field written in P-M1.1 (`spec.concurrency`; `envoyDeployment.replicas`, `.container.resources`, `.pod.topologySpreadConstraints`, `.patch`) and the doc check |
+| EG v1.9 task "Customize EnvoyProxy" | https://gateway.envoyproxy.io/v1.9/tasks/operations/customize-envoyproxy/ | replicas, resources, and the StrategicMerge patch of the `shutdown-manager` container |
+| kind configuration docs (site, unversioned; front page names v0.33.0) | https://kind.sigs.k8s.io/docs/user/configuration/ | `extraMounts` (`hostPath`, `containerPath`) and the Docker Desktop file-sharing note |
+| kind v0.33.0 docs source and config types | https://raw.githubusercontent.com/kubernetes-sigs/kind/v0.33.0/site/content/docs/user/configuration.md , https://raw.githubusercontent.com/kubernetes-sigs/kind/v0.33.0/pkg/apis/config/v1alpha4/types.go | the same, at the pinned tag (`ExtraMounts []Mount` `yaml:"extraMounts"`) |
+
+Field names were checked two ways before they were written: (a) the v1.9 API reference above; (b) the installed v1.9.4
+CRD schema — `kubectl explain envoyproxy.spec.provider.kubernetes.envoyDeployment --recursive` (fields `replicas`,
+`container.resources`, `pod.topologySpreadConstraints.{maxSkew,topologyKey,whenUnsatisfiable,nodeTaintsPolicy,matchLabelKeys,labelSelector}`,
+`patch.{type,value}`), `kubectl explain envoyproxy.spec.concurrency`, and
+`kubectl apply --dry-run=server --validate=strict -f deploy/testbed/10-gateway.yaml` → "configured (server dry run)"
+(a misspelled `concurency` was rejected: `strict decoding error: unknown field "spec.concurency"`). (a) and (b) agree.
+
+**Digests re-observed on the new cluster (2026-12-03, `make it TEST=kind_up`, after each of two clean bring-ups)** — all
+equal to the values above, nothing re-pinned: EG chart `sha256:34ea35e4e79924115ed18f454caaa26d0d416cd5536de53f10a2b1f419776e44`
+(helm "Digest:" on both installs); controller and shutdown-manager `docker.io/envoyproxy/gateway:v1.9.4@sha256:defcc385af0998a5e879d56c2760825cd6f107b2ddd62002166c3731f8173164`;
+Envoy `docker.io/envoyproxy/envoy:distroless-v1.39.6@sha256:1cac8b3a2f72d5a0918f54d7b49e68aae0b0ba325c2d50c8a9a3fff7a4d1f994`;
+Postgres `…postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71`;
+Toxiproxy `…toxiproxy:2.13.0@sha256:5d3dae09bc185dcc5ff6cf43abf6062a4a720aff0c4306a471e773acdcd107aa`; kind node containers
+`kindest/node:v1.36.4@sha256:099e049362a1526b2db71494e1947aae99bd16290d7c895f2b7ea312e3cbfaed` (`docker inspect`). The
+release matrix (https://gateway.envoyproxy.io/news/releases/matrix/, accessed 2026-12-03) still lists v1.9 with
+distroless-v1.39.x, Gateway API v1.6.1, Kubernetes v1.33–v1.36, end of life 2027/02/14.
+
+**CI kind `it` job (decision D-031):** not added at M1.1 — the testbed is the local C1 machine and hosted-runner timings
+and resources are not comparable; revisit at P-M5.1 / Gate C0. The CI section above ("P-M1.1 decides") stays as history.
