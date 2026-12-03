@@ -2,6 +2,17 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-03 22:12 IST — P-M1.1 (push and CI evidence) — Claude Code / Opus 5.5
+
+Pushed 5b7c82d ("deploy: 2 Envoy replicas, run-data mount, EG v1.9.4 doc check, kind_up IT (P-M1.1)"); pre-push
+`make check` passed (golden match, verify-frozen ALL OK). CI https://github.com/Aditya-Deshwal23/GrayBench/actions/runs/47153073053
+— success on 5b7c82d (ubuntu-24.04: pinned tools, `make check`, `make sim-test`). CI runs no kind job (D-031); the
+`K8S` evidence for M1.1 is the local IT recorded in the entry below. Cluster `graybench` left up.
+
+Open: unchanged from the entry below (index §3 rows 26, 27).
+
+Next prompt: P-M1.2.
+
 ## 2026-12-03 22:07 IST — P-M1.1 — Claude Code / Opus 5.5
 
 Done (evidence: `K8S` for the testbed infrastructure only — kind v0.33.0 + EG v1.9.4 + 2 Envoy replicas, no GrayBench
