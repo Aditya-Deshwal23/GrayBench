@@ -4,10 +4,11 @@ Research project on class-specific gray failures behind Envoy Gateway: whether c
 beats native load balancing when one request class is slow on some pods. Verdict **SELECT WITH CONDITIONS** (C1–C5,
 `docs/final-package/00_GRAYBENCH_FINAL_DECISION.md`); system under test **C3-CG2**, implemented as **C3-CG2.1**.
 
-**Status (2026-12-03): Phase R complete; M0.1–M0.3 and M1.1 done; next P-M1.2.** Evidence so far is `SRC`, `UNIT` and `SIM`,
+**Status (2026-12-03): Phase R complete; M0.1–M0.3, M1.1 and M1.2 done; next P-M1.6.** Evidence so far is `SRC`, `UNIT` and `SIM`,
 plus `K8S` for the testbed infrastructure only (kind + Envoy Gateway v1.9.4 + 2 Envoy replicas; `deploy/TESTBED.md`). The Go
 commands and the runner are skeletons (they print "skeleton" / "not implemented" and exit); `internal/feedback` is a
-partial, unit-tested package; `sim/golden/` holds 234 C3-CG2.1 golden vectors (`SIM`) for the future Go core; the Gate
+partial, unit-tested package; the class table (`deploy/classes.yaml`) has Go and Python loaders that
+agree on 50 paths and the table hash (`UNIT`); `sim/golden/` holds 234 C3-CG2.1 golden vectors (`SIM`) for the future Go core; the Gate
 B0 pre-registration is a DRAFT with no B0 data. No GrayBench component has run on
 Envoy, Envoy Gateway or Kubernetes. Live status: `progress-tracker.md` Status log (D-029) and `docs/agent/HANDOFF.md`.
 

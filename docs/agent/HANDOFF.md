@@ -2,6 +2,46 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-03 22:55 IST — P-M1.2 — Claude Code / Opus 5.5
+
+Done (evidence: `UNIT`; tracker M1.2 → done in the Status log):
+- D-033 "P1 unavailable on EG v1.9.4" (separate commit, first): Gate C0 evaluates P2, P3 as fallback; P1 only after a
+  recorded EG upgrade decision; index §3 row 27 resolved; brief §S6 v1.8, `CLAUDE.md` §1. Numbering: the user named this
+  row D-033, so the class-table row took the next free number, D-034 (committed after D-033 to keep the log in order).
+- D-034 "Class table v1": `deploy/classes.yaml` (values only from architecture §4 + D-027; probe templates `size=1`,
+  read `size=1&key=0`) and `deploy/classes.schema.json` (2020-12, `additionalProperties: false` everywhere). Go
+  `internal/classes` (Load/Parse, Classify, Hash, SchemaVersion; restricted YAML via go.yaml.in/yaml/v3 v3.0.6 nodes;
+  hand-written rules mirroring the schema, checked by `TestSchemaMirror`) and Python `graybench_runner.classes`
+  (+ `jcs.py`, `strict_yaml.py`; jsonschema + extra rules; PyYAML events, not its YAML 1.1 resolver). Hash = SHA-256 of
+  RFC 8785 JCS: `232d0370463661564714986a0d05579678d32ecdc70cf0105cea26d0f75c8f63`. Fixtures in
+  `internal/classes/testdata/` (valid = deploy table in another layout, same hash; 11 invalid; 50 pairs; 58 JCS cases
+  with Node.js-computed expectations: integers vs floats, `1e-05` → `0.00001`, `1e21` → `1e+21`, RFC 8785 Appendix B
+  numbers, UTF-16 key order, control characters, non-BMP).
+- Results: Go 54 PASS with `-race`; Python 54 passed; cross-language test passed (pairs, 13 table hashes/rejections, 58
+  JCS outputs); fuzz `FuzzParse` 20 s, `FuzzFormatNumber` 10 s: no failure; `make check` exit 0; `make verify-frozen`
+  ALL OK. Dependencies: VERSIONS.md "M1.2" section (PyYAML 6.0.4, jsonschema 4.26.0 now runtime; go.sum created).
+- `deploy/TESTBED.md` §6: `docker info` now NCPU 8, MemTotal 10418937856 (9.703 GiB); kind node nproc 8 (index §3 row
+  26 updated; cause NOT VERIFIED). Brief §S3 v1.9; index rows; README/CLAUDE.md status.
+
+Commit(s): "docs: D-033 P1 unavailable on EG v1.9.4" (8097ba4); "core: class table, schema, Go/Python loaders (P-M1.2)".
+
+P-M1.3 inputs (no recorded value; NOT in classes.yaml, need a decision before use): depstub base delay (also fixes the
+F-DEP intensity, D-027 "3 × depstub base delay"); CPU work units of `search` (per size unit); `svc` pod CPU/memory limits
+(D-027 "still open"). Other per-resource service-time parameters (cache-miss DB cost, list query cost) are not recorded
+either; D-027's mean-service targets 12 / 35 / 70 / 260 ms are calibration targets, not parameters.
+
+Open:
+- Library P-M1.2 deviations, all per the user's prompt: "D-026" = D-027 here; hash per RFC 8785 rather than the
+  library's "shortest round-trip" wording; push per D-022 instead of "No push"; extra fixtures (probe, dup key, params,
+  method case, anchor). Property tests use hypothesis (Python) and Go fuzz targets; `pgregory.net/rapid` (brief §R3)
+  was not added — no approval for a second Go dependency.
+- Not done here: HTTPRoute generation and hash annotations (P-M1.3), picker config and AT-K06 (M7/M8).
+- CI run for this push: URL recorded in the session report, not in this entry (written before the push).
+
+Decisions pending: P-M1.3 inputs above.
+
+Next prompt: P-M1.6.
+
 ## 2026-12-03 22:12 IST — P-M1.1 (push and CI evidence) — Claude Code / Opus 5.5
 
 Pushed 5b7c82d ("deploy: 2 Envoy replicas, run-data mount, EG v1.9.4 doc check, kind_up IT (P-M1.1)"); pre-push

@@ -192,3 +192,20 @@ distroless-v1.39.x, Gateway API v1.6.1, Kubernetes v1.33–v1.36, end of life 20
 
 **CI kind `it` job (decision D-031):** not added at M1.1 — the testbed is the local C1 machine and hosted-runner timings
 and resources are not comparable; revisit at P-M5.1 / Gate C0. The CI section above ("P-M1.1 decides") stays as history.
+
+## M1.2 (P-M1.2) — 2026-12-03: class-table dependencies (decision D-034)
+
+| Dependency | Pinned | Where | Source (accessed 2026-12-03) |
+|---|---|---|---|
+| go.yaml.in/yaml/v3 (first Go dependency; `go.sum` created, D-030) | **v3.0.6** — `h1:zcDfvjXEqTQmpjniUBLc91xYJMB2c4QOFxEF/LCEckM=`, go.mod `h1:HVTZu1O7/Vkt2N+BFy8Zza+lnLsABggaTM2ZpNIGuKg=` (checked against sum.golang.org by `go get`) | `go.mod` `require`, `go.sum` | https://proxy.golang.org/go.yaml.in/yaml/v3/@v/v3.0.6.info — tag v3.0.6 of https://github.com/yaml/go-yaml, commit `5a62aba63b773192cd10ab954e21e143d7b00c7a`, 2026-10-13; newest version on the proxy (`@latest`). The YAML organisation's maintained successor of `gopkg.in/yaml.v3` |
+| PyYAML | **6.0.4** | `pyproject.toml` `[project] dependencies` (runtime; was a dev pin since R6) | https://pypi.org/project/PyYAML/6.0.4/ (uploaded 2026-11-20) |
+| jsonschema | **4.26.0** | `pyproject.toml` `[project] dependencies` (runtime; was a dev pin since R6) | https://pypi.org/project/jsonschema/4.26.0/ (uploaded 2026-01-07) |
+
+jsonschema's own dependencies come in with it (installed set in `.venv`, `pip freeze`, 2026-12-03, unchanged from the
+D-024 list above): attrs 26.1.0, jsonschema-specifications 2025.9.1, referencing 0.37.0, rpds-py 2026.9.1. The "Dev"
+row of the Python table above is history: PyYAML and jsonschema moved from `dev` to the runtime dependencies with the
+same pins; `pip install -e '.[dev]'` was re-run on 2026-12-03 and the installed versions did not change.
+
+No new tool: the JCS (RFC 8785) canonicaliser is implemented in the repo in both languages (`internal/classes/jcs.go`,
+`runner/graybench_runner/jcs.py`); Node.js v26.13.0 (local, not pinned, not a project dependency) was used once to
+compute the expected outputs in `internal/classes/testdata/jcs_expected.tsv`.

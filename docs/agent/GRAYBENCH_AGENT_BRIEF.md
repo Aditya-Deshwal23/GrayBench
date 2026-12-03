@@ -9,6 +9,7 @@
 `v1.6 · 2026-12-03 · P-M0.3: §C4 golden vectors (location, schema, drift check, coverage note); §F6 seed block 91000–91099`
 `v1.7 · 2026-12-03 · P-M1.1: §S2 run-data path, C1 status (D-032), Envoy settings (2 replicas, resources, spread, concurrency); §0.1 evidence line; §A3 external-facts note`
 `v1.8 · 2026-12-03 · D-033: §S6 P1 unavailable on EG v1.9.4 (C0 evaluates P2, P3 fallback)`
+`v1.9 · 2026-12-03 · P-M1.2: §S3 final class table v1, hash scheme and hash (D-034)`
 
 **What this is.** A dense digest so that any coding agent, in any account or tool, can work on GrayBench without chat
 history. It is **not an authority**: if it disagrees with a source document (§A1), the source wins. Report the
@@ -606,6 +607,23 @@ Rules:
   config; a mismatch ⇒ the picker goes to shadow mode.
 - Class mix, size distributions and probe templates are testbed parameters that no document gives. Proposed values must
   be approved and recorded before the B0 freeze (§E5, P-M1.2).
+
+**Class table v1 (2026-12-03, D-034; `deploy/classes.yaml`, schema_version 1, `deploy/classes.schema.json`).** Values from
+architecture §4 and D-027 only; probe templates per D-034:
+
+| Class | Route | SLO / route timeout | Resource, params | Mix | Size exponent | Probe query |
+|---|---|---|---|---|---|---|
+| read | `GET /api/read` | 100 / 300 ms | cache: keys 10 000, Zipf s 1.0, LRU capacity 2 000 | 0.38 | 0.0 | `size=1&key=0` |
+| list | `GET /api/list` | 250 / 750 ms | db_pool: pool size 8 | 0.38 | 0.5 | `size=1` |
+| search | `GET /api/search` | 400 / 1 200 ms | cpu: none | 0.22 | 0.3 | `size=1` |
+| export | `GET /api/export` | 1 500 / 4 500 ms | dependency: none | 0.02 | 0.7 | `size=1` |
+
+All classes: idempotent; size lognormal(μ 0, σ 0.5) clipped to [0.05, 20]; probe method and path = the class's.
+Not in the table (no recorded value): depstub base delay, CPU work units (P-M1.3 inputs). Loaders: `internal/classes`
+(Go) and `runner/graybench_runner/classes.py` (Python); both reject invalid tables with the field named, classify the
+same 50 shared pairs and give the same hash (cross-language test, `UNIT`). **Hash** = lowercase hex SHA-256 of the RFC 8785
+(JCS) canonical JSON of the parsed table (restricted YAML: core-schema scalars, no anchors/aliases/tags/duplicate keys);
+v1 hash `232d0370463661564714986a0d05579678d32ecdc70cf0105cea26d0f75c8f63` (`internal/classes/testdata/hash_golden.txt`).
 
 ### S4 Receipt v2 contract (06 §4, architecture §5, amendments A2–A4)
 

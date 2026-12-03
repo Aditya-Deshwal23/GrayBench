@@ -1,0 +1,61 @@
+# Expected RFC 8785 output per case of jcs_cases.yaml: name<TAB>canonical JSON (UTF-8; contains raw U+007F, U+0080 and
+# U+2028, so split lines on "\n" only), or ERROR. Computed with Node.js JSON.stringify (ECMAScript Number::toString,
+# the RFC 8785 reference semantics) and sorted keys, independently of the Go and Python code.
+int_zero	0
+float_zero	0
+neg_zero	0
+int_100	100
+float_100	100
+float_100_exp	100
+int_leading_zeros	7
+int_plus	5
+float_trailing_dot	1
+float_leading_dot	0.5
+e_minus5	0.00001
+e_minus5_decimal	0.00001
+e_minus6	0.000001
+e_minus7	1e-7
+e_minus7_frac	1.5e-7
+e_minus7_nearest	9.999999999999997e-7
+e_plus20	100000000000000000000
+e_plus21	1e+21
+e_plus21_upper	1e+21
+e_plus22_nearest	9.999999999999997e+22
+big_float	123456789012345680000
+rfc_333_a	333333333.3333332
+rfc_333_b	333333333.33333325
+rfc_333_c	333333333.3333333
+min_subnormal	5e-324
+neg_min_subnormal	-5e-324
+max_double	1.7976931348623157e+308
+int_2p53	9007199254740992
+int_neg_2p53	-9007199254740992
+float_2p53_plus	9007199254740994
+mix_038	0.38
+mix_sum	[0.38,0.38,0.22,0.02]
+tenth	0.1
+fraction	4.35
+underflow	0
+err_int_2p53_plus1	ERROR
+err_overflow	ERROR
+err_inf	ERROR
+err_neg_inf	ERROR
+err_nan	ERROR
+str_quoted_number	"100"
+str_quoted_exp	"1e-05"
+str_yes	"yes"
+str_hex	"0x1F"
+str_underscore	"1_000"
+bool_forms	[true,true,true,false,false,false]
+null_forms	[null,null,null,null]
+str_rfc_escapes	"€$\u000f\nA'B\"\\\\\"/"
+str_controls	"\u0000\u0001\b\t\n\f\r\u001f  "
+str_unicode	"é€😀 דּ"
+rfc_key_order	{"\r":"Carriage Return","1":"One","":"Control","ö":"Latin Small Letter O With Diaeresis","€":"Euro Sign","😀":"Emoji: Grinning Face","דּ":"Hebrew Letter Dalet With Dagesh"}
+nested	{"a":{"":0,"y":[],"z":1},"b":[1,2,true,null,"x",{}]}
+err_alias	ERROR
+err_tag	ERROR
+err_dup_key	ERROR
+err_int_key	ERROR
+err_two_docs	ERROR
+err_empty	ERROR

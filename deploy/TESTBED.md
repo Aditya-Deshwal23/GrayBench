@@ -119,3 +119,19 @@ kube-system images (`kindnetd v20260820-69b56db7`, `coredns v1.14.2`, `etcd 3.6.
 `kube-controller-manager`, `kube-proxy`, `kube-scheduler` v1.36.4) and `local-path-provisioner v20260820-69b56db7`
 (`local-path-storage`) come preloaded in the pinned node image ("already present on machine"); they are covered by the
 node image digest and are listed, not digest-checked, by the IT.
+
+## 6. Re-measurement (2026-12-03, 22:23 IST, P-M1.2)
+
+`docker info` now reports values that differ from §1 (§1 stays as recorded at 21:44 / 22:00 IST):
+
+| Item | Value | Command |
+|---|---|---|
+| Docker VM CPUs | **NCPU 8** | `docker info --format 'NCPU={{.NCPU}} MemTotal={{.MemTotal}}'` |
+| Docker VM memory | **MemTotal 10418937856 bytes** = 9.703 GiB | same |
+| View inside a kind node | `nproc` 8; `MemTotal: 10174744 kB` (`graybench-worker`) | `docker exec graybench-worker sh -c 'nproc; grep MemTotal /proc/meminfo'` |
+| Docker Engine | 29.6.1 (unchanged) | `docker version --format '{{.Server.Version}}'` |
+
+NCPU 8 now matches the user-set 8 CPUs (index §3 row 26); what changed between 22:00 and 22:23 IST, and why memory is
+9.703 GiB rather than the 12 GB the user set, is NOT VERIFIED (the Docker Desktop settings were not read). C1 is
+unaffected (D-032 binds the machine). The §2 "effective resources" figures (NCPU 10, 11.668 GiB) are superseded by this
+measurement for runs from now on; no testbed run used either figure. Nothing was re-run on the cluster in P-M1.2.

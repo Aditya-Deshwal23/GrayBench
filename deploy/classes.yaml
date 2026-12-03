@@ -1,0 +1,56 @@
+# GrayBench class table — the single source for routes, the picker, loadgen and the runner (brief §S3).
+# Values: architecture §4 (routes, SLOs, resources, pool of 8) and D-027 "B0 reconciliation" (mix, sizes, size
+# exponents, read keys, LRU); probe templates and the hash scheme: D-034 "Class table v1".
+# Schema: deploy/classes.schema.json. Loaders: internal/classes (Go), runner/graybench_runner/classes.py (Python).
+# Table hash = SHA-256 of the RFC 8785 canonical JSON of the parsed table (comments and layout do not count).
+# Not in this file (not recorded in D-027 or architecture §4): depstub base delay, CPU work units — P-M1.3 inputs.
+schema_version: 1
+classes:
+  - name: read
+    method: GET
+    path: /api/read
+    slo_ms: 100
+    route_timeout_ms: 300
+    idempotent: true
+    resource: cache
+    mix: 0.38
+    size: {dist: lognormal, mu: 0.0, sigma: 0.5, min: 0.05, max: 20.0}
+    size_exponent: 0.0
+    params: {keys: 10000, zipf_s: 1.0, lru_capacity: 2000}
+    probe: {method: GET, path: /api/read, query: "size=1&key=0"}
+  - name: list
+    method: GET
+    path: /api/list
+    slo_ms: 250
+    route_timeout_ms: 750
+    idempotent: true
+    resource: db_pool
+    mix: 0.38
+    size: {dist: lognormal, mu: 0.0, sigma: 0.5, min: 0.05, max: 20.0}
+    size_exponent: 0.5
+    params: {pool_size: 8}
+    probe: {method: GET, path: /api/list, query: "size=1"}
+  - name: search
+    method: GET
+    path: /api/search
+    slo_ms: 400
+    route_timeout_ms: 1200
+    idempotent: true
+    resource: cpu
+    mix: 0.22
+    size: {dist: lognormal, mu: 0.0, sigma: 0.5, min: 0.05, max: 20.0}
+    size_exponent: 0.3
+    params: {}
+    probe: {method: GET, path: /api/search, query: "size=1"}
+  - name: export
+    method: GET
+    path: /api/export
+    slo_ms: 1500
+    route_timeout_ms: 4500
+    idempotent: true
+    resource: dependency
+    mix: 0.02
+    size: {dist: lognormal, mu: 0.0, sigma: 0.5, min: 0.05, max: 20.0}
+    size_exponent: 0.7
+    params: {}
+    probe: {method: GET, path: /api/export, query: "size=1"}

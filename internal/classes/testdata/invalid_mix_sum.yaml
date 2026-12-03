@@ -1,0 +1,63 @@
+# Shared fixture: valid.yaml with one change — class "export" has mix 0.03, so the mix sums to 1.01.
+classes:
+  - name: read
+    path: /api/read
+    method: GET
+    route_timeout_ms: 300
+    slo_ms: 100
+    resource: cache
+    idempotent: true
+    mix: 3.8e-1
+    size_exponent: 0
+    size:
+      max: 20
+      min: 5e-2
+      sigma: 0.50
+      mu: 0
+      dist: lognormal
+    params:
+      lru_capacity: 2000
+      zipf_s: 1
+      keys: 10000
+    probe:
+      query: 'size=1&key=0'
+      path: /api/read
+      method: GET
+  - name: list
+    path: /api/list
+    method: GET
+    route_timeout_ms: 750
+    slo_ms: 250
+    resource: db_pool
+    idempotent: true
+    mix: 0.380
+    size_exponent: 0.5
+    size: {max: 20.0, min: 0.05, sigma: 0.5, mu: 0.0, dist: lognormal}
+    params:
+      pool_size: 8
+    probe: {query: "size=1", path: /api/list, method: GET}
+  - name: search
+    path: /api/search
+    method: GET
+    route_timeout_ms: 1200
+    slo_ms: 400
+    resource: cpu
+    idempotent: true
+    mix: 0.22
+    size_exponent: 3e-1
+    size: {max: 2e1, min: 0.05, sigma: 0.5, mu: -0.0, dist: lognormal}
+    params: {}
+    probe: {query: size=1, path: /api/search, method: GET}
+  - name: export
+    path: /api/export
+    method: GET
+    route_timeout_ms: 4500
+    slo_ms: 1500
+    resource: dependency
+    idempotent: true
+    mix: 0.03
+    size_exponent: 0.7
+    size: {max: 20.0, min: 0.05, sigma: 0.5, mu: 0.0, dist: lognormal}
+    params: {}
+    probe: {query: "size=1", path: /api/export, method: GET}
+schema_version: 1

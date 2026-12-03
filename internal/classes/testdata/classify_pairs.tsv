@@ -1,0 +1,52 @@
+# method<TAB>path<TAB>expected class (- = unknown). 50 pairs shared by the Go and Python tests and the
+# cross-language test; query strings and unknown paths included. Lines starting with # are comments.
+GET	/api/read	read
+GET	/api/list	list
+GET	/api/search	search
+GET	/api/export	export
+GET	/api/read?size=1&key=0	read
+GET	/api/read?	read
+GET	/api/list?size=3	list
+GET	/api/search?q=a%20b&size=2.5	search
+GET	/api/export?size=1#frag	export
+GET	/api/read??key=1	read
+GET	/api/list?/api/read	list
+GET	/api/export?=	export
+GET	/api/search?size=1?size=2	search
+GET	/api/read?key=%3F	read
+get	/api/read	-
+Get	/api/list	-
+POST	/api/read	-
+HEAD	/api/search	-
+PUT	/api/export	-
+DELETE	/api/list	-
+OPTIONS	/api/read	-
+PATCH	/api/search?size=1	-
+	/api/read	-
+GET 	/api/read	-
+GET	/api/READ	-
+GET	/API/read	-
+GET	/api/read/	-
+GET	/api/reads	-
+GET	/api/rea	-
+GET	//api/read	-
+GET	/api//read	-
+GET	/api/./read	-
+GET	/api/%72ead	-
+GET	/api/read%3Fkey=0	-
+GET	/api/read#frag	-
+GET	/api/read;v=1	-
+GET	api/read	-
+GET	/api	-
+GET	/	-
+GET		-
+GET	?	-
+GET	/api/list/extra?size=1	-
+GET	/api/export 	-
+GET	/api/Search	-
+GET	/healthz	-
+GET	/metrics?x=1	-
+GET	/api/write	-
+POST	/api/write?size=1	-
+GET	/api/searc h	-
+GET	/api/éxport	-

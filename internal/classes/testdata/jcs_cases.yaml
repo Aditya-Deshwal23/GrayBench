@@ -1,0 +1,178 @@
+# RFC 8785 (JCS) and restricted-YAML edge cases, shared by internal/classes (Go) and graybench_runner (Python).
+# Each case's yaml text is parsed on its own (strict YAML tree) and canonicalised; expected output per case in
+# jcs_expected.tsv ("ERROR" = both languages must reject).
+- name: int_zero
+  yaml: |-
+    0
+- name: float_zero
+  yaml: |-
+    0.0
+- name: neg_zero
+  yaml: |-
+    -0.0
+- name: int_100
+  yaml: |-
+    100
+- name: float_100
+  yaml: |-
+    100.0
+- name: float_100_exp
+  yaml: |-
+    1e2
+- name: int_leading_zeros
+  yaml: |-
+    007
+- name: int_plus
+  yaml: |-
+    +5
+- name: float_trailing_dot
+  yaml: |-
+    1.
+- name: float_leading_dot
+  yaml: |-
+    .5
+- name: e_minus5
+  yaml: |-
+    1e-05
+- name: e_minus5_decimal
+  yaml: |-
+    0.00001
+- name: e_minus6
+  yaml: |-
+    1e-06
+- name: e_minus7
+  yaml: |-
+    1e-07
+- name: e_minus7_frac
+  yaml: |-
+    1.5e-7
+- name: e_minus7_nearest
+  yaml: |-
+    9.999999999999997e-7
+- name: e_plus20
+  yaml: |-
+    1e20
+- name: e_plus21
+  yaml: |-
+    1e21
+- name: e_plus21_upper
+  yaml: |-
+    1E+21
+- name: e_plus22_nearest
+  yaml: |-
+    9.999999999999997e22
+- name: big_float
+  yaml: |-
+    123456789012345680000.0
+- name: rfc_333_a
+  yaml: |-
+    333333333.3333332
+- name: rfc_333_b
+  yaml: |-
+    333333333.33333325
+- name: rfc_333_c
+  yaml: |-
+    333333333.3333333
+- name: min_subnormal
+  yaml: |-
+    5e-324
+- name: neg_min_subnormal
+  yaml: |-
+    -5e-324
+- name: max_double
+  yaml: |-
+    1.7976931348623157e308
+- name: int_2p53
+  yaml: |-
+    9007199254740992
+- name: int_neg_2p53
+  yaml: |-
+    -9007199254740992
+- name: float_2p53_plus
+  yaml: |-
+    9007199254740994.0
+- name: mix_038
+  yaml: |-
+    0.38
+- name: mix_sum
+  yaml: |-
+    [0.38, 0.38, 0.22, 0.02]
+- name: tenth
+  yaml: |-
+    0.1
+- name: fraction
+  yaml: |-
+    4.35
+- name: underflow
+  yaml: |-
+    1e-400
+- name: err_int_2p53_plus1
+  yaml: |-
+    9007199254740993
+- name: err_overflow
+  yaml: |-
+    1e400
+- name: err_inf
+  yaml: |-
+    .inf
+- name: err_neg_inf
+  yaml: |-
+    -.Inf
+- name: err_nan
+  yaml: |-
+    .nan
+- name: str_quoted_number
+  yaml: |-
+    "100"
+- name: str_quoted_exp
+  yaml: |-
+    '1e-05'
+- name: str_yes
+  yaml: |-
+    yes
+- name: str_hex
+  yaml: |-
+    0x1F
+- name: str_underscore
+  yaml: |-
+    1_000
+- name: bool_forms
+  yaml: |-
+    [true, True, TRUE, false, False, FALSE]
+- name: null_forms
+  yaml: |-
+    [~, null, Null, NULL, ]
+- name: str_rfc_escapes
+  yaml: |-
+    "\u20ac$\u000F\u000aA'\u0042\u0022\u005c\\\"/"
+- name: str_controls
+  yaml: |-
+    "\u0000\u0001\b\t\n\f\r\u001f \u007f\u0080\u2028"
+- name: str_unicode
+  yaml: |-
+    "\u00e9\u20ac\U0001F600 \ufb33"
+- name: rfc_key_order
+  yaml: |-
+    {"\u20ac": "Euro Sign", "\r": "Carriage Return", "\ufb33": "Hebrew Letter Dalet With Dagesh", "1": "One", "\U0001F600": "Emoji: Grinning Face", "\u0080": "Control", "\u00f6": "Latin Small Letter O With Diaeresis"}
+- name: nested
+  yaml: |-
+    {b: [1, 2.0, true, null, x, {}], a: {z: 1, y: [], "": 0}}
+- name: err_alias
+  yaml: |-
+    {a: &x 1, b: *x}
+- name: err_tag
+  yaml: |-
+    !!str 5
+- name: err_dup_key
+  yaml: |-
+    {a: 1, a: 2}
+- name: err_int_key
+  yaml: |-
+    {1: a}
+- name: err_two_docs
+  yaml: |-
+    --- 1
+    --- 2
+- name: err_empty
+  yaml: |-
+    # nothing
