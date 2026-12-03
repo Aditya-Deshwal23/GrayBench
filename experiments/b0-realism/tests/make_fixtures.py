@@ -2,7 +2,8 @@
 
 Every file starts with the line "# SYNTHETIC — FAKE DATA — NOT B0 RESULTS". The numbers are
 constructed so that the expected outcome of each fixture is known exactly; they say nothing
-about real B0 behaviour. Regenerate with:  python3 experiments/b0/tests/make_fixtures.py
+about real B0 behaviour. Regenerate (from the repo root) with:
+    .venv/bin/python experiments/b0-realism/tests/make_fixtures.py
 """
 
 from __future__ import annotations
@@ -16,10 +17,19 @@ HERE = Path(__file__).resolve().parent
 FIXTURES = HERE / "fixtures"
 MARKER = "# SYNTHETIC — FAKE DATA — NOT B0 RESULTS\n"
 
-CLASSES = ["A", "B", "C", "D"]
-CLASS_BASE = {"A": 1.0, "B": 2.0, "C": 3.0, "D": 0.5}
-FAULTS = ["F-DBPOOL", "F-CPU", "F-LOCK", "F-DEP", "F-NET"]
-AFFECTED = {"F-DBPOOL": "B", "F-CPU": "C", "F-LOCK": "D", "F-DEP": "A", "F-NET": "A"}
+# Class and fault names as in B0-CONFIG.json (prereg Revision 5); the numbers are still fake.
+CLASSES = ["read", "list", "search", "export"]
+CLASS_BASE = {"read": 1.0, "list": 2.0, "search": 3.0, "export": 0.5}
+FAULTS = ["F-CPU", "F-POOL", "F-LOCK", "F-DEP", "F-CACHE"]
+AFFECTED = {
+    "F-CPU": "search",
+    "F-POOL": "list",
+    "F-LOCK": "export",
+    "F-DEP": "export",
+    "F-CACHE": "read",
+}
+CONTROLS = ["F-MEM"]  # within-pod all-class control: reported, never counted in H1
+CONTROL_MULT = 1.5
 PAIR_SEEDS = [1, 2, 3]
 AA_SEEDS = [11, 12, 13]
 N_PER_RUN = 100  # counted requests per run and class
@@ -28,9 +38,13 @@ WARMUP_S, MEASURE_S = 60, 180
 # Multiplier applied to (fault type, class) in the fault arm.
 PASS = {f: {k: (3.0 if k == AFFECTED[f] else 1.10) for k in CLASSES} for f in FAULTS}
 FAIL = {f: dict(m) for f, m in PASS.items()}
-FAIL["F-LOCK"]["D"] = 1.8  # affected class below 2x
-FAIL["F-DEP"]["B"] = 1.40  # an unaffected class above 1.25x
-FAIL["F-NET"]["A"] = 1.99  # affected class just below 2x
+FAIL["F-LOCK"]["export"] = 1.8  # affected class below 2x
+FAIL["F-DEP"]["list"] = 1.40  # an unaffected class above 1.25x
+FAIL["F-CACHE"]["read"] = 1.99  # affected class just below 2x
+# The control slows every class; it must not change the H1 count in either direction.
+for _m in (PASS, FAIL):
+    for _c in CONTROLS:
+        _m[_c] = {k: CONTROL_MULT for k in CLASSES}
 AA_EPS_OK = [0.02, -0.03, 0.01]  # A/A differences straddling 0
 AA_EPS_SHIFTED = [0.30, 0.35, 0.28]  # A/A arm a systematically slower
 
@@ -54,7 +68,7 @@ def build(fault_mult, aa_eps):
     for idx, s in enumerate(PAIR_SEEDS):
         sf = 1.0 + 0.05 * idx
         rows += run_rows("baseline", "none", s, {}, sf)
-        for f in FAULTS:
+        for f in FAULTS + CONTROLS:
             rows += run_rows("fault", f, s, fault_mult[f], sf)
     for idx, s in enumerate(AA_SEEDS):
         sf = 1.0 + 0.07 * idx
@@ -76,7 +90,10 @@ def test_config():
         status="TEST-ONLY (synthetic fixtures)",
         classes=CLASSES,
         affected_class=AFFECTED,
+        control_fault_types=CONTROLS,
         pair_seeds=PAIR_SEEDS,
+        R_B0_rps="TEST-ONLY",
+        target_pods={f: "TEST-ONLY" for f in FAULTS + CONTROLS},
         aa_seeds=AA_SEEDS,
         warmup_s=WARMUP_S,
         measure_s=MEASURE_S,

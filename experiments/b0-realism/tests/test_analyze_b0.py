@@ -36,6 +36,24 @@ class FrozenValues(unittest.TestCase):
         self.assertEqual(ft["fault_types_total"], 5)
         self.assertEqual(ft["aa_ci_level"], 0.95)
 
+    def test_real_config_fault_set_is_revision_5(self):
+        # prereg.md §13.3 (D-027): H1 set and affected classes from architecture.md §10.
+        cfg = json.loads(REAL_CONFIG.read_text(encoding="utf-8"))
+        self.assertEqual(cfg["fault_types"], ["F-CPU", "F-POOL", "F-LOCK", "F-DEP", "F-CACHE"])
+        self.assertEqual(
+            cfg["affected_class"],
+            {
+                "F-CPU": "search",
+                "F-POOL": "list",
+                "F-LOCK": "export",
+                "F-DEP": "export",
+                "F-CACHE": "read",
+            },
+        )
+        self.assertEqual(cfg["control_fault_types"], ["F-MEM"])
+        self.assertEqual(cfg["classes"], ["read", "list", "search", "export"])
+        self.assertEqual((cfg["warmup_s"], cfg["measure_s"]), (60, 180))
+
     def test_test_config_uses_the_same_thresholds(self):
         real = json.loads(REAL_CONFIG.read_text(encoding="utf-8"))["frozen_thresholds"]
         self.assertEqual(load_cfg()["frozen_thresholds"], real)
@@ -74,8 +92,8 @@ class SyntheticOutcomes(unittest.TestCase):
         self.assertTrue(r["H1"]["passed"])
         self.assertTrue(r["AA"]["passed"])
         self.assertEqual(r["B0_decision"], "PASS")
-        self.assertAlmostEqual(r["faults"]["F-CPU"]["classes"]["C"]["gm_ratio"], 3.0, places=9)
-        self.assertAlmostEqual(r["faults"]["F-CPU"]["classes"]["A"]["gm_ratio"], 1.10, places=9)
+        self.assertAlmostEqual(r["faults"]["F-CPU"]["classes"]["search"]["gm_ratio"], 3.0, places=9)
+        self.assertAlmostEqual(r["faults"]["F-CPU"]["classes"]["read"]["gm_ratio"], 1.10, places=9)
 
     def test_two_of_five_fails_h1(self):
         r = analyse_fixture("synthetic_fail_two_of_five.csv")
@@ -83,7 +101,7 @@ class SyntheticOutcomes(unittest.TestCase):
         self.assertFalse(r["H1"]["passed"])
         self.assertFalse(r["faults"]["F-LOCK"]["class_specific"])  # affected 1.8x
         self.assertFalse(r["faults"]["F-DEP"]["class_specific"])  # other class 1.40x
-        self.assertFalse(r["faults"]["F-NET"]["class_specific"])  # affected 1.99x
+        self.assertFalse(r["faults"]["F-CACHE"]["class_specific"])  # affected 1.99x
         self.assertEqual(r["B0_decision"], "FAIL")
 
     def test_shifted_aa_fails(self):
@@ -99,6 +117,18 @@ class SyntheticOutcomes(unittest.TestCase):
         p99 = b0.run_p99(rows, load_cfg())
         self.assertLess(max(p99.values()), 1e6)
 
+    def test_control_fault_reported_not_counted(self):
+        for name in ("synthetic_pass.csv", "synthetic_fail_two_of_five.csv"):
+            r = analyse_fixture(name)
+            self.assertNotIn("F-MEM", r["faults"])
+            ctl = r["controls"]["F-MEM"]
+            self.assertEqual(ctl["role"], "control, not counted in H1")
+            for k in load_cfg()["classes"]:
+                self.assertAlmostEqual(ctl["classes"][k]["gm_ratio"], 1.5, places=9)
+        self.assertEqual(
+            analyse_fixture("synthetic_pass.csv")["H1"]["fault_types_class_specific"], 5
+        )
+
     def test_noise_gate_reported_not_computed(self):
         r = analyse_fixture("synthetic_pass.csv")
         self.assertEqual(r["noise_gate"], {"AT-R03": "NOT COMPUTED", "AT-R04": "NOT COMPUTED"})
@@ -112,14 +142,15 @@ class Boundaries(unittest.TestCase):
         rows = []
         for s in cfg["pair_seeds"] + cfg["aa_seeds"]:
             arms = (
-                [("baseline", "none")] + [("fault", f) for f in cfg["fault_types"]]
+                [("baseline", "none")]
+                + [("fault", f) for f in cfg["fault_types"] + cfg["control_fault_types"]]
                 if s in cfg["pair_seeds"]
                 else [("aa_a", "none"), ("aa_b", "none")]
             )
             for arm, f in arms:
                 for k in cfg["classes"]:
                     mult = 1.0
-                    if arm == "fault":
+                    if arm == "fault" and f in cfg["affected_class"]:  # controls stay at 1.0
                         mult = affected_mult if k == cfg["affected_class"][f] else other_mult
                     eps = {11: 0.01, 12: -0.01, 13: 0.005}.get(s, 0.0) if arm == "aa_a" else 0.0
                     for i in range(100):
@@ -179,6 +210,15 @@ class Safeguards(unittest.TestCase):
         with self.assertRaises(b0.AnalysisError) as ctx:
             b0.analyse(rows, cfg)
         self.assertIn("incomplete", str(ctx.exception))
+        self.assertIn("R_B0_rps", str(ctx.exception))
+        self.assertIn("target_pods", str(ctx.exception))
+
+    def test_control_counted_as_h1_fault_is_refused(self):
+        cfg = load_cfg()
+        cfg["control_fault_types"] = ["F-CPU"]
+        rows, _ = b0.read_rows(str(FIX / "synthetic_pass.csv"), allow_synthetic=True)
+        with self.assertRaises(b0.AnalysisError):
+            b0.analyse(rows, cfg)
 
     def test_undecided_c1_is_reported(self):
         cfg = load_cfg()

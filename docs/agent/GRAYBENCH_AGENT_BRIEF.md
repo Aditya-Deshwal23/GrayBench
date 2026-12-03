@@ -1,6 +1,7 @@
 # GrayBench Agent Brief
 
 `v1.0 · 2026-11-30 · written from repo main@f9f7083 + the hash-verified final package, research package, six source-of-truth files and refinement package`
+`v1.1 · 2026-12-03 · R4: §E5 draft status updated to prereg Revision 5 (D-027); §A3 W6/W7 applied; §F6 B0 seed rows`
 
 **What this is.** A dense digest so that any coding agent, in any account or tool, can work on GrayBench without chat
 history. It is **not an authority**: if it disagrees with a source document (§A1), the source wins. Report the
@@ -305,6 +306,9 @@ approves it**:
 > - Still open: W6, W7 (R4); W15 (G-P). The expected numbers in §A4 shifted by one (D-022 = Push policy); B0
 >   reconciliation takes the next free number (D-027).
 
+> **Applied 2026-12-03 (R4).** W6 and W7 decided by the user under D-027 (B0 reconciliation): W6 as proposed; W7 = the
+> draft's 60 s + 180 s kept (differs from P12 "120 s runs"). Still open: W15 (G-P).
+
 **External facts — verify on the pinned versions, never assume:**
 - every row of refinement report §9 on EG v1.9.4;
 - `selected_host_key`, served host and response flags in ext_proc (AT-I10);
@@ -492,6 +496,7 @@ Authoritative copy: `experiments/SEED_REGISTRY.md` (created in Phase R).
 | 77000–77127, 77900–78124 | EST-2b |
 | 80000–89999 | reserved for PREREG6 (only if triggered) |
 | 90000–90009 / 90100–90109 | Gate B0 pair seeds / A/A seeds (DRAFT, approved 2026-11-30) |
+| 90200–90204 / 90900–90909 | Gate B0 calibration arm / pilot for R_B0 (D-027, registered 2026-12-03) |
 | 91000+ | next allocations, in blocks of 100, registered before first use |
 
 Rules:
@@ -1003,6 +1008,14 @@ Still open:
 - class mix and sizes.
 
 The class table itself is now available.
+
+> **Update 2026-12-03 (R4, D-027).** Draft status is now `experiments/b0-realism/prereg.md` **Revision 5** (still
+> DRAFT; `B0-CONFIG.json` and `FREEZE-B0-DRAFT.json` revision 5). Settled: W6 (H1 set F-CPU, F-POOL, F-LOCK, F-DEP,
+> F-CACHE; F-MEM a reported within-pod control; F-NET dropped); affected classes as in the catalogue below; W7 (60 s +
+> 180 s kept, differs from P12 "120 s runs"); classes `read`, `list`, `search`, `export`; class mix and sizes; fault
+> mechanisms and intensities; calibration arm (seeds 90200–90204); receipt logging in A/A and calibration runs; pilot
+> seeds 90900–90909; loadgen → CSV conversion (prereg §13.10). Pre-declared: F-CPU and F-CACHE may spill (simulator
+> analogues). Still open: R_B0 from the pilot, target pods, depstub base delay and pod limits, final freeze — P-M2.3b.
 
 **Fault catalogue** (architecture §10):
 

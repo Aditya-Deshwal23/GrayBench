@@ -1,21 +1,22 @@
 {
  "kind": "FREEZE-B0-DRAFT",
- "status": "DRAFT — not the final freeze. PROPOSED items approved and conflict C1 decided (matrix reading) by the user on 2026-11-30 (PREREG-B0.md §12); UNKNOWN items (class table, fault intensities, R_B0, target pods) still block the final FREEZE-B0.",
- "written": "2026-11-30T22:59:07+05:30",
+ "status": "DRAFT — not the final freeze. Revision 5 (2026-12-03, D-027): values reconciled with the source documents and approved by the user (prereg.md §13). Still open before the final FREEZE-B0: R_B0 (pilot), target pods, depstub base delay and pod limits (prereg.md §13.12).",
+ "written": "2026-12-03T16:07:52+05:30",
  "b0_data_exists": false,
- "python": "3.14.7",
+ "python": "3.13.18",
  "note": "Fixtures under tests/fixtures are SYNTHETIC (fake) test data, not B0 results.",
  "sha256": {
-  "prereg.md": "97d3f0ff9eba0ad47cfefa21f8de2f208629d940b5eecbf99ae30a9ea18a69cd",
-  "B0-CONFIG.json": "02e83d788dcbf6a9053a825da3e997679422ff3656055f6c765803a79e4fbd3c",
-  "analyze_b0.py": "c3c85feafabe82344a3a7ffded87f4d91e55b704e72ea064f2854a5623489e76",
+  "prereg.md": "0ba3d69b6f39bf12ec925b41ea97e19657b02311714cc6385d4d518cc96b60cf",
+  "B0-CONFIG.json": "a53edc23debd932343fe2f213f7889f07f2878d2b756d84dc67960ad3d897117",
+  "analyze_b0.py": "ca02ea5a9c599ebe24862c330b2d74795d77d499f8f885569acd0fa98ba34054",
   "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-  "tests/test_analyze_b0.py": "b17b860b5762ded4215e11a5d877bae2e3c46dc0a9381b948cfdeedf130484bf",
-  "tests/make_fixtures.py": "137e620cc0a9a510dd156aec73f1139af2b8718b7aeeaa851c471152610eb1bb",
-  "tests/fixtures/synthetic_pass.csv": "f350ae3755d8069512b53353a85c07221daa3d33136e859d54abf1623f1ff81b",
-  "tests/fixtures/synthetic_fail_two_of_five.csv": "05594db8222c70fb317c71ce8448d1ec2c7fad1541f4753d4696b590e35a4d35",
-  "tests/fixtures/synthetic_aa_shifted.csv": "c2fc5edae5e9edd13ba608992c368c95b932da89a9b0555b64baf593701396d9",
-  "tests/fixtures/test_config.json": "706cea6182d31c1e6482602f15abc2e93dcab96376b4420571afd7b19141c0c5"
+  "tests/test_analyze_b0.py": "8eaa05ef8d29f034097652b1232445c7c2fcf7272192a4b5ecfecc1fc94009fd",
+  "tests/make_fixtures.py": "e317463f9797bb818ef9b527aefc875b269047f18972b8844a51afdd6c0d489c",
+  "tests/fixtures/synthetic_pass.csv": "86c48fa4af10ef11dd305c8bf3dcb643d463585c333f5c24531c4d0bba1296b5",
+  "tests/fixtures/synthetic_fail_two_of_five.csv": "642fc4f271230b180dd1fbb23ff18c4cadee82b33d4dd048f1e2f9298a244018",
+  "tests/fixtures/synthetic_aa_shifted.csv": "7a76a1f0e964625470983f913872b6afde2ea5200f5012991bd6be8bd32ce8ac",
+  "tests/fixtures/test_config.json": "c63e0d08c66ffa611a840ed6c434e8b7356b8a47f65d7d1d8d273f7f0337a9d2"
  },
- "revision_note": "Re-stamped once before approval: PREREG-B0.md §3 gate row quote made verbatim (previous PREREG hash 48f34ee548110e14…). Draft only; no B0 data existed. | Revision 2 (2026-11-30T22:58:02+05:30): approval record added to PREREG-B0.md (header status line + §12); changed files: PREREG-B0.md. No B0 data existed. | Revision 3 (2026-11-30T22:59:07+05:30): C1 decided by the user (matrix reading); B0-CONFIG.json noise_gate_in_b0 null -> false; PREREG-B0.md §3, §3.1 item 9, §12 and header updated; changed files: PREREG-B0.md, B0-CONFIG.json. No B0 data existed. | Revision 4 (2026-12-03, R3 layout migration, decision D-023/D-025): path change only, no content change. experiments/b0 -> experiments/b0-realism; PREREG-B0.md -> prereg.md (key renamed, hash unchanged). Old path mentions inside the stamped files are kept as history. No B0 data existed."
+ "revision_note": "Re-stamped once before approval: PREREG-B0.md §3 gate row quote made verbatim (previous PREREG hash 48f34ee548110e14…). Draft only; no B0 data existed. | Revision 2 (2026-11-30T22:58:02+05:30): approval record added to PREREG-B0.md (header status line + §12); changed files: PREREG-B0.md. No B0 data existed. | Revision 3 (2026-11-30T22:59:07+05:30): C1 decided by the user (matrix reading); B0-CONFIG.json noise_gate_in_b0 null -> false; PREREG-B0.md §3, §3.1 item 9, §12 and header updated; changed files: PREREG-B0.md, B0-CONFIG.json. No B0 data existed. | Revision 4 (2026-12-03, R3 layout migration, decision D-023/D-025): path change only, no content change. experiments/b0 -> experiments/b0-realism; PREREG-B0.md -> prereg.md (key renamed, hash unchanged). Old path mentions inside the stamped files are kept as history. No B0 data existed. | Revision 5 (2026-12-03T16:07:52+05:30, R4, decision D-027): reconciliation with the source documents, approved by the user 2026-12-03 (W6 = proposal a, W7 = 60 s + 180 s kept); prereg.md §13 appended with pointers in §2–§11; old experiments/b0 / PREREG-B0.md / PLAN.md path mentions corrected; B0-CONFIG.json revision 5 (fault set, affected classes, classes, controls, intensities, workload, pilot, calibration, receipt logging; R_B0_rps and target_pods null); analyze_b0.py reports control fault types and requires R_B0_rps and target_pods; tests and SYNTHETIC fixtures regenerated with the new names; python field now the .venv interpreter (D-024). Changed files: prereg.md, B0-CONFIG.json, analyze_b0.py, tests/test_analyze_b0.py, tests/make_fixtures.py, tests/fixtures/synthetic_pass.csv, tests/fixtures/synthetic_fail_two_of_five.csv, tests/fixtures/synthetic_aa_shifted.csv, tests/fixtures/test_config.json. No B0 data existed.",
+ "revision": 5
 }

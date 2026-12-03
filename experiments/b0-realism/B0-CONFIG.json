@@ -1,6 +1,7 @@
 {
-  "_comment": "Machine-readable part of PREREG-B0.md (DRAFT). Values marked null are UNKNOWN or awaiting the user's decision; analyze_b0.py refuses to analyse real data while any required value is null. Frozen thresholds are quoted in PREREG-B0.md §3 with their sources.",
+  "_comment": "Machine-readable part of experiments/b0-realism/prereg.md (DRAFT, Revision 5, 2026-12-03; values in prereg.md §13, decision D-027). Values marked null are still open (R_B0_rps from the pilot, target_pods); analyze_b0.py refuses to analyse real data while any required value is null. Frozen thresholds are quoted in prereg.md §3 with their sources.",
   "status": "DRAFT",
+  "revision": 5,
   "frozen_thresholds": {
     "affected_class_min_ratio": 2.0,
     "other_class_max_ratio": 1.25,
@@ -8,19 +9,180 @@
     "fault_types_total": 5,
     "aa_ci_level": 0.95
   },
-  "fault_types": ["F-DBPOOL", "F-CPU", "F-LOCK", "F-DEP", "F-NET"],
+  "fault_types": [
+    "F-CPU",
+    "F-POOL",
+    "F-LOCK",
+    "F-DEP",
+    "F-CACHE"
+  ],
   "affected_class": {
-    "F-DBPOOL": null,
-    "F-CPU": null,
-    "F-LOCK": null,
-    "F-DEP": null,
-    "F-NET": null
+    "F-CPU": "search",
+    "F-POOL": "list",
+    "F-LOCK": "export",
+    "F-DEP": "export",
+    "F-CACHE": "read"
   },
-  "classes": null,
+  "control_fault_types": [
+    "F-MEM"
+  ],
+  "control_affected_class": {
+    "F-MEM": "none (within-pod all-class control; run and reported, not counted in H1)"
+  },
+  "classes": [
+    "read",
+    "list",
+    "search",
+    "export"
+  ],
   "percentile": 0.99,
   "warmup_s": 60,
   "measure_s": 180,
-  "pair_seeds": [90000, 90001, 90002, 90003, 90004, 90005, 90006, 90007, 90008, 90009],
-  "aa_seeds": [90100, 90101, 90102, 90103, 90104, 90105, 90106, 90107, 90108, 90109],
-  "noise_gate_in_b0": false
+  "pair_seeds": [
+    90000,
+    90001,
+    90002,
+    90003,
+    90004,
+    90005,
+    90006,
+    90007,
+    90008,
+    90009
+  ],
+  "aa_seeds": [
+    90100,
+    90101,
+    90102,
+    90103,
+    90104,
+    90105,
+    90106,
+    90107,
+    90108,
+    90109
+  ],
+  "noise_gate_in_b0": false,
+  "R_B0_rps": null,
+  "target_pods": null,
+  "target_pod_rule": "one svc pod index per fault type (H1 and control), the same for every pair seed, chosen by a recorded seeded draw before the first B0 run",
+  "intensities": {
+    "_comment": "Fixed 2026-12-03 before any fault has ever run (prereg.md §13.4). Simulator analogues: docs/final-package/07_EXPERIMENTAL_PROTOCOL.md §2.",
+    "ramp_s": 0.3,
+    "active": "whole measurement window [warmup_s, warmup_s + measure_s)",
+    "F-CPU": {
+      "mechanism": "busy goroutines inside the pod",
+      "goroutines_per_cpu_of_pod_limit": 2
+    },
+    "F-POOL": {
+      "mechanism": "hold connections in an open transaction",
+      "held_connections": 6,
+      "pool_size": 8
+    },
+    "F-LOCK": {
+      "mechanism": "hold the export handler's mutex for a duty cycle",
+      "hold_ms": 75,
+      "period_ms": 100
+    },
+    "F-DEP": {
+      "mechanism": "Toxiproxy latency toxic on this pod's dependency link",
+      "added_latency_x_depstub_base_delay": 3,
+      "jitter_ms": 0
+    },
+    "F-CACHE": {
+      "mechanism": "disable the pod-local cache and flush its entries",
+      "cache_enabled": false,
+      "flush_entries": true
+    },
+    "F-MEM": {
+      "mechanism": "allocate memory",
+      "fraction_of_memory_limit": 0.9
+    }
+  },
+  "workload": {
+    "_comment": "PROPOSED in library R4 2(e), approved 2026-12-03; derived from sim/frozen/gripsim2/model.py (stylised, not measured). Mean service times are calibration targets, not thresholds.",
+    "arrivals": "open-loop, constant total rate R_B0_rps",
+    "mix": {
+      "read": 0.38,
+      "list": 0.38,
+      "search": 0.22,
+      "export": 0.02
+    },
+    "mix_derivation": "read = read_hot 38; list = list 24 + write 14; search = search 12 + complex 10; export = export 2",
+    "size": {
+      "distribution": "lognormal",
+      "mu": 0.0,
+      "sigma": 0.5,
+      "clip": [
+        0.05,
+        20.0
+      ]
+    },
+    "size_exponent": {
+      "read": 0.0,
+      "list": 0.5,
+      "search": 0.3,
+      "export": 0.7
+    },
+    "read_keys": {
+      "distribution": "zipf",
+      "s": 1.0,
+      "n_keys": 10000
+    },
+    "cache": {
+      "policy": "LRU",
+      "capacity_entries": 2000
+    },
+    "calibration_target_mean_ms": {
+      "read": 12,
+      "list": 35,
+      "search": 70,
+      "export": 260
+    }
+  },
+  "pilot": {
+    "seeds": [
+      90900,
+      90901,
+      90902,
+      90903,
+      90904,
+      90905,
+      90906,
+      90907,
+      90908,
+      90909
+    ],
+    "use": "R_B0_rps only: the constant open-loop rate giving baseline pod CPU utilisation of about 0.5; not part of B0; runs only on the user's instruction (P-M2.3b)",
+    "result": "R_B0_rps (null until the pilot is run and recorded)"
+  },
+  "calibration": {
+    "seeds": [
+      90200,
+      90201,
+      90202,
+      90203,
+      90204
+    ],
+    "runs": 5,
+    "arm": "healthy (no fault), same configuration as the baseline arm",
+    "fits": [
+      "a_k",
+      "b_k",
+      "s2_k",
+      "alpha0_b"
+    ],
+    "use": "residual model for the AT-R03/AT-R04 replay only; never used for H1 or A/A"
+  },
+  "receipt_logging": {
+    "runs": [
+      "aa_a",
+      "aa_b",
+      "calibration"
+    ],
+    "svc_flag": "--feedback=log",
+    "response_header": false,
+    "join_key": "x-loadgen-id (loadgen lid; brief §A3 W14), written only to the testbed receipt log"
+  },
+  "input_conversion": "loadgen requests.jsonl.gz + run.json -> analyze_b0 CSV, as specified in prereg.md §13.10 (runner, P-M2.1 / P-M2.3b)"
 }

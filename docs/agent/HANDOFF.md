@@ -2,6 +2,37 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-03 — R4 — Claude Code / Opus 5.5
+
+Done: Gate B0 draft reconciled with the source documents (evidence: `SRC` for documents; `UNIT` for analyze_b0 tests on
+SYNTHETIC fixtures; no B0 data, pilot or fault injection exists). Decision D-027 "B0 reconciliation" appended.
+- `experiments/b0-realism/prereg.md` Revision 5 (still DRAFT): §13 appended (approval quote; reconciliation table;
+  classes and workload; fault set W6; intensities with simulator rationale; pre-declared F-CPU / F-CACHE spill; W7 kept
+  60 s + 180 s with the cost table and export p99 sample estimate; calibration arm; receipt logging; seeds; loadgen → CSV
+  conversion; per-value cross-check vs architecture §10, 07 §2, `model.py`); pointers to §13 in §2–§11; old
+  `experiments/b0`, `PREREG-B0.md`, `PLAN.md` path mentions and the Python 3.14 mention corrected.
+- `B0-CONFIG.json` revision 5 (`R_B0_rps`, `target_pods` null); `analyze_b0.py`: reports `control_fault_types`,
+  requires `R_B0_rps` and `target_pods`; tests 19 → 22; fixtures regenerated (real class and fault names).
+- `FREEZE-B0-DRAFT.json` revision 5 (10/10 hashes match; python 3.13.18).
+- Seeds 90000–90009, 90100–90109, 90200–90204, 90900–90909 registered; brief v1.1 (§E5, §A3 W6/W7, §F6).
+
+Commit(s): "exp: reconcile B0 draft with source documents (R4)" — SHA in the R4 report.
+
+Open / blocked:
+- B0 still needs: R_B0 pilot, target pods, final freeze — P-M2.3b (also the depstub base delay and pod limits, which
+  turn the fixed factors into ms, goroutines and bytes).
+- `t0_us` (loadgen run start on LoadgenMonoUs) is not in brief §E9; P-M2.1 adds it (contract change, record then).
+- The F-POOL simulator analogue also predicts spill (complex ×3 → search, export ×2.6) if the simulator's usage vectors
+  carried over; not pre-declared (the user named F-CPU and F-CACHE only). Testbed export and search have no DB path
+  (architecture §4). User may add a dated note before the final freeze.
+- Seed blocks 90200 / 90900 sit inside the B0 90000 block, not in the brief §F6 "91000+" sequence (approved as such).
+- From R3, still open: `cmd/svc` banner "service"; README / brief / library "No push" lines (R5); FIXATIONS missing.
+
+Decisions pending: none for B0 until P-M2.3b; W15 at G-P.
+
+Next prompt: R5.    Notes for the next session: run `make verify-frozen` and `make sim-test` first; B0 must not run
+(pilot included) without the user's instruction.
+
 ## 2026-12-03 15:55 IST — R3 — Claude Code / Opus 5.5
 
 Done: layout migration to brief §R1 (evidence: `SRC` for moves/docs; `UNIT` for tests; frozen suites rerun, no new

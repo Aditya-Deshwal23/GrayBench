@@ -28,3 +28,7 @@ Rules:
 | 80000–89999 | reserved for PREREG6 (only if triggered) | brief §F6; "future sets start at 80000" (`GRAYBENCH_REFINEMENT_DECISION_LOG.md` deviation 4) | 2026-12-03 (reservation) |
 | 90000–90009 / 90100–90109 | Gate B0 pair seeds / A/A seeds (DRAFT, approved 2026-11-30) | `experiments/b0-realism/prereg.md`, `B0-CONFIG.json` | 2026-12-03 (copied; approved 2026-11-30) |
 | 91000+ | next allocations, in blocks of 100, registered before first use | brief §F6 | 2026-12-03 (rule) |
+| 90000–90009 | Gate B0 pair seeds (baseline + 5 H1 faults + F-MEM control per seed) — confirmed in prereg Revision 5 | `experiments/b0-realism/prereg.md` §13.9; D-027 | 2026-12-03 (R4) |
+| 90100–90109 | Gate B0 A/A seeds (receipts logged) — confirmed in prereg Revision 5 | `experiments/b0-realism/prereg.md` §13.9; D-027 | 2026-12-03 (R4) |
+| 90200–90204 | Gate B0 calibration arm: 5 healthy runs, residual model for the AT-R03/R04 replay only; never H1 or A/A | `experiments/b0-realism/prereg.md` §13.7, §13.9; D-027 | 2026-12-03 (R4), before first use |
+| 90900–90909 | Gate B0 pilot, for R_B0 only; not part of B0 | `experiments/b0-realism/prereg.md` §13.9; D-027 | 2026-12-03 (R4), before first use |

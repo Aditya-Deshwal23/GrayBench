@@ -1,4 +1,4 @@
-"""Gate B0 analysis, as pre-registered in experiments/b0/PREREG-B0.md (§3.1, §8).
+"""Gate B0 analysis, as pre-registered in experiments/b0-realism/prereg.md (§3.1, §8, §13).
 
 Standard library only. Input: per-request CSV with columns
     run_id, arm, fault_type, seed, class, t_rel_s, latency_us, status
@@ -6,7 +6,9 @@ Output: a JSON report (stdout or --out).
 
 Files whose comment lines mark them SYNTHETIC are refused unless --allow-synthetic is given,
 and their report is labelled "synthetic": true. AT-R03 / AT-R04 are reported as NOT COMPUTED:
-they need receipts and the frozen estimator, which are not available.
+they need logged receipts and the replay harness, which do not exist yet.
+Control fault types (Revision 5: F-MEM) are reported with the same paired ratios but never
+counted towards H1.
 """
 
 from __future__ import annotations
@@ -32,6 +34,8 @@ REQUIRED_CONFIG = (
     "measure_s",
     "pair_seeds",
     "aa_seeds",
+    "R_B0_rps",
+    "target_pods",
 )
 
 
@@ -184,6 +188,8 @@ def check_config(cfg: dict) -> None:
         raise AnalysisError("number of fault types differs from the frozen total")
     if set(cfg["affected_class"]) != set(cfg["fault_types"]):
         raise AnalysisError("affected_class must name exactly the configured fault types")
+    if set(cfg.get("control_fault_types") or []) & set(cfg["fault_types"]):
+        raise AnalysisError("a control fault type must not be counted as an H1 fault type")
 
 
 # ---------------------------------------------------------------- analysis
@@ -205,6 +211,25 @@ def _get(p99: dict, key: tuple) -> float:
     return p99[key]
 
 
+def paired_ratios(p99: dict, f: str, cfg: dict) -> dict[str, dict]:
+    """Per class: geometric-mean paired ratio fault/baseline over the pair seeds (§3.1 4-5)."""
+    level = cfg["frozen_thresholds"]["aa_ci_level"]
+    per_class = {}
+    for k in cfg["classes"]:
+        logs = [
+            math.log(_get(p99, ("fault", f, s, k)) / _get(p99, ("baseline", "none", s, k)))
+            for s in cfg["pair_seeds"]
+        ]
+        m, lo, hi = mean_ci(logs, level)
+        per_class[k] = {
+            "gm_ratio": math.exp(m),
+            "ci95": [math.exp(lo), math.exp(hi)],
+            "n_seeds": len(logs),
+            "_mean_log": m,
+        }
+    return per_class
+
+
 def analyse(rows: list[Row], cfg: dict) -> dict:
     check_config(cfg)
     ft = cfg["frozen_thresholds"]
@@ -215,19 +240,7 @@ def analyse(rows: list[Row], cfg: dict) -> dict:
     faults = {}
     for f in cfg["fault_types"]:
         affected = cfg["affected_class"][f]
-        per_class = {}
-        for k in classes:
-            logs = [
-                math.log(_get(p99, ("fault", f, s, k)) / _get(p99, ("baseline", "none", s, k)))
-                for s in cfg["pair_seeds"]
-            ]
-            m, lo, hi = mean_ci(logs, level)
-            per_class[k] = {
-                "gm_ratio": math.exp(m),
-                "ci95": [math.exp(lo), math.exp(hi)],
-                "n_seeds": len(logs),
-                "_mean_log": m,
-            }
+        per_class = paired_ratios(p99, f, cfg)
         # Thresholds are compared on the log scale; EPS only absorbs floating-point rounding so
         # that a ratio of exactly 2.0 or 1.25 meets the inclusive bounds ("≥", "≤").
         class_specific = per_class[affected]["_mean_log"] >= math.log(
@@ -244,6 +257,13 @@ def analyse(rows: list[Row], cfg: dict) -> dict:
             "classes": per_class,
             "class_specific": class_specific,
         }
+
+    controls = {}
+    for f in cfg.get("control_fault_types") or []:
+        per_class = paired_ratios(p99, f, cfg)
+        for v in per_class.values():
+            del v["_mean_log"]
+        controls[f] = {"role": "control, not counted in H1", "classes": per_class}
 
     n_pass = sum(1 for v in faults.values() if v["class_specific"])
     h1 = {
@@ -272,7 +292,14 @@ def analyse(rows: list[Row], cfg: dict) -> dict:
     else:
         decision = "INCOMPLETE (noise gate not computable)"
 
-    return {"faults": faults, "H1": h1, "AA": aa, "noise_gate": noise, "B0_decision": decision}
+    return {
+        "faults": faults,
+        "controls": controls,
+        "H1": h1,
+        "AA": aa,
+        "noise_gate": noise,
+        "B0_decision": decision,
+    }
 
 
 def main(argv: list[str] | None = None) -> int:
