@@ -159,3 +159,10 @@ the clean-tree run that counts as the M1.6 evidence is recorded below the table;
 The −0.4 % is the Poisson count of this seed (59 761 scheduled for an expected 60 000), not sender loss: every arrival
 was sent. The second run's larger lag tail (p99 23 ms, max 163 ms; one request sent after 60 s) was not investigated
 (cause NOT VERIFIED); it did not change the achieved rate beyond 1 request.
+
+**Clean-tree IT run (M1.6 evidence, 2026-12-04):** `it-loadgen-rate-20261203t203310z`, image `graybench/loadgen:a900c1f96904`
+(built by `make images` from commit a900c1f, no `-dirty`), "IT loadgen_rate: PASS 5/5 checks": Job Complete after 64 s on
+graybench-worker, QoS Guaranteed, logged version a900c1f96904; **achieved 996.00 req/s over [0, 60) s (−0.400 %;
+scheduled 59 761, all sent, one after 60 s), dropped client_overload 0**; per gateway 498.45 / 497.57 req/s; every
+response 404; **send lag p50 / p99 / max 581 / 1 327 / 16 052 µs** (reported only, no threshold yet); max in flight 34;
+schedule hash `5db187a1…` (same as both development runs).

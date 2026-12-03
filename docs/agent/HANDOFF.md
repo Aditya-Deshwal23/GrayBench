@@ -2,6 +2,48 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-04 — P-M1.6 — Claude Code / Opus 5.5
+
+Done (evidence: `UNIT` + `K8S`; tracker M1.6 → done in the Status log):
+- `internal/loadgen` + `cmd/loadgen`: run spec (unknown keys rejected, shares sum to 1); schedule = pure function of
+  (seed, scenario, spec, `deploy/classes.yaml` via `internal/classes`), one ChaCha8 stream per dimension seeded by
+  SHA-256(seed ‖ scenario ‖ 0x00 ‖ name); Poisson arrivals via the inverse cumulative rate; exact inverse-CDF Zipf
+  (D-027 s = 1.0; user change 1); own HTTP/1.1 keep-alive client because net/http's Transport re-sends idempotent
+  requests on reused connections (no retries, every call has a deadline; user change 5); `requests.jsonl.gz` (§E9) and
+  `loadgen_summary.json` with `t0_us` (user change 2) and `send_lag_p50_us` / `send_lag_p99_us` / `send_lag_max_us`
+  (user decision 2026-12-04). Brief v1.10 §E9 documents the run spec and the summary.
+- Tests (`go test ./internal/loadgen/... ./cmd/loadgen/... -race` PASS): golden schedule hash `76cffe47…` identical on
+  darwin/arm64, linux/arm64, linux/amd64 (static test binaries in the distroless image); rapid properties (rapid v1.3.0,
+  user change 3): determinism, CRN for shares, mix and a later phase's rate; shares and mix within 1 pp over 100 000
+  draws; Zipf χ² z −0.488 (df 9 999) and Python reference equal (`runner/tests/test_loadgen_zipf_xlang.py`); 1 000 req/s
+  for 10 s in process: 1 005.0 req/s; 500 ms server: rate unchanged, 116 in flight; overload, request shape, no retry on
+  a reused connection, error classes, JSONL round trip.
+- `TestOpenLoopSlowServer` lag bound raised 20 ms → 100 ms (user decision 2026-12-04, option 1): under `make test`
+  (parallel packages, -race) p99 was 40.5 ms once; the rate, sent-count and in-flight assertions are unchanged.
+- Image: distroless/static-debian13 nonroot by index digest (VERSIONS.md "M1.6"); `make images` (tag = git describe,
+  `bin/image/loadgen.ref`); Job template `deploy/testbed/templates/loadgen-job.yaml`, requests = limits 1 CPU / 1Gi
+  (TESTBED.md §7; user change 4).
+- **Clean-tree IT** (image `graybench/loadgen:a900c1f96904`): "IT loadgen_rate: PASS 5/5 checks"; Envoy pod IPs
+  discovered (2 targets, 0.5/0.5, port 10080); **996.00 req/s over 60 s (−0.400 %, the seed's Poisson count 59 761),
+  dropped 0, send lag p99 1 327 µs** (p50 581, max 16 052); 498.45 / 497.57 req/s per gateway; all 404 (no route).
+  Two earlier development runs on the dirty tree are in TESTBED.md §7 (one had lag p99 23.4 ms, cause NOT VERIFIED).
+- `make check` exit 0 (Go tests incl. loadgen, 57 + 22 pytest, golden match, verify-frozen ALL OK).
+
+Commit(s): a900c1f "loadgen: open-loop CRN generator, JSONL, image, IT (P-M1.6)"; "docs: P-M1.6 clean-tree IT evidence
+(P-M1.6)"; CI URL in the "docs: P-M1.6 CI evidence" commit.
+
+Open:
+- Send lag is reported only: the run-validity threshold (and whether a run with a long lag tail is valid) is to be set
+  later from pilot data (user decision 2026-12-04; P-M2.3b pilot).
+- Library P-M1.6 deviations, all per the user: no `timeout_ms_by_class` in the spec (classes.yaml is the only timeout
+  source; timeout = route_timeout_ms + 500 ms); push per D-022 instead of "No push".
+- Seeds: unit tests use 69000–69003 and the IT 69010, from the unit-test block 69000–69099 (no registry row added).
+- loadgen keeps every record in memory until the end; 1Gi fits about 60 000-request runs with large margin, longer runs
+  must re-check memory. `make images` builds loadgen only (svc, picker are skeletons).
+- From P-M1.2, still open: P-M1.3 inputs (depstub base delay, CPU work units, svc pod limits).
+
+Next prompt: P-M1.3.
+
 ## 2026-12-03 22:55 IST — P-M1.2 — Claude Code / Opus 5.5
 
 Done (evidence: `UNIT`; tracker M1.2 → done in the Status log):
