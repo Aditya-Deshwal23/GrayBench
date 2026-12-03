@@ -1,0 +1,43 @@
+# 540-row C3-CG2.1 stored-row parity on linux/amd64 (P-M0.3; AT-S02; PROJECT_FILE_INDEX §3 row 23).
+# Slow, so not part of ci.yml: runs on demand and on pushes that change the simulator code or the parity tool.
+# Same pinned actions as ci.yml (full commit SHA, version in the comment; deploy/VERSIONS.md). No secrets.
+name: sim-parity
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "sim/**"
+      - "tools/sim/**"
+
+permissions:
+  contents: read
+
+jobs:
+  sim-parity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Python 3.13.18 everywhere (D-024); the Makefile uses the project virtualenv .venv.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13.18"
+
+      - name: Python environment
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -e '.[dev]' -r sim/requirements-frozen.txt
+
+      - name: make sim-parity
+        run: make sim-parity JOBS=4
+
+      # The result file is not committed from CI; its header and every row that is not bit-identical go to the log.
+      - name: Parity result
+        if: always()
+        run: |
+          head -n 9 sim/golden/results/parity_540.txt
+          grep -E 'WITHIN_TOL$|MISMATCH$' sim/golden/results/parity_540.txt || echo "no row differs from the stored value"

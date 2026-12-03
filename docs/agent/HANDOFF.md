@@ -2,6 +2,24 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-03 19:30 IST — P-M0.3 — Claude Code / Opus 5.5
+
+Done (evidence: `SIM`/`UNIT`; tracker M0.3 → done in the Status log): `sim/golden/` recorder.py (super()-only recording
+subclasses of `C3CG2_1`; settrace reads reference locals; `RecRandom` logs every draw with its purpose), generate.py
+(16 cases from SC5, seeds 91000–91069, equal windows ≤ 800 events, deterministic `.json.gz` mtime 0), compare.py
+(`make golden`: structure/states/decisions/reasons/draws exact, floats 1e-12 rel), DESIGN.md, SCHEMA.md,
+schema_v1.json, tests/test_generate.py; 234 vectors, 18.7 MB on disk (61.9 MB plain), 158 331 events.
+Seed block 91000–91099 registered — after exploratory scratch runs in this session had already used seeds of it to
+size the cases (no output kept). Detection/recovery properties are case-level (not every seed detects within a short
+run; INDEX.json lists transitions per seed). Findings: shared-failure guard never binds; cap reached, never binding
+(index §3 row 24; DESIGN.md §4). CI: new `.github/workflows/sim-parity.yml`; `make check` runs `make golden`.
+
+Open (session ended at the usage limit): NOT pushed; linux CI main run and the sim-parity run NOT RUN yet — push,
+`gh run watch --exit-status`, then record the 540-row linux result in index §3 row 23 and here. If linux `make golden`
+reports drift in a decision/state/draw: stop and report.
+
+Next prompt: finish P-M0.3 push + CI evidence, then P-M1.1.
+
 ## 2026-12-03 17:20 IST — P-M0.2 — Claude Code / Opus 5.5
 
 R6b CI (recorded here as asked): https://github.com/Aditya-Deshwal23/GrayBench/actions/runs/47095245256 — success on cd6dcbe.

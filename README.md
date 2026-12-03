@@ -4,9 +4,10 @@ Research project on class-specific gray failures behind Envoy Gateway: whether c
 beats native load balancing when one request class is slow on some pods. Verdict **SELECT WITH CONDITIONS** (C1–C5,
 `docs/final-package/00_GRAYBENCH_FINAL_DECISION.md`); system under test **C3-CG2**, implemented as **C3-CG2.1**.
 
-**Status (2026-12-03): Phase R complete; M0.1, M0.2 done; next P-M0.3.** Evidence so far is `SRC`, `UNIT` and `SIM` only. The Go
+**Status (2026-12-03): Phase R complete; M0.1–M0.3 done; next P-M1.1.** Evidence so far is `SRC`, `UNIT` and `SIM` only. The Go
 commands and the runner are skeletons (they print "skeleton" / "not implemented" and exit); `internal/feedback` is a
-partial, unit-tested package; the Gate B0 pre-registration is a DRAFT with no B0 data. No GrayBench component has run on
+partial, unit-tested package; `sim/golden/` holds 234 C3-CG2.1 golden vectors (`SIM`) for the future Go core; the Gate
+B0 pre-registration is a DRAFT with no B0 data. No GrayBench component has run on
 Envoy, Envoy Gateway or Kubernetes. Live status: `progress-tracker.md` Status log (D-029) and `docs/agent/HANDOFF.md`.
 
 ## Starting a session
@@ -30,7 +31,7 @@ Envoy, Envoy Gateway or Kubernetes. Live status: `progress-tracker.md` Status lo
 | `experiments/` | — | `README.md`, `SEED_REGISTRY.md`, `b0-realism/` (Gate B0 DRAFT prereg; analysis tested on SYNTHETIC data) | draft |
 | `tools/` | bash, Python | `install.sh`, `kind-up.sh`, `kind-down.sh`, `verify_frozen.py` | working |
 | `docs/` | — | `final-package/`, `refinement/` (+ `refinement/amendments/`), `research/`, `history/` (read-only); `agent/` (brief, prompt library, HANDOFF) | — |
-| `.github/` | — | `copilot-instructions.md`, `instructions/` (Go, Python, web path-scoped rules), `workflows/ci.yml` (CI: `make check`, `make sim-test` on linux/amd64) | CI live (R6) |
+| `.github/` | — | `copilot-instructions.md`, `instructions/` (Go, Python, web path-scoped rules), `workflows/ci.yml` (CI: `make check`, `make sim-test` on linux/amd64), `workflows/sim-parity.yml` (540-row parity on demand and on `sim/` changes) | CI live (R6) |
 | root | — | the six source-of-truth files (append-only), `CLAUDE.md`, `AGENTS.md`, `PROJECT_FILE_INDEX.md`, this README | — |
 
 Planned by brief §R1 and not yet in the repo: console/, deploy/classes.yaml, deploy/helm/, deploy/arms/,
@@ -44,9 +45,9 @@ make build                   # go build cmd/{svc,picker,loadgen} into bin/; byte
 make test                    # go test ./... -race -count=1; pytest runner/tests; pytest experiments/b0-realism/tests
 make lint                    # golangci-lint, ruff, mypy --strict (graybench_runner)
 make fmt / fmt-check         # own code only (cmd, internal, ruff include list); never sim/ or docs/
-make golden                  # SKIPPED until P-M0.3
+make golden                  # regenerate the C3-CG2.1 golden vectors in a temp dir; fail on drift (P-M0.3)
 make verify-frozen           # every frozen file against its recorded SHA-256
-make sim-test                # frozen suites in .venv: sim/frozen, sim/gb5, sim/audit6; sim/golden repro cell
+make sim-test                # frozen suites in .venv: sim/frozen, sim/gb5, sim/audit6; sim/golden tests
 make sim-parity              # 540-row C3-CG2.1 stored-row parity (slow; JOBS=8; not in check)
 make check                   # fmt-check lint test golden verify-frozen
 make kind-up / kind-down     # testbed up / down (aliases: make up / make down; need Docker)

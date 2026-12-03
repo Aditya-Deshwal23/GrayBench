@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://graybench.invalid/sim/golden/schema_v1.json",
+  "title": "GrayBench C3-CG2.1 golden vector, schema 1 (field meanings: sim/golden/SCHEMA.md)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "kind", "case", "property", "seed", "window", "windows", "first_event", "provenance",
+               "source", "scenario", "model", "init", "events", "summary"],
+  "properties": {
+    "schema": {"const": 1},
+    "kind": {"const": "graybench-golden-vector"},
+    "case": {"type": "string", "pattern": "^[a-z0-9_]+$"},
+    "property": {"type": "string"},
+    "seed": {"type": "integer"},
+    "window": {"type": "integer", "minimum": 0},
+    "windows": {"type": "integer", "minimum": 1},
+    "first_event": {"type": "integer", "minimum": 0},
+    "provenance": {
+      "type": "object", "additionalProperties": false, "required": ["platform", "python", "numpy"],
+      "properties": {"platform": {"type": "string"}, "python": {"type": "string"}, "numpy": {"type": "string"}}
+    },
+    "source": {
+      "type": "object", "additionalProperties": false,
+      "required": ["policy", "options", "simulator", "scenario_from", "generator"],
+      "properties": {
+        "policy": {"const": "sim/audit6/c3cg2_1_candidate.py:C3CG2_1"},
+        "options": {"type": "object"},
+        "simulator": {"enum": ["SimX", "SimXCounterReset"]},
+        "scenario_from": {"type": "string"},
+        "generator": {"const": "sim/golden/generate.py"}
+      }
+    },
+    "scenario": {"type": "object", "required": ["R", "C", "T", "lam", "tick"]},
+    "model": {
+      "type": "object", "additionalProperties": false,
+      "required": ["R", "C", "G", "K", "tick_ms", "allow", "calib", "gmean", "consts", "delta_ms", "faults"],
+      "properties": {
+        "R": {"type": "integer", "minimum": 2}, "C": {"type": "integer", "minimum": 1},
+        "G": {"type": "integer", "minimum": 1}, "K": {"const": 6},
+        "tick_ms": {"type": "number"}, "allow": {"$ref": "#/$defs/ints"},
+        "calib": {
+          "type": "object", "additionalProperties": false, "required": ["a", "b", "s2", "alpha0"],
+          "properties": {"a": {"$ref": "#/$defs/nums"}, "b": {"$ref": "#/$defs/nums"},
+                         "s2": {"$ref": "#/$defs/nums"}, "alpha0": {"$ref": "#/$defs/nums"}}
+        },
+        "gmean": {"type": "number"},
+        "consts": {
+          "type": "object", "additionalProperties": false,
+          "required": ["tau_ms", "tg2", "wmin", "thr_h", "thr_r", "bad_ticks", "z", "expo", "share_floor", "ew",
+                       "pb_rate", "util_thr"],
+          "properties": {
+            "tau_ms": {"type": "number"}, "tg2": {"type": "number"}, "wmin": {"type": "number"},
+            "thr_h": {"type": "number"}, "thr_r": {"type": "number"}, "bad_ticks": {"type": "integer"},
+            "z": {"type": "number"}, "expo": {"type": "number"}, "share_floor": {"type": "number"},
+            "ew": {"type": "number"}, "pb_rate": {"type": "number"}, "util_thr": {"type": "number"}
+          }
+        },
+        "delta_ms": {"type": "number"},
+        "faults": {"type": "array", "items": {"type": "array", "minItems": 8, "maxItems": 8,
+                                              "items": {"type": "number"}}}
+      }
+    },
+    "init": {
+      "type": "object", "additionalProperties": false, "required": ["hub", "gw"],
+      "properties": {
+        "hub": {"type": "object", "additionalProperties": false, "required": ["pbud", "pb_t"],
+                "properties": {"pbud": {"type": "number"}, "pb_t": {"type": "number"}}},
+        "gw": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/gw_state"}}
+      }
+    },
+    "events": {"type": "array", "minItems": 1, "maxItems": 2000, "items": {"$ref": "#/$defs/event"}},
+    "summary": {
+      "type": "object", "additionalProperties": false,
+      "required": ["events", "requests", "receipts", "cancels", "ticks", "transitions", "resets", "censored",
+                   "probes", "util_high_gw_ticks", "gw_ticks"],
+      "properties": {
+        "events": {"type": "integer"}, "requests": {"type": "integer"}, "receipts": {"type": "integer"},
+        "cancels": {"type": "integer"}, "ticks": {"type": "integer"},
+        "transitions": {"type": "object", "additionalProperties": {"type": "integer"}},
+        "resets": {"type": "integer"}, "censored": {"type": "integer"}, "probes": {"type": "integer"},
+        "util_high_gw_ticks": {"type": "integer"}, "gw_ticks": {"type": "integer"}
+      }
+    }
+  },
+  "$defs": {
+    "nums": {"type": "array", "items": {"type": "number"}},
+    "ints": {"type": "array", "items": {"type": "integer"}},
+    "bits": {"type": "array", "items": {"enum": [0, 1]}},
+    "states": {"type": "array", "items": {"enum": [0, 1, 2]}},
+    "num_or_null": {"type": ["number", "null"]},
+    "gw_state": {
+      "type": "object", "additionalProperties": false,
+      "required": ["o", "own", "own_snap", "cnt_snap", "shr", "irep", "own_since", "seen_ep", "qq", "ww", "lam",
+                   "n_arr", "t_last", "occ", "util_high", "glob", "W", "M", "T", "mu", "V", "state", "bad", "good",
+                   "t_in", "n_since", "tok", "fresh"],
+      "properties": {
+        "o": {"$ref": "#/$defs/ints"}, "own": {"$ref": "#/$defs/ints"}, "own_snap": {"$ref": "#/$defs/ints"},
+        "cnt_snap": {"$ref": "#/$defs/ints"}, "shr": {"$ref": "#/$defs/nums"}, "irep": {"$ref": "#/$defs/nums"},
+        "own_since": {"$ref": "#/$defs/ints"}, "seen_ep": {"$ref": "#/$defs/ints"},
+        "qq": {"$ref": "#/$defs/nums"}, "ww": {"$ref": "#/$defs/nums"},
+        "lam": {"type": "number"}, "n_arr": {"type": "integer"}, "t_last": {"type": "number"},
+        "occ": {"type": "number"}, "util_high": {"type": "boolean"}, "glob": {"type": "number"},
+        "W": {"$ref": "#/$defs/nums"}, "M": {"$ref": "#/$defs/nums"}, "T": {"$ref": "#/$defs/nums"},
+        "mu": {"$ref": "#/$defs/nums"}, "V": {"$ref": "#/$defs/nums"}, "state": {"$ref": "#/$defs/states"},
+        "bad": {"$ref": "#/$defs/ints"}, "good": {"$ref": "#/$defs/ints"}, "t_in": {"$ref": "#/$defs/nums"},
+        "n_since": {"$ref": "#/$defs/ints"}, "tok": {"$ref": "#/$defs/nums"}, "fresh": {"$ref": "#/$defs/bits"}
+      }
+    },
+    "event": {
+      "type": "object", "required": ["e", "t"],
+      "properties": {"e": {"enum": ["q", "r", "x", "t"]}, "t": {"type": "number"}},
+      "allOf": [
+        {"if": {"properties": {"e": {"const": "q"}}}, "then": {"$ref": "#/$defs/request"}},
+        {"if": {"properties": {"e": {"const": "r"}}}, "then": {"$ref": "#/$defs/receipt"}},
+        {"if": {"properties": {"e": {"const": "x"}}}, "then": {"$ref": "#/$defs/cancel"}},
+        {"if": {"properties": {"e": {"const": "t"}}}, "then": {"$ref": "#/$defs/tick"}}
+      ]
+    },
+    "request": {
+      "type": "object", "additionalProperties": false,
+      "required": ["e", "t", "g", "lid", "k", "x", "o", "c", "psi", "why", "u", "up", "b", "mir"],
+      "properties": {
+        "e": {"const": "q"}, "t": {"type": "number"}, "g": {"type": "integer"}, "lid": {"type": "integer"},
+        "k": {"type": "integer"}, "x": {"type": "number"}, "o": {"$ref": "#/$defs/ints"},
+        "c": {"$ref": "#/$defs/ints"}, "psi": {"$ref": "#/$defs/nums"},
+        "why": {"enum": ["argmin", "argmin_all_pods", "lor_unknown_class", "lor_partitioned"]},
+        "u": {"type": "array", "items": {"anyOf": [{"type": "number"}, {"$ref": "#/$defs/ints"}]}},
+        "up": {"type": "string", "pattern": "^(s*t*|l*)$"},
+        "b": {"type": "integer"}, "mir": {"type": "array", "maxItems": 1, "items": {"type": "integer"}},
+        "pb": {"type": "number"}, "tok": {"type": "number"}
+      },
+      "dependentRequired": {"pb": ["tok"], "tok": ["pb"]}
+    },
+    "receipt": {
+      "type": "object", "additionalProperties": false,
+      "required": ["e", "t", "g", "lid", "b", "k", "x", "mir", "svc", "wait", "L", "qlen", "inf", "acnt", "ep",
+                   "lost", "r", "reset", "shr", "qq", "ww"],
+      "properties": {
+        "e": {"const": "r"}, "t": {"type": "number"}, "g": {"type": "integer"}, "lid": {"type": "integer"},
+        "b": {"type": "integer"}, "k": {"type": "integer"}, "x": {"type": "number"}, "mir": {"enum": [0, 1]},
+        "svc": {"type": "number"}, "wait": {"type": "number"}, "L": {"type": "number"},
+        "qlen": {"type": "integer"}, "inf": {"type": "integer"}, "acnt": {"type": "integer"},
+        "ep": {"type": "integer"}, "lost": {"enum": [0, 1]}, "r": {"$ref": "#/$defs/num_or_null"},
+        "reset": {"enum": [0, 1]}, "cs": {"type": "integer"}, "os": {"type": "integer"}, "own": {"type": "integer"},
+        "tr": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/reset_transition"}},
+        "shr": {"type": "number"}, "qq": {"type": "number"}, "ww": {"type": "number"}
+      },
+      "if": {"properties": {"reset": {"const": 1}}},
+      "then": {"required": ["cs", "os", "own"]},
+      "else": {"not": {"anyOf": [{"required": ["cs"]}, {"required": ["os"]}, {"required": ["own"]},
+                                 {"required": ["tr"]}]}}
+    },
+    "cancel": {
+      "type": "object", "additionalProperties": false,
+      "required": ["e", "t", "g", "lid", "b", "k", "mir", "started", "r"],
+      "properties": {
+        "e": {"const": "x"}, "t": {"type": "number"}, "g": {"type": "integer"}, "lid": {"type": "integer"},
+        "b": {"type": "integer"}, "k": {"type": "integer"}, "mir": {"enum": [0, 1]}, "started": {"enum": [0, 1]},
+        "r": {"$ref": "#/$defs/num_or_null"}
+      }
+    },
+    "tick": {
+      "type": "object", "additionalProperties": false, "required": ["e", "t", "gw"],
+      "properties": {
+        "e": {"const": "t"}, "t": {"type": "number"},
+        "gw": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/tick_gw"}}
+      }
+    },
+    "tick_gw": {
+      "type": "object", "additionalProperties": false,
+      "required": ["dt", "lam", "inst", "share", "lam_t", "util_model", "occ", "util_high", "pb", "nex", "fresh",
+                   "state", "bad", "good", "t_in", "n_since", "tok", "load", "tr"],
+      "oneOf": [{"required": ["est"]}, {"required": ["est_ref"]}],
+      "properties": {
+        "dt": {"type": "number"}, "lam": {"type": "number"}, "inst": {"type": "number"},
+        "share": {"type": "number"}, "lam_t": {"type": "number"}, "util_model": {"type": "number"},
+        "occ": {"type": "number"}, "util_high": {"type": "boolean"}, "pb": {"type": "number"},
+        "est": {"$ref": "#/$defs/estimates"}, "est_ref": {"const": 0},
+        "nex": {"$ref": "#/$defs/ints"}, "fresh": {"$ref": "#/$defs/bits"}, "state": {"$ref": "#/$defs/states"},
+        "bad": {"$ref": "#/$defs/ints"}, "good": {"$ref": "#/$defs/ints"}, "t_in": {"$ref": "#/$defs/nums"},
+        "n_since": {"$ref": "#/$defs/ints"}, "tok": {"$ref": "#/$defs/nums"},
+        "load": {
+          "type": "object", "additionalProperties": false,
+          "required": ["own", "own_snap", "cnt_snap", "shr", "irep", "own_since", "qq", "ww"],
+          "properties": {
+            "own": {"$ref": "#/$defs/ints"}, "own_snap": {"$ref": "#/$defs/ints"},
+            "cnt_snap": {"$ref": "#/$defs/ints"}, "shr": {"$ref": "#/$defs/nums"},
+            "irep": {"$ref": "#/$defs/nums"}, "own_since": {"$ref": "#/$defs/ints"},
+            "qq": {"$ref": "#/$defs/nums"}, "ww": {"$ref": "#/$defs/nums"}
+          }
+        },
+        "tr": {"type": "array", "items": {"$ref": "#/$defs/tick_transition"}}
+      }
+    },
+    "estimates": {
+      "type": "object", "additionalProperties": false,
+      "required": ["W", "mu", "V", "beta", "alpha", "glob", "peer", "lb", "ub", "nbad"],
+      "properties": {
+        "W": {"$ref": "#/$defs/nums"}, "mu": {"$ref": "#/$defs/nums"},
+        "V": {"$ref": "#/$defs/nums"}, "beta": {"$ref": "#/$defs/nums"}, "alpha": {"$ref": "#/$defs/nums"},
+        "glob": {"type": "number"}, "peer": {"$ref": "#/$defs/nums"}, "lb": {"$ref": "#/$defs/nums"},
+        "ub": {"$ref": "#/$defs/nums"}, "nbad": {"$ref": "#/$defs/ints"}
+      }
+    },
+    "tick_transition": {
+      "type": "array",
+      "prefixItems": [{"type": "integer"}, {"type": "integer"}, {"enum": [0, 1, 2]}, {"enum": [0, 1, 2]},
+                      {"enum": ["accuse", "restore", "promote", "stage_fail"]}, {"type": "number"}],
+      "minItems": 6, "maxItems": 6
+    },
+    "reset_transition": {
+      "type": "array",
+      "prefixItems": [{"type": "integer"}, {"type": "integer"}, {"enum": [1, 2]}, {"const": 0},
+                      {"const": "epoch_reset"}],
+      "minItems": 5, "maxItems": 5
+    }
+  }
+}

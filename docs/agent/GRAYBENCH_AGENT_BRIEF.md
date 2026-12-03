@@ -6,6 +6,7 @@
 `v1.3 · 2026-12-03 · R6: §E5 FREEZE-B0-DRAFT revision 6 (R5, prereg §13.13); CI and linux/amd64 pins live (deploy/VERSIONS.md)`
 `v1.5 · 2026-12-03 · P-M0.2: §C4 stored-row parity re-run in the repo`
 `v1.4 · 2026-12-03 · R6b: §W5 task status → tracker Status log (D-029); file-status table; §A3 W12 note; pre-push hook (§W6)`
+`v1.6 · 2026-12-03 · P-M0.3: §C4 golden vectors (location, schema, drift check, coverage note); §F6 seed block 91000–91099`
 
 **What this is.** A dense digest so that any coding agent, in any account or tool, can work on GrayBench without chat
 history. It is **not an authority**: if it disagrees with a source document (§A1), the source wins. Report the
@@ -508,7 +509,8 @@ Authoritative copy: `experiments/SEED_REGISTRY.md` (created in Phase R).
 | 80000–89999 | reserved for PREREG6 (only if triggered) |
 | 90000–90009 / 90100–90109 | Gate B0 pair seeds / A/A seeds (DRAFT, approved 2026-11-30) |
 | 90200–90204 / 90900–90909 | Gate B0 calibration arm / pilot for R_B0 (D-027, registered 2026-12-03) |
-| 91000+ | next allocations, in blocks of 100, registered before first use |
+| 91000–91099 | golden vectors for the Go core (P-M0.3; 91000–91069 used), registered 2026-12-03 |
+| 91100+ | next allocations, in blocks of 100, registered before first use |
 
 Rules:
 - Never reuse a range.
@@ -927,6 +929,14 @@ scipy 1.18.1, pandas 3.0.5; 127 s on 2 cores). It must be re-run in the repo at 
 Re-run in the repo on 2026-12-03 (P-M0.2, `make sim-parity`, darwin/arm64, same pins): 540/540 within 1e-12 relative,
 539/540 bit-identical; `classw2`/72004 differs by 41 ULP, and the frozen `C3CG2` gives the same value as `C3CG2_1` there
 (platform difference vs the run that wrote `conf.csv`; cause NOT VERIFIED). `sim/golden/results/parity_540.txt`.
+
+**Vectors (P-M0.3, 2026-12-03, darwin/arm64, `SIM`).** `sim/golden/vectors/`: 234 vectors (`.json.gz`, mtime 0) +
+`INDEX.json`; 16 cases × 3–5 seeds (91000–91069), 158 331 events, 9 epoch-change vectors. Schema 1:
+`sim/golden/SCHEMA.md` and `schema_v1.json`; generator `sim/golden/generate.py` + `recorder.py`; design, randomness and
+Go replay: `sim/golden/DESIGN.md`. `make golden` regenerates and compares: structure, states, decisions, reasons and
+every draw exact; other floats 1e-12 relative (last-place libm differences between platforms). Coverage note: in the
+reference the shared-failure guard never binds (median-relative accusation allows at most ⌈R/2⌉ − 1 accused) and the
+cap ⌊R/2⌋ was reached but not binding; binding cases need synthetic Go unit tests (AT-U03; index §3 row 24).
 
 ---
 

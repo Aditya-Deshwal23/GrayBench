@@ -11,7 +11,7 @@ Nothing in `sim/` ran on Envoy, Envoy Gateway or Kubernetes.
 | `gb5/` | PREREG5 study: `simx.py` (Sim2 extension), `c3cg2.py` (C3-CG2), baselines, 18 PRIMARY + 32 STRESS scenarios, `run5.py`, `results/` (incl. `conf.csv`), `tests/` | **no** (PREREG5_STAMP 22, FREEZE5 23) |
 | `audit6/` | 2026-11-29 refinement audit: `c3cg2_1_candidate.py` (**C3CG2_1** = C3-CG2 + share re-base on a pod epoch change, R-004), EST-2/EST-2b/AUD-1, `results/`, `tests/` | **no** (AUDIT6_STAMP 6, ADD1 3) |
 | `gobench/` | Go decision-arithmetic latency benchmark (Go 1.24.7 at the time) | **no** |
-| `golden/` | New in P-M0.2: `tests/test_repro_cell.py`, `results/parity_540.txt`; golden vectors follow in P-M0.3 | yes |
+| `golden/` | P-M0.2: `tests/test_repro_cell.py`, `results/parity_540.txt`. P-M0.3: C3-CG2.1 golden vectors — `recorder.py`, `generate.py`, `compare.py`, `DESIGN.md`, `SCHEMA.md`, `schema_v1.json`, `vectors/` (234 + `INDEX.json`), `tests/test_generate.py` | yes |
 | `README_experiments_v2.md`, `requirements-frozen.txt`, `PROVENANCE.json` | Final-package README of the study; the pinned environment; SHA-256 of every imported file (186 entries) | README: no; requirements: pins on user decision; PROVENANCE: append entries only |
 
 ## Rules
@@ -37,7 +37,8 @@ sim/requirements-frozen.txt`.
 | `make sim-test` | `cd sim/frozen && python -m unittest discover -s tests` | 34 OK |
 | | `cd sim/gb5 && python -m pytest -q tests` | 11 passed |
 | | `cd sim/audit6 && python -m pytest -q -rx tests` | 9 passed, 1 xfailed (finding A-3; correct) |
-| | `pytest sim/golden/tests/test_repro_cell.py` (cell2 / c3caps / 50003 via `run3.run_one`, `frozen3.json` params) | 1 passed (np99_aff 0.595726) |
+| | `pytest sim/golden/tests`: `test_repro_cell.py` (cell2 / c3caps / 50003 via `run3.run_one`, `frozen3.json` params, np99_aff 0.595726) and `test_generate.py` (determinism, schema, invariants, 16 case properties, comparator) | 22 passed |
+| `make golden` | `sim/golden/compare.py --regenerate`: `generate.py` into a temporary directory, compared with `golden/vectors` | 234 vectors match; Go parity: none until P-M6.2 |
 | `make sim-parity` (`JOBS=8` default) | `tools/sim/parity_c3cg2_1.py`: C3CG2_1 on 18 PRIMARY scenarios × seeds 72000–72029 vs `gb5/results/conf.csv` `c3cg2_pg` | 540/540 within 1e-12 relative |
 | `make verify-frozen` | hashes: PROVENANCE, PREREG5_STAMP, FREEZE5, FREEZE3, PREREG4_STAMP, AUDIT6 | ALL OK |
 

@@ -253,7 +253,7 @@ Pass criteria are fixed (matrix). Where a matrix section has no Gate column, the
 
 | ID | Requirement | Pass criterion | Gate | Status | Evidence |
 |---|---|---|---|---|---|
-| AT-U01 | Go core equals the C3-CG2.1 reference | \|Δ\| ≤ 1e-9 on every vector | M6.4 | NOT RUN |  |
+| AT-U01 | Go core equals the C3-CG2.1 reference | \|Δ\| ≤ 1e-9 on every vector | M6.4 | NOT RUN (Go core not written); inputs ready (P-M0.3) | Inputs: `sim/golden/vectors/` 234 vectors (16 cases, seeds 91000–91069, 9 epoch-change), schema `sim/golden/SCHEMA.md`; `make golden` drift check passes (darwin/arm64, `SIM`) |
 | AT-U02 | Share estimate re-bases on an epoch change (P1-1) | Snapshot ≤ counter within 1 receipt; updates resume within 8 admissions | M6.2 | Reference: frozen XFAIL (defect shown), candidate **PASSED** `UNIT`; Go NOT RUN |  |
 | AT-U03 | I3 under endpoint churn (P0-4) | After every event `excluded_k ≤ ⌊R_k/2⌋` and candidates ≥ ⌈R_k/2⌉ | M7.1 | NOT RUN |  |
 | AT-U04 | I1: only allow-listed endpoints | 0 picks outside the allow-list | M7.1 | Bench core: `TestRouteNeverPicksExcluded` **PASSED** `UNIT` (checks excluded cells, not the allow-list); product NOT RUN |  |
@@ -323,3 +323,4 @@ as new rows (newest row per task wins; evidence levels per brief §F5). Appendix
 | M0.1 (P01: Go toolchain) | recorded | Go 1.27.3 (`go.mod` `go 1.27.3`; `deploy/VERSIONS.md`; `GOTOOLCHAIN=local`) — `SRC` | 2026-12-03 | c77f958 |
 | M0.1 | done | `UNIT`: CI run https://github.com/Aditya-Deshwal23/GrayBench/actions/runs/47093077400 conclusion success on 32a5511 (ubuntu-24.04: `make check`, golden SKIPPED until P-M0.3, verify-frozen ALL OK; `make sim-test`); layout criterion per D-030 | 2026-12-03 | 32a5511 |
 | M0.2 | done | `UNIT`/`SIM`: frozen suites in `.venv` 34 OK / 11 passed / 9 passed + 1 xfailed (A-3); `sim/golden/tests/test_repro_cell.py` cell2/c3caps/50003 np99_aff 0.5957257054950169 (= 0.595726, 6 d.p.); `make sim-parity` 540/540 within 1e-12 rel (539/540 bit-identical; classw2/72004 41 ULP, frozen C3CG2 gives the same value as C3CG2_1 here), `sim/golden/results/parity_540.txt`; `make verify-frozen` ALL OK | 2026-12-03 | commit "sim: frozen suites, repro cell, 540-row C3-CG2.1 parity (P-M0.2)" (SHA in HANDOFF) |
+| M0.3 | done | `SIM`/`UNIT`: 234 golden vectors from `C3CG2_1` (PG, expo 1) in `sim/golden/vectors/` (18.7 MB gz; 61.9 MB plain), 16 cases incl. 9 epoch-change vectors and the negatives; `pytest sim/golden/tests` 22 passed (determinism, schema, invariants, case properties); `make golden` match (darwin/arm64); linux CI and sim-parity: see HANDOFF | 2026-12-03 | commit "sim: C3-CG2.1 golden-vector generator and vectors (P-M0.3)" |

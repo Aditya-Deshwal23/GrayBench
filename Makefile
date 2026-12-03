@@ -1,5 +1,5 @@
 # GrayBench monorepo. Pinned versions: deploy/VERSIONS.md. Targets: brief §R4 (decision D-025).
-# No target pushes anything, and no target writes into sim/ (except sim/golden/, later) or docs/.
+# No target pushes anything, and no target writes into sim/ (except sim/golden/: make sim-parity) or docs/.
 
 # Pinned tools live in .tools/bin (installed by `make tools`, i.e. tools/install.sh).
 TOOLS_BIN     := $(CURDIR)/.tools/bin
@@ -42,9 +42,9 @@ help:
 	@echo "test           - go test -race; pytest runner/tests; pytest $(B0_DIR)/tests (needs .venv)"
 	@echo "lint           - golangci-lint, ruff check, mypy (strict) for graybench_runner"
 	@echo "fmt / fmt-check - format / check formatting of own code only (cmd, internal, ruff include list)"
-	@echo "golden         - golden parity (SKIPPED until P-M0.3)"
+	@echo "golden         - regenerate the C3-CG2.1 golden vectors in a temp dir, compare with sim/golden/vectors; Go parity"
 	@echo "verify-frozen  - check every frozen file (sim/PROVENANCE.json, PREREG5, FREEZE5, FREEZE3, PREREG4, AUDIT6)"
-	@echo "sim-test       - frozen suites in .venv: sim/frozen (unittest), sim/gb5 and sim/audit6 (pytest)"
+	@echo "sim-test       - frozen suites in .venv: sim/frozen (unittest), sim/gb5 and sim/audit6 (pytest); sim/golden tests"
 	@echo "check          - fmt-check lint test golden verify-frozen"
 	@echo "kind-up / kind-down (aliases up / down) - idempotent testbed bring-up / tear-down (need Docker)"
 	@echo "it TEST=<name> - run tools/it/test_<name>.sh on kind"
@@ -91,8 +91,12 @@ fmt-check:
 	@out="$$(gofmt -l $(GO_OWN_DIRS))"; if [ -n "$$out" ]; then echo "gofmt: not formatted:"; echo "$$out"; exit 1; fi
 	$(RUFF) format --check .
 
-golden:
-	@echo "golden: SKIPPED — no vectors yet (P-M0.3)"
+# Golden vectors (P-M0.3, AT-U01 inputs): regenerate in a temporary directory and compare with the committed set
+# (structure, states, decisions, reasons and draws exact; floats 1e-12 relative; sim/golden/compare.py), then the
+# Go parity tests (none until P-M6.2).
+golden: venv-check
+	$(SIM_ENV) $(PY) sim/golden/compare.py --regenerate sim/golden/vectors
+	@echo "Go parity: no tests yet (P-M6.2)"
 
 # Frozen-file integrity (R1). Standard library only; exit code 0 only if every check passes.
 verify-frozen:
@@ -103,7 +107,7 @@ sim-test: venv-check
 	cd sim/frozen && $(SIM_ENV) $(PY) -m unittest discover -s tests
 	cd sim/gb5 && $(SIM_ENV) $(PY) -m pytest -q -p no:cacheprovider tests
 	cd sim/audit6 && $(SIM_ENV) $(PY) -m pytest -q -p no:cacheprovider -rx tests
-	$(SIM_ENV) $(PY) -m pytest -q -p no:cacheprovider sim/golden/tests/test_repro_cell.py
+	$(SIM_ENV) $(PY) -m pytest -q -p no:cacheprovider sim/golden/tests
 
 # 540-row C3-CG2.1 stored-row parity (P-M0.2, AT-S02); slow, not part of check. JOBS defaults to 8.
 sim-parity: venv-check

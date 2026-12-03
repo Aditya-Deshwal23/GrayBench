@@ -1,4 +1,6 @@
 # GrayBench CI (brief §R6; tracker M0.1). Runs `make check` and `make sim-test` on linux/amd64.
+# `make check` includes `make golden` (P-M0.3: regenerate the C3-CG2.1 golden vectors and compare them with the
+# committed set). The 540-row stored-row parity runs in sim-parity.yml.
 # Every action is pinned by full commit SHA (version in the comment); SHAs recorded in deploy/VERSIONS.md.
 # No secrets. The nightly kind "it" job is not added yet (P-M1.1 decides).
 name: ci
