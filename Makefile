@@ -1,11 +1,14 @@
-# GrayBench monorepo. Pinned versions: deploy/VERSIONS.md.
-# Never pushes anything anywhere (CLAUDE.md, standing rule 1).
+# GrayBench monorepo. Pinned versions: deploy/VERSIONS.md. Targets: brief §R4 (decision D-025).
+# No target pushes anything, and no target writes into sim/ (except sim/golden/, later) or docs/.
 
 # Pinned tools live in .tools/bin (installed by `make tools`, i.e. tools/install.sh).
 TOOLS_BIN     := $(CURDIR)/.tools/bin
 
 GO            ?= go
-PYTHON        ?= python3
+# Python 3.13.18 in the project virtualenv (decision D-024). Create it once:
+#   python3.13 -m venv .venv && .venv/bin/pip install -e '.[dev]' -r sim/requirements-frozen.txt
+VENV          := $(CURDIR)/.venv
+PY            ?= $(VENV)/bin/python
 GOLANGCI_LINT ?= $(TOOLS_BIN)/golangci-lint
 RUFF          ?= $(TOOLS_BIN)/ruff
 KIND          ?= $(TOOLS_BIN)/kind
@@ -15,74 +18,111 @@ KUBECTL       ?= $(TOOLS_BIN)/kubectl
 # Use the locally installed Go toolchain only; never download another one.
 export GOTOOLCHAIN := local
 
-GO_CMDS     := service loadgen faultd
+GO_CMDS     := svc picker loadgen
 BIN_DIR     := bin
 EG_VERSION  := v1.9.4
 KIND_CONFIG := deploy/kind/cluster.yaml
+B0_DIR      := experiments/b0-realism
 
-.PHONY: help tools tool-versions build test lint fmt clean up down verify-frozen
+# Only GrayBench's own Go code. sim/ and docs/ are frozen and never formatted:
+# `golangci-lint fmt ./...` would also rewrite sim/gobench (a separate module).
+GO_OWN_DIRS := cmd internal
+GO_FMT_PKGS := $(foreach d,$(GO_OWN_DIRS),./$(d)/...)
+
+# The frozen suites must not leave bytecode or caches inside sim/.
+SIM_ENV     := PYTHONDONTWRITEBYTECODE=1
+
+.PHONY: help tools tool-versions build test lint fmt fmt-check golden verify-frozen sim-test check \
+	kind-up kind-down up down it clean venv-check
 
 help:
-	@echo "tools  - install pinned golangci-lint, ruff, kind, kubectl, helm into .tools/bin (SHA-256 checked)"
-	@echo "tool-versions - print the versions of the installed tools"
-	@echo "build  - compile Go commands into $(BIN_DIR)/ and byte-compile runner/"
-	@echo "test   - go test ./... and the runner unittest suite"
-	@echo "lint   - golangci-lint v2.15.0 and ruff 0.17.6 (must be installed)"
-	@echo "fmt    - format Go (gofmt) and Python (ruff format)"
-	@echo "verify-frozen - check every frozen file (sim/PROVENANCE.json, PREREG5, FREEZE5, FREEZE3, PREREG4, AUDIT6)"
-	@echo "up / down - idempotent testbed bring-up / tear-down (scripts/up.sh, scripts/down.sh; need Docker)"
+	@echo "tools          - install pinned golangci-lint, ruff, kind, kubectl, helm into .tools/bin (SHA-256 checked)"
+	@echo "tool-versions  - print the versions of the installed tools"
+	@echo "build          - compile cmd/{$(GO_CMDS)} into $(BIN_DIR)/ and byte-compile the runner"
+	@echo "test           - go test -race; pytest runner/tests; pytest $(B0_DIR)/tests (needs .venv)"
+	@echo "lint           - golangci-lint, ruff check, mypy (strict) for graybench_runner"
+	@echo "fmt / fmt-check - format / check formatting of own code only (cmd, internal, ruff include list)"
+	@echo "golden         - golden parity (SKIPPED until P-M0.3)"
+	@echo "verify-frozen  - check every frozen file (sim/PROVENANCE.json, PREREG5, FREEZE5, FREEZE3, PREREG4, AUDIT6)"
+	@echo "sim-test       - frozen suites in .venv: sim/frozen (unittest), sim/gb5 and sim/audit6 (pytest)"
+	@echo "check          - fmt-check lint test golden verify-frozen"
+	@echo "kind-up / kind-down (aliases up / down) - idempotent testbed bring-up / tear-down (need Docker)"
+	@echo "it TEST=<name> - run tools/it/test_<name>.sh on kind"
+	@echo "clean          - remove $(BIN_DIR)/ and runner bytecode"
 
 tools:
 	./tools/install.sh
 
-tool-versions:
+venv-check:
+	@test -x "$(PY)" || { echo "missing $(PY) — create it: python3.13 -m venv .venv && .venv/bin/pip install -e '.[dev]' -r sim/requirements-frozen.txt" >&2; exit 1; }
+
+tool-versions: venv-check
 	@$(GO) version
-	@$(PYTHON) --version
+	@$(PY) --version
 	@$(GOLANGCI_LINT) --version
 	@$(RUFF) --version
 	@$(KIND) version
 	@$(KUBECTL) version --client
 	@$(HELM) version --short
 
-build:
+build: venv-check
 	@mkdir -p $(BIN_DIR)
 	@for c in $(GO_CMDS); do \
-		echo "go build -o $(BIN_DIR)/$$c ./$$c"; \
-		$(GO) build -o $(BIN_DIR)/$$c ./$$c || exit 1; \
+		echo "go build -o $(BIN_DIR)/$$c ./cmd/$$c"; \
+		$(GO) build -o $(BIN_DIR)/$$c ./cmd/$$c || exit 1; \
 	done
-	$(PYTHON) -m compileall -q runner
+	$(PY) -m compileall -q runner/graybench_runner
 
-test:
-	$(GO) test ./...
-	$(PYTHON) -m unittest discover -s runner/tests -t . -v
-	$(PYTHON) -m unittest discover -s experiments/b0/tests -t experiments/b0 -v
+test: venv-check
+	$(GO) test ./... -race -count=1
+	$(PY) -m pytest -q -p no:cacheprovider runner/tests
+	cd $(B0_DIR) && $(PY) -m pytest -q -p no:cacheprovider tests
 
-lint:
+lint: venv-check
 	$(GOLANGCI_LINT) run ./...
 	$(RUFF) check .
-	$(RUFF) format --check .
-
-# Formats only GrayBench's own code (the packages in GO_CMDS; ruff is limited by pyproject.toml).
-# evidence/, sim/ and docs/ are frozen and must never be formatted:
-# `golangci-lint fmt ./...` would also rewrite evidence/gobench (a separate module).
-GO_FMT_PKGS := $(foreach c,$(GO_CMDS),./$(c)/...)
+	$(PY) -m mypy
 
 fmt:
 	$(GOLANGCI_LINT) fmt $(GO_FMT_PKGS)
 	$(RUFF) format .
 
-clean:
-	rm -rf $(BIN_DIR)
-	find runner -name __pycache__ -type d -prune -exec rm -rf {} +
+fmt-check:
+	@out="$$(gofmt -l $(GO_OWN_DIRS))"; if [ -n "$$out" ]; then echo "gofmt: not formatted:"; echo "$$out"; exit 1; fi
+	$(RUFF) format --check .
 
-# Testbed lifecycle. Both scripts are idempotent; versions are pinned inside them and in
-# deploy/VERSIONS.md (EG $(EG_VERSION), cluster config $(KIND_CONFIG)).
-up:
-	./scripts/up.sh
-
-down:
-	./scripts/down.sh
+golden:
+	@echo "golden: SKIPPED — no vectors yet (P-M0.3)"
 
 # Frozen-file integrity (R1). Standard library only; exit code 0 only if every check passes.
 verify-frozen:
 	python3 -I tools/verify_frozen.py
+
+# The frozen suites, run in place from their own folders (their imports are relative: ../frozen, ../gb5).
+sim-test: venv-check
+	cd sim/frozen && $(SIM_ENV) $(PY) -m unittest discover -s tests
+	cd sim/gb5 && $(SIM_ENV) $(PY) -m pytest -q -p no:cacheprovider tests
+	cd sim/audit6 && $(SIM_ENV) $(PY) -m pytest -q -p no:cacheprovider -rx tests
+
+check: fmt-check lint test golden verify-frozen
+
+# Testbed lifecycle. Both scripts are idempotent; versions are pinned inside them and in
+# deploy/VERSIONS.md (EG $(EG_VERSION), cluster config $(KIND_CONFIG)).
+kind-up:
+	./tools/kind-up.sh
+
+kind-down:
+	./tools/kind-down.sh
+
+up: kind-up
+down: kind-down
+
+it:
+	@if [ -z "$(TEST)" ]; then echo "usage: make it TEST=<name>  (tools/it/test_<name>.sh)" >&2; exit 2; fi
+	@if [ ! -d tools/it ]; then echo "it: no tests yet (P-M1.1)"; \
+	elif [ ! -x tools/it/test_$(TEST).sh ]; then echo "it: tools/it/test_$(TEST).sh not found" >&2; exit 1; \
+	else ./tools/it/test_$(TEST).sh; fi
+
+clean:
+	rm -rf $(BIN_DIR)
+	find runner -name __pycache__ -type d -prune -exec rm -rf {} +

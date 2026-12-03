@@ -8,15 +8,10 @@ __pycache__/
 .venv/
 .ruff_cache/
 .pytest_cache/
+*.egg-info/
 
 # macOS
 .DS_Store
-
-# Experiment results: ignored, except manifests and the folder README.
-experiments/results/**
-!experiments/results/**/
-!experiments/results/README.md
-!experiments/results/**/manifest.json
 
 # Testbed raw run data (never committed or pushed), except each run manifest.
 experiments/*/raw/**

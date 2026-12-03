@@ -8,8 +8,8 @@ Checks:
   a) sim/PROVENANCE.json: exact sha256, or for "check": "prefix" the first <bytes> bytes;
   b) PREREG5_STAMP (22) and FREEZE5 (23): "gb5/X" -> sim/gb5/X, "frozen/X" -> sim/frozen/X;
   c) sim/frozen/FREEZE3_MANIFEST.json (17) and sim/frozen/PREREG4_STAMP.json (15);
-  d) AUDIT6_STAMP (6) and AUDIT6_ADD1_STAMP (3), relative to the audit6 folder
-     (evidence/audit6 before R3, sim/audit6 after; exactly one must exist);
+  d) AUDIT6_STAMP (6) and AUDIT6_ADD1_STAMP (3), relative to sim/audit6
+     (moved from evidence/audit6 in R3);
   e) AUDIT6 "frozen_manifests_sha256" (2) against sim/gb5.
 """
 
@@ -111,6 +111,7 @@ def gb5_resolve(key):
 
 
 def audit6_dir():
+    # Since R3: sim/audit6 only; a leftover evidence/audit6 is a failure, not a fallback.
     return [p for p in (ROOT / "evidence" / "audit6", SIM / "audit6") if p.is_dir()]
 
 
@@ -161,13 +162,13 @@ def main():
     )
 
     dirs = audit6_dir()
-    if len(dirs) != 1:
+    if dirs != [SIM / "audit6"]:
         found = ", ".join(str(d.relative_to(ROOT)) for d in dirs) or "neither"
         results.append(
             report(
                 "d) audit6 folder",
                 1,
-                [f"expected exactly one of evidence/audit6, sim/audit6; found {found}"],
+                [f"expected sim/audit6 only; found {found}"],
             )
         )
         results.append(report("e) AUDIT6 frozen_manifests_sha256", 1, ["no unique audit6 folder"]))

@@ -1,7 +1,7 @@
 # PostgreSQL for the testbed (svc uses it through a per-pod pool; refinement report §12).
 # Image pinned by digest (deploy/VERSIONS.md). Storage is an emptyDir: testbed data does not
 # survive a pod restart. The password lives in Secret graybench/postgres-auth, which
-# scripts/up.sh generates once (random) and never writes to the repository.
+# tools/kind-up.sh generates once (random) and never writes to the repository.
 apiVersion: apps/v1
 kind: Deployment
 metadata:

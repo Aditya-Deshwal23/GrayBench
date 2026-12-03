@@ -49,7 +49,7 @@ fi
 k -n "$EG_NS" wait --for=condition=Available deployment/envoy-gateway --timeout=300s
 
 echo "== namespace and postgres secret"
-k apply -f "$ROOT/deploy/manifests/00-namespace.yaml"
+k apply -f "$ROOT/deploy/testbed/00-namespace.yaml"
 if k -n "$NS" get secret postgres-auth >/dev/null 2>&1; then
   echo "secret $NS/postgres-auth already exists (kept)"
 else
@@ -57,7 +57,7 @@ else
 fi
 
 echo "== manifests"
-k apply -f "$ROOT/deploy/manifests/"
+k apply -f "$ROOT/deploy/testbed/"
 
 echo "== waiting for readiness"
 k -n "$NS" rollout status deployment/postgres --timeout=300s

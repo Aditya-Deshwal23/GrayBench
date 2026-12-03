@@ -12,8 +12,7 @@ linters:
     - unconvert
   exclusions:
     paths:
-      - evidence # frozen research evidence: never lint or rewrite
-      - sim # frozen simulator and evidence (R1): never lint
+      - sim # frozen simulator and evidence (R1; audit6/gobench since R3): never lint
       - docs # imported read-only documents (R1): never lint
 
 formatters:
@@ -22,6 +21,5 @@ formatters:
     - goimports
   exclusions:
     paths:
-      - evidence # frozen research evidence: never reformat
       - sim # frozen simulator and evidence (R1): never reformat
       - docs # imported read-only documents (R1): never reformat

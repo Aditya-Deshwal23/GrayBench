@@ -23,7 +23,7 @@ this on 2026-11-30, settling `PLAN.md` conflict C2 / question 4.
 | Tool | Pinned | Source / note |
 |---|---|---|
 | Go | 1.27.3 (`go.mod`; `GOTOOLCHAIN=local` in the Makefile) | Installed locally. go1.27.4 is the newest 1.27 patch (https://go.dev/dl/?mode=json) — not adopted without the user's approval |
-| Python | 3.14.7 (`.python-version`; `requires-python >=3.14,<3.15`) | Installed locally |
+| Python | 3.14.7 (`.python-version`; `requires-python >=3.14,<3.15`) | Installed locally. **Superseded 2026-12-03 by D-024: 3.13.18** (section "Python environment" below) |
 | golangci-lint | v2.15.0 | https://github.com/golangci/golangci-lint/releases |
 | ruff | 0.17.6 (`required-version` in `pyproject.toml`) | https://github.com/astral-sh/ruff/releases |
 | kubectl | v1.36.4 | Matches the kind node image (Kubernetes v1.36.4). https://dl.k8s.io/release/v1.36.4/ |
@@ -59,4 +59,65 @@ authenticity (signatures were not checked). `make tool-versions` printed on 2026
 
 ## Not pinned yet
 
-- Container image digests for service, loadgen and faultd — no images exist yet.
+- Container image digests for svc, picker and loadgen — no images exist yet (faultd runs inside svc, D-023).
+
+## Python environment (decision D-024, 2026-12-03)
+
+Python **3.13.18** everywhere: runner, console API and the frozen simulator (supersedes the 3.14.7 pin above).
+Interpreter: `python3.13` = Python 3.13.18 (installed locally; the venv was created from `~/.local/bin/python3.13`, `--version` 3.13.18 on 2026-12-03).
+`.python-version` = `3.13.18`; `pyproject.toml` `requires-python = ">=3.13,<3.14"`; ruff `target-version = "py313"`;
+mypy `python_version = "3.13"`. Project virtualenv `.venv/` (git-ignored), created on 2026-12-03 with:
+
+    python3.13 -m venv .venv && .venv/bin/pip install -e '.[dev]' -r sim/requirements-frozen.txt
+
+| Group | Pins | Where |
+|---|---|---|
+| Frozen simulator (D-024) | numpy 2.5.3, scipy 1.18.1, scikit-learn 1.9.1, pandas 3.0.5, matplotlib 3.11.2, pytest 9.1.1 | `sim/requirements-frozen.txt` |
+| Dev (`[project.optional-dependencies] dev`) | pytest 9.1.1, hypothesis 6.170.27, mypy 2.4.1, ruff 0.17.6, PyYAML 6.0.4, jsonschema 4.26.0 | `pyproject.toml` |
+| Build backend | setuptools 84.2.1 | `pyproject.toml` `[build-system]` |
+| Installer | pip 26.3 (bundled with the venv) | — |
+
+Source: PyPI, 2026-12-03. The dev pins are the newest versions pip resolved on 2026-12-03 (ruff kept at the existing
+0.17.6 pin); the frozen pins are the recorded frozen environment. Exact installed set (`.venv/bin/pip freeze
+--exclude-editable`, 2026-12-03; plus the editable project `graybench` 0.0.0):
+
+```
+ast_serialize==0.13.1
+attrs==26.1.0
+cloudpickle==3.1.3
+contourpy==1.4.0
+cycler==0.12.1
+fonttools==4.69.1
+hypothesis==6.170.27
+iniconfig==2.3.1
+joblib==1.6.0
+jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
+kiwisolver==1.5.1
+librt==0.17.0
+matplotlib==3.11.2
+mypy==2.4.1
+mypy_extensions==1.2.0
+narwhals==2.30.0
+numpy==2.5.3
+packaging==26.4
+pandas==3.0.5
+pathspec==1.1.1
+pillow==13.0.0
+pluggy==1.7.0
+Pygments==2.21.0
+pyparsing==3.3.3
+pytest==9.1.1
+python-dateutil==4.0.0
+PyYAML==6.0.4
+referencing==0.37.0
+rpds-py==2026.9.1
+ruff==0.17.6
+scikit-learn==1.9.1
+scipy==1.18.1
+setuptools==84.2.1
+sortedcontainers==2.4.0
+threadpoolctl==3.8.0
+typing_extensions==4.16.0
+tzdata==2026.6
+```

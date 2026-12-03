@@ -1,3 +1,5 @@
+# Kept until P-M1.3 (decision D-023, brief §A3 W9): Toxiproxy then becomes a sidecar per svc pod and this shared
+# Deployment is removed.
 # Toxiproxy for the testbed. Only the control API (8474) is exposed: no proxy is configured,
 # because the dependency it should front is defined in documents not yet in the workspace.
 # Image pinned by digest (deploy/VERSIONS.md).

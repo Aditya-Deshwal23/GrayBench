@@ -1,6 +1,6 @@
 # kind cluster for the GrayBench testbed. Versions: deploy/VERSIONS.md.
 # The node count is a placeholder: the testbed topology (pods per class, gateway replicas)
-# is defined in documents that are not in the workspace yet (PLAN.md §3).
+# is defined in documents that are not in the workspace yet (docs/history/PLAN_2026-11-30.md §3).
 kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
 name: graybench
