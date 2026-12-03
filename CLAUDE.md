@@ -14,7 +14,7 @@ passage now lives: `docs/history/GRAYBENCH_RECOVERY_CHECKPOINT.md`, addendum "Ph
   R-004); PREREG5 results remain results of C3-CG2.
 - Architecture (as amended, `architecture.md` Amendment A1–A11): a picker service behind Envoy Gateway ext_proc.
   P2 = EnvoyExtensionPolicy ext_proc + BackendTrafficPolicy Endpoint Override (LeastRequest fallback); P1 = Gateway API
-  Inference Extension; P3 = standalone Envoy, research only. Gate C0 selects P1 or P2 (tie-break P2). Per-gateway
+  Inference Extension; P3 = standalone Envoy, research only. Gate C0 selects P1 or P2 (tie-break P2); on EG v1.9.4 it evaluates P2, P3 as fallback (D-033). Per-gateway
   pickers with pooled evidence via an idempotent evidence exchange; two replicas for HA.
 - Status: Phase R complete (2026-12-03); M0.1–M0.3 done (2026-12-03); M1.1 done (2026-12-03); next P-M1.2. Details: `progress-tracker.md` §2 + Status log (D-029) and HANDOFF.
 - Evidence so far: `SRC`, `UNIT` and `SIM`; `K8S` for the testbed infrastructure only (kind + EG v1.9.4 + 2 Envoy

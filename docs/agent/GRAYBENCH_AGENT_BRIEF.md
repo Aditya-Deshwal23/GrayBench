@@ -8,6 +8,7 @@
 `v1.4 · 2026-12-03 · R6b: §W5 task status → tracker Status log (D-029); file-status table; §A3 W12 note; pre-push hook (§W6)`
 `v1.6 · 2026-12-03 · P-M0.3: §C4 golden vectors (location, schema, drift check, coverage note); §F6 seed block 91000–91099`
 `v1.7 · 2026-12-03 · P-M1.1: §S2 run-data path, C1 status (D-032), Envoy settings (2 replicas, resources, spread, concurrency); §0.1 evidence line; §A3 external-facts note`
+`v1.8 · 2026-12-03 · D-033: §S6 P1 unavailable on EG v1.9.4 (C0 evaluates P2, P3 fallback)`
 
 **What this is.** A dense digest so that any coding agent, in any account or tool, can work on GrayBench without chat
 history. It is **not an authority**: if it disagrees with a source document (§A1), the source wins. Report the
@@ -729,6 +730,8 @@ Whichever is chosen must give 0 leaks in every picker state (AT-I05).
   Endpoint Override reading `x-gateway-destination-endpoint` (header source only), with LeastRequest fallback.
 - **P1.** A Gateway API Inference Extension InferencePool backendRef with the picker as Endpoint Picker. Requirements:
   FailOpen; EG support enabled; a dynamic-metadata source if allowed.
+  **2026-12-03 (D-033):** unavailable on the pinned EG v1.9.4 (no InferencePool docs or CRD, `deploy/EG_V1_9_4_DOC_CHECK.md`
+  row 10) — Gate C0 evaluates P2, with P3 as the fallback; P1 only after a recorded EG upgrade decision.
 - **P3.** Standalone pinned Envoy with override_host and fallback. Research only; drops deployability claims.
 
 **Required P2 settings:**
