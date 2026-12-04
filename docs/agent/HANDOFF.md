@@ -15,8 +15,9 @@ joined, 0 duration exceptions, 0 client feedback headers, 0 dropped records. Res
 First `make deploy-testbed` attempt failed because unquoted Helm `off` rendered as boolean false; quoted chart defaults and
 `--set-string` fixed it. First receipt IT attempt received 404 from its status endpoint; the runner now chooses an
 ephemeral local port and validates the endpoint response before proceeding. No picker or fault was exercised; no product
-or performance claim is made. Commit subject: `svc/feedback: typed clocks, receipt v2, middleware boundaries, receipt
-log (P-M1.4)`; CI evidence will be added after the push. Next prompt: P-M1.5.
+or performance claim is made. Commit `0a6428f` (`svc/feedback: typed clocks, receipt v2, middleware boundaries, receipt
+log (P-M1.4)`) passed CI, including `make check` and `make sim-test`: https://github.com/Aditya-Deshwal23/GrayBench/actions/runs/47354390042.
+Next prompt: P-M1.5.
 
 ## 2026-12-04 — Copilot onboarding and P-M1.4 preparation — GitHub Copilot agent mode / Auto mode (model selected dynamically)
 
