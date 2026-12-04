@@ -10,6 +10,7 @@ testbed NetworkPolicy/runner typed client. Evidence: `UNIT` + `K8S` smoke (not B
 `make check`, `make deploy-testbed`, `faults_smoke`, `receipts_log`, `svc_healthy`, `kind_up`, and `make verify-frozen`
 passed after migration/table restoration. NetworkPolicy enforcement was `not-enforced` on this kind CNI; AT-X04 is
 partial, with localhost binding plus bearer token as controls.
+Implementation commit: `feef4e3`. CI: https://github.com/Aditya-Deshwal23/GrayBench/actions/runs/47408875671
 
 A/B diagnosis: baseline b1e8337 passed the unchanged seed-69011 healthy IT twice (6/6; list p99 94.23 ms and 94.34 ms,
 0 non-2xx). Current P-M1.5 passed after rerunning the migration (6/6; list p99 128.11 ms/151.06 ms, 0 non-2xx).
