@@ -347,9 +347,14 @@ smoke evidence, not B0. Client p99 values below are µs for all traffic and, whe
 | F-CACHE | 45 012 / 121 065 / 193 182 / 487 501 | 37 652 / 107 160 / 179 537 / 487 501 |
 | F-MEM | 44 707 / 108 758 / 230 226 / 422 766 | 57 564 / 108 758 / 201 884 / 422 766 |
 
-NetworkPolicy: a temporary depstub listener on TCP 9091 was reachable without the policy and returned HTTP 200 from
-the policy-protected listener. This kind CNI therefore reported `not-enforced` in the local test; localhost binding and
-bearer-token controls remain the controls.
+NetworkPolicy correction (2026-12-05): the earlier TCP 9091 port-forward result was invalid evidence for NetworkPolicy,
+because kubectl port-forward enters the pod network namespace through the container runtime and is not subject to the
+CNI policy path. The corrected test used a client pod pinned to the Postgres alpine image and connected directly by
+TCP to the depstub pod IP:9091. It reached the listener without a policy, timed out/refused with a deny-all-ingress
+policy on the server, and reached it again after the policy was deleted: `NetworkPolicy enforcement = enforced`.
+Against the deployed svc pods with the chart's `deny-faultd-admin` policy, direct pod-IP `8080/healthz` checks reached
+all 5 pods. Direct pod-IP 9091 remained unreachable (wget exit 1); the admin listener is bound to 127.0.0.1, so that
+refusal is expected independently of policy. Localhost binding and the bearer-token Secret remain controls.
 
 The clean A/B diagnosis used seed 69011 and the unchanged `svc_healthy` 80 req/s × 60 s IT. b1e8337 A passed twice:
 list p99 94.23 ms, then 94.34 ms; 0 non-2xx both times. Current B passed after the migration table was restored:

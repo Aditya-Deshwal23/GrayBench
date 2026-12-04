@@ -2,14 +2,39 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-05 — P-M2.1 preparation baseline stability stop — GitHub Copilot agent mode / Copilot SDK (model name not exposed)
+
+The P-M2.1 prep baseline stability check ran 10 unchanged `svc_healthy` runs, alternating policy P/N, seeds
+91140–91149, with 200,000 items before every run. Runs 91140–91148 passed; run 91149 under N failed SLO/non-2xx/pod_echo
+(read/list/search p99 146.98/506.42/1050.57 ms; 110 HTTP 504 responses). This triggers the mandatory stop rule:
+baseline unstable. P-M2.1 runner implementation, smoke experiment and real runner smoke did not start. The chart
+deny-faultd-admin policy was restored after the alternating sequence. Evidence: `K8S`, stability-only, not B0 or A/A.
+
+Open: baseline instability must be investigated or the user must decide scope changes before P-M2.1 runner work.
+No frozen value or decision changed.
+Next prompt: P-M2.1 remains blocked until the baseline stability stop is resolved.
+
+## 2026-12-05 — P-M2.1 NetworkPolicy evidence correction — GitHub Copilot agent mode / Copilot SDK (model name not exposed)
+
+Corrected `tools/it/test_faultd_networkpolicy.sh` to run a pinned Postgres alpine client pod and connect directly to
+the depstub pod IP on TCP 9091; no port-forward is used for reachability. Evidence: `K8S`. Without a policy the probe
+was reachable; a deny-all-ingress policy made it unreachable; deleting the policy restored reachability. Output:
+`NetworkPolicy enforcement = enforced`. Against 5 deployed svc pods under the chart policy, pod-IP 8080/healthz was
+reachable on all pods and pod-IP 9091 was unreachable because the admin listener binds only to 127.0.0.1. This supersedes
+the earlier P-M1.5 `not-enforced` port-forward record. The earlier evidence is also corrected: the first deny-all policy
+draft blocking all svc ports caused 503/504 on Envoy→svc traffic, but that result did not establish CNI enforcement.
+
+Open: baseline stability P/N 10-run measurement for P-M2.1 prep is next. No frozen value or decision changed.
+Next prompt: complete P-M2.1 preparation, then P-M2.1.
+
 ## 2026-12-05 — P-M1.5 faultd — GitHub Copilot agent mode / Copilot SDK (model name not exposed)
 
 Implemented the six testbed faults inside `internal/faultd`, a loopback-only authenticated admin API on 127.0.0.1:9091,
 a mounted `faultd-token` Secret, run and receipt log switching, Toxiproxy upstream latency toxic control, and Helm
 testbed NetworkPolicy/runner typed client. Evidence: `UNIT` + `K8S` smoke (not B0). `go test ./... -race -count=1`,
 `make check`, `make deploy-testbed`, `faults_smoke`, `receipts_log`, `svc_healthy`, `kind_up`, and `make verify-frozen`
-passed after migration/table restoration. NetworkPolicy enforcement was `not-enforced` on this kind CNI; AT-X04 is
-partial, with localhost binding plus bearer token as controls.
+passed after migration/table restoration. The original P-M1.5 entry called NetworkPolicy `not-enforced` from an invalid
+port-forward probe; that claim is superseded by the 2026-12-05 direct in-pod test above. AT-X04 is corrected to enforced.
 Implementation commit: `feef4e3`. CI: https://github.com/Aditya-Deshwal23/GrayBench/actions/runs/47408875671
 
 A/B diagnosis: baseline b1e8337 passed the unchanged seed-69011 healthy IT twice (6/6; list p99 94.23 ms and 94.34 ms,

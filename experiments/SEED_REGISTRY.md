@@ -43,3 +43,7 @@ Usage note (2026-12-04): seeds 91130–91136 are reserved for the P-M1.5 faultd 
 F-CPU, F-POOL, F-LOCK, F-DEP, F-CACHE and F-MEM), one run each at 80 req/s for 60 s. This is instrumentation
 verification, not B0 and not hypothesis data; D-027 frozen intensities are unchanged and no value is tuned from this
 smoke.
+
+Usage note (2026-12-05): seeds 91140–91149 are reserved for the P-M2.1 preparation baseline-stability check:
+10 unchanged `svc_healthy` runs (80 req/s, 60 s), alternating chart policy on/off (5 each). This is testbed stability
+measurement, not B0, A/A or fault-realism data; no parameter is tuned from these runs.

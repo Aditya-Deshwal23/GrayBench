@@ -14,7 +14,7 @@
 `v1.11 · 2026-12-04 · P-M1.3: §0.1 evidence line; §S2 svc testbed profile as built (budget, sidecar, chart; D-035, D-036); §S3 calibration constants location (D-035); §R4 CLI routes render`
 `v1.12 · 2026-12-04 · P-M1.4: §0.1 evidence update; §S4 runtime receipt v2 implementation; §E9 plain receipt JSONL and loadgen feedback-header record`
 `v1.13 · 2026-12-04 · P-M1.5 prep / AT-U09: go/packages type-checker clock-domain guard; W5 amendment title corrected`
-`v1.14 · 2026-12-05 · P-M1.5: faultd lifecycle/admin/run switch, smoke IT, fault log and NetworkPolicy evidence`
+`v1.15 · 2026-12-05 · P-M2.1 prep: corrected in-network NetworkPolicy evidence (`enforced`) and P-M1.5 evidence supersession`
 
 **What this is.** A dense digest so that any coding agent, in any account or tool, can work on GrayBench without chat
 history. It is **not an authority**: if it disagrees with a source document (§A1), the source wins. Report the
@@ -827,7 +827,7 @@ downstream and upstream only. GrayBench therefore stays a staging/testbed tool u
 | T8 | pod must equal the dispatched pod | AT-I06 |
 | T9 | out-of-band flood limit | AT-U15 |
 | T10 | epoch checks | — |
-| T11 | faultd testbed-only: loopback admin, constant-time bearer token, Secret mount, NetworkPolicy, maximum duration, never in the product chart | AT-X04 |
+| T11 | faultd testbed-only: loopback admin, constant-time bearer token, Secret mount, NetworkPolicy, maximum duration, never in the product chart | AT-X04 (`K8S` in-network evidence: 2026-12-05, direct pod-IP test; enforced, not inferred from port-forward) |
 | T12 | compromised-picker alarm when a pod gets > 3× its fair share for > 30 s (P3) | AT-X06 |
 | T13 | fallback receipts rejected | — |
 | T14 | no feedback leak | AT-I05 |
