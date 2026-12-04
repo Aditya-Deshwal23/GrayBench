@@ -9,3 +9,12 @@
 - Run `make check` (and `make it` when the task says so) and paste real output. Never claim a command passed without output.
 - Update progress-tracker.md only after all acceptance criteria pass; state the evidence level.
 - Also read CLAUDE.md and docs/agent/GRAYBENCH_AGENT_BRIEF.md §0 and §W.
+
+## Workspace rules (2026-12-04, D-037)
+- After acceptance passes and local commits exist, push exactly `git push origin main` (CLAUDE.md §2 rule 1, D-022); the pre-push hook runs `make check` and blocks a failing push.
+- Record task status only as a new row in the progress-tracker.md Status log (D-029); the older instruction to update the tracker after acceptance means append a Status log row.
+- Never edit `sim/frozen`, `sim/gb5`, `sim/audit6`, `sim/gobench`, `docs/final-package`, `docs/refinement`, `docs/research`, or `docs/history`.
+- Append decisions only as new D-rows in the progress-tracker.md Decision log continuation.
+- Label claims with evidence: SRC, UNIT, SIM, SEP, PROXY, K8S, or RFAULT; use UNKNOWN or NOT RUN when appropriate.
+- Stop without committing if a check fails and its fix is outside scope, a frozen item or decision would change, documents conflict, or a required value is undocumented; report the exact question.
+- Append a HANDOFF entry for every task, naming the tool and model as `GitHub Copilot agent mode / <model name>`.

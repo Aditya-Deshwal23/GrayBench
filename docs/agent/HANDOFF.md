@@ -2,6 +2,18 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-04 — Copilot onboarding and P-M1.4 preparation — GitHub Copilot agent mode / Auto mode (model selected dynamically)
+
+Part A: appended workspace rules to `.github/copilot-instructions.md` without changing its existing block; added
+`.github/instructions/workflow.instructions.md`; recorded D-037; synced `PROJECT_FILE_INDEX.md`. Evidence: `SRC`.
+Part A commit and CI: pending at the time of this entry.
+
+D-038 scope clarification from the user's 2026-12-04 decision is to be recorded before implementation: runtime clock
+domain enforcement applies to Go under `cmd/` and `internal/`; offline reports may compare durations as plausibility
+checks, but timestamps are never subtracted across clock domains.
+
+Next: P-M1.4. No implementation evidence or status change yet.
+
 ## 2026-12-04 — P-M1.3 (push and CI evidence) — Claude Code / Opus 5.5
 
 Pushed 3aa9b71 and ac7f690 (`39efb96..ac7f690`); pre-push `make check` passed (verify-frozen ALL OK). CI
