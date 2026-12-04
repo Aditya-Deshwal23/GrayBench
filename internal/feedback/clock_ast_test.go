@@ -7,7 +7,6 @@ import (
 	"go/types"
 	"os"
 	"path/filepath"
-	"slices"
 	"strings"
 	"testing"
 
@@ -261,31 +260,6 @@ func checkClockFileTypes(fset *token.FileSet, info *types.Info, file *ast.File) 
 	return violations
 }
 
-func addFieldDomains(vars map[string]map[string]bool, fields *ast.FieldList) {
-	if fields == nil {
-		return
-	}
-	for _, field := range fields.List {
-		domain := typeDomain(field.Type)
-		if domain == "" {
-			continue
-		}
-		for _, name := range field.Names {
-			vars[name.Name] = map[string]bool{domain: true}
-		}
-	}
-}
-
-func typeDomain(expr ast.Expr) string {
-	switch typ := expr.(type) {
-	case *ast.Ident:
-		return clockDomain(typ.Name)
-	case *ast.SelectorExpr:
-		return clockDomain(typ.Sel.Name)
-	}
-	return ""
-}
-
 func clockDomain(name string) string {
 	switch name {
 	case "PodDurUs", "PodMonoUs":
@@ -298,51 +272,5 @@ func clockDomain(name string) string {
 		return "loadgen"
 	default:
 		return ""
-	}
-}
-
-func expressionDomains(expr ast.Expr, vars map[string]map[string]bool) map[string]bool {
-	domains := make(map[string]bool)
-	ast.Inspect(expr, func(node ast.Node) bool {
-		switch n := node.(type) {
-		case *ast.Ident:
-			mergeDomains(domains, vars[n.Name])
-			addDomain(domains, clockDomain(n.Name))
-		case *ast.SelectorExpr:
-			addDomain(domains, clockDomain(n.Sel.Name))
-		}
-		return true
-	})
-	return domains
-}
-
-func addDomain(domains map[string]bool, domain string) {
-	if domain != "" {
-		domains[domain] = true
-	}
-}
-
-func mergeDomains(dst, src map[string]bool) {
-	for domain := range src {
-		dst[domain] = true
-	}
-}
-
-func sortedDomains(domains map[string]bool) []string {
-	out := make([]string, 0, len(domains))
-	for domain := range domains {
-		out = append(out, domain)
-	}
-	slices.Sort(out)
-	return out
-}
-
-func arithmeticOperator(op token.Token) bool {
-	switch op {
-	case token.ADD, token.SUB, token.MUL, token.QUO, token.REM, token.AND, token.OR, token.XOR,
-		token.SHL, token.SHR, token.AND_NOT:
-		return true
-	default:
-		return false
 	}
 }
