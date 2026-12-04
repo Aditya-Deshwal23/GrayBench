@@ -2,6 +2,22 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-04 — P-M1.4 receipt middleware and logging — GitHub Copilot agent mode / Auto (model selected dynamically)
+
+Implemented typed clock domains and `PlausibleService`, pure receipt v2 codec, AT-U09 AST guard (non-test `cmd/**` and
+`internal/**`, including a forbidden-conversion fixture), `internal/svc` middleware and bounded asynchronous JSONL
+writer, `off|header|log|both` modes, testbed-only hostPath configuration, and the loadgen response-header observation.
+Recorded D-038 before implementation. Evidence: `UNIT` + `K8S`. Targeted Go race tests and `make check` passed;
+`make verify-frozen` ALL OK. Receipt IT `it-receipts-20261204t142414z` (seed 91120, 80 req/s × 60 s): all 4,884 2xx
+joined, 0 duration exceptions, 0 client feedback headers, 0 dropped records. Restored feedback off; healthy IT
+`it-svc-healthy-20261204t142546z` PASS 6/6; `kind_up` PASS 7/7. Metrics: `deploy/TESTBED.md` §8.7.
+
+First `make deploy-testbed` attempt failed because unquoted Helm `off` rendered as boolean false; quoted chart defaults and
+`--set-string` fixed it. First receipt IT attempt received 404 from its status endpoint; the runner now chooses an
+ephemeral local port and validates the endpoint response before proceeding. No picker or fault was exercised; no product
+or performance claim is made. Commit subject: `svc/feedback: typed clocks, receipt v2, middleware boundaries, receipt
+log (P-M1.4)`; CI evidence will be added after the push. Next prompt: P-M1.5.
+
 ## 2026-12-04 — Copilot onboarding and P-M1.4 preparation — GitHub Copilot agent mode / Auto mode (model selected dynamically)
 
 Part A: appended workspace rules to `.github/copilot-instructions.md` without changing its existing block; added

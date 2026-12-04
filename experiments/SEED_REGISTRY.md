@@ -34,3 +34,7 @@ Rules:
 | 90900–90909 | Gate B0 pilot, for R_B0 only; not part of B0 | `experiments/b0-realism/prereg.md` §13.9; D-027 | 2026-12-03 (R4), before first use |
 | 91000–91099 | Golden vectors for the Go core (P-M0.3, AT-U01 inputs): `sim/golden/generate.py` allocates them to its 16 cases in order (91000–91069 used; 91070–91099 spare in this block). Not an experiment; no tuning of any algorithm parameter | `sim/golden/generate.py` `SEED_BLOCK`; `sim/golden/vectors/INDEX.json` | 2026-12-03 (P-M0.3), before the committed vectors were generated; exploratory scratch runs in the same session used seeds of this block to size the cases (no output kept) |
 | 91100–91199 | Testbed calibration v1 (P-M1.3): healthy svc calibration runs only (no faults), used in order from 91100; sets list base_rows, search base_iters and the depstub base delay so that each calibrated class's healthy mean is within ±15 % of its D-027 target. Not an experiment; never B0, A/A or any hypothesis test | user, 2026-12-04 (P-M1.3 prompt, decision 1); D-row "Testbed calibration v1"; `deploy/TESTBED.md` §8 | 2026-12-04 (P-M1.3), before first use |
+
+Usage note (2026-12-04): seed 91120 was used once for the P-M1.4 `receipts_log` integration test (healthy testbed,
+80 req/s for 60 s). This was instrumentation verification, not calibration or hypothesis data; no calibration or
+algorithm parameter was tuned from it. The exact run is recorded in `deploy/TESTBED.md` §8.7.

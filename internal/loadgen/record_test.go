@@ -14,7 +14,7 @@ import (
 func sampleRecords() []Record {
 	return []Record{
 		{RID: "6f1c-ä", LID: "69000-0", Class: "read", Size: 1.234567, Gateway: "gw-a", TSendUs: 10, TDoneUs: 1510,
-			Status: 200, Pod: "svc-0", Err: ""},
+			Status: 200, Pod: "svc-0", Err: "", FeedbackHeader: true},
 		{RID: "", LID: "69000-1", Class: "export", Size: 20, Gateway: "gw-b", TSendUs: 20, TDoneUs: 5_000_020,
 			Status: 0, Pod: "", Err: ErrTimeout},
 		{RID: "", LID: "69000-2", Class: "list", Size: 0.05, Gateway: "gw-a", TSendUs: 30, TDoneUs: 30, Status: 0,
@@ -46,7 +46,7 @@ func TestJSONLRoundTrip(t *testing.T) {
 	}
 	first := strings.SplitN(plain.String(), "\n", 2)[0]
 	want := `{"rid":"6f1c-ä","lid":"69000-0","class":"read","size":1.234567,"gateway":"gw-a","t_send_us":10,` +
-		`"t_done_us":1510,"status":200,"pod":"svc-0","err":""}`
+		`"t_done_us":1510,"status":200,"pod":"svc-0","err":"","feedback_header":true}`
 	if first != want {
 		t.Fatalf("line 1:\n%s\nwant\n%s", first, want)
 	}
@@ -87,7 +87,7 @@ func TestSummarize(t *testing.T) {
 			{OffsetUs: 3_500_000, Gateway: 1},
 		},
 	}
-	t0 := LoadgenMonoUs(1_000_000)
+	t0 := MonoUs(1_000_000)
 	res := &Result{T0Us: t0, Complete: true, MaxInflightObserved: 2, LagUs: []int64{5, 10, 15, 2000},
 		Records: []Record{
 			{Gateway: "gw-a", TSendUs: t0 + 500_005, Status: 200},

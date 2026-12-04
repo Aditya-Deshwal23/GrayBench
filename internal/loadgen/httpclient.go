@@ -11,6 +11,8 @@ import (
 	"sync"
 	"syscall"
 	"time"
+
+	"graybench/internal/feedback"
 )
 
 // Error classes recorded in the err field (brief §E9). An empty err means a complete HTTP response was read.
@@ -47,9 +49,10 @@ type clientConn struct {
 }
 
 type response struct {
-	status    int
-	requestID string
-	pod       string
+	status         int
+	requestID      string
+	pod            string
+	feedbackHeader bool
 }
 
 func newHostClient(addr, host string, maxIdle int) *hostClient {
@@ -122,7 +125,10 @@ func (c *clientConn) roundTrip(deadline time.Time, host, target, lid string) (re
 	if err != nil {
 		return response{}, false, err
 	}
-	out := response{status: resp.StatusCode, requestID: resp.Header.Get(headerRequestID), pod: resp.Header.Get(headerPod)}
+	out := response{
+		status: resp.StatusCode, requestID: resp.Header.Get(headerRequestID), pod: resp.Header.Get(headerPod),
+		feedbackHeader: resp.Header.Get(feedback.HeaderName) != "",
+	}
 	_, err = io.Copy(io.Discard, resp.Body)
 	_ = resp.Body.Close()
 	if err != nil {

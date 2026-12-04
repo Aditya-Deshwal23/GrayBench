@@ -12,6 +12,7 @@
 `v1.9 · 2026-12-03 · P-M1.2: §S3 final class table v1, hash scheme and hash (D-034)`
 `v1.10 · 2026-12-04 · P-M1.6: §0.1 evidence line; §E9 loadgen run spec and loadgen_summary.json (t0_us, approved by the user 2026-12-03); requests.jsonl.gz err values`
 `v1.11 · 2026-12-04 · P-M1.3: §0.1 evidence line; §S2 svc testbed profile as built (budget, sidecar, chart; D-035, D-036); §S3 calibration constants location (D-035); §R4 CLI routes render`
+`v1.12 · 2026-12-04 · P-M1.4: §0.1 evidence update; §S4 runtime receipt v2 implementation; §E9 plain receipt JSONL and loadgen feedback-header record`
 
 **What this is.** A dense digest so that any coding agent, in any account or tool, can work on GrayBench without chat
 history. It is **not an authority**: if it disagrees with a source document (§A1), the source wins. Report the
@@ -38,6 +39,12 @@ Location: `docs/agent/GRAYBENCH_AGENT_BRIEF.md` (after Phase R). Companion: `doc
 | System under test | **C3-CG2** (`c3cg2_pg`: per-gateway, queue exponent x = 1), implemented as **C3-CG2.1** (R-004). C3-CG2.1 = C3-CG2 plus a share-snapshot re-base on pod epoch change. It is a deterministic, fail-open, per-request endpoint picker behind Envoy Gateway ext_proc. |
 | Verdict | **SELECT WITH CONDITIONS** (00, 29 Nov 2026). The five conditions:<br>**C1** a machine with Docker and ≥ 8 cores / 16 GB by month 1.<br>**C2** Gate B0 by month 3; otherwise re-scope to a fault-characterisation study.<br>**C3** Gate C0 by month 5; otherwise standalone Envoy and no deployability claims.<br>**C4** every claim stays at "simulation" level until G-B2 passes (decision month 17, analysis month 18; R-019).<br>**C5** ≥ 2 picker replicas in any enforce-mode use, plus a recorded class-aware native fallback (measured by AT-K01; R-012). |
 | Evidence so far | Only `SRC`, `UNIT` and `SIM` (2026-12-03, M1.1: plus `K8S` for the testbed infrastructure only — kind + EG v1.9.4 + 2 Envoy replicas, `deploy/TESTBED.md`).<br>**PREREG5 confirmatory (`SIM`):** 30 paired seeds, 9 720 runs, 0 failed. Worst-case regret: c3cg2_pg **1.096 [1.065, 1.202]** (rounded 1.10 [1.07, 1.20]); per-class Peak-EWMA 2.451; Prequal-style 2.419; C3-CG v1 2.092; LeastRequest 3.928. H1–H6 passed.<br>**Exploratory stress (`SIM`):** Peak-EWMA has the lower worst case (1.89 vs 3.30), driven by picker outages.<br>**Real systems:** nothing has carried traffic through Envoy, Envoy Gateway or Kubernetes; 0 of 8 Gate A interviews held. **2026-12-04 (P-M1.6, `K8S`):** loadgen sent 1 000 req/s for 60 s to the two Envoy pods in kind (all 404: no route or backend yet); no svc or picker has run. **2026-12-04 (P-M1.3, `K8S`):** svc (5 pods, each with a Toxiproxy sidecar; depstub; Postgres) served the four classes through Envoy at 80 req/s with every p99 within its SLO and 0 non-2xx (`deploy/TESTBED.md` §8; 300 req/s is not feasible on the 8-CPU Docker VM, D-036); no picker has run. |
+
+**Amendment 2026-12-04-W4 (P-M1.4 evidence).** Receipt v2 logging was exercised on kind at 80 req/s for 60 s
+(`K8S`): 4,884/4,884 2xx requests joined by `lid`, 0 duration plausibility exceptions, 0 client feedback headers and
+0 dropped log records across 5 pods. With feedback off, `svc_healthy` passed 6/6 checks and `kind_up` passed 7/7 checks.
+This supersedes the earlier dated statement that no svc had run; no picker has run and no fault has been injected.
+Detailed results are in `deploy/TESTBED.md` §8.7.
 
 ### 0.2 Non-negotiables
 
@@ -694,6 +701,23 @@ Whichever is chosen must give 0 leaks in every picker state (AT-I05).
 - Response `x-graybench-pod: <pod UID>`: the svc echo for AT-I01; off in the product profile.
 - Request `x-loadgen-id`: for the offline analysis join only (W14).
 
+**Amendment 2026-12-04-W3 (P-M1.4 implementation).** `ep` is the process-start Unix-second identifier, captured once and
+never subtracted. `acnt` is an atomic `uint64` admission count since process start. `inf` and `qlen` are sampled when the
+receipt is assembled for the response: admitted requests still active, and requests waiting at the semaphore,
+respectively. `out=cancel` means the request context was cancelled; `out=err` means handler 5xx or admission rejection
+(503); otherwise `out=ok`. Middleware is in `internal/svc`; `wait_us` runs from middleware entry through semaphore
+acquisition, and `svc_us` is handler start through handler end (including waits performed inside the handler). The pure
+`internal/feedback` package owns the distinct clock types, receipt v2 encoder/parser-for-tests, and the sole cross-domain
+function `PlausibleService`; AT-U09 checks non-test Go under exactly `cmd/**` and `internal/**`.
+
+Delivery modes are `--feedback=off|header|log|both`. `off` emits no receipt header or file; `header` returns the
+testbed-only `x-graybench-feedback`; `log` writes no receipt response header; `both` does both. Logging requires
+`GRAYBENCH_RUN_ID` other than `none` and writes one receipt plus `lid` and `t_pod_us` per line to
+`<data-dir>/<run_id>/receipts-<POD_UID>.jsonl`. The file is intentionally plain JSONL (not gzip) so partial flushes
+remain readable; the runner compresses at collection (P-M2.1). One writer goroutine drains a bounded queue without disk
+I/O on the request path; drops and write errors are counted and exposed at the direct-service
+`GET /_graybench/receipt-log` endpoint and shutdown log. B0 uses `log` (no feedback header to clients).
+
 ### S5 Picker
 
 **State per gateway g.** The key is the Envoy peer address of the ext_proc connection.
@@ -1198,6 +1222,14 @@ Proposed in Phase R / M1; once recorded they are contracts.
 
 Raw files are git-ignored. Their archive location is recorded in `LOCAL_PATHS.md` (local only) and in the experiment's
 README.
+
+**Amendment 2026-12-04-W3 (P-M1.4 implementation; supersedes the svc receipt row above).** Svc receipt files are plain
+`receipts-<POD_UID>.jsonl`, with JSON fields in receipt v2 order (`v`, `rid`, `pod`, `ep`, `cls`, `svc_us`, `wait_us`,
+`qlen`, `inf`, `acnt`, `out`), followed by `lid` and `t_pod_us`. The receipt payload/response header is at most 512 B.
+Loadgen `requests.jsonl.gz` appends `feedback_header` after `err` to record whether a client response carried
+`x-graybench-feedback`; the offline receipt join uses `lid`. Duration comparisons such as
+`client latency − (wait_us + svc_us)` are plausibility/overhead reports only (offline analysis, D-038); timestamps from
+different clock domains are never subtracted.
 
 ---
 

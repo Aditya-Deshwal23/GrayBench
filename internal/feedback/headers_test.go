@@ -11,7 +11,7 @@ import (
 // constant of this package listed.
 func TestEarlyRemovedRequestHeaders(t *testing.T) {
 	seen := map[string]bool{}
-	for _, h := range EarlyRemovedRequestHeaders {
+	for _, h := range EarlyRemovedRequestHeaders() {
 		if h != strings.ToLower(h) || seen[h] {
 			t.Fatalf("header %q not lowercase or duplicated", h)
 		}
@@ -30,7 +30,7 @@ func TestEarlyRemovedRequestHeaders(t *testing.T) {
 // TestHeadersXLangDump writes the list for runner/tests/test_headers_xlang.py when GRAYBENCH_HEADERS_XLANG_OUT is set.
 func TestHeadersXLangDump(t *testing.T) {
 	out := os.Getenv("GRAYBENCH_HEADERS_XLANG_OUT")
-	b, err := json.Marshal(EarlyRemovedRequestHeaders)
+	b, err := json.Marshal(EarlyRemovedRequestHeaders())
 	if err != nil {
 		t.Fatal(err)
 	}

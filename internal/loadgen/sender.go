@@ -15,7 +15,7 @@ const timeoutSlackMs = 500
 // Result is what one run produced.
 type Result struct {
 	// T0Us is the run start on the loadgen clock: arrival i is due at T0Us + Arrivals[i].OffsetUs.
-	T0Us LoadgenMonoUs
+	T0Us MonoUs
 	// Records has one entry per dispatched arrival, in schedule order (Records[i] is arrival i).
 	Records []Record
 	// LagUs[i] = t_send_us − (T0Us + OffsetUs) of arrival i: how late the dispatcher started it.
@@ -71,7 +71,7 @@ func (snd *Sender) Run(ctx context.Context) *Result {
 	res.T0Us = snd.clock.NowUs()
 	dispatched := len(arr)
 	for i, a := range arr {
-		due := res.T0Us + LoadgenMonoUs(a.OffsetUs)
+		due := res.T0Us + MonoUs(a.OffsetUs)
 		if err := snd.clock.SleepUntil(ctx, due); err != nil {
 			res.Complete = false
 			dispatched = i
@@ -92,7 +92,7 @@ func (snd *Sender) Run(ctx context.Context) *Result {
 		}
 		raiseTo(&maxSeen, inflight.Add(1))
 		wg.Add(1)
-		go func(i int, a Arrival, rec Record, due LoadgenMonoUs) {
+		go func(i int, a Arrival, rec Record, due MonoUs) {
 			defer wg.Done()
 			defer inflight.Add(-1)
 			snd.send(i, a, rec, due, res)
@@ -109,7 +109,7 @@ func (snd *Sender) Run(ctx context.Context) *Result {
 }
 
 // send issues arrival i and stores its record. Each goroutine writes only index i.
-func (snd *Sender) send(i int, a Arrival, rec Record, due LoadgenMonoUs, res *Result) {
+func (snd *Sender) send(i int, a Arrival, rec Record, due MonoUs, res *Result) {
 	timeout := time.Duration(snd.sched.Classes[a.Class].RouteTimeoutMs+timeoutSlackMs) * time.Millisecond
 	target := snd.sched.RequestTarget(a)
 	// The request context is not derived from the run context: a request already sent always runs to its deadline.
@@ -124,6 +124,7 @@ func (snd *Sender) send(i int, a Arrival, rec Record, due LoadgenMonoUs, res *Re
 	rec.Status = resp.status
 	rec.RID = resp.requestID
 	rec.Pod = resp.pod
+	rec.FeedbackHeader = resp.feedbackHeader
 	if err != nil {
 		rec.Err = classifyErr(err)
 	}

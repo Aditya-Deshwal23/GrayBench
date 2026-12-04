@@ -4,15 +4,17 @@ Research project on class-specific gray failures behind Envoy Gateway: whether c
 beats native load balancing when one request class is slow on some pods. Verdict **SELECT WITH CONDITIONS** (C1–C5,
 `docs/final-package/00_GRAYBENCH_FINAL_DECISION.md`); system under test **C3-CG2**, implemented as **C3-CG2.1**.
 
-**Status (2026-12-04): Phase R complete; M0.1–M0.3, M1.1, M1.2, M1.6 and M1.3 done; next P-M1.4.** Evidence so far is `SRC`, `UNIT` and `SIM`,
-plus `K8S` for the testbed infrastructure (kind + Envoy Gateway v1.9.4 + 2 Envoy replicas; `deploy/TESTBED.md`), for loadgen
-sending 1 000 req/s to the two Envoy pods (M1.6), and for svc behind Envoy Gateway (M1.3: four classes on real resources —
-pod-local cache + Postgres, Postgres pool, CPU, a dependency stub through a per-pod Toxiproxy sidecar — healthy p99 within
-SLO at 80 req/s; 300 req/s is not feasible on the 8-CPU Docker VM, D-036; calibration v1, D-035). `cmd/picker` and most runner
-subcommands are skeletons (`graybench routes render` works); `internal/feedback` is a partial, unit-tested package (receipts
-come with P-M1.4); the class table (`deploy/classes.yaml`) has Go and Python loaders that agree on 50 paths and the table
-hash (`UNIT`); `sim/golden/` holds 234 C3-CG2.1 golden vectors (`SIM`) for the future Go core; the Gate B0 pre-registration
-is a DRAFT with no B0 data. No picker has run and no fault has been injected. Live status: `progress-tracker.md` Status log (D-029) and `docs/agent/HANDOFF.md`.
+**Status (2026-12-04): Phase R complete; M0.1–M0.3, M1.1–M1.4 and M1.6 done; next P-M1.5.** Evidence so far is `SRC`, `UNIT` and `SIM`,
+plus `K8S` for the testbed infrastructure (kind + Envoy Gateway v1.9.4 + 2 Envoy replicas; `deploy/TESTBED.md`), loadgen
+sending 1 000 req/s to the two Envoy pods (M1.6), svc behind Envoy Gateway (M1.3: four classes on real resources and
+healthy p99 within SLO at 80 req/s (D-036: 300 req/s is not feasible on this 8-CPU VM), and receipt logging on kind
+(M1.4: 80 req/s for 60 s; all 4,884 2xx
+responses joined, 0 duration exceptions, 0 client feedback headers, 0 dropped records; §8.7). `cmd/picker` and most runner
+subcommands remain skeletons (`graybench routes render` works); `internal/feedback` now provides pure typed clocks and
+receipt v2 encoding, with middleware/logging in `internal/svc`; the class table (`deploy/classes.yaml`) has Go and Python
+loaders that agree on 50 paths and the table hash (`UNIT`); `sim/golden/` holds 234 C3-CG2.1 golden vectors (`SIM`) for the
+future Go core; the Gate B0 pre-registration is a DRAFT with no B0 data. No picker has run and no fault has been injected.
+Live status: `progress-tracker.md` Status log (D-029) and `docs/agent/HANDOFF.md`.
 
 ## Starting a session
 
@@ -27,15 +29,15 @@ is a DRAFT with no B0 data. No picker has run and no fault has been injected. Li
 | Folder | Language | What it is | Status |
 |---|---|---|---|
 | `cmd/` | Go | `svc/`, `picker/`, `loadgen/`: `main.go` only (flags, wiring) | loadgen (P-M1.6) and svc (P-M1.3: service + depstub roles) working; picker skeleton banner |
-| `internal/feedback/` | Go | receipt, clock-domain rule and the feedback middleware; the middleware moves to `internal/svc/` in P-M1.4 (W11) | documented parts only (`UNIT`) |
-| `internal/loadgen/` | Go | open-loop load generator: run spec, CRN schedule (ChaCha8 stream per dimension, exact Zipf), own HTTP/1.1 client (no retries), JSONL + summary (P-M1.6) | `UNIT`; `K8S` via `make it TEST=loadgen_rate` |
-| `internal/svc/` | Go | test backend (P-M1.3): read (LRU, Postgres on a miss), list (pgx pool of 8), search (CPU loop), export (depstub via the Toxiproxy sidecar), admission semaphore C = 8, `x-graybench-pod` echo (testbed), depstub role | `UNIT`; `K8S` (`make it TEST=svc_healthy`, 80 req/s, D-036) |
+| `internal/feedback/` | Go | pure typed clocks and receipt v2 codec; `PlausibleService` is the only cross-domain duration function; AT-U09 AST guard | `UNIT` |
+| `internal/loadgen/` | Go | open-loop generator: run spec, CRN schedule, exact Zipf, own HTTP/1.1 client (no retries), JSONL + summary; records client `x-graybench-feedback` presence (P-M1.4) | `UNIT`; `K8S` via loadgen and receipt ITs |
+| `internal/svc/` | Go | test backend plus receipt middleware: `wait_us`/`svc_us`, admission counters, header/log/both modes, non-blocking JSONL writer; log mode is testbed-only | `UNIT`; `K8S` (`receipts_log`, `svc_healthy`) |
 | `internal/{c3cg,prequal,picker,faultd}/` | Go | package comments only (`doc.go`); faultd runs inside svc (W10) | not started |
 | `runner/` | Python | `graybench_runner/` package, console script `graybench` (≡ `python -m graybench_runner`); `routes render` (P-M1.3: HTTPRoutes + early-header-removal ClientTrafficPolicy from the class table); other subcommands print "not implemented" | routes working; rest skeleton |
 | `sim/` | Python, Go | **read-only** frozen code and evidence: `frozen/`, `gb5/`, `audit6/`, `gobench/`; `PROVENANCE.json`; `requirements-frozen.txt`; editable `golden/` (P-M0.2+); guide `sim/README.md` | frozen (except `golden/`) |
-| `deploy/` | YAML, Markdown | `kind/cluster.yaml` (template; run-data mount), `testbed/` (namespace, EnvoyProxy with 2 Envoy replicas, GatewayClass, Gateway), `helm/graybench/` (profile testbed: svc + Toxiproxy sidecar, depstub, PostgreSQL, migration Job; P-M1.3), `VERSIONS.md`, `TESTBED.md` (machine, C1, settings, timings), `EG_V1_9_4_DOC_CHECK.md` (report §9 vs EG v1.9.4 docs, `SRC`) | testbed infrastructure up (`K8S`, M1.1); no service or HTTPRoutes yet |
+| `deploy/` | YAML, Markdown | `kind/cluster.yaml` (template; run-data mount), `testbed/` (namespace, EnvoyProxy with 2 Envoy replicas, GatewayClass, Gateway), `helm/graybench/` (profile testbed: svc + Toxiproxy sidecar, depstub, PostgreSQL, migration Job; P-M1.3), `VERSIONS.md`, `TESTBED.md` (machine, C1, settings, timings), `EG_V1_9_4_DOC_CHECK.md` (report §9 vs EG v1.9.4 docs, `SRC`) | svc and generated HTTPRoutes exercised behind Envoy (`K8S`, M1.3–M1.4); no picker yet |
 | `experiments/` | — | `README.md`, `SEED_REGISTRY.md`, `b0-realism/` (Gate B0 DRAFT prereg; analysis tested on SYNTHETIC data) | draft |
-| `tools/` | bash, Python | `install.sh`, `kind-up.sh`, `kind-down.sh`, `verify_frozen.py`, `it/test_kind_up.sh` (P-M1.1), `it/test_loadgen_rate.sh` (P-M1.6), `deploy-testbed.sh`, `it/test_svc_healthy.sh` (P-M1.3) | working |
+| `tools/` | bash, Python | `install.sh`, kind lifecycle, frozen verification, deploy script, and ITs `kind_up`, `loadgen_rate`, `svc_healthy`, and `receipts_log` (P-M1.4) | working |
 | `docs/` | — | `final-package/`, `refinement/` (+ `refinement/amendments/`), `research/`, `history/` (read-only); `agent/` (brief, prompt library, HANDOFF) | — |
 | `.github/` | — | `copilot-instructions.md`, `instructions/` (Go, Python, web path-scoped rules), `workflows/ci.yml` (CI: `make check`, `make sim-test` on linux/amd64), `workflows/sim-parity.yml` (540-row parity on demand and on `sim/` changes) | CI live (R6) |
 | root | — | the six source-of-truth files (append-only), `CLAUDE.md`, `AGENTS.md`, `PROJECT_FILE_INDEX.md`, this README | — |

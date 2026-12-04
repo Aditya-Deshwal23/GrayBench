@@ -11,6 +11,7 @@ import (
 	"net/url"
 	"strconv"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"graybench/internal/classes"
@@ -33,7 +34,13 @@ type Config struct {
 	SearchBaseIter int64 // calibration constant: search SHA-256 rounds at mean work
 	// HTTPClient is used for the dependency call and the readiness check. It must not re-send requests on reused
 	// connections (no retries in the data path, code-standards §4 rule 6); NewDepClient gives such a client.
-	HTTPClient *http.Client
+	HTTPClient      *http.Client
+	FeedbackMode    FeedbackMode
+	DataDir         string
+	RunID           string
+	Epoch           int64
+	Clock           feedback.PodClock
+	OnFeedbackError func(error)
 }
 
 // Service is the svc service role: the four class handlers on distinct resources behind one admission semaphore.
@@ -42,6 +49,10 @@ type Service struct {
 	admission *Admission
 	caches    map[string]*Cache // class name → cache (resource cache)
 	mux       *http.ServeMux
+	clock     feedback.PodClock
+	receipts  *ReceiptLogger
+	acnt      atomic.Uint64
+	inflight  atomic.Int64
 
 	exportMu  sync.Mutex // the export handler's mutex (held by F-LOCK, P-M1.5) — only around the copy step
 	exportBuf [4096]byte
@@ -74,11 +85,26 @@ func New(cfg Config) (*Service, error) {
 	if cfg.ListBaseRows < 1 || cfg.SearchBaseIter < 1 {
 		return nil, errors.New("svc: list base rows and search base iterations must be ≥ 1")
 	}
+	if cfg.FeedbackMode == "" {
+		cfg.FeedbackMode = FeedbackOff
+	}
+	if _, err := ParseFeedbackMode(string(cfg.FeedbackMode)); err != nil {
+		return nil, err
+	}
+	if cfg.FeedbackMode.hasLog() && (cfg.DataDir == "" || cfg.RunID == "" || cfg.RunID == "none") {
+		return nil, errors.New("svc: log feedback requires --data-dir and GRAYBENCH_RUN_ID other than none")
+	}
 	if u, err := url.Parse(cfg.DepURL); err != nil || u.Scheme != "http" || u.Host == "" {
 		return nil, fmt.Errorf("svc: dependency URL %q is not an http URL", cfg.DepURL)
 	}
+	if cfg.Clock == nil {
+		cfg.Clock = NewPodClock()
+	}
+	if cfg.Epoch <= 0 {
+		cfg.Epoch = time.Now().Unix()
+	}
 	s := &Service{cfg: cfg, admission: NewAdmission(cfg.Concurrency), caches: map[string]*Cache{},
-		mux: http.NewServeMux()}
+		mux: http.NewServeMux(), clock: cfg.Clock}
 	for _, c := range cfg.Table.Classes() {
 		h, err := s.classHandler(c)
 		if err != nil {
@@ -88,10 +114,20 @@ func New(cfg Config) (*Service, error) {
 	}
 	s.mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { writeText(w, http.StatusOK, "ok") })
 	s.mux.HandleFunc("GET /readyz", s.readyz)
+	if cfg.FeedbackMode.hasLog() {
+		receipts, err := NewReceiptLogger(cfg.DataDir, cfg.RunID, cfg.PodUID)
+		if err != nil {
+			return nil, err
+		}
+		s.receipts = receipts
+		s.mux.HandleFunc("GET /_graybench/receipt-log", func(w http.ResponseWriter, _ *http.Request) {
+			writeJSON(w, s.receipts.Status())
+		})
+	}
 	return s, nil
 }
 
-// Handler returns the HTTP handler (class routes, /healthz, /readyz) with the testbed pod echo when enabled.
+// Handler returns the service routes and the testbed pod echo when enabled.
 func (s *Service) Handler() http.Handler {
 	if !s.cfg.EchoPod {
 		return s.mux
@@ -100,6 +136,22 @@ func (s *Service) Handler() http.Handler {
 		w.Header().Set(feedback.HeaderPod, s.cfg.PodUID)
 		s.mux.ServeHTTP(w, r)
 	})
+}
+
+// ReceiptLogStatus exposes the logger's non-blocking drop counter, or zero when logging is disabled.
+func (s *Service) ReceiptLogStatus() ReceiptLogStatus {
+	if s.receipts == nil {
+		return ReceiptLogStatus{}
+	}
+	return s.receipts.Status()
+}
+
+// Close drains and flushes the receipt writer when logging is enabled.
+func (s *Service) Close() error {
+	if s.receipts == nil {
+		return nil
+	}
+	return s.receipts.Close()
 }
 
 // Cache returns the cache of a class with resource cache (nil if none): the switch F-CACHE will use.
@@ -137,32 +189,6 @@ func (s *Service) classHandler(c classes.Class) (func(ctx context.Context, q url
 type errBadRequest struct{ msg string }
 
 func (e errBadRequest) Error() string { return e.msg }
-
-// admit wraps a class handler: deadline = the class's route timeout, then the admission semaphore, then the handler.
-func (s *Service) admit(c classes.Class, h func(context.Context, url.Values) (any, error)) http.Handler {
-	timeout := time.Duration(c.RouteTimeoutMs) * time.Millisecond
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		ctx, cancel := context.WithTimeout(r.Context(), timeout)
-		defer cancel()
-		if err := s.admission.Acquire(ctx); err != nil {
-			writeText(w, http.StatusServiceUnavailable, "admission: "+err.Error())
-			return
-		}
-		defer s.admission.Release()
-		body, err := h(ctx, r.URL.Query())
-		var bad errBadRequest
-		switch {
-		case errors.As(err, &bad):
-			writeText(w, http.StatusBadRequest, bad.msg)
-		case err != nil && ctx.Err() != nil:
-			writeText(w, http.StatusServiceUnavailable, c.Name+": "+ctx.Err().Error())
-		case err != nil:
-			writeText(w, http.StatusInternalServerError, c.Name+": internal error")
-		default:
-			writeJSON(w, body)
-		}
-	})
-}
 
 // units parses size from q (required; within the class's [min, max]) and returns its work units.
 func units(c classes.Class, q url.Values) (float64, error) {

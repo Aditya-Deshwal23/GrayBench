@@ -94,13 +94,16 @@ spec:
             - --db-dsn-file=/etc/graybench/db/dsn
             - --dep-url=http://127.0.0.1:20001
             - --echo-pod={{ .Values.svc.echoPod }}
-            - --feedback=off
+            - --feedback={{ .Values.svc.feedback }}
+            - --data-dir=/graybench-data
             - --list-base-rows={{ int64 $c.listBaseRows }}
             - --search-base-iters={{ int64 $c.searchBaseIters }}
           env:
             - name: POD_UID
               valueFrom:
                 fieldRef: {fieldPath: metadata.uid}
+            - name: GRAYBENCH_RUN_ID
+              value: {{ .Values.svc.runId | quote }}
             {{- with .Values.svc.gomaxprocs }}
             - {name: GOMAXPROCS, value: {{ . | quote }}}
             {{- end }}
@@ -122,6 +125,7 @@ spec:
           volumeMounts:
             - {name: config, mountPath: /etc/graybench/classes.yaml, subPath: classes.yaml, readOnly: true}
             - {name: db, mountPath: /etc/graybench/db, readOnly: true}
+            - {name: run-data, mountPath: /graybench-data}
       volumes:
         - name: config
           configMap: {name: svc-config}
@@ -129,4 +133,6 @@ spec:
           secret:
             secretName: postgres-auth
             items: [{key: dsn, path: dsn}]
+        - name: run-data
+          hostPath: {path: /graybench-data, type: Directory}
 {{- end }}

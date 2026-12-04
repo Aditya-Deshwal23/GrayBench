@@ -14,6 +14,8 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"graybench/internal/feedback"
 )
 
 func serverAddr(t testing.TB, srv *httptest.Server) string {
@@ -160,6 +162,7 @@ func TestRequestShape(t *testing.T) {
 		mu.Unlock()
 		w.Header().Set("x-request-id", "rid-"+lid)
 		w.Header().Set("x-graybench-pod", "pod-a")
+		w.Header().Set(feedback.HeaderName, "v=2")
 		_, _ = w.Write([]byte("body"))
 	}))
 	s.Phases = []Phase{{StartS: 0, RatePerS: 300}}
@@ -183,7 +186,7 @@ func TestRequestShape(t *testing.T) {
 		if g.path != c.Path || g.query != wantQuery || g.host != s.HostHeader || len(g.graybench) != 0 {
 			t.Fatalf("arrival %d: server saw %+v; want path %s query %s host %s", i, g, c.Path, wantQuery, s.HostHeader)
 		}
-		if r.Status != 200 || r.Err != "" || r.RID != "rid-"+wantLID || r.Pod != "pod-a" || r.Class != c.Name ||
+		if r.Status != 200 || r.Err != "" || r.RID != "rid-"+wantLID || r.Pod != "pod-a" || !r.FeedbackHeader || r.Class != c.Name ||
 			r.Size != a.Size || r.Gateway != sched.Gateways[a.Gateway] || r.TDoneUs < r.TSendUs {
 			t.Fatalf("arrival %d: record %+v", i, r)
 		}

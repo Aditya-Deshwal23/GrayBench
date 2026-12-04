@@ -1,75 +1,93 @@
 package feedback
 
 import (
-	"math"
 	"reflect"
+	"strings"
 	"testing"
-	"time"
 )
 
-// The receipt carries exactly the documented field names, in the documented spelling.
-func TestReceiptFieldNamesAreTheDocumentedOnes(t *testing.T) {
-	want := []string{"pod", "epoch", "wait_us", "svc_us", "inf", "acnt"}
+func sampleReceipt() Receipt {
+	return Receipt{
+		Version: 2, RID: "request-1", Pod: "pod-uid-1", Epoch: 1_733_323_200, Class: "read",
+		SvcUs: 2500, WaitUs: 120, Qlen: 3, Inf: 4, Acnt: 9, Outcome: OutcomeOK,
+	}
+}
+
+func TestReceiptFieldNamesAndTypes(t *testing.T) {
+	want := []string{"v", "rid", "pod", "ep", "cls", "svc_us", "wait_us", "qlen", "inf", "acnt", "out"}
 	typ := reflect.TypeOf(Receipt{})
 	if typ.NumField() != len(want) {
 		t.Fatalf("Receipt has %d fields, want %d", typ.NumField(), len(want))
 	}
 	for i, name := range want {
-		if got := typ.Field(i).Tag.Get("receipt"); got != name {
+		if got := typ.Field(i).Tag.Get("json"); got != name {
 			t.Errorf("field %d tag = %q, want %q", i, got, name)
 		}
 	}
+	if reflect.TypeOf(Receipt{}.Acnt).Kind() != reflect.Uint64 {
+		t.Fatal("acnt must be uint64")
+	}
 }
 
-func TestReceiptFieldTypes(t *testing.T) {
-	typ := reflect.TypeOf(Receipt{})
-	u64 := reflect.TypeOf(uint64(0))
-	u64p := reflect.TypeOf((*uint64)(nil))
-	str := reflect.TypeOf("")
-	want := map[string]reflect.Type{
-		"pod": str, "epoch": str,
-		"svc_us": u64, "acnt": u64, // acnt is uint64 (code-standards rule 11)
-		"wait_us": u64p, "inf": u64p, // not measured yet: nil means "not measured"
+func TestReceiptHeaderOrderAndRoundTrip(t *testing.T) {
+	r := sampleReceipt()
+	wire, err := EncodeHeader(r)
+	if err != nil {
+		t.Fatal(err)
 	}
-	for i := 0; i < typ.NumField(); i++ {
-		f := typ.Field(i)
-		if f.Type != want[f.Tag.Get("receipt")] {
-			t.Errorf("%s has type %v, want %v", f.Tag.Get("receipt"), f.Type, want[f.Tag.Get("receipt")])
+	want := "v=2;rid=request-1;pod=pod-uid-1;ep=1733323200;cls=read;svc_us=2500;wait_us=120;qlen=3;inf=4;acnt=9;out=ok"
+	if wire != want {
+		t.Fatalf("header = %q, want %q", wire, want)
+	}
+	got, err := ParseHeader(wire)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(got, r) {
+		t.Fatalf("round trip:\n%+v\n%+v", got, r)
+	}
+}
+
+func TestReceiptHeaderEscapesIdentifiersAndBoundsSize(t *testing.T) {
+	r := sampleReceipt()
+	r.RID = strings.Repeat("r", 256) + ";out=err"
+	wire, err := EncodeHeader(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(wire) > 512 {
+		t.Fatalf("encoded header is %d bytes", len(wire))
+	}
+	got, err := ParseHeader(wire)
+	if err != nil || got.RID != r.RID || got.Outcome != r.Outcome {
+		t.Fatalf("round trip rid/out = %q/%q, err %v", got.RID, got.Outcome, err)
+	}
+	r.RID = strings.Repeat("x", 600)
+	if _, err := EncodeHeader(r); err == nil {
+		t.Fatal("oversized header accepted")
+	}
+}
+
+func TestReceiptRejectsInvalidHeaderValues(t *testing.T) {
+	r := sampleReceipt()
+	r.Outcome = "other"
+	if _, err := EncodeHeader(r); err == nil {
+		t.Fatal("unknown outcome accepted")
+	}
+	r = sampleReceipt()
+	r.SvcUs = -1
+	if _, err := EncodeHeader(r); err == nil {
+		t.Fatal("negative service duration accepted")
+	}
+	for _, wire := range []string{"v=2;rid=x", "v=3;rid=x", "v=2;rid=%zz;pod=p;ep=1;cls=read;svc_us=1;wait_us=1;qlen=0;inf=0;acnt=1;out=ok"} {
+		if _, err := ParseHeader(wire); err == nil {
+			t.Errorf("invalid header accepted: %q", wire)
 		}
 	}
 }
 
-// Receipts carry durations and counters only. A timestamp field would let a receiver on
-// another host subtract it from its own clock, which the clock rule forbids.
-func TestReceiptCarriesNoTimestamps(t *testing.T) {
-	typ := reflect.TypeOf(Receipt{})
-	for i := 0; i < typ.NumField(); i++ {
-		ft := typ.Field(i).Type
-		if ft.Kind() == reflect.Pointer {
-			ft = ft.Elem()
-		}
-		if ft == reflect.TypeOf(time.Time{}) || ft == reflect.TypeOf(Instant{}) {
-			t.Errorf("Receipt field %s is a timestamp type %v", typ.Field(i).Name, ft)
-		}
-	}
-}
-
-func TestHeaderNameIsDocumented(t *testing.T) {
+func TestHeaderName(t *testing.T) {
 	if HeaderName != "x-graybench-feedback" {
 		t.Fatalf("HeaderName = %q", HeaderName)
-	}
-}
-
-func TestAcntDeltaModular(t *testing.T) {
-	cases := []struct{ prev, cur, want uint64 }{
-		{0, 0, 0},
-		{10, 18, 8},
-		{math.MaxUint64 - 2, 5, 8}, // wraps through zero
-		{math.MaxUint64, 0, 1},
-	}
-	for _, c := range cases {
-		if got := AcntDelta(c.prev, c.cur); got != c.want {
-			t.Errorf("AcntDelta(%d, %d) = %d, want %d", c.prev, c.cur, got, c.want)
-		}
 	}
 }

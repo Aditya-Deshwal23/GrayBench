@@ -297,6 +297,26 @@ func TestEchoPodHeader(t *testing.T) {
 	}
 }
 
+func TestReceiptDropCounterIsExposedOnlyWhenLogging(t *testing.T) {
+	deps := newFakeDeps(t)
+	logging := newTestService(t, &fakeStore{}, deps, func(c *Config) {
+		c.FeedbackMode = FeedbackLog
+		c.DataDir = t.TempDir()
+		c.RunID = "counter-test"
+	})
+	if rec, body := get(t, logging.Handler(), http.MethodGet, "/_graybench/receipt-log"); rec.Code != http.StatusOK ||
+		body["dropped"] != float64(0) {
+		t.Fatalf("receipt log status: %d %v", rec.Code, body)
+	}
+	if err := logging.Close(); err != nil {
+		t.Fatal(err)
+	}
+	off := newTestService(t, &fakeStore{}, deps, nil)
+	if rec, _ := get(t, off.Handler(), http.MethodGet, "/_graybench/receipt-log"); rec.Code != http.StatusNotFound {
+		t.Fatalf("receipt log endpoint with feedback off: %d, want 404", rec.Code)
+	}
+}
+
 func TestRoutesFromClassTable(t *testing.T) {
 	s := newTestService(t, &fakeStore{}, newFakeDeps(t), nil)
 	if rec, _ := get(t, s.Handler(), http.MethodPost, "/api/read?size=1&key=1"); rec.Code != http.StatusMethodNotAllowed {
@@ -397,13 +417,14 @@ func TestNewRejectsBadConfig(t *testing.T) {
 	base := Config{Table: loadTable(t), Store: &fakeStore{}, PodUID: "p", Concurrency: 8, DepURL: deps.srv.URL,
 		ToxiproxyAPI: deps.srv.URL, ToxiproxyProxy: "dep", ListBaseRows: 1, SearchBaseIter: 1, HTTPClient: NewDepClient()}
 	for name, mod := range map[string]func(*Config){
-		"no pod":      func(c *Config) { c.PodUID = "" },
-		"no store":    func(c *Config) { c.Store = nil },
-		"concurrency": func(c *Config) { c.Concurrency = 0 },
-		"capacity":    func(c *Config) { c.CacheCapacity = -1 },
-		"rows":        func(c *Config) { c.ListBaseRows = 0 },
-		"iters":       func(c *Config) { c.SearchBaseIter = 0 },
-		"dep url":     func(c *Config) { c.DepURL = "ftp://x" },
+		"no pod":        func(c *Config) { c.PodUID = "" },
+		"no store":      func(c *Config) { c.Store = nil },
+		"concurrency":   func(c *Config) { c.Concurrency = 0 },
+		"capacity":      func(c *Config) { c.CacheCapacity = -1 },
+		"rows":          func(c *Config) { c.ListBaseRows = 0 },
+		"iters":         func(c *Config) { c.SearchBaseIter = 0 },
+		"dep url":       func(c *Config) { c.DepURL = "ftp://x" },
+		"feedback mode": func(c *Config) { c.FeedbackMode = "invalid" },
 	} {
 		c := base
 		mod(&c)

@@ -6,7 +6,8 @@
 //     dimension (arrivals, class, size, key, gateway) draws from its own ChaCha8 stream seeded by
 //     SHA-256(seed ‖ scenario ‖ stream name), so changing one dimension never shifts another (common random numbers,
 //     07 §4; code-standards §4 rule 9; invariant I10). The whole schedule is precomputed before the run.
-//   - clock.go: LoadgenMonoUs, the loadgen monotonic clock (code-standards §4 rule 3).
+//   - clock.go: MonoClock, the loadgen-owned source for feedback.LoadgenMonoUs (aliased as MonoUs to avoid a duplicate
+//     clock type; code-standards §4 rule 3).
 //   - sender.go, httpclient.go: one dispatcher sleeps until each arrival and starts the request in its own goroutine;
 //     it never waits for responses. The HTTP/1.1 client is GrayBench's own (keep-alive pool per target, explicit
 //     deadline on every call) because net/http's Transport retries idempotent requests on reused connections; loadgen

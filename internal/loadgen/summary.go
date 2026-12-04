@@ -33,7 +33,7 @@ type Summary struct {
 	ClassesHash           string           `json:"classes_hash"`
 	ClassesSchemaVersion  int              `json:"classes_schema_version"`
 	ScheduleHash          string           `json:"schedule_hash"`
-	T0Us                  LoadgenMonoUs    `json:"t0_us"`
+	T0Us                  MonoUs           `json:"t0_us"`
 	Complete              bool             `json:"complete"`
 	Scheduled             int              `json:"scheduled"`
 	Dispatched            int              `json:"dispatched"`
@@ -44,7 +44,7 @@ type Summary struct {
 	Phases                []WindowSummary  `json:"phases"`
 	MeasuredWindow        WindowSummary    `json:"measured_window"`
 	Gateways              []GatewaySummary `json:"gateways"`
-	// Send lag = t_send_us − (t0_us + scheduled offset) over dispatched arrivals (LoadgenMonoUs; how late the
+	// Send lag = t_send_us − (t0_us + scheduled offset) over dispatched arrivals (MonoUs; how late the
 	// dispatcher started each request). Reported only: no run-validity threshold yet (set later from pilot data).
 	SendLagP50Us        int64 `json:"send_lag_p50_us"`
 	SendLagP99Us        int64 `json:"send_lag_p99_us"`

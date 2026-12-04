@@ -306,3 +306,27 @@ the two workers, each 2/2 Ready, QoS Guaranteed). CPU: svc pods 33.8 % of 2.25 c
 at 300 req/s 135.9 %, rate for 50 % ≈ 110 req/s); Postgres 0.710 of 1.75 cores, throttled 15/617 periods (0.77 s); svc pods
 throttled 16–66 of ≈ 560 periods each. Then `make it TEST=kind_up`: **"IT kind_up: PASS 7/7 checks"** (image_digests: 12
 containers match VERSIONS.md digests incl. the 5 Toxiproxy sidecars, 6 own-image containers match `bin/image/*.ref`).
+
+### 8.7 Receipt logging IT (P-M1.4, 2026-12-04)
+
+The initial `make deploy-testbed` attempt exposed that unquoted Helm `off` rendered as boolean false; the chart default was
+quoted and final `make check` passed before the successful deployment (revision 22). The receipt IT deployed
+`svc.feedback=log`, run ID `it-receipts-20261204t142414z`, seed 91120, 80 req/s for 60 s, and waited 3 s for log flush.
+The loadgen Job completed: 4,884 scheduled/dispatched/sent, all status 200. Receipt join by `lid`: 4,884/4,884 2xx
+(100 %); duration plausibility passed for 4,884/4,884 (100 %), with no exceptions to explain; 0 client responses carried
+`x-graybench-feedback`; 0 dropped records across 5 pod status endpoints, with no writer errors. All timings below are µs
+(p50/p99, nearest rank). The reported gap is client latency − (wait + svc), Envoy + network overhead only. Its
+cross-clock comparison is a **plausibility check (offline analysis, D-038)**; no timestamps were subtracted.
+
+| Class | Joined 2xx | svc_us p50/p99 | wait_us p50/p99 | Client latency p50/p99 | Gap p50/p99 |
+|---|---:|---:|---:|---:|---:|
+| export | 115 | 249829 / 454721 | 2 / 24 | 250141 / 454938 | 331 / 6996 |
+| list | 1,858 | 25595 / 89195 | 2 / 13 | 26084 / 101782 | 274 / 38416 |
+| read | 1,833 | 91 / 12840 | 2 / 17 | 329 / 50551 | 243 / 42933 |
+| search | 1,078 | 38978 / 204969 | 2 / 17 | 39347 / 205479 | 270 / 14432 |
+
+`svc.feedback=off` was redeployed before the healthy-behavior check. Run `it-svc-healthy-20261204t142546z`, seed 69011,
+80 req/s for 60 s: **IT svc_healthy (it): PASS 6/6 checks**, 4,772/4,772 status 200, all class p99s within SLO,
+5/5 svc pods served. `make it TEST=kind_up`: **IT kind_up: PASS 7/7 checks**, including testbed-only run-data write/read
+as UID 65532 on both workers. These are local `K8S` results from the implementation worktree, not clean-tree or product
+performance claims.

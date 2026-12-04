@@ -84,8 +84,8 @@ func parseFlags(args []string, stderr io.Writer) (options, error) {
 	fs.StringVar(&o.depURL, "dep-url", "http://127.0.0.1:20001", "dependency link (the pod's Toxiproxy proxy)")
 	fs.IntVar(&o.cacheCapacity, "cache-capacity", 0, "read LRU capacity in entries; 0 = classes.yaml params.lru_capacity")
 	fs.BoolVar(&o.echoPod, "echo-pod", false, "echo the pod UID in x-graybench-pod (testbed only)")
-	fs.StringVar(&o.feedbackMode, "feedback", "off", "receipts: off (other modes come with P-M1.4)")
-	fs.StringVar(&o.dataDir, "data-dir", "", "directory for run data (receipt log, P-M1.4); must exist if set")
+	fs.StringVar(&o.feedbackMode, "feedback", "off", "receipt delivery: off | header | log | both")
+	fs.StringVar(&o.dataDir, "data-dir", "", "directory for run data (required by log and both modes)")
 	fs.Int64Var(&o.listBaseRows, "list-base-rows", 0, "calibration: list rows at mean work (≥ 1); required for --role=service")
 	fs.Int64Var(&o.searchBaseIter, "search-base-iters", 0, "calibration: search SHA-256 rounds at mean work (≥ 1); required for --role=service")
 	fs.Float64Var(&o.depBaseDelayMs, "dep-base-delay-ms", 0, "calibration: depstub base delay in ms (> 0); required for --role=depstub")
@@ -132,8 +132,6 @@ func parseFlags(args []string, stderr io.Writer) (options, error) {
 		return o, errors.New("--concurrency must be ≥ 1")
 	case o.cacheCapacity < 0:
 		return o, errors.New("--cache-capacity must be ≥ 0")
-	case o.feedbackMode != "off":
-		return o, fmt.Errorf("--feedback=%q: only off until P-M1.4", o.feedbackMode)
 	case o.listBaseRows < 1:
 		return o, errors.New("--list-base-rows must be ≥ 1")
 	case o.searchBaseIter < 1:
@@ -141,6 +139,13 @@ func parseFlags(args []string, stderr io.Writer) (options, error) {
 	}
 	if u, err := url.Parse(o.depURL); err != nil || u.Scheme != "http" || u.Host == "" || (u.Path != "" && u.Path != "/") {
 		return o, fmt.Errorf("--dep-url=%q: want http://host:port", o.depURL)
+	}
+	mode, err := svc.ParseFeedbackMode(o.feedbackMode)
+	if err != nil {
+		return o, err
+	}
+	if (mode == svc.FeedbackLog || mode == svc.FeedbackBoth) && o.dataDir == "" {
+		return o, fmt.Errorf("--feedback=%s requires --data-dir", mode)
 	}
 	if o.dataDir != "" {
 		st, err := os.Stat(o.dataDir)
@@ -186,7 +191,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer, getenv fu
 	return exitOK
 }
 
-func serve(ctx context.Context, o options, getenv func(string) string, log *slog.Logger) error {
+func serve(ctx context.Context, o options, getenv func(string) string, log *slog.Logger) (retErr error) {
 	var handler http.Handler
 	writeTimeout := 10 * time.Second
 	if o.role == roleDepstub {
@@ -198,10 +203,22 @@ func serve(ctx context.Context, o options, getenv func(string) string, log *slog
 		log.Info("depstub ready", "listen", o.listen, "dep_base_delay_ms", o.depBaseDelayMs,
 			"export_unit_bytes", svc.ExportUnitBytes)
 	} else {
+		feedbackMode, err := svc.ParseFeedbackMode(o.feedbackMode)
+		if err != nil {
+			return err
+		}
+		runID := getenv("GRAYBENCH_RUN_ID")
+		if runID == "" {
+			runID = "none"
+		}
+		if (feedbackMode == svc.FeedbackLog || feedbackMode == svc.FeedbackBoth) && runID == "none" {
+			return errors.New("log feedback requires GRAYBENCH_RUN_ID to be set (not none)")
+		}
 		podUID := getenv("POD_UID")
 		if podUID == "" {
 			return errors.New("POD_UID (downward API) is required in the service role")
 		}
+		epoch := time.Now().Unix()
 		table, err := classes.Load(o.classesPath)
 		if err != nil {
 			return err
@@ -231,15 +248,32 @@ func serve(ctx context.Context, o options, getenv func(string) string, log *slog
 			Table: table, Store: store, PodUID: podUID, EchoPod: o.echoPod, Concurrency: o.concurrency,
 			CacheCapacity: o.cacheCapacity, DepURL: o.depURL, ToxiproxyAPI: toxiproxyAPI,
 			ToxiproxyProxy: toxiproxyProxy, ListBaseRows: o.listBaseRows, SearchBaseIter: o.searchBaseIter,
-			HTTPClient: svc.NewDepClient(),
+			HTTPClient: svc.NewDepClient(), FeedbackMode: feedbackMode, DataDir: o.dataDir, RunID: runID, Epoch: epoch,
+			Clock: svc.NewPodClock(), OnFeedbackError: func(err error) {
+				log.Error("feedback error", "err", err.Error())
+			},
 		})
 		if err != nil {
 			return err
 		}
+		defer func() {
+			closeErr := s.Close()
+			status := s.ReceiptLogStatus()
+			if feedbackMode == svc.FeedbackLog || feedbackMode == svc.FeedbackBoth {
+				log.Info("receipt log stopped", "dropped", status.Dropped)
+			}
+			if closeErr != nil {
+				log.Error("receipt log close failed", "err", closeErr.Error())
+				if retErr == nil {
+					retErr = closeErr
+				}
+			}
+		}()
 		handler = s.Handler()
 		log.Info("service ready", "listen", o.listen, "classes_hash", table.Hash(), "concurrency", o.concurrency,
 			"db_pool", poolSize, "echo_pod", o.echoPod, "list_base_rows", o.listBaseRows,
-			"search_base_iters", o.searchBaseIter, "export_unit_bytes", svc.ExportUnitBytes, "feedback", o.feedbackMode)
+			"search_base_iters", o.searchBaseIter, "export_unit_bytes", svc.ExportUnitBytes, "feedback", feedbackMode,
+			"run_id", runID)
 	}
 	srv := &http.Server{
 		Addr: o.listen, Handler: handler, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second,

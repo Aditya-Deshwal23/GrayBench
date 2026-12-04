@@ -97,7 +97,14 @@ lint: venv-check
 	$(RUFF) check .
 	$(PY) -m mypy
 	$(HELM) lint $(CHART) $(CHART_ARGS)
-	$(HELM) template graybench $(CHART) -n graybench $(CHART_ARGS) >/dev/null
+	@rendered="$$($(HELM) template graybench $(CHART) -n graybench $(CHART_ARGS))" || exit; \
+		printf '%s\n' "$$rendered" | grep -Fq 'mountPath: /graybench-data' || { \
+			echo "helm: testbed svc is missing its /graybench-data mount"; exit 1; }; \
+		printf '%s\n' "$$rendered" | grep -Fq 'path: /graybench-data' || { \
+			echo "helm: testbed svc is missing its /graybench-data hostPath"; exit 1; }; \
+		printf '%s\n' "$$rendered" | grep -Fq -- '--feedback=off' || { \
+			echo "helm: testbed svc feedback default must be off"; exit 1; }; \
+		echo "helm: testbed run-data mount present"
 	@if $(HELM) template graybench $(CHART) --set profile=product >/dev/null 2>&1; then \
 		echo "helm: profile=product rendered (must fail until P-M7.5)"; exit 1; fi
 

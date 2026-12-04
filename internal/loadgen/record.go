@@ -10,25 +10,29 @@ import (
 	"io"
 )
 
-// Record is one line of requests.jsonl.gz (brief §E9): one per arrival. t_send_us and t_done_us are LoadgenMonoUs;
+// Record is one line of requests.jsonl.gz (brief §E9): one per arrival. t_send_us and t_done_us are MonoUs;
 // latency = t_done_us − t_send_us. status is 0 when no response was read; rid is the x-request-id response header (empty
-// if absent); pod is the x-graybench-pod response header (testbed only); err is "" on a complete response, else
-// timeout | reset | refused | other | client_overload.
+// if absent); pod is the x-graybench-pod response header (testbed only); feedback_header records whether a client
+// response carried x-graybench-feedback; err is "" on a complete response, else timeout | reset | refused | other |
+// client_overload.
 type Record struct {
-	RID     string        `json:"rid"`
-	LID     string        `json:"lid"`
-	Class   string        `json:"class"`
-	Size    float64       `json:"size"`
-	Gateway string        `json:"gateway"`
-	TSendUs LoadgenMonoUs `json:"t_send_us"`
-	TDoneUs LoadgenMonoUs `json:"t_done_us"`
-	Status  int           `json:"status"`
-	Pod     string        `json:"pod"`
-	Err     string        `json:"err"`
+	RID            string  `json:"rid"`
+	LID            string  `json:"lid"`
+	Class          string  `json:"class"`
+	Size           float64 `json:"size"`
+	Gateway        string  `json:"gateway"`
+	TSendUs        MonoUs  `json:"t_send_us"`
+	TDoneUs        MonoUs  `json:"t_done_us"`
+	Status         int     `json:"status"`
+	Pod            string  `json:"pod"`
+	Err            string  `json:"err"`
+	FeedbackHeader bool    `json:"feedback_header"`
 }
 
 // RecordFields are the JSONL keys, in the order Record writes them.
-var RecordFields = []string{"rid", "lid", "class", "size", "gateway", "t_send_us", "t_done_us", "status", "pod", "err"}
+var RecordFields = []string{
+	"rid", "lid", "class", "size", "gateway", "t_send_us", "t_done_us", "status", "pod", "err", "feedback_header",
+}
 
 // WriteJSONL writes records as gzip-compressed JSON Lines.
 func WriteJSONL(w io.Writer, records []Record) error {

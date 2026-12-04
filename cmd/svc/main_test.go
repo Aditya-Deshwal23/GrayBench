@@ -33,6 +33,15 @@ func TestParseFlagsValid(t *testing.T) {
 	if err != nil || d.depBaseDelayMs != 250 {
 		t.Fatalf("depstub: %+v %v", d, err)
 	}
+	for _, mode := range []string{"off", "header", "log", "both"} {
+		args := serviceArgs(t, "--feedback="+mode)
+		if mode == "log" || mode == "both" {
+			args = append(args, "--data-dir="+t.TempDir())
+		}
+		if _, err := parseFlags(args, &bytes.Buffer{}); err != nil {
+			t.Errorf("feedback=%s: %v", mode, err)
+		}
+	}
 }
 
 func TestParseFlagsRejects(t *testing.T) {
@@ -41,7 +50,8 @@ func TestParseFlagsRejects(t *testing.T) {
 		"bad role":           {"--role=worker"},
 		"no classes":         {"--db-dsn-file=x", "--list-base-rows=1", "--search-base-iters=1"},
 		"no dsn":             {"--classes=c", "--list-base-rows=1", "--search-base-iters=1"},
-		"feedback mode":      serviceArgs(t, "--feedback=header"),
+		"feedback mode":      serviceArgs(t, "--feedback=invalid"),
+		"feedback log dir":   serviceArgs(t, "--feedback=log"),
 		"concurrency 0":      serviceArgs(t, "--concurrency=0"),
 		"negative capacity":  serviceArgs(t, "--cache-capacity=-1"),
 		"no base rows":       {"--classes=c", "--db-dsn-file=x", "--search-base-iters=1"},
@@ -69,6 +79,20 @@ func TestRunRequiresPodUID(t *testing.T) {
 	var stderr bytes.Buffer
 	code := run(context.Background(), serviceArgs(t), &bytes.Buffer{}, &stderr, func(string) string { return "" })
 	if code != exitError || !strings.Contains(stderr.String(), "POD_UID") {
+		t.Fatalf("exit %d, stderr %q", code, stderr.String())
+	}
+}
+
+func TestRunRequiresFeedbackRunID(t *testing.T) {
+	var stderr bytes.Buffer
+	args := serviceArgs(t, "--feedback=log", "--data-dir="+t.TempDir())
+	code := run(context.Background(), args, &bytes.Buffer{}, &stderr, func(name string) string {
+		if name == "POD_UID" {
+			return "pod-uid"
+		}
+		return ""
+	})
+	if code != exitError || !strings.Contains(stderr.String(), "GRAYBENCH_RUN_ID") {
 		t.Fatalf("exit %d, stderr %q", code, stderr.String())
 	}
 }

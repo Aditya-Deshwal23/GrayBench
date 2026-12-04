@@ -23,6 +23,8 @@ svc:
   replicas: 5
   concurrency: 8
   echoPod: true
+  feedback: "off"
+  runId: none
   # Go runtime threads; empty = Go's default from the CPU limit (deploy/TESTBED.md §8).
   gomaxprocs: ""
   resources: {cpu: 400m, memory: 256Mi}

@@ -182,3 +182,10 @@ in brief §R1 (`docs/agent/GRAYBENCH_AGENT_BRIEF.md`) applies. **§2 is supersed
 - **`tools/`** also holds `kind-up.sh`, `kind-down.sh`, `install.sh`, `verify_frozen.py` and `it/test_<name>.sh`.
 - **Root** also holds `README.md`, `CLAUDE.md`, `PROJECT_FILE_INDEX.md`, `pyproject.toml`, `.python-version`,
   `.golangci.yml`.
+
+## Amendment 2026-12-04-W2 (workspace; append-only)
+
+**Clock-rule scope (D-038).** Runtime clock-domain enforcement applies to every Go package under `cmd/` and `internal/`:
+cross-domain durations meet only in `feedback.PlausibleService`, as checked by AT-U09. Offline analysis and reports may
+compare durations from different monotonic domains on the same host for plausibility and overhead reporting; timestamps
+from different clock domains are never subtracted.

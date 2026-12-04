@@ -1,82 +1,56 @@
-// Package feedback holds the pieces of the svc feedback middleware that the documents in the
-// workspace specify: service time measured on the pod's monotonic clock, the per-epoch
-// admission counter acnt, and the receipt field set. The receipt wire encoding is defined in
-// documents that are not in the workspace (06_FINAL_SYSTEM_ARCHITECTURE.md §4,
-// architecture.md §5.2) and is deliberately not implemented.
-//
-// Clock rule (AMENDMENT_architecture.md A3; AMENDMENT_code-standards.md §4 rule 3):
-// timestamps from different clock domains are never subtracted. This package enforces it by
-// construction: an Instant can only be produced by a Clock, carries that Clock's domain, and
-// Elapsed refuses to subtract Instants from different domains. Receipts carry durations and
-// counters only, never timestamps.
+// Package feedback contains pure receipt types and clock-domain arithmetic. Clock sources
+// belong to their owning runtime packages; this package never reads a clock or performs I/O.
 package feedback
 
-import (
-	"crypto/rand"
-	"encoding/hex"
-	"errors"
-	"time"
-)
+// PodMonoUs is a reading from one pod's monotonic clock, in microseconds.
+type PodMonoUs int64
 
-// ErrCrossDomain is returned when two Instants from different clock domains are subtracted.
-var ErrCrossDomain = errors.New("feedback: instants come from different clock domains")
+// PodDurUs is a duration measured on one pod's monotonic clock, in microseconds.
+type PodDurUs int64
 
-// ErrZeroInstant is returned when an Instant was not produced by a Clock.
-var ErrZeroInstant = errors.New("feedback: instant was not produced by a clock")
+// PickerMonoMs is a reading from one picker's monotonic clock, in milliseconds.
+type PickerMonoMs int64
 
-// ErrNegativeElapsed is returned when end precedes start on the same monotonic clock.
-var ErrNegativeElapsed = errors.New("feedback: end precedes start")
+// PickerDurUs is a duration measured on one picker's monotonic clock, in microseconds.
+type PickerDurUs int64
 
-// Clock is one monotonic clock domain: one process on one pod. A restarted process is a new
-// domain, because its monotonic clock restarts.
-type Clock struct {
-	domain string
-	mono   func() time.Duration
+// LoadgenMonoUs is a reading from the load generator's monotonic clock, in microseconds.
+type LoadgenMonoUs int64
+
+// PodClock is the owning source of pod-monotonic timestamps.
+type PodClock interface {
+	NowUs() PodMonoUs
 }
 
-// Instant is a reading of one Clock. Its fields are unexported so that an Instant cannot be
-// built from a wall-clock time or from a value received from another host.
-type Instant struct {
-	domain string
-	mono   time.Duration
+// Sub returns the pod-clock duration from start to end.
+func (end PodMonoUs) Sub(start PodMonoUs) PodDurUs { return PodDurUs(end - start) }
+
+// Sub returns the picker-clock duration from start to end, converted from milliseconds to microseconds.
+func (end PickerMonoMs) Sub(start PickerMonoMs) PickerDurUs {
+	return PickerDurUs(end-start) * 1000
 }
 
-// NewClock returns a Clock reading this process's monotonic clock. time.Since uses Go's
-// monotonic clock reading, so wall-clock steps (NTP, manual changes) do not affect it.
-func NewClock() *Clock {
-	base := time.Now()
-	return newClockWithSource(func() time.Duration { return time.Since(base) })
-}
+// Sub subtracts two durations measured on the same pod clock.
+func (d PodDurUs) Sub(other PodDurUs) PodDurUs { return d - other }
 
-// newClockWithSource builds a Clock over an arbitrary monotonic source (tests use it).
-func newClockWithSource(src func() time.Duration) *Clock {
-	return &Clock{domain: newDomainID(), mono: src}
-}
+// Sub subtracts two durations measured on the same picker clock.
+func (d PickerDurUs) Sub(other PickerDurUs) PickerDurUs { return d - other }
 
-func newDomainID() string {
-	var b [16]byte
-	if _, err := rand.Read(b[:]); err != nil {
-		panic("feedback: cannot create clock domain id: " + err.Error())
+const toleranceFloorUs PodDurUs = 1000
+
+// PlausibleService bounds reported pod service time using the picker-side request latency.
+// It is the only function where durations from distinct monotonic clock domains meet.
+func PlausibleService(l PickerDurUs, w, s PodDurUs) PodDurUs {
+	deltaUs := PodDurUs(l / 1000)
+	if deltaUs < toleranceFloorUs {
+		deltaUs = toleranceFloorUs
 	}
-	return hex.EncodeToString(b[:])
+	plausibleUs := PodDurUs(l) - w - deltaUs
+	if plausibleUs < s {
+		return s
+	}
+	return plausibleUs
 }
 
-// Now reads the clock.
-func (c *Clock) Now() Instant {
-	return Instant{domain: c.domain, mono: c.mono()}
-}
-
-// Elapsed returns end - start. Both Instants must come from the same Clock.
-func Elapsed(start, end Instant) (time.Duration, error) {
-	if start.domain == "" || end.domain == "" {
-		return 0, ErrZeroInstant
-	}
-	if start.domain != end.domain {
-		return 0, ErrCrossDomain
-	}
-	d := end.mono - start.mono
-	if d < 0 {
-		return 0, ErrNegativeElapsed
-	}
-	return d, nil
-}
+// AcntDelta returns the modular number of admissions between readings in one pod epoch.
+func AcntDelta(prev, cur uint64) uint64 { return cur - prev }

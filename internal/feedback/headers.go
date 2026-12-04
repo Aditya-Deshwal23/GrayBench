@@ -12,15 +12,13 @@ const HeaderClass = "x-graybench-class"
 // HeaderDestinationEndpoint is the Endpoint Override header the picker sets (P2, architecture amendment A6).
 const HeaderDestinationEndpoint = "x-gateway-destination-endpoint"
 
-// EarlyRemovedRequestHeaders is the canonical list of request headers that the Gateway's ClientTrafficPolicy removes
-// with spec.headers.earlyRequestHeaders.remove, before routing (amendment A7; threats T1–T2): the override header and
-// every x-graybench-* header name. The EG v1.9 API documents exact names only, no prefix match
-// (deploy/EG_V1_9_4_DOC_CHECK.md row P2-4), so every name is listed. The Python mirror is
-// runner/graybench_runner/headers.py; runner/tests/test_headers_xlang.py checks that both lists agree. Add a new
-// x-graybench-* header here and in the mirror in the same change.
-var EarlyRemovedRequestHeaders = []string{
-	HeaderDestinationEndpoint,
-	HeaderClass,
-	HeaderName, // x-graybench-feedback
-	HeaderPod,
+// EarlyRemovedRequestHeaders returns the canonical list removed by the Gateway before routing.
+// The Python mirror is runner/graybench_runner/headers.py and the xlang test keeps them equal.
+func EarlyRemovedRequestHeaders() []string {
+	return []string{
+		HeaderDestinationEndpoint,
+		HeaderClass,
+		HeaderName,
+		HeaderPod,
+	}
 }

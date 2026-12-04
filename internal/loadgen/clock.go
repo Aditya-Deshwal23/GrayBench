@@ -3,18 +3,19 @@ package loadgen
 import (
 	"context"
 	"time"
+
+	"graybench/internal/feedback"
 )
 
-// LoadgenMonoUs is a reading of the loadgen monotonic clock in microseconds (code-standards §4 rule 3). Values from
-// this clock are only ever subtracted from each other; they are never converted to another host's clock.
-type LoadgenMonoUs int64 //nolint:revive // the name is fixed by code-standards §4 rule 3
+// MonoUs aliases the feedback-owned loadgen monotonic time type, avoiding a duplicate clock-domain type.
+type MonoUs = feedback.LoadgenMonoUs
 
 // Clock is the loadgen monotonic clock. The sender takes all its timestamps from one Clock.
 type Clock interface {
 	// NowUs returns the current reading.
-	NowUs() LoadgenMonoUs
+	NowUs() MonoUs
 	// SleepUntil blocks until NowUs() >= t or ctx is done; it returns ctx.Err() in the latter case.
-	SleepUntil(ctx context.Context, t LoadgenMonoUs) error
+	SleepUntil(ctx context.Context, t MonoUs) error
 }
 
 // MonoClock is the real clock: microseconds since the clock was created, measured with Go's monotonic time.
@@ -24,10 +25,12 @@ type MonoClock struct{ origin time.Time }
 func NewMonoClock() *MonoClock { return &MonoClock{origin: time.Now()} }
 
 // NowUs implements Clock.
-func (c *MonoClock) NowUs() LoadgenMonoUs { return LoadgenMonoUs(time.Since(c.origin).Microseconds()) }
+func (c *MonoClock) NowUs() MonoUs {
+	return MonoUs(time.Since(c.origin).Microseconds())
+}
 
 // SleepUntil implements Clock.
-func (c *MonoClock) SleepUntil(ctx context.Context, t LoadgenMonoUs) error {
+func (c *MonoClock) SleepUntil(ctx context.Context, t MonoUs) error {
 	d := time.Duration(t-c.NowUs()) * time.Microsecond
 	if d <= 0 {
 		return ctx.Err()
