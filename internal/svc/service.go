@@ -120,9 +120,6 @@ func New(cfg Config) (*Service, error) {
 			return nil, err
 		}
 		s.receipts = receipts
-		s.mux.HandleFunc("GET /_graybench/receipt-log", func(w http.ResponseWriter, _ *http.Request) {
-			writeJSON(w, s.receipts.Status())
-		})
 	}
 	return s, nil
 }
@@ -146,6 +143,23 @@ func (s *Service) ReceiptLogStatus() ReceiptLogStatus {
 	return s.receipts.Status()
 }
 
+// ReceiptStatus returns the admin-safe receipt-log status shape.
+func (s *Service) ReceiptStatus() map[string]any {
+	status := s.ReceiptLogStatus()
+	return map[string]any{"dropped": status.Dropped, "error": status.Error,
+		"enabled": s.receipts != nil}
+}
+
+// SwitchRun atomically installs a new receipt-log destination for later records.
+// The logger holds its write lock across the close/reopen boundary, so Record
+// calls either belong to the old file or the new file.
+func (s *Service) SwitchRun(runID string) error {
+	if s.receipts == nil {
+		return nil
+	}
+	return s.receipts.SwitchRun(runID, s.cfg.PodUID, s.cfg.DataDir)
+}
+
 // Close drains and flushes the receipt writer when logging is enabled.
 func (s *Service) Close() error {
 	if s.receipts == nil {
@@ -159,6 +173,12 @@ func (s *Service) Cache(class string) *Cache { return s.caches[class] }
 
 // Admission returns the admission semaphore.
 func (s *Service) Admission() *Admission { return s.admission }
+
+// ExportMutex exposes the existing export-handler mutex to F-LOCK; no second lock is created.
+func (s *Service) ExportMutex() *sync.Mutex { return &s.exportMu }
+
+// PodClock exposes the pod-owned monotonic clock to testbed fault logging.
+func (s *Service) PodClock() feedback.PodClock { return s.clock }
 
 // classHandler returns the handler for the class's resource.
 func (s *Service) classHandler(c classes.Class) (func(ctx context.Context, q url.Values) (any, error), error) {

@@ -54,6 +54,11 @@ authenticity (signatures were not checked). `make tool-versions` printed on 2026
 |---|---|---|
 | PostgreSQL | `docker.io/library/postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71` | Docker Hub official image; digest from the registry manifest (OCI index, multi-arch). 18.7 = newest patch of the 18 line; 19.0 exists but is a fresh .0 release. No document specifies a PostgreSQL version |
 | Toxiproxy | `ghcr.io/shopify/toxiproxy:2.13.0@sha256:5d3dae09bc185dcc5ff6cf43abf6062a4a720aff0c4306a471e773acdcd107aa` | Newest release v2.13.0 (14 Oct 2026, GitHub releases API); digest from GHCR (manifest list, multi-arch) |
+
+**Toxiproxy F-DEP API fact (2026-12-05).** API documentation: https://github.com/Shopify/toxiproxy/blob/v2.13.0/README.md
+(latency toxic fields `latency`, `jitter`; toxic fields `stream`, `toxicity`, `attributes`; endpoint
+`POST /proxies/{proxy}/toxics` and `DELETE /proxies/{proxy}/toxics/{toxic}`). GrayBench chooses `stream=upstream`
+because the svc-to-depstub request is delayed on the client-to-server link. Jitter is frozen at 0 ms.
 | Envoy Gateway Helm chart | `oci://docker.io/envoyproxy/gateway-helm:v1.9.4`, digest `sha256:34ea35e4e79924115ed18f454caaa26d0d416cd5536de53f10a2b1f419776e44` | Digest as reported by `helm` on install, 2026-11-30 |
 | Envoy proxy (deployed by EG v1.9.4) | `docker.io/envoyproxy/envoy:distroless-v1.39.6@sha256:1cac8b3a2f72d5a0918f54d7b49e68aae0b0ba325c2d50c8a9a3fff7a4d1f994` | Observed on the running cluster, not pinned by us (chosen by the chart). Consistent with the matrix row "distroless-v1.39.x" |
 | Envoy Gateway controller | `docker.io/envoyproxy/gateway:v1.9.4@sha256:defcc385af0998a5e879d56c2760825cd6f107b2ddd62002166c3731f8173164` | Observed on the running cluster (chosen by the chart) |

@@ -3,6 +3,8 @@ package svc
 import (
 	"bufio"
 	"os"
+	"path/filepath"
+	"sync"
 	"testing"
 )
 
@@ -47,5 +49,44 @@ func TestReceiptLoggerRejectsUnsafePathParts(t *testing.T) {
 		if _, err := NewReceiptLogger(t.TempDir(), runID, "pod"); err == nil {
 			t.Errorf("run ID %q accepted", runID)
 		}
+	}
+}
+
+func TestReceiptLoggerRunSwitchNoLostConcurrentRecords(t *testing.T) {
+	dir := t.TempDir()
+	logger, err := NewReceiptLogger(dir, "run-a", "pod-1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var wg sync.WaitGroup
+	for i := 0; i < 100; i++ {
+		wg.Add(1)
+		go func(_ int) {
+			defer wg.Done()
+			logger.Record(ReceiptLogRecord{LID: "old"})
+		}(i)
+	}
+	if err := logger.SwitchRun("run-b", "pod-1", dir); err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 100; i++ {
+		wg.Add(1)
+		go func(_ int) {
+			defer wg.Done()
+			logger.Record(ReceiptLogRecord{LID: "new"})
+		}(i)
+	}
+	wg.Wait()
+	if err := logger.Close(); err != nil {
+		t.Fatal(err)
+	}
+	for _, run := range []string{"run-a", "run-b"} {
+		_, err := os.Stat(filepath.Join(dir, run, "receipts-pod-1.jsonl"))
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	if logger.Status().Dropped != 0 {
+		t.Fatalf("dropped=%d", logger.Status().Dropped)
 	}
 }

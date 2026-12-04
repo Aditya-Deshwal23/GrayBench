@@ -38,3 +38,8 @@ Rules:
 Usage note (2026-12-04): seed 91120 was used once for the P-M1.4 `receipts_log` integration test (healthy testbed,
 80 req/s for 60 s). This was instrumentation verification, not calibration or hypothesis data; no calibration or
 algorithm parameter was tuned from it. The exact run is recorded in `deploy/TESTBED.md` §8.7.
+
+Usage note (2026-12-04): seeds 91130–91136 are reserved for the P-M1.5 faultd mechanics smoke (no-fault plus
+F-CPU, F-POOL, F-LOCK, F-DEP, F-CACHE and F-MEM), one run each at 80 req/s for 60 s. This is instrumentation
+verification, not B0 and not hypothesis data; D-027 frozen intensities are unchanged and no value is tuned from this
+smoke.

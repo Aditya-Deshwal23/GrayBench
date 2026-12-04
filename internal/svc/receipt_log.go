@@ -45,6 +45,39 @@ type ReceiptLogger struct {
 	file     *os.File
 }
 
+// SwitchRun closes the old receipt file and opens the new run file without holding queued records across files.
+func (l *ReceiptLogger) SwitchRun(runID, podUID, dataDir string) error {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if runID == "" || !safePathPart(runID) || runID == "none" {
+		return errors.New("svc: unsafe run_id")
+	}
+	if podUID == "" || !safePathPart(podUID) {
+		return errors.New("svc: unsafe pod UID")
+	}
+	l.closed = true
+	close(l.stop)
+	<-l.done
+	runDir := filepath.Join(dataDir, runID)
+	if err := os.MkdirAll(runDir, 0o750); err != nil {
+		return err
+	}
+	path := filepath.Join(runDir, "receipts-"+podUID+".jsonl")
+	file, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+	if err != nil {
+		return err
+	}
+	l.queue = make(chan ReceiptLogRecord, receiptQueueCapacity)
+	l.stop = make(chan struct{})
+	l.done = make(chan struct{})
+	l.closed = false
+	l.failed.Store(false)
+	l.writeErr = nil
+	l.file = file
+	go l.writeLoop()
+	return nil
+}
+
 // NewReceiptLogger creates an exclusive plain-JSONL file for one run and pod.
 func NewReceiptLogger(dataDir, runID, podUID string) (*ReceiptLogger, error) {
 	if !safePathPart(runID) || runID == "none" {

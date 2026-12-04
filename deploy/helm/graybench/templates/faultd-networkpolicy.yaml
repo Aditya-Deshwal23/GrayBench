@@ -1,0 +1,17 @@
+{{- if include "graybench.testbed" . }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: deny-faultd-admin
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "graybench.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: svc
+  policyTypes: [Ingress]
+  ingress:
+    - ports:
+        - {protocol: TCP, port: 8080}
+{{- end }}

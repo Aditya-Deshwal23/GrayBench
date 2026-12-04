@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"graybench/internal/classes"
+	"graybench/internal/faultd"
 	"graybench/internal/svc"
 )
 
@@ -50,6 +51,7 @@ type options struct {
 	classesPath    string
 	listen         string
 	adminListen    string // reserved for faultd (P-M1.5): validated, not opened
+	faultTokenFile string
 	concurrency    int
 	dbDSNFile      string
 	depURL         string
@@ -68,6 +70,7 @@ var roleFlags = map[string]string{
 	"classes": roleService, "admin-listen": roleService, "concurrency": roleService, "db-dsn-file": roleService,
 	"dep-url": roleService, "cache-capacity": roleService, "echo-pod": roleService, "feedback": roleService,
 	"data-dir": roleService, "list-base-rows": roleService, "search-base-iters": roleService,
+	"fault-token-file":  roleService,
 	"dep-base-delay-ms": roleDepstub,
 }
 
@@ -79,6 +82,7 @@ func parseFlags(args []string, stderr io.Writer) (options, error) {
 	fs.StringVar(&o.classesPath, "classes", "", "class table (deploy/classes.yaml); required for --role=service")
 	fs.StringVar(&o.listen, "listen", ":8080", "HTTP listen address")
 	fs.StringVar(&o.adminListen, "admin-listen", "127.0.0.1:9091", "faultd admin address (reserved for P-M1.5; not opened)")
+	fs.StringVar(&o.faultTokenFile, "fault-token-file", "/var/run/graybench/faultd-token/token", "mounted faultd bearer-token file")
 	fs.IntVar(&o.concurrency, "concurrency", 8, "admission semaphore size C")
 	fs.StringVar(&o.dbDSNFile, "db-dsn-file", "", "file holding the Postgres DSN (from Secret graybench/postgres-auth); required for --role=service")
 	fs.StringVar(&o.depURL, "dep-url", "http://127.0.0.1:20001", "dependency link (the pod's Toxiproxy proxy)")
@@ -122,6 +126,10 @@ func parseFlags(args []string, stderr io.Writer) (options, error) {
 	}
 	if err := checkAddr("--admin-listen", o.adminListen); err != nil {
 		return o, err
+	}
+	host, _, err := net.SplitHostPort(o.adminListen)
+	if err != nil || host != "127.0.0.1" {
+		return o, errors.New("--admin-listen must be 127.0.0.1:port")
 	}
 	switch {
 	case o.classesPath == "":
@@ -267,6 +275,35 @@ func serve(ctx context.Context, o options, getenv func(string) string, log *slog
 				if retErr == nil {
 					retErr = closeErr
 				}
+			}
+		}()
+		manager, err := faultd.NewManager(o.faultTokenFile, o.dataDir, runID, podUID, s.PodClock(), s)
+		if err != nil {
+			return fmt.Errorf("faultd: %w", err)
+		}
+		cgroup := faultd.LinuxCgroup{}
+		manager.Register("F-CPU", faultd.NewCPUFault("F-CPU", manager.Logger(), cgroup))
+		manager.Register("F-POOL", faultd.NewPoolFault("F-POOL", manager.Logger(), store))
+		manager.Register("F-LOCK", faultd.NewLockFault("F-LOCK", manager.Logger(), s.ExportMutex()))
+		manager.Register("F-DEP", faultd.NewDepFault("F-DEP", manager.Logger(), svc.NewDepClient(), toxiproxyAPI, toxiproxyProxy))
+		if cache := s.Cache("read"); cache != nil {
+			manager.Register("F-CACHE", faultd.NewCacheFault("F-CACHE", manager.Logger(), cache))
+		}
+		manager.Register("F-MEM", faultd.NewMemFault("F-MEM", manager.Logger(), cgroup))
+		adminServer, adminListener, err := faultd.ListenLoopback(o.adminListen, manager.Handler())
+		if err != nil {
+			return err
+		}
+		go func() {
+			if err := adminServer.Serve(adminListener); err != nil && !errors.Is(err, http.ErrServerClosed) {
+				log.Error("faultd admin server stopped", "err", err.Error())
+			}
+		}()
+		defer func() {
+			shutdownCtx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+			defer cancel()
+			if err := adminServer.Shutdown(shutdownCtx); err != nil && retErr == nil {
+				retErr = err
 			}
 		}()
 		handler = s.Handler()

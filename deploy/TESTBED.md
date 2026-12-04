@@ -330,3 +330,31 @@ cross-clock comparison is a **plausibility check (offline analysis, D-038)**; no
 5/5 svc pods served. `make it TEST=kind_up`: **IT kind_up: PASS 7/7 checks**, including testbed-only run-data write/read
 as UID 65532 on both workers. These are local `K8S` results from the implementation worktree, not clean-tree or product
 performance claims.
+
+### 8.8 Faultd smoke and A/B evidence (P-M1.5, 2026-12-05)
+
+The P-M1.5 mechanics smoke at 80 req/s × 60 s, seeds 91130–91136, passed after restoring the Postgres migration and
+checking that no fault remained running, no Toxiproxy toxic remained and no idle-in-transaction session remained. It is
+smoke evidence, not B0. Client p99 values below are µs for all traffic and, when available, the fixed targeted pod:
+
+| Run | All traffic p99 µs by class (read/list/search/export) | Targeted pod p99 µs |
+|---|---|---|
+| no-fault | 69 845 / 528 134 / 266 566 / 645 249 | 80 260 / 547 875 / 328 182 / 645 249 |
+| F-CPU | 109 878 / 297 292 / 313 704 / 510 712 | 147 165 / 345 010 / 358 601 / 510 712 |
+| F-POOL | 57 298 / 107 313 / 209 253 / 733 984 | 79 081 / 111 868 / 237 579 / 733 984 |
+| F-LOCK | 58 056 / 174 527 / 313 562 / 561 656 | 69 227 / 186 035 / 435 585 / 397 687 |
+| F-DEP | 58 936 / 115 615 / 211 119 / 1 421 223 | 73 055 / 111 680 / 204 896 / 1 421 223 |
+| F-CACHE | 45 012 / 121 065 / 193 182 / 487 501 | 37 652 / 107 160 / 179 537 / 487 501 |
+| F-MEM | 44 707 / 108 758 / 230 226 / 422 766 | 57 564 / 108 758 / 201 884 / 422 766 |
+
+NetworkPolicy: a temporary depstub listener on TCP 9091 was reachable without the policy and returned HTTP 200 from
+the policy-protected listener. This kind CNI therefore reported `not-enforced` in the local test; localhost binding and
+bearer-token controls remain the controls.
+
+The clean A/B diagnosis used seed 69011 and the unchanged `svc_healthy` 80 req/s × 60 s IT. b1e8337 A passed twice:
+list p99 94.23 ms, then 94.34 ms; 0 non-2xx both times. Current B passed after the migration table was restored:
+list p99 128.11 ms and 151.06 ms in the final runs; 0 non-2xx. The first clean-state failures were traced to the
+Postgres `items` table being absent after a Postgres rollout without rerunning migration, not to P-M1.5.
+
+The final receipt IT passed 4,884/4,884 joins and 0 dropped records. The final healthy IT passed 6/6:
+read 47.47 ms, list 151.06 ms, search 245.34 ms, export 474.55 ms p99; 4,772/4,772 status 200. `kind_up` passed 7/7.

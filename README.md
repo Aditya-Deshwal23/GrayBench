@@ -4,7 +4,7 @@ Research project on class-specific gray failures behind Envoy Gateway: whether c
 beats native load balancing when one request class is slow on some pods. Verdict **SELECT WITH CONDITIONS** (C1–C5,
 `docs/final-package/00_GRAYBENCH_FINAL_DECISION.md`); system under test **C3-CG2**, implemented as **C3-CG2.1**.
 
-**Status (2026-12-04): Phase R complete; M0.1–M0.3, M1.1–M1.4 and M1.6 done; next P-M1.5.** Evidence so far is `SRC`, `UNIT` and `SIM`,
+**Status (2026-12-05): Phase R complete; M0.1–M0.3 and M1.1–M1.6 done; next P-M2.1.** Evidence so far is `SRC`, `UNIT` and `SIM`,
 plus `K8S` for the testbed infrastructure (kind + Envoy Gateway v1.9.4 + 2 Envoy replicas; `deploy/TESTBED.md`), loadgen
 sending 1 000 req/s to the two Envoy pods (M1.6), svc behind Envoy Gateway (M1.3: four classes on real resources and
 healthy p99 within SLO at 80 req/s (D-036: 300 req/s is not feasible on this 8-CPU VM), and receipt logging on kind
@@ -32,7 +32,7 @@ Live status: `progress-tracker.md` Status log (D-029) and `docs/agent/HANDOFF.md
 | `internal/feedback/` | Go | pure typed clocks and receipt v2 codec; `PlausibleService` is the only cross-domain duration function; AT-U09 AST guard | `UNIT` |
 | `internal/loadgen/` | Go | open-loop generator: run spec, CRN schedule, exact Zipf, own HTTP/1.1 client (no retries), JSONL + summary; records client `x-graybench-feedback` presence (P-M1.4) | `UNIT`; `K8S` via loadgen and receipt ITs |
 | `internal/svc/` | Go | test backend plus receipt middleware: `wait_us`/`svc_us`, admission counters, header/log/both modes, non-blocking JSONL writer; log mode is testbed-only | `UNIT`; `K8S` (`receipts_log`, `svc_healthy`) |
-| `internal/{c3cg,prequal,picker,faultd}/` | Go | package comments only (`doc.go`); faultd runs inside svc (W10) | not started |
+| `internal/{c3cg,prequal,picker,faultd}/` | Go | c3cg/prequal/picker package comments only; faultd implements six real-fault lifecycle controls, an authenticated loopback admin API and run switching inside svc (W10) | faultd `UNIT`; `K8S` smoke |
 | `runner/` | Python | `graybench_runner/` package, console script `graybench` (≡ `python -m graybench_runner`); `routes render` (P-M1.3: HTTPRoutes + early-header-removal ClientTrafficPolicy from the class table); other subcommands print "not implemented" | routes working; rest skeleton |
 | `sim/` | Python, Go | **read-only** frozen code and evidence: `frozen/`, `gb5/`, `audit6/`, `gobench/`; `PROVENANCE.json`; `requirements-frozen.txt`; editable `golden/` (P-M0.2+); guide `sim/README.md` | frozen (except `golden/`) |
 | `deploy/` | YAML, Markdown | `kind/cluster.yaml` (template; run-data mount), `testbed/` (namespace, EnvoyProxy with 2 Envoy replicas, GatewayClass, Gateway), `helm/graybench/` (profile testbed: svc + Toxiproxy sidecar, depstub, PostgreSQL, migration Job; P-M1.3), `VERSIONS.md`, `TESTBED.md` (machine, C1, settings, timings), `EG_V1_9_4_DOC_CHECK.md` (report §9 vs EG v1.9.4 docs, `SRC`) | svc and generated HTTPRoutes exercised behind Envoy (`K8S`, M1.3–M1.4); no picker yet |

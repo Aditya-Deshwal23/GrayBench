@@ -14,6 +14,7 @@
 `v1.11 · 2026-12-04 · P-M1.3: §0.1 evidence line; §S2 svc testbed profile as built (budget, sidecar, chart; D-035, D-036); §S3 calibration constants location (D-035); §R4 CLI routes render`
 `v1.12 · 2026-12-04 · P-M1.4: §0.1 evidence update; §S4 runtime receipt v2 implementation; §E9 plain receipt JSONL and loadgen feedback-header record`
 `v1.13 · 2026-12-04 · P-M1.5 prep / AT-U09: go/packages type-checker clock-domain guard; W5 amendment title corrected`
+`v1.14 · 2026-12-05 · P-M1.5: faultd lifecycle/admin/run switch, smoke IT, fault log and NetworkPolicy evidence`
 
 **What this is.** A dense digest so that any coding agent, in any account or tool, can work on GrayBench without chat
 history. It is **not an authority**: if it disagrees with a source document (§A1), the source wins. Report the
@@ -717,7 +718,7 @@ testbed-only `x-graybench-feedback`; `log` writes no receipt response header; `b
 `<data-dir>/<run_id>/receipts-<POD_UID>.jsonl`. The file is intentionally plain JSONL (not gzip) so partial flushes
 remain readable; the runner compresses at collection (P-M2.1). One writer goroutine drains a bounded queue without disk
 I/O on the request path; drops and write errors are counted and exposed at the direct-service
-`GET /_graybench/receipt-log` endpoint and shutdown log. B0 uses `log` (no feedback header to clients).
+`GET /v1/receipt-log` endpoint on the loopback faultd admin listener and shutdown log. B0 uses `log` (no feedback header to clients).
 
 ### S5 Picker
 
@@ -826,7 +827,7 @@ downstream and upstream only. GrayBench therefore stays a staging/testbed tool u
 | T8 | pod must equal the dispatched pod | AT-I06 |
 | T9 | out-of-band flood limit | AT-U15 |
 | T10 | epoch checks | — |
-| T11 | faultd testbed-only: token, NetworkPolicy, maximum duration, never in the product chart | AT-X04 |
+| T11 | faultd testbed-only: loopback admin, constant-time bearer token, Secret mount, NetworkPolicy, maximum duration, never in the product chart | AT-X04 |
 | T12 | compromised-picker alarm when a pod gets > 3× its fair share for > 30 s (P3) | AT-X06 |
 | T13 | fallback receipts rejected | — |
 | T14 | no feedback leak | AT-I05 |
@@ -1215,7 +1216,7 @@ Proposed in Phase R / M1; once recorded they are contracts.
 | loadgen run spec (`spec.json`, written by the runner; P-M1.6) | `{run_id, scenario, seed, classes_path, phases[{start_s, rate_per_s}], duration_s, warmup_s, targets[{gateway_id, addr, share}], host_header, max_inflight, out_dir}`; unknown keys rejected; shares sum to 1 ± 1e-9. Mix, sizes, read keys and per-class timeouts come only from `classes.yaml` (D-034), so the library's `timeout_ms_by_class` is not a spec field: request timeout = class `route_timeout_ms` + 500 ms. `requests.jsonl.gz` (2026-12-04): one line per dispatched arrival, in schedule order; `lid` = `<seed>-<index>`; `status` 0 when no response was read; `err` "" or `timeout`, `reset`, `refused`, `other`, `client_overload` (not sent). |
 | loadgen `loadgen_summary.json` (P-M1.6) | format `graybench-loadgen-summary v1`: version, run_id, scenario, seed, spec_sha256, classes_hash, classes_schema_version, schedule_hash, **`t0_us`** (LoadgenMonoUs at run start; arrival i is due at `t0_us` + its offset; needed by the B0 conversion, HANDOFF R4; approved by the user 2026-12-03), complete, scheduled, dispatched, sent, dropped_client_overload, counts_by_status, counts_by_err, phases and measured_window (start_s, end_s, target / achieved rate, scheduled, sent; rates count sent requests by `t_send_us − t0_us`), gateways (share, scheduled, sent, achieved rate), **`send_lag_p50_us`, `send_lag_p99_us`, `send_lag_max_us`** (actual `t_send_us` − scheduled time `t0_us` + offset, LoadgenMonoUs, over dispatched arrivals; reported only — the run-validity threshold is set later from pilot data; user decision 2026-12-04), max_inflight, max_inflight_observed. |
 | svc `receipts-<pod>.jsonl.gz` | testbed analysis only: the receipt fields + `lid` + `t_pod_us` (PodMonoUs) |
-| faultd `faults-<pod>.jsonl` | `{fault, phase=start\|ramp\|stop, params, t_pod_us, wall}` |
+| faultd `faults-<pod>.jsonl` | `{fault, phase=start\|ramp_step\|stop\|auto_stop, params, effective, t_pod_us, wall}`; no run_id field, located under `<data-dir>/<run_id>/` and atomically switched with receipt logging |
 | picker `decisions.jsonl` | the decision trace |
 | picker `audit.jsonl` | the audit log |
 | `manifest.json` (tracked) | every raw file with its byte count and SHA-256 |

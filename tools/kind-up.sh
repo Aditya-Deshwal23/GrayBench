@@ -100,6 +100,13 @@ else
     --from-literal=dsn="postgres://graybench:$pw@postgres.$NS.svc:5432/graybench?sslmode=disable"
   unset pw
 fi
+if k -n "$NS" get secret faultd-token >/dev/null 2>&1; then
+  echo "secret $NS/faultd-token already exists (kept)"
+else
+  token="$(openssl rand -hex 32)"
+  k -n "$NS" create secret generic faultd-token --from-literal=token="$token"
+  unset token
+fi
 
 echo "== manifests"
 # Only the files directly in deploy/testbed/ (namespace, Gateway); templates/ is filled in by the ITs and the runner.

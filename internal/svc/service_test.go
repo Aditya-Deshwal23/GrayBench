@@ -304,9 +304,8 @@ func TestReceiptDropCounterIsExposedOnlyWhenLogging(t *testing.T) {
 		c.DataDir = t.TempDir()
 		c.RunID = "counter-test"
 	})
-	if rec, body := get(t, logging.Handler(), http.MethodGet, "/_graybench/receipt-log"); rec.Code != http.StatusOK ||
-		body["dropped"] != float64(0) {
-		t.Fatalf("receipt log status: %d %v", rec.Code, body)
+	if rec, _ := get(t, logging.Handler(), http.MethodGet, "/_graybench/receipt-log"); rec.Code != http.StatusNotFound {
+		t.Fatalf("old receipt log status route remains: %d, want 404", rec.Code)
 	}
 	if err := logging.Close(); err != nil {
 		t.Fatal(err)

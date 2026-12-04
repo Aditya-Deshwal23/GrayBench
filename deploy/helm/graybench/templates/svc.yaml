@@ -126,6 +126,7 @@ spec:
             - {name: config, mountPath: /etc/graybench/classes.yaml, subPath: classes.yaml, readOnly: true}
             - {name: db, mountPath: /etc/graybench/db, readOnly: true}
             - {name: run-data, mountPath: /graybench-data}
+            - {name: fault-token, mountPath: /var/run/graybench/faultd-token, readOnly: true}
       volumes:
         - name: config
           configMap: {name: svc-config}
@@ -135,4 +136,8 @@ spec:
             items: [{key: dsn, path: dsn}]
         - name: run-data
           hostPath: {path: /graybench-data, type: Directory}
+        - name: fault-token
+          secret:
+            secretName: faultd-token
+            items: [{key: token, path: token}]
 {{- end }}

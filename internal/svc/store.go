@@ -8,6 +8,8 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"graybench/internal/faultd"
 )
 
 // ErrNotFound is returned by Store.GetItem when no row has the id.
@@ -45,6 +47,26 @@ const listSumBytes = 16
 // PGStore is the pgx/v5 pool implementation of Store.
 type PGStore struct {
 	pool *pgxpool.Pool
+}
+
+// PGTx adapts a pgx transaction to faultd's held-transaction interface.
+type PGTx struct {
+	tx pgx.Tx
+}
+
+// Commit commits the held pgx transaction.
+func (t PGTx) Commit(ctx context.Context) error { return t.tx.Commit(ctx) }
+
+// Rollback releases the held pgx transaction.
+func (t PGTx) Rollback(ctx context.Context) error { return t.tx.Rollback(ctx) }
+
+// Begin holds one connection for F-POOL.
+func (s *PGStore) Begin(ctx context.Context) (faultd.Tx, error) {
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return PGTx{tx: tx}, nil
 }
 
 // NewPGStore creates a pool with MaxConns = MinConns = poolSize (brief §S2: a Postgres pool of 8 per pod). The pool

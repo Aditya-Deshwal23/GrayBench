@@ -2,6 +2,28 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-05 — P-M1.5 faultd — GitHub Copilot agent mode / Copilot SDK (model name not exposed)
+
+Implemented the six testbed faults inside `internal/faultd`, a loopback-only authenticated admin API on 127.0.0.1:9091,
+a mounted `faultd-token` Secret, run and receipt log switching, Toxiproxy upstream latency toxic control, and Helm
+testbed NetworkPolicy/runner typed client. Evidence: `UNIT` + `K8S` smoke (not B0). `go test ./... -race -count=1`,
+`make check`, `make deploy-testbed`, `faults_smoke`, `receipts_log`, `svc_healthy`, `kind_up`, and `make verify-frozen`
+passed after migration/table restoration. NetworkPolicy enforcement was `not-enforced` on this kind CNI; AT-X04 is
+partial, with localhost binding plus bearer token as controls.
+
+A/B diagnosis: baseline b1e8337 passed the unchanged seed-69011 healthy IT twice (6/6; list p99 94.23 ms and 94.34 ms,
+0 non-2xx). Current P-M1.5 passed after rerunning the migration (6/6; list p99 128.11 ms/151.06 ms, 0 non-2xx).
+Smoke final: all six faults plus no-fault; seeds 91130–91136, 80 req/s × 60 s. Receipt final: 4,884/4,884 joins,
+0 dropped records. Kind: PASS 7/7. Toxiproxy toxics and Postgres idle-in-transaction sessions ended clean.
+
+Open: `internal/svc/middleware.go` header-mode response buffering adds latency — measure at C0 (AT-I08), consider
+writing the header before the body. P-M1.5 no-fault rows and fault smoke are mechanics smoke, not B0 data.
+
+Decisions: none changed. Toxiproxy F-DEP uses `stream=upstream`, 771 ms latency and 0 jitter per D-027; URL/digest
+and access date are in `deploy/VERSIONS.md`.
+
+Next prompt: P-M2.1 (runner spec/freeze/orchestrate/collect).
+
 ## 2026-12-04 — P-M1.4 receipt middleware and logging — GitHub Copilot agent mode / Auto (model selected dynamically)
 
 Implemented typed clock domains and `PlausibleService`, pure receipt v2 codec, AT-U09 AST guard (non-test `cmd/**` and

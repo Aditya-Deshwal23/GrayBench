@@ -65,6 +65,8 @@ k get --raw /readyz >/dev/null || { echo "IT $NAME: FAIL cluster '$CTX' not reac
 read -r IMAGE _ <"$LOADGEN_REF"
 read -r SVC_IMAGE SVC_IMAGE_ID <"$SVC_REF"
 IMAGES_LOADED=1
+TOKEN="$(k -n "$NS" get secret faultd-token -o jsonpath='{.data.token}' | python3 -I -c 'import sys,base64; print(base64.b64decode(sys.stdin.read()).decode("utf-8").strip())')"
+[[ -n "$TOKEN" ]] || { echo "IT $NAME: FAIL faultd token unavailable"; exit 1; }
 
 mkdir -p "$STATUS_DIR"
 echo "run $RUN_ID: seed $SEED, $RATE_PER_S req/s for $DURATION_S s; receipts plain .jsonl"
@@ -86,14 +88,14 @@ with open(sys.argv[2], "w", encoding="utf-8") as out:
 PY
 while IFS=$'\t' read -r uid pod; do
   "$KUBECTL" --context "$CTX" --request-timeout=10s -n "$NS" port-forward --address 127.0.0.1 \
-    "pod/$pod" ":8080" >"$TMP/port-forward-$uid.log" 2>&1 &
+    "pod/$pod" ":9091" >"$TMP/port-forward-$uid.log" 2>&1 &
   PF_PIDS+=("$!")
   ready=0
   for _ in $(seq 1 30); do
-    port="$(sed -n 's/^Forwarding from 127\.0\.0\.1:\([0-9][0-9]*\) -> 8080$/\1/p' \
+    port="$(sed -n 's/^Forwarding from 127\.0\.0\.1:\([0-9][0-9]*\) -> 9091$/\1/p' \
       "$TMP/port-forward-$uid.log" | head -n 1)"
     if [[ -n "$port" ]] && curl --fail --silent --show-error --max-time 2 \
-      "http://127.0.0.1:$port/_graybench/receipt-log" >"$STATUS_DIR/status-$uid.json" &&
+      -H "Authorization: Bearer $TOKEN" "http://127.0.0.1:$port/v1/receipt-log" >"$STATUS_DIR/status-$uid.json" &&
       python3 -I -c 'import json,sys; d=json.load(sys.stdin); sys.exit(0 if "dropped" in d else 1)' \
         <"$STATUS_DIR/status-$uid.json"; then
       printf '%s\t%s\n' "$uid" "$port" >>"$TMP/status-ports.tsv"
@@ -159,7 +161,7 @@ sleep 3
 
 while IFS=$'\t' read -r uid port; do
   curl --fail --silent --show-error --max-time 2 \
-    "http://127.0.0.1:$port/_graybench/receipt-log" >"$STATUS_DIR/status-$uid.json"
+    -H "Authorization: Bearer $TOKEN" "http://127.0.0.1:$port/v1/receipt-log" >"$STATUS_DIR/status-$uid.json"
 done <"$TMP/status-ports.tsv"
 for path in "$DATA_DIR/$RUN_ID"/receipts-*.jsonl; do
   [[ -f "$path" ]] || { echo "IT $NAME: FAIL no receipt logs under $DATA_DIR/$RUN_ID"; exit 1; }
