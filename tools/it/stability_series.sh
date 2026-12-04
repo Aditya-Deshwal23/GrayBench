@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# P-M1.7 testbed stability series: back-to-back, unchanged `svc_healthy` runs (80 req/s × 60 s unless SVC_IT_RATE is
+# set), one per seed, with the stall sampler on. Testbed stability data — not B0, not A/A.
+#
+#   tools/it/stability_series.sh <series-name> <first-seed> <last-seed>
+#
+# Before every run: asserts `select count(*) from items` = 200 000 (a Postgres restart without the migration empties
+# the table; deploy/TESTBED.md §8.8). Each run's output goes to .graybench-data/stability/p-m1.7/<series-name>/<run_id>;
+# the IT's console output and exit code go to <series-name>/series.log and series.tsv. Ends with
+# tools/it/stall_series_report.py over the series. Seeds: experiments/SEED_REGISTRY.md block 91300–91399.
+set -uo pipefail
+
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+KUBECTL="$ROOT/.tools/bin/kubectl"
+SERIES="${1:?series name}"
+FIRST="${2:?first seed}"
+LAST="${3:?last seed}"
+SUB="stability/p-m1.7/$SERIES"
+DIR="$ROOT/.graybench-data/$SUB"
+mkdir -p "$DIR"
+LOG="$DIR/series.log"
+TSV="$DIR/series.tsv"
+[[ -f "$TSV" ]] || printf 'seed\trc\tresult\trun_dir\n' >"$TSV"
+
+items() {
+  "$KUBECTL" --context kind-graybench -n graybench exec deploy/postgres -c postgres -- \
+    psql -U graybench -d graybench -Atc 'select count(*) from items' 2>&1
+}
+
+for seed in $(seq "$FIRST" "$LAST"); do
+  n="$(items)"
+  if [[ "$n" != 200000 ]]; then
+    echo "series $SERIES: STOP before seed $seed: items = '$n' (expected 200000; run make deploy-testbed)" | tee -a "$LOG"
+    exit 1
+  fi
+  echo "=== seed $seed ($(date -u +%FT%TZ)); items $n ===" | tee -a "$LOG"
+  out="$(SVC_IT_SEED="$seed" SVC_IT_OUT_SUBDIR="$SUB" "$ROOT/tools/it/test_svc_healthy.sh" 2>&1)"
+  rc=$?
+  printf '%s\n' "$out" >>"$LOG"
+  run_dir="$(printf '%s\n' "$out" | sed -n 's/^report: \(.*\)\/svc_report.json$/\1/p' | tail -1)"
+  result="$(printf '%s\n' "$out" | grep -E '^IT svc_healthy' | tail -1)"
+  printf '%s\t%s\t%s\t%s\n' "$seed" "$rc" "$result" "$run_dir" >>"$TSV"
+  printf '%s\n' "$out" | grep -E '^check |^IT svc_healthy|stall timeline|  episode' | sed "s/^/  [$seed] /"
+done
+python3 -I "$ROOT/tools/it/stall_series_report.py" "$DIR"

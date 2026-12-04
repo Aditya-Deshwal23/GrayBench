@@ -21,8 +21,25 @@
 # Environment overrides (calibration runs, deploy/TESTBED.md §8):
 #   SVC_IT_MODE=calibration  output under .graybench-data/calibration/svc/ instead of .graybench-data/it/svc_healthy/
 #   SVC_IT_SEED, SVC_IT_RATE, SVC_IT_DURATION_S, SVC_IT_WARMUP_S
+#   SVC_IT_OUT_SUBDIR=<dir>  output under .graybench-data/<dir>/<run_id> (P-M1.7 stability series; the loadgen scenario
+#                            and so the schedule stay those of the mode)
+#   SVC_IT_SAMPLER=on|off    stall sampler (default on; off only for the overhead measurement)
+#
+# P-M1.7 additions (report-only; the six pass criteria above are unchanged):
+#   - quiet-machine guard (macOS): the run is wrapped in `caffeinate -dims`; `pmset -g batt` must report AC power, else
+#     "FAIL not on charger"; the macOS load average before the run is printed and stored (quiet_machine.json);
+#   - a background sampler (tools/it/stall_sampler.py, explicit timeouts, stopped in the EXIT trap) writes
+#     samples.jsonl; after the report, tools/it/stall_timeline.py writes timeline.json (1 s bins: sent, completed,
+#     p50/p99 per class, non-2xx; PSI, pod CPU and throttling, host load, Postgres checkpoints/activity) and prints
+#     the per-bin and stall-episode summary (with the sampler off: client-side bins and episodes only). Neither
+#     affects PASS/FAIL.
 # Run data stays in .graybench-data (git-ignored, never committed); the Job and its ConfigMap are deleted at the end.
 set -euo pipefail
+
+# Quiet-machine guard (P-M1.7): keep the Mac awake for the whole run (display, idle, disk and system sleep).
+if [[ "$(uname -s)" == Darwin && -z "${GRAYBENCH_CAFFEINATED:-}" ]]; then
+  exec env GRAYBENCH_CAFFEINATED=1 caffeinate -dims "$0" "$@"
+fi
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 KUBECTL="$ROOT/.tools/bin/kubectl"
@@ -45,6 +62,8 @@ DURATION_S="${SVC_IT_DURATION_S:-60}"
 WARMUP_S="${SVC_IT_WARMUP_S:-0}"
 TOLERANCE=0.02
 NAME=svc_healthy
+SAMPLER="${SVC_IT_SAMPLER:-on}"
+[[ "$SAMPLER" == on || "$SAMPLER" == off ]] || { echo "SVC_IT_SAMPLER must be on or off"; exit 2; }
 [[ "$MODE" == it || "$MODE" == calibration ]] || { echo "SVC_IT_MODE must be it or calibration"; exit 2; }
 
 k() { "$KUBECTL" --context "$CTX" "$@"; }
@@ -55,6 +74,14 @@ k() { "$KUBECTL" --context "$CTX" "$@"; }
 k get --raw /readyz >/dev/null 2>&1 || { echo "IT $NAME: FAIL cluster '$CTX' not reachable (make kind-up)"; exit 1; }
 read -r IMAGE _ <"$LOADGEN_REF"
 read -r SVC_IMAGE _ <"$SVC_REF"
+QUIET_BATT=""
+QUIET_LOAD=""
+if [[ "$(uname -s)" == Darwin ]]; then
+  QUIET_BATT="$(pmset -g batt | head -1)"
+  [[ "$QUIET_BATT" == *"AC Power"* ]] || { echo "IT $NAME: FAIL not on charger ($QUIET_BATT)"; exit 1; }
+  QUIET_LOAD="$(sysctl -n vm.loadavg)"
+  echo "quiet-machine guard: caffeinate -dims; $QUIET_BATT; macOS load average $QUIET_LOAD"
+fi
 
 FAILED=()
 TOTAL=0
@@ -80,10 +107,21 @@ else
   RUN_ID="it-svc-healthy-$STAMP"
   REL_OUT="it/$NAME/$RUN_ID"
 fi
+[[ -n "${SVC_IT_OUT_SUBDIR:-}" ]] && REL_OUT="$SVC_IT_OUT_SUBDIR/$RUN_ID"
 JOB="loadgen-$RUN_ID"
 HOST_OUT="$DATA_DIR/$REL_OUT"
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/graybench-it.XXXXXX")"
+SAMPLER_PID=""
+stop_sampler() {
+  [[ -n "$SAMPLER_PID" ]] || return 0
+  kill -TERM "$SAMPLER_PID" 2>/dev/null || true
+  for _ in $(seq 1 50); do kill -0 "$SAMPLER_PID" 2>/dev/null || break; sleep 0.1; done
+  kill -KILL "$SAMPLER_PID" 2>/dev/null || true
+  wait "$SAMPLER_PID" 2>/dev/null || true
+  SAMPLER_PID=""
+}
 cleanup() {
+  stop_sampler
   k -n "$NS" delete job "$JOB" --ignore-not-found --cascade=foreground --wait=true --timeout=120s >/dev/null 2>&1 || true
   k -n "$NS" delete configmap "$JOB" --ignore-not-found >/dev/null 2>&1 || true
   rm -rf "$TMP"
@@ -179,6 +217,20 @@ echo "run $RUN_ID ($MODE): loadgen $IMAGE, svc $SVC_IMAGE, seed $SEED, $RATE_PER
   "(warm-up $WARMUP_S s), out $HOST_OUT"
 k get pods -A -o json >"$TMP/all_pods.json"
 python3 -I "$REPORT" cpu-snapshot "$TMP/all_pods.json" "$TMP/cpu_before.json"
+mkdir -p "$HOST_OUT"
+python3 -I - "$HOST_OUT/quiet_machine.json" "$QUIET_BATT" "$QUIET_LOAD" "$SAMPLER" "${GRAYBENCH_CAFFEINATED:-}" <<'PY'
+import json, sys
+out, batt, load, sampler, caf = sys.argv[1:6]
+json.dump({"pmset_batt": batt, "macos_loadavg_before": load, "sampler": sampler,
+           "caffeinate": "caffeinate -dims" if caf else ""}, open(out, "w", encoding="utf-8"), indent=1)
+PY
+if [[ "$SAMPLER" == on ]]; then
+  NODES="$(k get nodes -o jsonpath='{range .items[*]}{.metadata.name}{","}{end}')"
+  python3 -I "$ROOT/tools/it/stall_sampler.py" --out "$HOST_OUT/samples.jsonl" --kubectl "$KUBECTL" \
+    --context "$CTX" --nodes "$NODES" &
+  SAMPLER_PID=$!
+  sleep 3
+fi
 k apply -f "$TMP/job.yaml" >/dev/null
 job_state=""
 for _ in $(seq 1 $((${DURATION_S%.*} + 180))); do
@@ -189,8 +241,11 @@ done
 python3 -I "$REPORT" cpu-snapshot "$TMP/all_pods.json" "$TMP/cpu_after.json"
 pod="$(k -n "$NS" get pods -l job-name="$JOB" -o jsonpath='{.items[0].metadata.name}')"
 echo "--- loadgen log ($pod) ---"
-k -n "$NS" logs "$pod" 2>&1 | cut -c1-400 | sed 's/^/  /'
+k -n "$NS" logs --timestamps "$pod" >"$TMP/loadgen.log" 2>&1 || true
+cut -c1-400 "$TMP/loadgen.log" | sed 's/^/  /'
 echo "---"
+k get pods -A -o json >"$TMP/all_pods_after.json" 2>/dev/null || cp "$TMP/all_pods.json" "$TMP/all_pods_after.json"
+if [[ "$SAMPLER" == on ]]; then sleep 2; stop_sampler; fi
 if [[ "$job_state" == *Complete* ]]; then
   report job PASS "Complete on $(k -n "$NS" get pod "$pod" -o jsonpath='{.spec.nodeName}')"
 else
@@ -227,5 +282,19 @@ while IFS=$'\t' read -r name status detail; do
   if [[ "$name" == "#" ]]; then echo "  $status"; elif [[ -n "$name" ]]; then report "$name" "$status" "$detail"; fi
 done <<<"$rep_out"
 echo "report: $HOST_OUT/svc_report.json"
+
+# --- stall timeline (report-only, P-M1.7) ----------------------------------------------------------------------------
+cp "$TMP/loadgen.log" "$HOST_OUT/loadgen.log"
+cp "$TMP/all_pods.json" "$HOST_OUT/pods_before.json"
+cp "$TMP/all_pods_after.json" "$HOST_OUT/pods_after.json"
+if [[ -f "$HOST_OUT/requests.jsonl.gz" ]]; then
+  samples="-"   # sampler off: client-side bins and episodes only
+  [[ "$SAMPLER" == on && -s "$HOST_OUT/samples.jsonl" ]] && samples="$HOST_OUT/samples.jsonl"
+  if ! tl_out="$(python3 -I "$ROOT/tools/it/stall_timeline.py" "$HOST_OUT" "$samples" \
+      "$HOST_OUT/loadgen.log" "$HOST_OUT/pods_before.json" "$HOST_OUT/pods_after.json" 2>&1)"; then
+    tl_out="#	stall timeline failed (report-only): ${tl_out//$'\n'/ }"
+  fi
+  while IFS=$'\t' read -r _ text; do echo "  $text"; done <<<"$tl_out"
+fi
 
 finish

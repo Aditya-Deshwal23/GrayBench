@@ -47,3 +47,9 @@ smoke.
 Usage note (2026-12-05): seeds 91140–91149 are reserved for the P-M2.1 preparation baseline-stability check:
 10 unchanged `svc_healthy` runs (80 req/s, 60 s), alternating chart policy on/off (5 each). This is testbed stability
 measurement, not B0, A/A or fault-realism data; no parameter is tuned from these runs.
+
+Registration (2026-12-05, P-M1.7, before first use; user instruction in the P-M1.7 workspace task prompt, rule R7):
+
+| Range | Use | Source | Registered |
+|---|---|---|---|
+| 91300–91399 | P-M1.7 testbed stabilisation: healthy `svc_healthy` runs only (no faults). Sub-allocation: 91300–91319 Phase 2 characterisation (20 unchanged runs); 91320–91339 calibration v2 (only if a Phase 3 CPU-budget change applies); 91340–91344 ceiling re-measurement (80/90/100/110/120 req/s); 91350–91369 Phase 4 acceptance (20 runs); 91390–91399 instrumentation development and the sampler on/off overhead pair. Testbed stability data — not B0, not A/A, no hypothesis test | user, 2026-12-05 (P-M1.7 prompt R7); `deploy/TESTBED.md` "P-M1.7 stabilisation" | 2026-12-05 (P-M1.7), before first use |
