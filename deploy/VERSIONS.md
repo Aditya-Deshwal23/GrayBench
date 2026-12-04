@@ -25,6 +25,7 @@ this on 2026-11-30, settling `PLAN.md` conflict C2 / question 4.
 | Go | 1.27.3 (`go.mod`; `GOTOOLCHAIN=local` in the Makefile) | Installed locally. go1.27.4 is the newest 1.27 patch (https://go.dev/dl/?mode=json) — not adopted without the user's approval |
 | Python | 3.14.7 (`.python-version`; `requires-python >=3.14,<3.15`) | Installed locally. **Superseded 2026-12-03 by D-024: 3.13.18** (section "Python environment" below) |
 | golangci-lint | v2.15.0 | https://github.com/golangci/golangci-lint/releases |
+| golang.org/x/tools (test-only AT-U09) | v0.53.0 | https://pkg.go.dev/golang.org/x/tools?tab=versions — pinned in `go.mod`; source date 2026-12-04 |
 | ruff | 0.17.6 (`required-version` in `pyproject.toml`) | https://github.com/astral-sh/ruff/releases |
 | kubectl | v1.36.4 | Matches the kind node image (Kubernetes v1.36.4). https://dl.k8s.io/release/v1.36.4/ |
 | helm | v3.22.1 | Newest Helm 3 release (15 Oct 2026, GitHub releases API). Helm v4.3.2 is newer; Helm 3 was chosen because Envoy Gateway's `helm install … oci://` flow is documented for Helm 3 and Helm 4 compatibility with the EG v1.9.4 chart is NOT VERIFIED |

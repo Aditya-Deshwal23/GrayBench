@@ -13,6 +13,7 @@
 `v1.10 · 2026-12-04 · P-M1.6: §0.1 evidence line; §E9 loadgen run spec and loadgen_summary.json (t0_us, approved by the user 2026-12-03); requests.jsonl.gz err values`
 `v1.11 · 2026-12-04 · P-M1.3: §0.1 evidence line; §S2 svc testbed profile as built (budget, sidecar, chart; D-035, D-036); §S3 calibration constants location (D-035); §R4 CLI routes render`
 `v1.12 · 2026-12-04 · P-M1.4: §0.1 evidence update; §S4 runtime receipt v2 implementation; §E9 plain receipt JSONL and loadgen feedback-header record`
+`v1.13 · 2026-12-04 · P-M1.5 prep / AT-U09: go/packages type-checker clock-domain guard; W5 amendment title corrected`
 
 **What this is.** A dense digest so that any coding agent, in any account or tool, can work on GrayBench without chat
 history. It is **not an authority**: if it disagrees with a source document (§A1), the source wins. Report the
@@ -1223,7 +1224,7 @@ Proposed in Phase R / M1; once recorded they are contracts.
 Raw files are git-ignored. Their archive location is recorded in `LOCAL_PATHS.md` (local only) and in the experiment's
 README.
 
-**Amendment 2026-12-04-W3 (P-M1.4 implementation; supersedes the svc receipt row above).** Svc receipt files are plain
+**Amendment 2026-12-04-W5 (P-M1.4 implementation; supersedes the svc receipt row above).** Svc receipt files are plain
 `receipts-<POD_UID>.jsonl`, with JSON fields in receipt v2 order (`v`, `rid`, `pod`, `ep`, `cls`, `svc_us`, `wait_us`,
 `qlen`, `inf`, `acnt`, `out`), followed by `lid` and `t_pod_us`. The receipt payload/response header is at most 512 B.
 Loadgen `requests.jsonl.gz` appends `feedback_header` after `err` to record whether a client response carried
