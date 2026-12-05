@@ -2,6 +2,36 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-05 — P-M1.7b observer-effect test — RULE B (STOP) — Claude Code / Opus 5.5 (`claude-opus-5-5`)
+
+Done (all `K8S` unless stated; testbed stability (not B0, not A/A); healthy runs only; details and every table in
+`deploy/TESTBED.md` §10):
+- Part 1 (d87e637; CI https://github.com/Aditya-Deshwal23/GrayBench/actions/runs/47485252219 success): one shared
+  loadgen record key list `tools/it/loadgen_record_keys.json` (incl. `feedback_header`) for `loadgen_rate` and the
+  `receipts_log` report, pinned to `loadgen.RecordFields` by a Go test (`UNIT`); `make it TEST=loadgen_rate` **PASS 5/5**
+  (996.00 req/s, 59 761 records, 0 with other keys). Append-only repairs: the P-M1.5 HANDOFF lines and the TESTBED §8.8
+  NetworkPolicy paragraph restored byte-identical from 6853c50 (0 deleted lines vs 6853c50) + dated correction notes.
+- Part 2 (23ceec9; CI https://github.com/Aditya-Deshwal23/GrayBench/actions/runs/47486753720 success): stall sampler v2
+  (one long-lived reader per node incl. container cgroups; one psql `\watch`; host load in-process). Cost on the idle
+  VM: +0.011 cores (v1 +0.116); 0 host processes spawned during a run. Timeline reads v2 and v1; parser unit tests
+  (`tools/it/tests`, 7 passed, `UNIT`). Seed block 91400–91499 registered before first use.
+- Part 3: 20 runs, seeds 91400–91419, OFF/LIGHT interleaved, items = 200 000 before each, guard trips 0:
+  **OFF 6/10 PASS (181 non-2xx), LIGHT 9/10 PASS (0 non-2xx)** → rule B "instability exists without instrumentation":
+  STOP. No acceptance runs, no D-row, no Status log row, nothing tuned, no resource or calibration change.
+- Attribution (LIGHT, observations): 23/23 episodes with a svc **container** throttling burst; never-throttled pods
+  ≤ 4.1 % CPU pressure; primary rule QUOTA 20/23. svc CPU per request drifted 12.0 → 17–22 ms over the series in both
+  arms (same swing in the stored Phase 4 data, 12.0–22.6 ms); failing runs all in the second half. Cause NOT VERIFIED
+  (hypothesis: host CPU speed / P- vs E-core scheduling of the VM's vCPUs). Contamination on this Mac: 40 % of OFF runs,
+  25 % of all runs failed; 0.189 % of requests non-2xx; 4.5–6.5 % of seconds in stall episodes.
+- Close: `make check` exit 0, `make verify-frozen` ALL OK, `make it TEST=kind_up` PASS 7/7. Cluster left running.
+- Incident (raw data, git-ignored): a timeline test overwrote `timeline.json` of the stored Phase 4 run
+  `it-svc-healthy-20261205t041131z`; regenerated with the committed v1 code from the same inputs.
+
+No frozen value, SLO, D-027 value, class table, svc_healthy pass criterion, budget v2 or calibration v2 changed.
+Open: the healthy 80 req/s baseline is unstable without instrumentation; the per-request CPU drift is unexplained.
+Pending user decision: P-OPS1 (Linux host, fixed CPU frequency) recommended; alternatives as in the P-M1.7 entry below.
+Next prompt: user decision on P-OPS1; P-M2.1 only after a stable baseline is accepted.
+
 ## 2026-12-05 — P-M1.7 testbed stabilisation (workspace task) — NOT ACCEPTED — Claude Code / Opus 5.5 (`claude-opus-5-5`)
 
 Done (all `K8S`, testbed stability (not B0, not A/A); healthy runs only, no fault injected in the series; details and

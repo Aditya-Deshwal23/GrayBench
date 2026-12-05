@@ -17,6 +17,7 @@
 `v1.14 · 2026-12-05 · P-M1.5: faultd lifecycle/admin/run switch, smoke IT, fault log and NetworkPolicy evidence`
 `v1.15 · 2026-12-05 · P-M2.1 prep: corrected in-network NetworkPolicy evidence (`enforced`) and P-M1.5 evidence supersession`
 `v1.16 · 2026-12-05 · P-M1.7: §S2 CPU budget v2, calibration v2, ceiling v2 (D-039–D-041), stall instrumentation, Phase 4 not accepted; v1.14 line restored (overwritten in 75e392d)`
+`v1.17 · 2026-12-05 · P-M1.7b: §S2 stall sampler v2 (low overhead) and observer-effect result (rule B: instability without instrumentation; P-OPS1 recommended)`
 
 **What this is.** A dense digest so that any coding agent, in any account or tool, can work on GrayBench without chat
 history. It is **not an authority**: if it disagrees with a source document (§A1), the source wins. Report the
@@ -602,6 +603,14 @@ search −2.7 %, export +4.3 % at 80 req/s). Ceiling v2: 80 pass / 90 fail. Stal
 quiet-machine guard (caffeinate, AC power) in the svc IT. Phase 4 acceptance (20 runs, 20/20 PASS and 0 non-2xx needed)
 was **not met**: 12/20 PASS, 211 non-2xx (Phase 2 baseline 10/20, 994) — the healthy testbed at 80 req/s is still not
 stable; next step is a user decision (HANDOFF).
+
+**Stall sampler v2 and observer-effect test (P-M1.7b, 2026-12-05; `deploy/TESTBED.md` §10; report-only, no pass
+criterion changed):** `tools/it/stall_sampler.py` v2 = one long-lived reader per kind node (pod and container cgroups,
+VM PSI), one psql `\watch` session, host load in-process; ≈ +0.011 VM cores idle (v1 ≈ +0.116), 0 host processes
+spawned during a run. Observer-effect series (seeds 91400–91419, OFF/LIGHT interleaved, budget v2 + calibration v2):
+OFF 6/10 PASS (181 non-2xx), LIGHT 9/10 PASS (0) → task-prompt rule B: the 80 req/s healthy baseline is unstable
+without any instrumentation (Phase 4 with sampler v1: 12/20). LIGHT episodes coincide with svc container throttling;
+svc CPU per request drifted 12.0 → 17–22 ms across the series (cause not verified). Recommendation: P-OPS1.
 
 **Run data.** Files are written to a host-visible path under `experiments/<id>/raw/<run_id>/`. Use kind `extraMounts`
 → hostPath; verify this at M1.1, and if it fails choose an alternative and record it.

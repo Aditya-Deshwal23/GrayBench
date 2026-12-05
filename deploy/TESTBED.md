@@ -663,3 +663,142 @@ throttling stayed at the Phase 2 level and the pass rate barely moved (10 → 12
 the episodes also show a pressure rise in never-throttled pods, an effect of the host or VM that a quota change cannot
 remove. The VM itself got busier in Phase 4 (median busy cores per run 1.96–3.67, max 7.08 of 8 in 91362; Phase 2:
 1.65–2.29, max 4.79). Options for the user are in HANDOFF (2026-12-05, P-M1.7).
+
+## 10. P-M1.7b observer-effect test (2026-12-05; testbed stability (not B0, not A/A))
+
+Workspace task P-M1.7b: test whether the P-M1.7 stall sampler (v1, "heavy") caused the Phase 4 failures, after two
+regression fixes. Healthy runs only; no fault injected; budget v2 (D-039), calibration v2 (D-040) and the chart
+NetworkPolicy unchanged; images `graybench/{svc,loadgen}:6e1df8b3e5e5` (as Phase 4). Seed block 91400–91499
+(`experiments/SEED_REGISTRY.md`). All numbers `K8S`, client side through Envoy unless stated; raw data in
+`.graybench-data/stability/p-m1.7b/` (git-ignored). Agent: Claude Code / Opus 5.5 (`claude-opus-5-5`).
+
+### 10.1 Environment (step 0, 2026-12-05 05:37 UTC)
+
+HEAD = origin/main = `61603df`, branch main, clean tree. Docker Desktop had stopped; it was started and the kind cluster
+came back without `make kind-up` / `make deploy-testbed` (all pods Ready; svc pods Running since a restart of the
+Docker VM; Postgres container restarted once with its volume): `items` = 200 000 verified before any run. Docker VM:
+8 CPUs, 10 418 937 856 bytes, kernel 6.12.76-linuxkit. macOS load 2.25 / 2.30 / 2.54, AC power. Heavy processes: the
+Docker VM (≈ 49 % of one core), Claude Code (≈ 20 %), VS Code renderer (≈ 10 %), WindowServer (≈ 7 %), xprotectd
+(≈ 4 %), WhatsApp (≈ 1 %). Quiet-machine guard on throughout; it never tripped (0 retries).
+
+### 10.2 Part 1: regressions (commit d87e637)
+
+- `loadgen_rate` records check: the expected key list now lives in `tools/it/loadgen_record_keys.json` (§E9 +
+  Amendment 2026-12-04-W5, incl. `feedback_header`), read by `tools/it/test_loadgen_rate.sh` and by a new
+  `record_keys` check in `tools/it/receipts_log_report.py`, and pinned to `loadgen.RecordFields` by
+  `TestRecordFieldsMatchITSchema`. `make it TEST=loadgen_rate` (1 CPU loadgen): **PASS 5/5**, achieved 996.00 req/s
+  (−0.400 %), dropped 0, records 59 761 lines, 0 with other keys (run `it-loadgen-rate-20261205t053807z`; statuses
+  200: 1 393, 503: 7, 504: 58 361 — the svc backend is behind the routes now; statuses are not a check of this IT).
+  The receipts report with the new check, run offline on the stored run `it-receipts-20261205t043544z`: all checks
+  PASS (record_keys 0/4 884).
+- Append-only repairs of 75e392d: the two P-M1.5 HANDOFF lines and the §8.8 NetworkPolicy paragraph restored
+  byte-identical from 6853c50 (verified: `git diff 6853c50` of both files has 0 deleted lines), each followed by a
+  dated correction note carrying the newer facts.
+
+### 10.3 Part 2: low-overhead stall sampler v2 (commit 23ceec9; report-only)
+
+`tools/it/stall_sampler.py` v2 starts ONE long-lived reader per kind node (`docker exec -d <node> sh -c …`; the node
+image's `/bin/sh` is dash, there is no busybox), which every ≈ 1 s appends one block (VM clock time, its own CPU ticks,
+`/proc/pressure/{cpu,memory,io}`, `/proc/stat`, node cgroup, and `cpu.stat` + `cpu.pressure` of every pod AND
+container cgroup under `/sys/fs/cgroup/kubelet.slice/kubelet-kubepods.slice` — the path on this kind version) to a
+file in the node's `/tmp`; shell builtins only, except `date` and `sleep`. The node's `/tmp` is a noexec tmpfs that
+`docker cp` cannot see (checked), so at stop one `docker exec` per node ends the loop (stop file) and prints the file.
+Postgres: one `kubectl exec -i … psql` session with `\watch i=5`, named by `application_name` and terminated at stop
+(killing the local kubectl left the remote psql running in a first test; the session was terminated). macOS load:
+`os.getloadavg()` (the vm.loadavg sysctl) every 5 s inside the sampler process — no process spawned. Container
+cgroups are mapped to pod/container names from the pods snapshots (`containerStatuses[].containerID`).
+`tools/it/stall_timeline.py` reads v2 directories and v1 `samples.jsonl` (unit tests on committed fixtures:
+`tools/it/tests`, 7 passed; on a stored Phase 4 run the new code reproduces every v1 field identically).
+
+Sampler cost (idle VM, `/proc/stat` busy cores over 30 s windows, same method as §9.1):
+
+| Window | off | v2 | off | v2 | off | v1 (P-M1.7) |
+|---|---|---|---|---|---|---|
+| VM busy cores | 0.249 | 0.263 | 0.247 | 0.258 | 0.237 | 0.353 |
+
+v2 ≈ +0.011 cores (reader loops' own CPU 0.013–0.017 cores, sum of 3 nodes); v1 ≈ +0.116. Host side: 0 processes
+spawned during the run (4 at start, 4 at stop); sampler host CPU 0.05 s self + 0.21–0.25 s children per ≈ 33 s.
+During the 10 LIGHT runs of §10.4: reader loops 0.0071–0.0110 cores (sum of nodes), loop lag p99 ≤ 11.3 ms, 0 host
+processes spawned during each run, no sampler errors. (The IT harness itself, unchanged and equal in both arms, polls
+`kubectl get job` once per second and takes `docker exec` CPU snapshots before and after the load.)
+
+Incident (raw data only): a test of the new timeline code wrote `timeline.json` into the stored Phase 4 run
+`it-svc-healthy-20261205t041131z`; it was regenerated with the committed v1 code (deterministic) from the same inputs.
+No other stored run was touched.
+
+### 10.4 Part 3: observer-effect series, seeds 91400–91419 (interleaved OFF, LIGHT; 80 req/s × 60 s)
+
+OFF = no sampler (client-side timeline only); LIGHT = sampler v2. `items` = 200 000 and the quiet-machine guard
+asserted before every run (guard trips: 0). 2026-12-05 06:01–06:24 UTC, back to back.
+
+| Seed | Arm | Result | non-2xx | p99 read / list / search / export (ms) | Episodes (s) |
+|---|---|---|---|---|---|
+| 91400 | OFF | PASS | 0 | 21.0 / 72.2 / 149.1 / 578.6 | 2 (2) |
+| 91401 | LIGHT | PASS | 0 | 11.2 / 68.7 / 149.1 / 472.3 | 1 (1) |
+| 91402 | OFF | PASS | 0 | 15.0 / 73.7 / 155.7 / 632.3 | 1 (1) |
+| 91403 | LIGHT | PASS | 0 | 42.8 / 98.4 / 215.2 / 550.5 | 4 (5) |
+| 91404 | OFF | PASS | 0 | 41.6 / 81.9 / 201.8 / 484.7 | 3 (4) |
+| 91405 | LIGHT | PASS | 0 | 42.6 / 116.7 / 222.3 / 565.4 | 5 (5) |
+| 91406 | OFF | PASS | 0 | 46.3 / 127.4 / 257.9 / 519.4 | 5 (5) |
+| 91407 | LIGHT | PASS | 0 | 54.7 / 160.6 / 309.1 / 530.7 | 1 (2) |
+| 91408 | OFF | PASS | 0 | 45.5 / 128.4 / 255.0 / 551.2 | 5 (6) |
+| 91409 | LIGHT | PASS | 0 | 68.3 / 177.2 / 331.1 / 569.8 | 3 (3) |
+| 91410 | OFF | **FAIL** (slo non2xx pod_echo) | 169 | 217.9 / 694.4 / 987.2 / 2701.4 | 1 (8) |
+| 91411 | LIGHT | PASS | 0 | 72.0 / 160.7 / 330.0 / 812.5 | 2 (2) |
+| 91412 | OFF | PASS | 0 | 51.0 / 177.5 / 315.8 / 579.6 | 3 (3) |
+| 91413 | LIGHT | PASS | 0 | 49.8 / 152.9 / 275.4 / 594.9 | 1 (1) |
+| 91414 | OFF | **FAIL** (slo) | 0 | 72.3 / 161.5 / 401.1 / 512.2 | 3 (4) |
+| 91415 | LIGHT | **FAIL** (slo) | 0 | 76.8 / 188.2 / 466.7 / 520.6 | 3 (5) |
+| 91416 | OFF | **FAIL** (slo non2xx pod_echo) | 12 | 86.4 / 432.3 / 540.0 / 593.8 | 4 (5) |
+| 91417 | LIGHT | PASS | 0 | 70.5 / 208.3 / 385.9 / 582.3 | 2 (2) |
+| 91418 | OFF | **FAIL** (slo) | 0 | 58.9 / 251.3 / 351.9 / 539.7 | 1 (1) |
+| 91419 | LIGHT | PASS | 0 | 68.1 / 190.7 / 342.2 / 573.4 | 1 (1) |
+
+LIGHT runs (sampler v2): container throttling = throttled periods / periods, throttled s (sums over the containers
+of the role, load window); never-throttled pods' max cpu.pressure some (1 s sample); VM CPU PSI some p50 / max (1 s);
+macOS load1 median / max; reader loops' CPU (cores, sum of nodes); host processes spawned during the run.
+
+| Seed | svc ctr | toxiproxy ctr | postgres ctr | envoy ctr | never-thr. pods PSI max | VM PSI p50 / max | load1 med / max | loop CPU | spawned |
+|---|---|---|---|---|---|---|---|---|---|
+| 91401 | 158/2775, 7.0 s | 1/176, 0.1 s | 2/596, 0.0 s | 0/971, 0.0 s | 0.9% (17 pods) | 2.7% / 12.3% | 3.37 / 3.72 | 0.0071 | 0 |
+| 91403 | 261/2756, 12.2 s | 1/175, 0.0 s | 9/598, 0.3 s | 0/987, 0.0 s | 1.2% (18 pods) | 2.8% / 20.8% | 4.60 / 5.94 | 0.0078 | 0 |
+| 91405 | 325/2798, 14.8 s | 1/199, 0.0 s | 10/598, 0.3 s | 0/1023, 0.0 s | 4.1% (17 pods) | 5.0% / 21.2% | 3.97 / 4.60 | 0.0083 | 0 |
+| 91407 | 500/2815, 24.3 s | 1/196, 0.0 s | 32/598, 2.2 s | 0/1060, 0.0 s | 1.1% (18 pods) | 7.4% / 29.8% | 3.25 / 3.97 | 0.0100 | 0 |
+| 91409 | 626/2863, 33.3 s | 0/224, 0.0 s | 48/597, 2.8 s | 0/1121, 0.0 s | 1.3% (17 pods) | 12.2% / 35.3% | 3.65 / 4.20 | 0.0108 | 0 |
+| 91411 | 614/2832, 32.7 s | 0/161, 0.0 s | 44/601, 2.9 s | 0/1069, 0.0 s | 1.6% (18 pods) | 10.6% / 38.6% | 4.72 / 5.12 | 0.0103 | 0 |
+| 91413 | 589/2813, 29.2 s | 1/174, 0.1 s | 49/596, 2.3 s | 0/1040, 0.0 s | 0.7% (17 pods) | 8.8% / 31.4% | 3.59 / 3.83 | 0.0103 | 0 |
+| 91415 | 700/2832, 40.8 s | 1/161, 0.1 s | 48/598, 3.1 s | 0/1087, 0.0 s | 1.4% (18 pods) | 11.9% / 46.2% | 4.70 / 4.99 | 0.0106 | 0 |
+| 91417 | 736/2861, 41.1 s | 0/214, 0.0 s | 67/599, 4.0 s | 0/1092, 0.0 s | 1.2% (17 pods) | 12.2% / 43.8% | 3.62 / 4.36 | 0.0110 | 0 |
+| 91419 | 673/2844, 40.2 s | 3/186, 0.1 s | 53/596, 3.4 s | 0/1077, 0.0 s | 1.2% (17 pods) | 13.2% / 39.2% | 3.25 / 3.86 | 0.0110 | 0 |
+
+| Series / arm | PASS | non-2xx | Episodes (s) | read median log p99 (ms), sd | list median log p99 (ms), sd | search median log p99 (ms), sd | export median log p99 (ms), sd |
+|---|---|---|---|---|---|---|---|
+| OFF | 6/10 | 181 | 28 (39) | 3.883 (48.6), 0.737 | 4.970 (144.0), 0.755 | 5.654 (285.4), 0.577 | 6.336 (564.7), 0.508 |
+| LIGHT | 9/10 | 0 | 23 (27) | 4.111 (61.0), 0.571 | 5.079 (160.7), 0.349 | 5.766 (319.4), 0.330 | 6.341 (567.6), 0.141 |
+| Phase 4 (heavy sampler v1) | 12/20 | 211 | 59 (85) | 4.073 (58.7), 0.691 | 5.255 (191.4), 0.732 | 5.865 (352.4), 0.518 | 6.284 (536.2), 0.153 |
+
+**Rule (task prompt §3c, applied exactly): OFF 6/10, LIGHT 9/10 → rule B** — OFF ≤ 8/10 PASS → instability exists without instrumentation; STOP
+
+Phase 4 row: §9.4 (heavy sampler v1, same budget/calibration/images, 20 runs). Total requests in this series 95 915,
+non-2xx 181 (0.189 %), all in OFF runs; stall seconds OFF 39 of 600 s (6.5 %), LIGHT 27 of 600 s (4.5 %). With 10 runs
+per arm the OFF/LIGHT difference (6 vs 9 passes) is within run-to-run noise; no effect of the light sampler is claimed.
+
+**Outcome: rule B** — instability exists without instrumentation (4 of 10 OFF runs failed, 2 with non-2xx). STOP: no
+acceptance runs (91420–91439 unused), nothing tuned, no resource or calibration change, no D-row.
+
+**Short attribution from the LIGHT runs (observations, not decisions).** All 23 LIGHT episodes coincide with a
+throttling burst of a svc **container** (svc container: 158–736 throttled periods, 7.0–41.1 s per run; Toxiproxy
+sidecar 0–3 periods; Postgres 2–67 periods, 0.0–4.0 s; Envoy 0). Never-throttled pods showed little CPU pressure
+(max 0.7–4.1 % per 1 s sample) and the macOS load stayed within ±50 % of its run median in all 23 episodes. Primary
+rule of §9.2 over the 23 LIGHT episodes: QUOTA 20/23 (87 %), HOST/VM 2/23, POSTGRES 6/23 → QUOTA (≥ 70 %; v2 has no
+`docker exec` round trip, so the rule's exec_spike term is always false here).
+**Drift:** svc CPU time per request rose across the series in both arms, from 12.0 ms (91400) to 17.0–22.0 ms
+(91409–91419), with svc container throttling and VM PSI rising with it (VM CPU PSI some p50 2.7 % → 13.2 %); the
+failing runs are all in the second half (91410–91418). The same per-request CPU swing is in the stored Phase 4 runs
+(12.0–22.6 ms; failing runs high) and, smaller, in Phase 2 (9.5–12.9 ms). Identical work costing up to ≈ 1.8× the CPU
+time per request between runs points to a host/VM-level change in CPU speed (e.g. frequency or the macOS scheduling of
+the VM's vCPUs onto performance vs efficiency cores) that the quota then turns into throttling; this cause is NOT
+VERIFIED (no host CPU-frequency data is available here). Measured contamination of unchanged healthy 60 s runs on
+this Mac: 4/10 OFF runs (40 %) and 5/20 runs overall (25 %) failed an SLO/non-2xx check; 0.189 % of requests non-2xx;
+4.5–6.5 % of seconds in stall episodes. Recommendation: P-OPS1 (Linux host, fixed CPU frequency, no other desktop
+load) before B0; on this Mac a B0/A/A design would have to tolerate the contamination above.
