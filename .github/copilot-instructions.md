@@ -18,3 +18,4 @@
 - Label claims with evidence: SRC, UNIT, SIM, SEP, PROXY, K8S, or RFAULT; use UNKNOWN or NOT RUN when appropriate.
 - Stop without committing if a check fails and its fix is outside scope, a frozen item or decision would change, documents conflict, or a required value is undocumented; report the exact question.
 - Append a HANDOFF entry for every task, naming the tool and model as `GitHub Copilot agent mode / <model name>`.
+- Version lines, Status log rows, decision rows and HANDOFF entries are append-only: never overwrite or edit an earlier one; correct by appending.

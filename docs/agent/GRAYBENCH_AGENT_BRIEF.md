@@ -14,7 +14,9 @@
 `v1.11 · 2026-12-04 · P-M1.3: §0.1 evidence line; §S2 svc testbed profile as built (budget, sidecar, chart; D-035, D-036); §S3 calibration constants location (D-035); §R4 CLI routes render`
 `v1.12 · 2026-12-04 · P-M1.4: §0.1 evidence update; §S4 runtime receipt v2 implementation; §E9 plain receipt JSONL and loadgen feedback-header record`
 `v1.13 · 2026-12-04 · P-M1.5 prep / AT-U09: go/packages type-checker clock-domain guard; W5 amendment title corrected`
+`v1.14 · 2026-12-05 · P-M1.5: faultd lifecycle/admin/run switch, smoke IT, fault log and NetworkPolicy evidence`
 `v1.15 · 2026-12-05 · P-M2.1 prep: corrected in-network NetworkPolicy evidence (`enforced`) and P-M1.5 evidence supersession`
+`v1.16 · 2026-12-05 · P-M1.7: §S2 CPU budget v2, calibration v2, ceiling v2 (D-039–D-041), stall instrumentation, Phase 4 not accepted; v1.14 line restored (overwritten in 75e392d)`
 
 **What this is.** A dense digest so that any coding agent, in any account or tool, can work on GrayBench without chat
 history. It is **not an authority**: if it disagrees with a source document (§A1), the source wins. Report the
@@ -591,6 +593,15 @@ Supporting pieces, not components:
 migration Job (200 000 rows × 256 B); requests = limits; budget = the VM's 8 CPUs (Envoy 2.2, loadgen 1, controller 0.2,
 reserve 0.5). Calibration v1 (D-035): list 31 000 rows, search 640 000 SHA-256 rounds, depstub 257 ms; read not calibrated.
 `make it TEST=svc_healthy` runs at **80 req/s** (D-036; measured ceiling 90 pass / 100 fail, CFS throttling).
+
+**CPU budget v2 and calibration v2 (P-M1.7, 2026-12-05; D-039, D-040, D-041; `deploy/TESTBED.md` §9; testbed settings,
+not frozen):** Envoy container 250m (+ shutdown-manager 100m), loadgen Job 250m for the 80 req/s svc ITs (1 CPU kept for
+`loadgen_rate`), svc container 670m + sidecar 50m, Postgres 2 650m, depstub 100m; total 8.0 with controller 0.2 and
+reserve 0.5; Guaranteed QoS. Calibration v2: list 35 000 rows, search 850 000 rounds, depstub 257 ms (list +10.0 %,
+search −2.7 %, export +4.3 % at 80 req/s). Ceiling v2: 80 pass / 90 fail. Stall instrumentation (report-only) and a
+quiet-machine guard (caffeinate, AC power) in the svc IT. Phase 4 acceptance (20 runs, 20/20 PASS and 0 non-2xx needed)
+was **not met**: 12/20 PASS, 211 non-2xx (Phase 2 baseline 10/20, 994) — the healthy testbed at 80 req/s is still not
+stable; next step is a user decision (HANDOFF).
 
 **Run data.** Files are written to a host-visible path under `experiments/<id>/raw/<run_id>/`. Use kind `extraMounts`
 → hostPath; verify this at M1.1, and if it fails choose an alternative and record it.

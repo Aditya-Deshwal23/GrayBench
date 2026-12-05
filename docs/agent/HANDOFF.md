@@ -2,6 +2,52 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-05 — P-M1.7 testbed stabilisation (workspace task) — NOT ACCEPTED — Claude Code / Opus 5.5 (`claude-opus-5-5`)
+
+Done (all `K8S`, testbed stability (not B0, not A/A); healthy runs only, no fault injected in the series; details and
+every table in `deploy/TESTBED.md` §9):
+- Phase 1: report-only stall instrumentation (`tools/it/stall_sampler.py`, `stall_timeline.py`, `stall_series_report.py`,
+  `stability_series.sh`); every svc IT run writes `timeline.json` and prints per-1 s bins; quiet-machine guard in
+  `test_svc_healthy.sh` (caffeinate; "FAIL not on charger" without AC power — fired twice while the Mac was unplugged;
+  macOS load recorded). Sampler cost ≈ 0.10 CPU idle; one same-seed pair (91391) p99 +0.2 % to +9.5 %. Seed block
+  91300–91399 registered. Controlled check: CFS throttling alone raises VM-wide CPU PSI on this kernel (0.7 → 15.4 %).
+- Phase 2 (seeds 91300–91319, v1 settings): 10/20 PASS, 994 non-2xx, 75 stall episodes. Primary rule (user decision
+  2026-12-05): QUOTA 47/75 (63 % < 70 %), HOST/VM 28/75, POSTGRES 29/75 → MIXED/UNKNOWN, QUOTA largest. Rule as
+  originally written: QUOTA 16, HOST/VM 13, POSTGRES 29 → MIXED/UNKNOWN, POSTGRES largest. The VM never exceeded 4.8 of
+  8 busy cores; worst episodes show 4–52 % CPU pressure in never-throttled pods; macOS load elevated in 7/10 failing runs.
+- Phase 3: CPU budget v2 (D-039: Envoy 250m, loadgen 250m for svc ITs, svc 670m, Postgres 2 650m), calibration v2
+  (D-040: list 35 000, search 850 000, depstub 257; +10.0 / −2.7 / +4.3 %), ceiling v2 (D-041: 80 pass / 90 fail).
+- Phase 4 (seeds 91350–91369, clean commit 6e1df8b): **12/20 PASS, 211 non-2xx** → not accepted (20/20 and 0 needed);
+  stopped per the prompt (no second Phase 3 iteration). Postgres throttled time 156.9 → 37.4 s; svc 240.8 → 241.3 s.
+- Close: `kind_up` PASS 7/7 (after deleting a stale Completed loadgen Job of 2026-12-04 whose old image failed
+  `image_digests`), `receipts_log` PASS, `faults_smoke` PASS (mechanics), `make check` exit 0, `make verify-frozen` ALL
+  OK. Extra check `loadgen_rate`: rate 996.02 req/s with Envoy at 250m, dropped 0, but **FAIL `records`** — pre-existing
+  since P-M1.4 (0a6428f added the `feedback_header` key; the IT's fixed key list was not updated); not fixed here.
+- Append-only repairs (user decision 2026-12-05): brief v1.14 line restored; tracker M1.5 Status log row restored
+  byte-identical (from 6853c50) and a correction row appended; `deploy/TESTBED.md` §8.9 "2026-12-05 baseline stability,
+  policy on/off" recorded late; `.github/copilot-instructions.md` append-only rule. Not repaired (outside the list):
+  75e392d also replaced two lines of the P-M1.5 HANDOFF entry and the §8.8 NetworkPolicy paragraph in place.
+
+No frozen value, SLO, B0 value (D-027), class table or svc_healthy pass criterion changed. No Status log row for M1.7
+(only on acceptance).
+Commits: 5ab0501 "tools/it: stall instrumentation and quiet-machine guard (P-M1.7)", 6e1df8b "deploy: CPU budget v2
+and testbed calibration v2 (P-M1.7)", then "docs: P-M1.7 stabilisation record, D-039–D-041, append-only repairs (P-M1.7)".
+
+Open:
+- Stall sampler cost ≈ 0.10 CPU idle and up to ~9.5 % p99 in one pair; decide at P-M2.3a (with data) whether B0 runs use
+  it, a lighter interval, or none.
+- Healthy 80 req/s baseline still unstable (8/20 runs fail; 0.221 % of 95 489 requests non-2xx; stall seconds 7.1 % of
+  1 200 s; every run had ≥ 1 stall episode). Budget v2 + calibration v2 stay deployed and committed until decided.
+- Sampler reads pod cgroups only; container-level throttling (svc container inside its pod) is not in the timelines.
+- `loadgen_rate` records check (above).
+
+Pending user decision (options): (a) Docker VM CPU setting (e.g. fewer vCPUs; the Mac has 4 performance + 6 efficiency
+cores for 8 vCPUs); (b) Linux host (P-OPS1); (c) accept and rely on B0's A/A + paired design — expected contamination
+from Phase 4: ≈ 40 % of 60 s runs with an SLO/non-2xx failure, ≈ 7 % of seconds in stall episodes; (d) lower the IT/B0
+rate (ceiling v2 is 80 pass / 90 fail; D-036 change); (e) revert calibration v2 to v1 constants under budget v2
+(91320: p99 54.6 / 94.2 ms for list/search, but means −25 % / −45 % vs D-027 targets, outside ±15 %); (f) revert budget v2.
+Next prompt: user decision on the options above; P-M2.1 only after a stable baseline is accepted.
+
 ## 2026-12-05 — P-M2.1 preparation baseline stability stop — GitHub Copilot agent mode / Copilot SDK (model name not exposed)
 
 The P-M2.1 prep baseline stability check ran 10 unchanged `svc_healthy` runs, alternating policy P/N, seeds

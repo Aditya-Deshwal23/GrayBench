@@ -363,3 +363,296 @@ Postgres `items` table being absent after a Postgres rollout without rerunning m
 
 The final receipt IT passed 4,884/4,884 joins and 0 dropped records. The final healthy IT passed 6/6:
 read 47.47 ms, list 151.06 ms, search 245.34 ms, export 474.55 ms p99; 4,772/4,772 status 200. `kind_up` passed 7/7.
+
+### 8.9 2026-12-05 baseline stability, policy on/off (recorded late, P-M1.7)
+
+Recorded late (P-M1.7, 2026-12-05): the P-M2.1-preparation check below was recorded only in HANDOFF (entry "P-M2.1
+preparation baseline stability stop"), `experiments/SEED_REGISTRY.md` (seeds 91140–91149) and commit 75e392d, not
+here. Testbed stability data — not B0, not A/A, not fault-realism data; no parameter was tuned from it.
+
+Ten unchanged `svc_healthy` runs (80 req/s × 60 s, calibration v1, budget §8.2), seeds 91140–91149, alternating the
+chart's `deny-faultd-admin` NetworkPolicy on (P) and off (N), 5 each, with `items` = 200 000 asserted before every run;
+the policy was restored afterwards. Images `graybench/{svc,loadgen}:c7cf7012d24c-dirty`. The per-run values below are
+read from the stored run reports (`.graybench-data/it/svc_healthy/<run_id>/svc_report.json`, git-ignored); the P/N
+column follows the alternation recorded in HANDOFF (91149 = N) — the run data does not store the policy state.
+
+| Seed | Policy | Run | p99 read / list / search / export (ms) | non-2xx | Result |
+|---|---|---|---|---|---|
+| 91140 | P | it-svc-healthy-20261204t195249z | 51.14 / 98.76 / 188.44 / 748.27 | 0 | PASS |
+| 91141 | N | it-svc-healthy-20261204t195354z | 32.90 / 97.04 / 184.07 / 485.55 | 0 | PASS |
+| 91142 | P | it-svc-healthy-20261204t195500z | 35.18 / 98.87 / 203.27 / 553.76 | 0 | PASS |
+| 91143 | N | it-svc-healthy-20261204t195606z | 44.86 / 157.71 / 235.54 / 510.54 | 0 | PASS |
+| 91144 | P | it-svc-healthy-20261204t195712z | 46.81 / 97.17 / 205.22 / 613.37 | 0 | PASS |
+| 91145 | N | it-svc-healthy-20261204t195817z | 60.86 / 139.21 / 231.64 / 533.85 | 0 | PASS |
+| 91146 | P | it-svc-healthy-20261204t195923z | 43.55 / 229.51 / 220.52 / 500.41 | 0 | PASS |
+| 91147 | N | it-svc-healthy-20261204t200028z | 49.78 / 111.50 / 195.07 / 573.81 | 0 | PASS |
+| 91148 | P | it-svc-healthy-20261204t200134z | 47.20 / 116.65 / 191.96 / 580.96 | 0 | PASS |
+| 91149 | N | it-svc-healthy-20261204t200239z | 146.98 / 506.42 / 1 050.57 / 1 290.57 | 110 (504) | **FAIL** (slo, non2xx, pod_echo) |
+
+Outcome (as recorded in HANDOFF): run 10 failed, which triggered the stop rule "baseline unstable"; P-M2.1 did not
+start. The cause was investigated in P-M1.7 (next section).
+
+## 9. P-M1.7 stabilisation (2026-12-05; testbed stability (not B0, not A/A))
+
+Workspace task P-M1.7: find the cause of the intermittent stalls behind the §8.9 stop and fix or control it. Healthy runs
+only; no fault was injected in the stability series. Seed block 91300–91399 (`experiments/SEED_REGISTRY.md`). All numbers
+below are testbed stability data, `K8S`, client side through Envoy unless stated; raw data in
+`.graybench-data/stability/p-m1.7/` (git-ignored). Agent: Claude Code / Opus 5.5 (`claude-opus-5-5`).
+
+### 9.1 Instrumentation (Phase 1; report-only, pass criteria unchanged)
+
+- `tools/it/stall_sampler.py` (background, 1 s, explicit timeouts, stopped in the IT's EXIT trap): VM-wide
+  `/proc/pressure/{cpu,memory,io}` and `/proc/stat` through `docker exec` into each kind node; `cpu.stat` +
+  `cpu.pressure` of every **pod** cgroup (all QoS classes) and of each node container; `docker stats --no-stream`;
+  every 5 s the macOS `vm.loadavg` and Postgres `pg_stat_checkpointer`, `pg_stat_wal`, `pg_stat_activity` counts by state.
+  Time alignment uses the VM clock only (loadgen "schedule ready" log time, node `date`, Postgres `clock_timestamp()`;
+  architecture.md A3, D-038); host-side records carry the sampler iteration index.
+- `tools/it/stall_timeline.py` writes `timeline.json` for every run (with the sampler off: client-side bins only) and
+  prints one line per 1 s bin (sent, completed, non-2xx, per-class p50/p99) plus the stall episodes. Stall bin: ≥ 2
+  classes with per-bin p99 > 2 × that class's run median p99, or any non-2xx; episode window ±2 s.
+- `tools/it/stall_series_report.py` + `tools/it/stability_series.sh` (asserts `items` = 200 000 before every run).
+- Quiet-machine guard in `tools/it/test_svc_healthy.sh` (macOS): re-exec under `caffeinate -dims`; `pmset -g batt` must
+  show AC power, else "FAIL not on charger" (it fired twice on 2026-12-05 when the Mac was unplugged; no run started);
+  the macOS load average before the run is printed and stored in `quiet_machine.json`.
+- **Limitation found later:** the sampler reads pod-level cgroups only. Container quotas throttle separately: cumulative
+  container counters after Phase 2 showed each svc container (400m) with ≈ 2 600 throttled periods (150–162 s), the
+  Toxiproxy sidecars (50m) 18–65 periods (1.3–5.6 s), Postgres 2 266 periods (254 s); the Envoy container was not
+  throttled (2–12 periods) but its 100m shutdown-manager was (1 074–1 360 periods; not in the request path).
+
+**Sampler overhead.** Idle VM, `/proc/stat` busy cores over 30 s, sampler off / on / off / on: 0.246 / 0.360 / 0.287 /
+0.386 → ≈ 0.10–0.11 of 8 CPUs. One same-seed pair (seed 91391, 80 req/s × 60 s, both PASS 6/6, 0 non-2xx):
+
+| Sampler | p99 read / list / search / export (ms) | mean read / list / search / export (ms) | Stall episodes |
+|---|---|---|---|
+| on | 47.96 / 98.93 / 186.85 / 511.46 | 1.8 / 29.8 / 58.7 / 252.3 | 4 |
+| off | 43.80 / 94.06 / 186.07 / 510.42 | 1.4 / 28.8 / 57.6 / 252.4 | 2 |
+
+One pair only (noise not known): p99 +0.2 % to +9.5 % with the sampler on. Whether B0 runs use it is open (HANDOFF).
+
+**VM PSI is confounded by CFS throttling on this kernel** (6.12.76-linuxkit; controlled check 2026-12-05): one busy pod
+capped at 100m on the otherwise idle control-plane node raised VM-wide `/proc/pressure/cpu` "some" from 0.7 % to 15.4 %
+over 20.08 s (avg10 13.86) while the pod itself was throttled ≈ 94 % of the time (pod PSI 23.8 %). Therefore the user
+decided (2026-12-05) that VM-wide PSI is not a discriminator; see the primary rule in §9.2.
+
+### 9.2 Characterisation (Phase 2): 20 unchanged runs, seeds 91300–91319, chart NetworkPolicy on
+
+Settings: budget §8.2, calibration v1 (D-035), images `graybench/{svc,loadgen}:3633197c138f` (= commit 5ab0501 before a
+report-only amend), 80 req/s × 60 s, sampler on, back to back. **10/20 PASS; 994 non-2xx; 75 stall episodes, 144 stall s.**
+
+| Seed | Result | p99 read / list / search / export (ms) | non-2xx | Stall episodes (s) | macOS load1 before / median during | VM busy cores median / max |
+|---|---|---|---|---|---|---|
+| 91300 | PASS | 54.0 / 108.5 / 191.8 / 531.5 | 0 | 0 (0) | 4.15 / 3.88 | 1.72 / 2.31 |
+| 91301 | PASS | 66.1 / 129.5 / 212.4 / 512.4 | 0 | 4 (6) | 4.14 / 4.04 | 1.79 / 2.60 |
+| 91302 | PASS | 36.0 / 103.3 / 200.4 / 596.9 | 0 | 2 (3) | 3.69 / 3.93 | 1.75 / 2.40 |
+| 91303 | PASS | 60.0 / 115.6 / 251.1 / 614.4 | 0 | 3 (4) | 3.62 / 4.51 | 1.76 / 2.71 |
+| 91304 | **FAIL** (slo) | 100.6 / 489.3 / 420.7 / 577.4 | 0 | 4 (6) | 4.72 / 4.86 | 2.12 / 4.19 |
+| 91305 | PASS | 66.2 / 149.3 / 298.4 / 598.7 | 0 | 5 (6) | 4.96 / 5.89 | 1.98 / 3.30 |
+| 91306 | **FAIL** (slo) | 73.8 / 192.7 / 414.3 / 539.3 | 0 | 5 (7) | 6.35 / 6.63 | 2.02 / 3.62 |
+| 91307 | **FAIL** (slo non2xx pod_echo) | 157.4 / 680.9 / 556.5 / 761.2 | 142 | 3 (15) | 6.26 / 9.29 | 2.29 / 4.28 |
+| 91308 | **FAIL** (slo) | 78.8 / 252.8 / 302.9 / 575.4 | 0 | 5 (6) | 13.44 / 9.98 | 2.03 / 3.35 |
+| 91309 | PASS | 41.8 / 86.6 / 194.7 / 669.6 | 0 | 7 (7) | 6.95 / 4.62 | 1.65 / 2.21 |
+| 91310 | PASS | 39.4 / 161.5 / 193.3 / 664.6 | 0 | 4 (5) | 3.83 / 3.80 | 1.76 / 2.40 |
+| 91311 | PASS | 47.1 / 214.4 / 270.2 / 539.4 | 0 | 4 (4) | 3.84 / 3.91 | 1.90 / 2.96 |
+| 91312 | **FAIL** (slo non2xx pod_echo) | 206.9 / 560.8 / 983.6 / 865.8 | 147 | 4 (13) | 3.43 / 3.87 | 2.04 / 4.79 |
+| 91313 | **FAIL** (slo non2xx pod_echo) | 83.0 / 615.6 / 456.1 / 591.2 | 23 | 4 (10) | 7.94 / 8.37 | 2.06 / 4.10 |
+| 91314 | **FAIL** (slo non2xx pod_echo) | 263.0 / 695.0 / 1094.7 / 1940.8 | 599 | 3 (17) | 9.13 / 9.87 | 2.03 / 4.09 |
+| 91315 | **FAIL** (slo) | 64.0 / 265.0 / 396.9 / 501.9 | 0 | 3 (6) | 7.63 / 5.35 | 2.05 / 3.62 |
+| 91316 | PASS | 68.1 / 191.1 / 349.7 / 602.0 | 0 | 3 (4) | 4.60 / 4.44 | 1.94 / 3.45 |
+| 91317 | **FAIL** (slo) | 78.4 / 278.2 / 578.3 / 509.0 | 0 | 4 (5) | 3.98 / 3.88 | 2.08 / 3.97 |
+| 91318 | **FAIL** (slo non2xx pod_echo) | 90.6 / 665.3 / 362.6 / 591.6 | 83 | 4 (13) | 2.94 / 3.27 | 1.90 / 4.04 |
+| 91319 | PASS | 66.7 / 231.8 / 333.8 / 608.3 | 0 | 4 (7) | 3.72 / 3.67 | 1.84 / 3.87 |
+
+The VM never ran out of CPU (busy ≤ 4.79 of 8 cores; steal always 0). In the worst episodes (non-2xx, 5–9 s long),
+never-throttled pods (Envoy, loadgen, add-ons) showed CPU pressure of 4–52 % while ≥ 3 VM cores were idle, and the
+macOS load1 median during the run was elevated in 7 of the 10 failing runs (4.86–9.98) vs 3.67–4.62 in 9 of the 10
+passing runs (5.89 in 91305). The Mac has 10
+cores (4 performance + 6 efficiency) for a VM of 8 vCPUs.
+
+**Attribution.** Primary rule (user decision 2026-12-05): QUOTA if ≥ 70 % of the episodes coincide (±2 s) with a
+throttling burst in svc and/or Postgres AND no never-throttled pod shows a pressure (scheduling-latency) rise AND no
+docker-exec latency spike AND the macOS load stays within its run median ±50 %; HOST/VM if most episodes show a
+never-throttled-pod rise, an exec spike or host load above +50 %; POSTGRES (checkpoint or non-idle-backend spike) and
+MIXED as originally written. Definitions fixed before the Phase 2 data were read (`tools/it/stall_timeline.py`).
+
+| Reading | QUOTA | HOST/VM | POSTGRES | Verdict |
+|---|---|---|---|---|
+| Primary (user decision) | 47/75 (63 %) | 28/75 | 29/75 | **MIXED/UNKNOWN, QUOTA the largest share** |
+| As originally written (VM PSI avg10 < 10 %) | 16/75 | 13/75 | 29/75 (none 33) | MIXED/UNKNOWN, POSTGRES the largest share |
+
+| Indicator | Episodes (75) | Base rate (728 quiet ±2 s windows) |
+|---|---|---|
+| throttle_svc | 75 (100%) | 720 (99%) |
+| throttle_pg | 57 (76%) | 288 (40%) |
+| vm_psi_jump | 74 (99%) | 659 (91%) |
+| idle_pods_psi | 2 (3%) | 0 (0%) |
+| bystander_psi | 4 (5%) | 0 (0%) |
+| host_load_spike | 12 (16%) | 43 (6%) |
+| pg_checkpoint | 9 (12%) | 168 (23%) |
+| pg_active_spike | 21 (28%) | 83 (11%) |
+| exec_spike | 6 (8%) | 0 (0%) |
+| unthrottled_rise | 28 (37%) | 27 (4%) |
+| host_load_within | 72 (96%) | 728 (100%) |
+| host_load_high | 3 (4%) | 0 (0%) |
+
+Throttling is almost always present (svc bursts in 99 % of quiet windows), so the coincidence alone is weak evidence;
+episodes had more of it (largest throttled time of one svc/Postgres pod in one 1 s sample: median 494 ms, p90 2 534 ms
+in episodes vs 207 / 382 ms in quiet windows).
+
+CPU per pod over the 20 load windows (1 s samples; pod cgroups):
+
+| Pod / role | CPU p50 (cores) | p99 | 1 s samples |
+|---|---|---|---|
+| depstub-78d76d568c-z2ntp | 0.001 | 0.004 | 1174 |
+| eg-controller | 0.001 | 0.018 | 1174 |
+| envoy-graybench-graybench-78cbb3a0-5564559c7-bwwb5 | 0.009 | 0.053 | 1175 |
+| envoy-graybench-graybench-78cbb3a0-5564559c7-s8jfb | 0.009 | 0.047 | 1174 |
+| idle | 0.000 | 0.013 | 10558 |
+| loadgen | 0.010 | 0.057 | 1158 |
+| postgres-69466648bb-jtpt2 | 0.832 | 1.755 | 1175 |
+| svc-757fb748b9-2g4k8 | 0.172 | 0.401 | 1174 |
+| svc-757fb748b9-2mthv | 0.166 | 0.391 | 1175 |
+| svc-757fb748b9-skggp | 0.169 | 0.374 | 1174 |
+| svc-757fb748b9-wcr6p | 0.166 | 0.365 | 1175 |
+| svc-757fb748b9-wmxlx | 0.170 | 0.395 | 1174 |
+| unknown | 0.009 | 0.097 | 4688 |
+
+| Role | Throttled periods / periods (pod cgroup) | Throttled time (s, 20 runs) |
+|---|---|---|
+| depstub | 12 / 1429 (0.8%) | 0.1 |
+| envoy | 0 / 20876 (0.0%) | 0.0 |
+| loadgen | 2 / 10312 (0.0%) | 0.1 |
+| postgres | 1235 / 11673 (10.6%) | 156.9 |
+| svc | 5759 / 54748 (10.5%) | 240.8 |
+
+### 9.3 Fix (Phase 3): CPU budget v2 (D-039) and calibration v2 (D-040)
+
+The primary verdict is MIXED with QUOTA the largest share, so the task prompt's "CPU budget v2" branch applied.
+
+| Pod | v1 CPU (requests = limits) | v2 CPU | Rule |
+|---|---|---|---|
+| Envoy ×2 (envoy + shutdown-manager) | 1 + 0.1 | **0.25** + 0.1 | max(250m, 2 × p99 use 0.053) |
+| loadgen Job (svc ITs) | 1 | **0.25** | max(250m, 2 × p99 use 0.057); `loadgen_rate` (1 000 req/s) keeps 1 CPU via the Job template placeholder |
+| Postgres | 1.75 | **2.65** | +0.90 of the freed 2.25 |
+| svc ×5 (svc + Toxiproxy) | 0.40 + 0.05 | **0.67** + 0.05 | +0.27 per pod (1.35 in total) |
+| depstub / EG controller / reserve | 0.1 / 0.2 / 0.5 | unchanged | |
+| **Total** | 8.0 | **8.0** | Guaranteed QoS everywhere (read back) |
+
+Freed CPU split in proportion to the Phase 2 throttled time (svc 240.8 s, Postgres 156.9 s → 60.5 % / 39.5 % →
+1 362 m / 888 m, rounded to 270m per svc pod and 900m for Postgres). Postgres was restarted by the change; the migration
+re-ran (200 000 rows, md5 `c2493c97…`).
+
+**Calibration v2** (D-035 method: calibration mode, 80 req/s, 90 s with a 30 s warm-up, stop when list, search and export
+are all within ±15 % of 35 / 70 / 260 ms; seeds 91320–91322):
+
+| Seed | list rows / search rounds / delay | Means read / list / search / export (ms) | vs target list / search / export | p99 (ms) | svc CPU per request | svc throttled | Result |
+|---|---|---|---|---|---|---|---|
+| 91320 | 31 000 / 640 000 / 257 (v1) | 0.50 / 26.18 / 38.27 / 261.49 | −25.2 % / −45.3 % / +0.6 % | 3.3 / 54.6 / 94.2 / 677.8 | 9.70 ms | 58/4 167 periods, 1.2 s | PASS, outside ±15 % |
+| 91321 | 41 000 / 1 170 000 / 257 | 4.55 / 54.22 / 140.18 / 266.99 | +54.9 % / +100.3 % / +2.7 % | 87.2 / 194.3 / 470.7 / 576.9 | 18.88 ms | 613/4 302, 19.7 s | FAIL (1 non-2xx) |
+| **91322** | **35 000 / 850 000 / 257** | 1.37 / 38.49 / 68.11 / 271.24 | **+10.0 % / −2.7 % / +4.3 %** | 29.9 / 176.0 / 225.9 / 494.1 | 13.72 ms | 238/4 193, 7.0 s | **PASS, all within ±15 %** |
+
+With v1 constants the CPU cost per request was unchanged (9.70 ms vs 9.96 ms in D-035): the v1 means had reached the
+targets partly through CFS throttling waits. Reaching the D-027 means without them needs ≈ 40 % more svc CPU per request.
+
+**Ceiling re-measured** (calibration v2, budget v2; 90 s, warm-up 30 s, one run each; seeds 91340–91344; next to D-036):
+
+| Seed | Rate | p99 read / list / search / export (ms) | non-2xx | svc use / limits (cores) | svc throttled | Postgres use, throttled | Result |
+|---|---|---|---|---|---|---|---|
+| 91340 | 80 | 40.4 / 94.0 / 206.5 / 724.8 | 0 | 1.079 / 3.60 | 282/4 235, 8.1 s | 0.986; 13/919, 0.3 s | PASS |
+| 91341 | 90 | 62.9 / 142.3 / 291.7 / 534.8 | 1 | 1.446 / 3.60 | 626/4 360, 18.6 s | 1.335; 81/910, 4.5 s | FAIL (non2xx, pod_echo) |
+| 91342 | 100 | 82.0 / 425.6 / 432.0 / 627.8 | 9 | 1.748 / 3.60 | 893/4 465, 27.4 s | 1.660; 215/920, 9.3 s | FAIL |
+| 91343 | 110 | 124.6 / 587.1 / 700.0 / 564.8 | 15 | 2.092 / 3.60 | 1 206/4 497, 38.0 s | 1.989; 400/913, 22.0 s | FAIL |
+| 91344 | 120 | 256.1 / 737.2 / 727.5 / 649.8 | 535 | 2.437 / 3.60 | 1 306/4 528, 39.5 s | 2.259; 691/924, 49.6 s | FAIL |
+
+Measured ceiling v2: highest passing **80 req/s**, lowest failing **90 req/s** (v1: 90 / 100, D-036). The IT rate stays
+80 req/s (D-036 unchanged) but now has no measured headroom.
+
+### 9.4 Acceptance (Phase 4): 20 runs, seeds 91350–91369 — **NOT ACCEPTED**
+
+Settings: budget v2, calibration v2, images `graybench/{svc,loadgen}:6e1df8b3e5e5` (commit 6e1df8b, clean tree),
+80 req/s × 60 s, sampler on, chart NetworkPolicy on. Acceptance needed 20/20 PASS and 0 non-2xx in total:
+**12/20 PASS, 211 non-2xx** → not accepted; per the task prompt the work stopped here (no second Phase 3 iteration).
+
+| Seed | Result | p99 read / list / search / export (ms) | non-2xx | Stall episodes (s) | macOS load1 before / median during | VM busy cores median / max |
+|---|---|---|---|---|---|---|
+| 91350 | PASS | 26.3 / 72.0 / 159.3 / 572.2 | 0 | 1 (1) | 3.48 / 3.66 | 2.05 / 2.76 |
+| 91351 | PASS | 54.6 / 124.8 / 244.4 / 511.2 | 0 | 2 (4) | 3.24 / 3.06 | 2.53 / 4.64 |
+| 91352 | **FAIL** (slo) | 77.3 / 191.8 / 486.0 / 560.3 | 0 | 5 (7) | 3.84 / 4.21 | 3.58 / 5.66 |
+| 91353 | PASS | 72.5 / 220.3 / 365.9 / 482.8 | 0 | 2 (3) | 5.21 / 5.02 | 3.34 / 4.82 |
+| 91354 | **FAIL** (slo) | 68.6 / 260.7 / 406.2 / 528.5 | 0 | 6 (8) | 4.40 / 4.50 | 3.34 / 5.16 |
+| 91355 | **FAIL** (slo non2xx pod_echo) | 102.6 / 503.7 / 448.8 / 527.1 | 27 | 2 (3) | 4.62 / 7.54 | 3.50 / 6.03 |
+| 91356 | **FAIL** (slo non2xx pod_echo) | 85.6 / 521.8 / 592.1 / 575.6 | 4 | 3 (4) | 7.31 / 6.47 | 3.67 / 5.91 |
+| 91357 | PASS | 66.0 / 191.1 / 363.3 / 634.1 | 0 | 1 (2) | 5.59 / 4.82 | 3.28 / 5.48 |
+| 91358 | PASS | 63.4 / 235.9 / 373.4 / 479.8 | 0 | 1 (1) | 4.22 / 4.59 | 3.34 / 5.06 |
+| 91359 | PASS | 48.4 / 190.4 / 320.4 / 623.7 | 0 | 3 (3) | 4.23 / 3.99 | 3.06 / 5.07 |
+| 91360 | PASS | 62.1 / 156.8 / 341.8 / 480.7 | 0 | 1 (1) | 3.95 / 5.88 | 3.30 / 4.45 |
+| 91361 | **FAIL** (slo) | 65.3 / 247.3 / 456.5 / 543.6 | 0 | 4 (6) | 5.03 / 5.09 | 3.13 / 5.22 |
+| 91362 | **FAIL** (slo non2xx pod_echo) | 271.5 / 699.4 / 920.8 / 793.8 | 168 | 4 (15) | 4.63 / 7.86 | 3.50 / 7.08 |
+| 91363 | PASS | 17.8 / 78.1 / 176.5 / 509.4 | 0 | 4 (4) | 8.52 / 6.08 | 2.20 / 3.43 |
+| 91364 | **FAIL** (slo non2xx pod_echo) | 55.5 / 470.9 / 584.8 / 536.0 | 11 | 2 (4) | 4.22 / 4.70 | 2.43 / 5.28 |
+| 91365 | PASS | 32.1 / 80.2 / 193.5 / 455.5 | 0 | 5 (5) | 4.53 / 3.66 | 2.12 / 3.34 |
+| 91366 | PASS | 22.9 / 72.0 / 152.3 / 536.3 | 0 | 2 (2) | 3.88 / 3.77 | 2.01 / 3.01 |
+| 91367 | **FAIL** (slo non2xx pod_echo) | 42.5 / 297.9 / 265.6 / 556.8 | 1 | 4 (5) | 3.22 / 3.97 | 2.15 / 4.31 |
+| 91368 | PASS | 23.0 / 86.0 / 198.6 / 439.8 | 0 | 5 (5) | 3.74 / 3.71 | 2.08 / 4.02 |
+| 91369 | PASS | 13.1 / 69.9 / 136.0 / 771.4 | 0 | 2 (2) | 3.41 / 3.15 | 1.96 / 3.16 |
+
+| Series | PASS | non-2xx | Stall episodes (s) | Primary QUOTA / HOST/VM / POSTGRES | Literal QUOTA / HOST/VM / POSTGRES | svc throttled time | Postgres throttled time |
+|---|---|---|---|---|---|---|---|
+| Phase 2 (v1) | 10/20 | 994 | 75 (144) | 47 / 28 / 29 of 75 → MIXED (QUOTA largest) | 16 / 13 / 29 | 240.8 s | 156.9 s |
+| Phase 4 (v2) | 12/20 | 211 | 59 (85) | 35 / 24 / 29 of 59 → MIXED (QUOTA largest) | 23 / 7 / 29 | 241.3 s | 37.4 s |
+
+Per-class log p99 over the 20 runs of each series (natural log of ms; ms in brackets):
+
+| Class | Phase 2 median log p99 (ms) | min | max | sd | Phase 4 median log p99 (ms) | min | max | sd |
+|---|---|---|---|---|---|---|---|---|
+| read | 4.211 (67.4) | 3.585 (36.0) | 5.572 (263.0) | 0.515 | 4.073 (58.7) | 2.570 (13.1) | 5.604 (271.5) | 0.691 |
+| list | 5.407 (222.9) | 4.461 (86.6) | 6.544 (695.0) | 0.695 | 5.255 (191.4) | 4.247 (69.9) | 6.550 (699.4) | 0.732 |
+| search | 5.834 (341.6) | 5.257 (191.8) | 6.998 (1094.7) | 0.504 | 5.865 (352.4) | 4.913 (136.0) | 6.825 (920.8) | 0.518 |
+| export | 6.387 (594.2) | 6.218 (501.9) | 7.571 (1940.8) | 0.296 | 6.284 (536.2) | 6.086 (439.8) | 6.677 (793.8) | 0.153 |
+
+Phase 4 indicators and CPU:
+
+| Indicator | Episodes (59) | Base rate (860 quiet ±2 s windows) |
+|---|---|---|
+| throttle_svc | 59 (100%) | 792 (92%) |
+| throttle_pg | 38 (64%) | 305 (35%) |
+| vm_psi_jump | 51 (86%) | 522 (61%) |
+| idle_pods_psi | 3 (5%) | 0 (0%) |
+| bystander_psi | 5 (8%) | 0 (0%) |
+| host_load_spike | 6 (10%) | 24 (3%) |
+| pg_checkpoint | 14 (24%) | 188 (22%) |
+| pg_active_spike | 21 (36%) | 120 (14%) |
+| exec_spike | 8 (14%) | 5 (1%) |
+| unthrottled_rise | 24 (41%) | 94 (11%) |
+| host_load_within | 59 (100%) | 860 (100%) |
+| host_load_high | 0 (0%) | 0 (0%) |
+
+| Pod / role | CPU p50 (cores) | p99 | 1 s samples |
+|---|---|---|---|
+| depstub-56df5b99b9-dpzch | 0.001 | 0.003 | 1184 |
+| eg-controller | 0.001 | 0.010 | 1184 |
+| envoy-graybench-graybench-78cbb3a0-757768699c-9578n | 0.009 | 0.031 | 1185 |
+| envoy-graybench-graybench-78cbb3a0-757768699c-t6hwv | 0.009 | 0.037 | 1184 |
+| idle | 0.000 | 0.010 | 10663 |
+| loadgen | 0.010 | 0.030 | 1167 |
+| postgres-779fd4f774-8b6fm | 1.125 | 2.572 | 1185 |
+| svc-7847f9f9b-4qhnm | 0.254 | 0.606 | 1185 |
+| svc-7847f9f9b-ccmrr | 0.260 | 0.598 | 1184 |
+| svc-7847f9f9b-dxgdf | 0.258 | 0.607 | 1184 |
+| svc-7847f9f9b-fvptz | 0.253 | 0.629 | 1184 |
+| svc-7847f9f9b-vd6mf | 0.256 | 0.588 | 1185 |
+| unknown | 0.009 | 0.057 | 4740 |
+
+| Role | Throttled periods / periods (pod cgroup) | Throttled time (s, 20 runs) |
+|---|---|---|
+| depstub | 6 / 1344 (0.4%) | 0.2 |
+| envoy | 3 / 20770 (0.0%) | 0.0 |
+| loadgen | 4 / 10473 (0.0%) | 0.2 |
+| postgres | 882 / 11768 (7.5%) | 37.4 |
+| svc | 7010 / 55527 (12.6%) | 241.3 |
+
+**Reading (observations, not decisions).** Budget v2 removed most Postgres throttling (156.9 → 37.4 s) and cut non-2xx
+by 79 % and stall seconds by 41 %, but calibration v2 spent the freed svc CPU on more work per request, so svc
+throttling stayed at the Phase 2 level and the pass rate barely moved (10 → 12 of 20). 37 % (Phase 2) and 41 % (Phase 4) of
+the episodes also show a pressure rise in never-throttled pods, an effect of the host or VM that a quota change cannot
+remove. The VM itself got busier in Phase 4 (median busy cores per run 1.96–3.67, max 7.08 of 8 in 91362; Phase 2:
+1.65–2.29, max 4.79). Options for the user are in HANDOFF (2026-12-05, P-M1.7).
