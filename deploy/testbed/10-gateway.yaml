@@ -32,8 +32,9 @@ spec:
         replicas: 2
         container:
           resources:
-            requests: {cpu: "1", memory: 512Mi}
-            limits: {cpu: "1", memory: 512Mi}
+            # CPU budget v2 (D-039, P-M1.7): 250m = max(250m, 2 × measured p99 use at 80 req/s); was 1 CPU.
+            requests: {cpu: 250m, memory: 512Mi}
+            limits: {cpu: 250m, memory: 512Mi}
         pod:
           topologySpreadConstraints:
             - maxSkew: 1

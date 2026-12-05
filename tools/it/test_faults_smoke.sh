@@ -102,7 +102,8 @@ PY
   k -n "$NS" create configmap "loadgen-$run_id" --from-file=spec.json="$TMP/spec-$name.json" \
     --from-file=classes.yaml="$ROOT/deploy/classes.yaml" >/dev/null
   sed -e "s|__JOB_NAME__|loadgen-$run_id|g" -e "s|__RUN_ID__|$run_id|g" \
-    -e "s|__IMAGE__|$LOADGEN_IMAGE|g" -e "s|__DEADLINE_S__|185|g" "$TEMPLATE" >"$TMP/job-$name.yaml"
+    -e "s|__LOADGEN_CPU__|250m|g" -e "s|__IMAGE__|$LOADGEN_IMAGE|g" -e "s|__DEADLINE_S__|185|g" \
+    "$TEMPLATE" >"$TMP/job-$name.yaml"
   k apply -f "$TMP/job-$name.yaml" >/dev/null
   sleep 10
   if [[ -n "$fault" ]]; then

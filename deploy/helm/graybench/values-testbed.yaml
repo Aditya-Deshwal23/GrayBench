@@ -7,18 +7,22 @@ images:
   postgres: docker.io/library/postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
   toxiproxy: ghcr.io/shopify/toxiproxy:2.13.0@sha256:5d3dae09bc185dcc5ff6cf43abf6062a4a720aff0c4306a471e773acdcd107aa
 
-# Calibration constants v1 (D-035 "Testbed calibration v1"; user decisions 2026-12-04). Work per request =
+# Calibration constants v2 (D-040 "Testbed calibration v2", P-M1.7; supersedes the D-035 v1 values 31 000 / 640 000 /
+# 257, which stay as history in D-035 and deploy/TESTBED.md §8.3). Work per request =
 # base × size^exponent / exp(0.5·σ²·exponent²) (σ, exponent from classes.yaml), so the class mean ≈ base. Calibrated
-# at 80 req/s (D-036) on healthy runs, seeds 91100–91112: list −12.0 %, search −11.0 %, export −3.9 % vs 35 / 70 / 260 ms
-# (deploy/TESTBED.md §8.3). They live here and in TESTBED.md, never in classes.yaml (class-table hash unchanged, R-022).
-# read is not calibrated. Any change needs a new D-row.
+# with CPU budget v2 (D-039) at 80 req/s (D-036) on healthy runs, D-035 method, seeds 91320–91322: list +10.0 %,
+# search −2.7 %, export +4.3 % vs 35 / 70 / 260 ms (deploy/TESTBED.md "P-M1.7 stabilisation"). They live here and in
+# TESTBED.md, never in classes.yaml (class-table hash unchanged, R-022). read is not calibrated. Any change needs a
+# new D-row.
 calibration:
-  listBaseRows: 31000
-  searchBaseIters: 640000
+  listBaseRows: 35000
+  searchBaseIters: 850000
   depBaseDelayMs: 257
 
-# CPU budget for the 8-CPU Docker VM (deploy/TESTBED.md §8.2): svc gets what fits after Envoy 2.2, loadgen 1,
-# Postgres 1.75, depstub 0.1, controller 0.2 and a 0.5 system reserve: 5 × (400m + 50m sidecar) = 2.25.
+# CPU budget v2 for the 8-CPU Docker VM (D-039, P-M1.7; v1 in deploy/TESTBED.md §8.2): Envoy 2 × (250m + 100m
+# shutdown-manager), loadgen 250m, Postgres 2650m, svc 5 × (670m + 50m sidecar) = 3.6, depstub 0.1, controller 0.2,
+# 0.5 system reserve = 8.0. The 2.25 CPU freed from Envoy and loadgen went to svc and Postgres in proportion to their
+# throttled time in the P-M1.7 Phase 2 series (deploy/TESTBED.md "P-M1.7 stabilisation").
 svc:
   replicas: 5
   concurrency: 8
@@ -27,7 +31,7 @@ svc:
   runId: none
   # Go runtime threads; empty = Go's default from the CPU limit (deploy/TESTBED.md §8).
   gomaxprocs: ""
-  resources: {cpu: 400m, memory: 256Mi}
+  resources: {cpu: 670m, memory: 256Mi}
   toxiproxyResources: {cpu: 50m, memory: 64Mi}
 
 depstub:
@@ -35,7 +39,7 @@ depstub:
   resources: {cpu: 100m, memory: 64Mi}
 
 postgres:
-  resources: {cpu: 1750m, memory: 1Gi}
+  resources: {cpu: 2650m, memory: 1Gi}
 
 migration:
   resources: {cpu: 200m, memory: 128Mi}

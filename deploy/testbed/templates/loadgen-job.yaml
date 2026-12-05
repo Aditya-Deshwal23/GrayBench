@@ -41,8 +41,10 @@ spec:
           imagePullPolicy: Never
           command: ["/loadgen", "-spec", "/etc/graybench/run/spec.json"]
           resources:
-            requests: {cpu: "1", memory: 1Gi}
-            limits: {cpu: "1", memory: 1Gi}
+            # CPU placeholder set by the IT. svc ITs at 80 req/s: 250m (CPU budget v2, D-039, P-M1.7);
+            # loadgen_rate at 1 000 req/s: 1 CPU (deploy/TESTBED.md §7).
+            requests: {cpu: "__LOADGEN_CPU__", memory: 1Gi}
+            limits: {cpu: "__LOADGEN_CPU__", memory: 1Gi}
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

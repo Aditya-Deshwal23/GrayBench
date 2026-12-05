@@ -210,7 +210,7 @@ k -n "$NS" create configmap "$JOB" --from-file=spec.json="$TMP/spec.json" \
   --from-file=classes.yaml="$ROOT/deploy/classes.yaml" >/dev/null
 k -n "$NS" label configmap "$JOB" app.kubernetes.io/name=loadgen app.kubernetes.io/part-of=graybench \
   graybench.io/run-id="$RUN_ID" >/dev/null
-sed -e "s|__JOB_NAME__|$JOB|g" -e "s|__RUN_ID__|$RUN_ID|g" -e "s|__IMAGE__|$IMAGE|g" \
+sed -e "s|__JOB_NAME__|$JOB|g" -e "s|__RUN_ID__|$RUN_ID|g" -e "s|__LOADGEN_CPU__|250m|g" -e "s|__IMAGE__|$IMAGE|g" \
   -e "s|__DEADLINE_S__|$((${DURATION_S%.*} + 5 + 120))|g" "$TEMPLATE" >"$TMP/job.yaml"
 grep -v '^ *#' "$TMP/job.yaml" | grep -q '__[A-Z_]*__' && { echo "IT $NAME: FAIL unfilled placeholder in the Job"; exit 1; }
 echo "run $RUN_ID ($MODE): loadgen $IMAGE, svc $SVC_IMAGE, seed $SEED, $RATE_PER_S req/s for $DURATION_S s" \
