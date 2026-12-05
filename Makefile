@@ -23,6 +23,7 @@ BIN_DIR     := bin
 EG_VERSION  := v1.9.4
 KIND_CONFIG := deploy/kind/cluster.yaml
 B0_DIR      := experiments/b0-realism
+GATE_A_DIR  := experiments/gate-a
 
 # Container images (P-M1.6; svc since P-M1.3). picker joins when it stops being a skeleton.
 # The binary is cross-compiled for the Docker server's architecture (kind runs there), then copied onto the pinned
@@ -46,8 +47,8 @@ help:
 	@echo "tools          - install pinned golangci-lint, ruff, kind, kubectl, helm into .tools/bin (SHA-256 checked)"
 	@echo "tool-versions  - print the versions of the installed tools"
 	@echo "build          - compile cmd/{$(GO_CMDS)} into $(BIN_DIR)/ and byte-compile the runner"
-	@echo "test           - go test -race; pytest runner/tests, tools/it/tests, $(B0_DIR)/tests (needs .venv)"
-	@echo "lint           - golangci-lint, ruff check, mypy (strict) for graybench_runner, helm lint/template"
+	@echo "test           - go test -race; pytest runner/tests, tools/it/tests, $(B0_DIR)/tests, $(GATE_A_DIR)/tests (needs .venv)"
+	@echo "lint           - golangci-lint, ruff check, mypy (strict) for graybench_runner and gate-a tally, helm lint/template"
 	@echo "fmt / fmt-check - format / check formatting of own code only (cmd, internal, ruff include list)"
 	@echo "golden         - regenerate the C3-CG2.1 golden vectors in a temp dir, compare with sim/golden/vectors; Go parity"
 	@echo "verify-frozen  - check every frozen file (sim/PROVENANCE.json, PREREG5, FREEZE5, FREEZE3, PREREG4, AUDIT6)"
@@ -87,6 +88,7 @@ test: venv-check
 	$(PY) -m pytest -q -p no:cacheprovider runner/tests
 	$(PY) -m pytest -q -p no:cacheprovider tools/it/tests
 	cd $(B0_DIR) && $(PY) -m pytest -q -p no:cacheprovider tests
+	cd $(GATE_A_DIR) && $(PY) -m pytest -q -p no:cacheprovider tests
 
 # helm lint + helm template of the testbed profile (code-standards §10); the product profile must refuse to render
 # until P-M7.5.
