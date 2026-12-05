@@ -110,6 +110,16 @@ on re-run):
 | `summary.json` | totals, rate and interval, per-run join counts, calibration run IDs, bootstrap seed, AT-R04 threshold 0.02 (no verdict) |
 | `calibration.json` | the fitted a_k, b_k, s²_k, α⁰_b with class and pod order |
 
+Addendum 2026-12-06 (D-044; supersedes the `slow_noise.csv` and `summary.json` rows above where they differ):
+- `slow_noise.csv` rows are `all`, each class, each pod and each cell (`pod/class`); columns `scope, name, assessed,
+  runs, assessed_cell_runs, var_emp, iid_pred, excess_var, slow_noise_sd, lo95, hi95`. `var_emp` = mean_t[(m_t − m̄)²]
+  of the decayed means (ticks with W ≥ 3), `iid_pred` = mean_t[ŝ²·Σw²/W²] with ŝ² the run's own unbiased per-request
+  residual variance of the cell. A cell with mean W < 10 in a run is `not assessed (insufficient density)` and is left
+  out of every AT-R03 value; a group with no assessed cell is reported as not assessed.
+- Calibration uses log(svc_us/1000) without a floor (as the frozen `calibrate()`); svc_us ≤ 0 is read as 1 µs. The
+  replay residual keeps the frozen rule's log(max(svc_ms, 0.5)) (architecture §6.2). `summary.json` adds
+  `svc_us_nonpositive_by_class` (calibration and replay runs) and `svc_below_frozen_0_5ms_floor_by_class`.
+
 ## Rules (`CLAUDE.md`)
 
 Never invent results. Label every result `SIM`, `UNIT` or real-testbed (`SEP`/`PROXY`/`K8S`/`RFAULT`). Timestamps from

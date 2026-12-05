@@ -2,6 +2,70 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-06 — P-M2.3a completion after the AT-R03 decision (D-044) — Claude Code / Opus 5.5 (`claude-opus-5-5`)
+
+Appended after the stopped entry below (which stays as written). User decision 2026-12-06: AT-R03 = (B), refined,
+recorded as **D-044** (per-cell `sqrt(max(0, mean_t[(m_t − m̄)²] − mean_t[ŝ²·Σw²/W²]))`, ŝ² the run's own unbiased
+per-request residual variance, ticks with W ≥ 3; density rule: mean W < 10 → "not assessed (insufficient density)").
+R-009 and the 0.10 / 0.02 thresholds unchanged. Status: tooling done (`UNIT` + `SIM`); NOT RUN on real data.
+
+Changes (`446e54d`): `noise.py` per D-044 (event + tick hooks; per-cell rows in `slow_noise.csv` with an `assessed`
+column); calibration fits log(svc_us/1000) **without** the 0.5 ms floor (frozen `calibrate()` has none; svc_us ≤ 0 →
+1 µs, counted per class in `summary.json` for calibration and replay runs). Deviation from the instruction, reported:
+the **replay residual keeps the 0.5 ms floor**, because it is specified for the frozen rule (architecture.md §6.2
+`r = log(max(svc_us/1000, 0.5)) − …`, brief §C2 step 6, `sim/gb5/c3cg2.py` `on_finish` `math.log(max(S_rep, 0.5))`);
+removing it would change the frozen rule's input (CLAUDE.md rule 4). `summary.json` now counts per class the receipts
+below that floor (`svc_below_frozen_0_5ms_floor_by_class`) so the read-class effect is visible. Decide if the replay
+should differ from the frozen rule here.
+
+Selftest re-run (`SIM`, `graybench replay --selftest --workers 4`, **383 s**: 19 / 266 / 98 s; exit 1 because (i)
+fails):
+- (i) D-044 noise recovery (R 5, 40 receipts/s per pod, 600 s, 10 runs per pair, seeds 91500–91579, bootstrap 91599;
+  export cells, mean W ≈ 3, are not assessed: 25 of 30 cells assessed): σ = 0 → every assessed interval includes 0
+  (36/36 per θ) **yes**; median relative bias over assessed cells −3.2 % / −2.8 % / −3.1 % / −3.1 % / −3.3 % / −2.5 %
+  (σ 0.10, 0.15, 0.30 × θ 2, 5 s) **within ±10 %**; coverage of assessed intervals (all, class, pod, cell rows) for
+  σ > 0 **151/216 = 0.699 < 0.90 → (i) FAIL**. Every pooled estimate lies below the truth (66/66); cell intervals
+  cover 124/150, class 15/30, pod 12/30, all 0/6 — a uniform ≈ −3 % bias against narrow pooled intervals (≈ ±1 %).
+  Not tuned (user instruction). Likely sources, NOT VERIFIED: variance around each run's own mean on an autocorrelated
+  series, and ŝ² containing the OU variance itself.
+
+  | σ, θ | truth | all | read_hot | list | search | write | complex |
+  |---|---|---|---|---|---|---|---|
+  | 0.10, 2 s | 0.0577 | 0.0556 | 0.0566 | 0.0554 | 0.0558 | 0.0547 | 0.0557 |
+  | 0.10, 5 s | 0.0745 | 0.0725 | 0.0738 | 0.0706 | 0.0734 | 0.0726 | 0.0719 |
+  | 0.15, 2 s | 0.0866 | 0.0847 | 0.0857 | 0.0849 | 0.0841 | 0.0850 | 0.0835 |
+  | 0.15, 5 s | 0.1118 | 0.1081 | 0.1107 | 0.1097 | 0.1066 | 0.1062 | 0.1071 |
+  | 0.30, 2 s | 0.1732 | 0.1681 | 0.1684 | 0.1678 | 0.1689 | 0.1683 | 0.1669 |
+  | 0.30, 5 s | 0.2236 | 0.2179 | 0.2183 | 0.2184 | 0.2176 | 0.2194 | 0.2159 |
+
+  (σ = 0: all estimates 0–0.0032; export "not assessed" in every row.)
+- (ii) EST-2 reproduction — **PASS**, unchanged after the floor change: identical per-run counts in 418/418 runs;
+  C0 0 [0, 0.0097]; C2c 4.5658 [4.3535, 4.7858]; C3 26.5895 [26.0735, 27.1131]; all 11 conditions inside.
+- (iii) fitted calibration (report only): C0 0; C2c 4.5053 [4.2944, 4.7238]; C3 26.4474 [25.9328, 26.9696].
+- `calibrate.fit` still reproduces `cal.pkl` within 1e-9 (`test_reproduces_the_frozen_calibration`).
+
+Verification: `make check` exit 0 (197 runner, 7 tools/IT, 22 B0 tests; 234 golden vectors; mypy, ruff clean);
+`make verify-frozen` ALL OK; `git status --porcelain sim/` empty; no file under `sim/` written this session.
+
+Open issues for P-M2.3b (PREREG-B0 Revision 6):
+- (a) Calibration and A/A runs must use the same pods (pod-UID match, no restart in between), or α⁰_b must be refit
+  per deployment (replay refuses unknown pods).
+- (b) AT-R04 verdict rule, point estimate vs upper 95 % bound. An upper-bound rule at 0.02 needs ≥ 185 healthy
+  cell-hours with zero accusations (Garwood 3.689 / 0.02 = 184.4). The current B0-CONFIG A/A plan provides **20**
+  (10 seeds × 2 arms × 180 s × 5 pods × 4 classes); with 0 accusations its upper bound is 0.184 per cell-hour. The
+  prereg must choose.
+- (c) How AT-R03 treats not-assessed sparse cells (export at 2 % of R_B0 is far below 2.5 receipts/s per cell).
+- (d) AT-R03 (i) coverage shortfall above: decide whether the ≈ −3 % pooled bias is acceptable for a 0.10 gate or
+  needs a follow-up (not tuned here).
+- Carried: P-M2.2 items (a)–(d); the replay residual's frozen 0.5 ms floor vs real read times (count reported).
+
+Commits of P-M2.3a: `56c94ad`, `46c9cf5`, `1b69f7b`, `6ef9582`, `b6bb624`, `64bc231`, `6389ce5`, `08c6ee2`,
+`a3f3940`, `446e54d`, and the docs commit containing this entry; all pushed with `git push origin main` (CI in the
+final report).
+
+Next prompt: P-M3 kit, then the console phase per the user's 2026-12-05 plan; P-M2.3b/c wait for a measurement host
+(D-042).
+
 ## 2026-12-06 — P-M2.3a replay harness and slow-noise estimator — STOPPED at Phase 6 (i) — Claude Code / Opus 5.5 (`claude-opus-5-5`)
 
 Status: tooling built and committed (`UNIT` + `SIM`); **stopped by the task's stop rule**: Phase 6 (i) noise recovery

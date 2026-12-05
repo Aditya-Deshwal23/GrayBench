@@ -21,6 +21,7 @@
 `v1.18 · 2026-12-05 · P-M2.1: §0.1 development-host smoke evidence; §R4 runner CLI/resume; §E9 runner outputs and clock domains`
 `v1.19 · 2026-12-05 · P-M2.3a Phase 0: §E9 P-M2.2 record (failed_baseline_check, dirty-tree rule, D-043, stats/analysis modules)`
 `v1.20 · 2026-12-06 · P-M2.3a (stopped at Phase 6 (i)): §E9 replay/slow-noise tooling and outputs; AT-R03 quantity pending a decision`
+`v1.21 · 2026-12-06 · D-044: AT-R03 operational definition and density rule; calibration without the 0.5 ms floor (§E9)`
 
 **What this is.** A dense digest so that any coding agent, in any account or tool, can work on GrayBench without chat
 history. It is **not an authority**: if it disagrees with a source document (§A1), the source wins. Report the
@@ -1304,6 +1305,13 @@ by loadgen `t_done_us − t0_us` only, fits the residual calibration (frozen `mo
 `SIM` validation (`--selftest`): EST-2 reproduced exactly (418/418 runs); slow-noise recovery failed because
 mean(s²_k/W) overstates the i.i.d. variance of the decayed mean (HANDOFF 2026-12-06). AT-R03's measured quantity
 awaits a user decision; nothing has run on real data.
+
+**Amendment 2026-12-06 (D-044, P-M2.3a completion).** AT-R03 is measured per D-044: per cell,
+`sqrt(max(0, mean_t[(m_t − m̄)²] − mean_t[ŝ²·Σw²/W²]))` with ŝ² the run's own per-cell residual variance, ticks with
+W ≥ 3, and cells with mean W < 10 "not assessed (insufficient density)"; `slow_noise.csv` has per-cell rows and an
+`assessed` column. Calibration fits log(svc_us/1000) without a floor (svc_us ≤ 0 → 1 µs, counted); the replay residual
+keeps the frozen 0.5 ms floor (architecture §6.2). `SIM` selftest: EST-2 reproduced exactly; noise recovery median bias
+−2.5 % to −3.3 %, assessed-interval coverage 0.70 (< 0.90 required; reported, not tuned).
 
 ---
 
