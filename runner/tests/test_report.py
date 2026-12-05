@@ -83,6 +83,25 @@ def test_report_uses_recorded_values_and_marks_mac_as_not_measured(tmp_path: Pat
     assert json.loads(analysis.read_text(encoding="utf-8"))["non_2xx"] == 0
 
 
+def test_report_redacts_absolute_paths_from_failure_reason(tmp_path: Path) -> None:
+    experiment = tmp_path / "experiments" / "smoke"
+    _report_inputs(experiment)
+    run_path = experiment / "raw" / "run-1" / "run.json"
+    run = json.loads(run_path.read_text(encoding="utf-8"))
+    run["failure_reason"] = (
+        f"command {report.ROOT}/deploy/classes.yaml "
+        "/var/folders/private/T/graybench-runner/spec.json failed"
+    )
+    run_path.write_text(json.dumps(run), encoding="utf-8")
+
+    text = report.generate(experiment).read_text(encoding="utf-8")
+
+    assert "./deploy/classes.yaml" in text
+    assert "<local-path>" in text
+    assert "/Users/" not in text
+    assert "/var/folders/" not in text
+
+
 def test_report_rejects_malformed_state_jsonl(tmp_path: Path) -> None:
     experiment = tmp_path / "smoke"
     experiment.mkdir(parents=True)

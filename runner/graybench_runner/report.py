@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -11,6 +12,7 @@ from typing import Any
 from graybench_runner import spec
 
 ROOT = Path(__file__).resolve().parents[2]
+_LOCAL_PATH = re.compile(r"(?<![\w:/])/(?:Users|Volumes|home|tmp|var|private|opt|root)/[^\s,;:]+")
 
 
 class ReportError(ValueError):
@@ -56,6 +58,11 @@ def _host_label(run: dict[str, Any]) -> str:
     if os_name == "Darwin":
         return "development host (D-042) — not a measured result"
     return label
+
+
+def _failure_reason(value: object) -> str:
+    reason = str(value).replace(str(ROOT), ".")
+    return _LOCAL_PATH.sub("<local-path>", reason)
 
 
 def _repo_file(value: object, field: str) -> Path:
@@ -163,7 +170,7 @@ def _run_section(
     ]
     reason = run.get("failure_reason")
     if reason:
-        lines.extend(("", f"- Failure: {reason}"))
+        lines.extend(("", f"- Failure: {_failure_reason(reason)}"))
     summary_path = directory / "summary.json"
     if not summary_path.exists():
         return lines + ["", "Collection summary: unavailable."]
