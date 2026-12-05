@@ -18,6 +18,7 @@
 `v1.15 · 2026-12-05 · P-M2.1 prep: corrected in-network NetworkPolicy evidence (`enforced`) and P-M1.5 evidence supersession`
 `v1.16 · 2026-12-05 · P-M1.7: §S2 CPU budget v2, calibration v2, ceiling v2 (D-039–D-041), stall instrumentation, Phase 4 not accepted; v1.14 line restored (overwritten in 75e392d)`
 `v1.17 · 2026-12-05 · P-M1.7b: §S2 stall sampler v2 (low overhead) and observer-effect result (rule B: instability without instrumentation; P-OPS1 recommended)`
+`v1.18 · 2026-12-05 · P-M2.1: §0.1 development-host smoke evidence; §R4 runner CLI/resume; §E9 runner outputs and clock domains`
 
 **What this is.** A dense digest so that any coding agent, in any account or tool, can work on GrayBench without chat
 history. It is **not an authority**: if it disagrees with a source document (§A1), the source wins. Report the
@@ -50,6 +51,13 @@ Location: `docs/agent/GRAYBENCH_AGENT_BRIEF.md` (after Phase R). Companion: `doc
 0 dropped log records across 5 pods. With feedback off, `svc_healthy` passed 6/6 checks and `kind_up` passed 7/7 checks.
 This supersedes the earlier dated statement that no svc had run; no picker has run and no fault has been injected.
 Detailed results are in `deploy/TESTBED.md` §8.7.
+
+**Amendment 2026-12-05-W5 (P-M2.1 functional smoke).** The kind smoke carried healthy and F-CPU traffic through the
+svc and Envoy Gateway on the D-042 development Mac (`K8S-dev`): seed 91200, baseline arm, 80 req/s, 10 s warmup,
+60 s measure and 10 s cooldown. The append-only state has seven earlier `rejected_baseline` attempts and two final
+`ok` attempts; both successful runs rolled back and collected their own files. This is functional runner validation,
+not B0 evidence or a measured result. It supersedes the dated statement above that no fault had been injected; no
+picker has run and no B0 study data exists.
 
 ### 0.2 Non-negotiables
 
@@ -1253,6 +1261,26 @@ Loadgen `requests.jsonl.gz` appends `feedback_header` after `err` to record whet
 `client latency − (wait_us + svc_us)` are plausibility/overhead reports only (offline analysis, D-038); timestamps from
 different clock domains are never subtracted.
 
+**Amendment 2026-12-05 (P-M2.1 runner output and clock domains).** Each attempt appends one `raw/state.jsonl` row,
+including `run_id`, the unique `idle_run_id`, key fields and status. `run.json` records the host (hostname, OS, CPU
+count and Docker CPU/memory; macOS label `development host (D-042)`), git commit/dirty flag, image digests, class-table
+hash, run ID, seed, arm, scenario, feedback mode, baseline checks, fault alignment, status and collected file list;
+timestamps carry their clock label (`runner_wall`, `runner_mono`, `loadgen_mono_us` or `pod_mono_us`). `manifest.json`
+records each collected file's byte count and SHA-256. Per-run `summary.json` reports counts, non-2xx, drops and p50/p99
+latency by class. The B0 CSV header is exactly
+`run_id,arm,fault_type,seed,class,t_rel_s,latency_us,status`; `t_rel_s` is `(t_send_us - loadgen_summary.t0_us) /
+1,000,000`, using only the loadgen clock.
+
+The runner observes the loadgen `schedule ready` event and records that runner-monotonic observation as `t0_obs`, with
+`t0_source=schedule_ready_log_observed`. The true loadgen T0 is earlier than the observation by an unmeasured delay
+`d >= 0`, so loadgen-clock fault onset is later than the t0_obs-based schedule by `d`. Optional nonnegative per-fault
+`lead_s`/`lag_s` default to `0.0`; schedule start is `t0_obs + start_s - lead_s`, stop is
+`t0_obs + start_s + duration_s + lag_s`. Start/stop alignment error is the runner-monotonic difference between the
+scheduled time and its faultd 2xx acknowledgement; absolute error over 250 ms marks `fault_misaligned`. Faultd
+`t_pod_us` and `wall` are opaque evidence only. No cross-clock conversion or subtraction is allowed. Faults stop in
+`finally`; baseline probes run under `idle-*` IDs, rollback verifies the idle ID on every svc pod and zero active
+faults, and collection copies only the attempt's own `run_id`.
+
 ---
 
 ## G · Gates and roadmap
@@ -1431,6 +1459,14 @@ Product images never contain faultd or loadgen.
 | `runner c0` | `graybench c0` |
 | `python -m runner.power` | `graybench power` |
 | `runs/aa/` | `experiments/b0-realism/raw/` |
+
+**Amendment 2026-12-05 (P-M2.1 runner CLI and resume).** Implemented commands are `graybench freeze <exp>`,
+`graybench run <exp> [--dry-run] [--only SCENARIO/ARM/SEED] [--retry-failed]`, `graybench report <exp>`, and
+`graybench seeds check|allocate`; `graybench routes render` remains implemented. Collection runs as part of the run
+lifecycle; there is no standalone `graybench collect` command in this task. Other task subcommands remain stubs.
+`raw/state.jsonl` is append-only. Resume skips only keys whose latest status is `ok`; a previous non-`ok` attempt
+requires `--retry-failed`, which appends a new attempt. Recorded statuses are `ok`, `rejected_baseline`,
+`failed_run_switch`, `fault_misaligned`, `failed_<step>`, and `interrupted`.
 
 ### R5 Versions and environments
 

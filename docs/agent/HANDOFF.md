@@ -2,6 +2,75 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-05 — P-M2.1 runner core and smoke — GitHub Copilot agent mode / gpt-6-luna
+
+Status: done (`UNIT` + `K8S-dev`, functional only; D-042; not a measured result). M1.7 baseline stability remains not
+accepted. No picker ran.
+
+P4a–P5: deterministic run planning, append-only resume state, fake-tested lifecycle/cleanup; Kubernetes backend with
+baseline checks, idle/run switching, loadgen Job, fault timing and cleanup, rollback and own-run collection; per-run
+summary, deterministic gzip, B0 request CSV conversion, hashes, report and CLI. Baseline requires Ready nonterminal
+GrayBench pods, current-generation Gateway `Accepted`/`Programmed`, matching Envoy Gateway HTTPRoute parent with
+`Accepted`/`ResolvedRefs`, Postgres `items=200000`, zero active faults on each svc pod, and a 10 s / 20 req/s Envoy
+probe with zero non-2xx. Actual Gateway/HTTPRoute conditions and generations are recorded.
+
+P6 smoke: `graybench seeds check` lists block `91200–91299`. Dry-run output:
+`healthy/baseline/91200`, `f_cpu/baseline/91200`. State rows (scenario/attempt/status): healthy a1/a2/a3
+`rejected_baseline`, healthy a4 `ok`; f_cpu a1/a2/a3/a4 `rejected_baseline`, f_cpu a5 `ok`. Rejections exposed and
+fixed: completed migration pod readiness, EG HTTPRoute condition semantics, a placeholder token in a YAML comment,
+and an underscore in the Kubernetes Job name. Postgres was checked at 200,000 before real-run commands; the baseline
+checks it before each attempt.
+
+Successful runs: `smoke-healthy-baseline-91200-647d4149-a4` (5,597 records) and
+`smoke-f_cpu-baseline-91200-bd69f216-a5` (5,649 records); each had 0 non-2xx, 0 client-overload drops, zero active
+faults after rollback, and all svc pods verified on its idle ID. Each collected 9 files; all 9/9 file byte counts and
+SHA-256 hashes per run were independently verified against `manifest.json`. `graybench run` resume proof:
+`state_rows_before=9 state_rows_after=9`. `graybench report` generated `experiments/smoke/results/report.md`; it labels
+the host `development host (D-042) — not a measured result`. The report's per-run values are descriptive smoke output,
+not B0 or performance evidence. Raw outputs (including `manifest.json`) and generated analysis JSON remain local and
+uncommitted.
+
+P6 CLI output was produced with the documented module form because the `graybench` executable is not on this shell's
+PATH: `PYTHONPATH=runner .venv/bin/python -m graybench_runner`. It listed `91200–91299`, emitted the two dry-run
+plan lines above, reported `experiments/smoke/results/report.md`, and resumed without changing the nine state rows.
+
+Deviations/design clarifications:
+- Every svc pod uses a unique `idle-<run_id>` before baseline probes; only after baseline passes does it switch to the
+  run ID. Rollback switches back to the idle ID and verifies it via `GET /v1/run` on every pod. Idle-ID files are never
+  collected; collection is restricted to that run's own ID.
+- Fault timing anchors to `t0_obs`, the runner-monotonic observation of loadgen `schedule ready`. Optional
+  nonnegative `lead_s`/`lag_s` default to zero. Start/stop error is scheduled runner-monotonic time versus the
+  corresponding faultd 2xx acknowledgement, with a 250 ms threshold. Pod timestamps are opaque evidence only.
+- EG v1.9.4 Gateway conditions require current-generation `Accepted`/`Programmed`; HTTPRoutes require a matching
+  Envoy Gateway parent with current-generation `Accepted`/`ResolvedRefs`, not a `Programmed` route condition.
+
+Commits (ordered; all pushed to `main`):
+- Earlier six: `fe74288`, `74d0c17`, `e5e2ae2`, `2310883`, `4b2fb23`, `7c2a9e7`. Individual CI runs
+  `47494913900`, `47495520505`, `47496101596`, `47496655418`, `47497204637`, `47497837390`: all success.
+- P4a: `0cdaaf9`, `dad54eb`; CI on the batch head `dad54eb`, run `47519080004`: success.
+- Runner/experiment batch: `f983a26`, `f7016d1`, `47ef0ec`, `075b13b`, `d5e1d1b`, `e182d5b`, `22c0b15`,
+  `03fbf3d`, `012b3be`, `af23295`, `cf9c698`, `f673c93`, `e70e953`, `ce827b9`, `79245ba`; CI on batch head
+  `79245ba`, run `47524233876`: success.
+- Follow-ups: `edb7a7c` (run `47534858198`), `4958489` (run `47535483109`), `fa09e91` (run `47536174324`):
+  all CI success. Intermediate commits above were covered by the cited batch-head builds; no separate CI run is claimed.
+- P7 context record commit message: `docs: P-M2.1 record (P-M2.1)`; this entry is part of that commit.
+
+Verification: `make check` passed (ruff format: 53 files; golangci-lint: 0 issues; ruff clean; mypy 21 source files;
+Go tests passed; runner tests 129 passed; tools/IT tests 7 passed; B0 tests 22 passed; 234 golden vectors matched).
+`make verify-frozen`: `ALL OK`. The pre-push hook repeats `make check`. `TestFeedbackCountersUnderConcurrentRequests`
+did not fail during the final verification; its earlier pre-push/CI flake is an open, separate task.
+
+Open:
+- Exact fault onset on the loadgen clock is not observable live. B0 faults span the measurement window, so B0 needs
+  guard bands; fix `lead_s`/`lag_s` values in B0 prereg Revision 6 at P-M2.3b.
+- G-B2 time-to-steer (07 metrics) needs fault onset on the analysis clock. Candidate for a later task: a loadgen start
+  barrier where the runner sends `go` and T0 is bounded by the request round trip on the runner clock; this requires a
+  Go change and a decision then.
+- `TestFeedbackCountersUnderConcurrentRequests` failed once in pre-push and once in CI, then passed on rerun. Fix in
+  a separate small task; it was not changed here.
+
+Next prompt: P-M2.2.
+
 ## 2026-12-05 — P-M1.7b observer-effect test — RULE B (STOP) — Claude Code / Opus 5.5 (`claude-opus-5-5`)
 
 Done (all `K8S` unless stated; testbed stability (not B0, not A/A); healthy runs only; details and every table in

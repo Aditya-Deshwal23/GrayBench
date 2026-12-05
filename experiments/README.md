@@ -1,7 +1,8 @@
 # experiments/
 
 One folder per experiment: `experiments/<id>/` (decision D-023, brief §R1). Seeds: `SEED_REGISTRY.md` (register a
-block before its first use). Current experiments: `b0-realism/` (Gate B0 draft pre-registration; no B0 data exists).
+block before its first use). Current experiments: `b0-realism/` (Gate B0 draft pre-registration; no B0 data exists) and
+`smoke/` (P-M2.1 runner functional check on the D-042 development host; not a measured result).
 
 ## Layout of an experiment folder (brief §R1, §E9)
 
@@ -33,6 +34,50 @@ block before its first use). Current experiments: `b0-realism/` (Gate B0 draft p
 
 Raw files are git-ignored (`/.gitignore`: `experiments/*/raw/**` except `manifest.json`). Their archive location is
 recorded in `LOCAL_PATHS.md` (local only) and in the experiment's README.
+
+## P-M2.1 runner workflow
+
+From the repository root:
+
+```sh
+graybench seeds check
+graybench freeze experiments/<id>
+graybench run experiments/<id> --dry-run
+graybench run experiments/<id> [--only SCENARIO/ARM/SEED] [--retry-failed]
+graybench report experiments/<id>
+```
+
+`run` checks the baseline before each attempt: GrayBench pods are Ready; the Gateway has current-generation
+`Accepted` and `Programmed` conditions; each HTTPRoute has current-generation `Accepted` and `ResolvedRefs` conditions
+from the matching Envoy Gateway parent; Postgres contains 200,000 items; every svc pod reports zero active faults; and
+a 10-second, 20 req/s Envoy probe has zero non-2xx responses. The probe runs while every svc pod uses its unique
+`idle-<run_id>` run ID, so probe data is not part of the experiment run. Only after the baseline passes does the runner
+switch every pod to the experiment `run_id`, verify `GET /v1/run` and receipt status, and start load. Rollback switches
+all svc pods to the idle ID, verifies that ID with `GET /v1/run` on every pod, confirms zero active faults, and checks
+the non-probe baseline. Faults are stopped in `finally`; files are collected only from the experiment's own `run_id`,
+never from an `idle-*` ID.
+
+Each attempt is appended to `raw/state.jsonl`; each row includes both `run_id` and `idle_run_id`, and the file is never
+overwritten. Resume skips keys whose latest attempt is `ok`.
+A prior non-`ok` attempt requires `--retry-failed`, which appends a new attempt rather than replacing the old one.
+Statuses are `ok`, `rejected_baseline`, `failed_run_switch`, `fault_misaligned`, `failed_<step>`, and `interrupted`.
+Baseline failures are retried once after 30 seconds; if still failing, the run is recorded as `rejected_baseline` and
+the plan continues. `run.json` records the idle ID, run metadata, baseline results, status, fault alignment and collected
+file list; `manifest.json` records byte counts and SHA-256 hashes.
+
+Fault timing uses `t0_obs`: the runner-monotonic time when the loadgen's `schedule ready` event is observed
+(`t0_source=schedule_ready_log_observed`). The loadgen's true T0 precedes this observation by an unmeasured delay
+`d >= 0`, so loadgen-clock fault onset is later than the t0_obs-based schedule by `d`. Per-fault `lead_s` and `lag_s`
+are optional nonnegative seconds, defaulting to `0.0`; scheduled start is `t0_obs + start_s - lead_s`, and scheduled
+stop is `t0_obs + start_s + duration_s + lag_s`. Start and stop alignment errors are each the runner-monotonic
+difference between the scheduled time and the corresponding faultd 2xx acknowledgement time. Either absolute error
+over 250 ms records `fault_misaligned`. Faultd `t_pod_us` and `wall` are retained as opaque evidence only; timestamps
+from runner, loadgen and pod clocks are never converted or subtracted across clock domains.
+
+For B0, `b0-requests.csv` uses the preregistered columns
+`run_id,arm,fault_type,seed,class,t_rel_s,latency_us,status`; `t_rel_s` is derived only from loadgen `t_send_us` and
+`loadgen_summary.t0_us` on the loadgen clock. The P-M2.1 smoke is functional validation only (`K8S-dev`, D-042);
+it is not B0 evidence and is not a measured result.
 
 ## Rules (`CLAUDE.md`)
 

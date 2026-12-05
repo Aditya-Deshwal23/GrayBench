@@ -18,16 +18,20 @@ passage now lives: `docs/history/GRAYBENCH_RECOVERY_CHECKPOINT.md`, addendum "Ph
   pickers with pooled evidence via an idempotent evidence exchange; two replicas for HA.
 - Status: Phase R complete (2026-12-03); M0.1–M0.3 done (2026-12-03); M1.1–M1.6 done (2026-12-05); P-M1.7 testbed
   stabilisation (workspace task, 2026-12-05) **not accepted**: CPU budget v2 + calibration v2 (D-039–D-041) gave 12/20
-  healthy runs PASS at 80 req/s (20/20 needed); P-M2.1 waits for a user decision (HANDOFF). Details: `progress-tracker.md` §2 + Status log (D-029) and HANDOFF.
+  healthy runs PASS at 80 req/s (20/20 needed); P-M2.1 runner core done with a functional-only smoke on the D-042
+  development host (`K8S-dev`, not a measured result); next prompt P-M2.2 (HANDOFF). Details:
+  `progress-tracker.md` §2 + Status log (D-029) and HANDOFF.
 - Evidence so far: `SRC`, `UNIT` and `SIM`; `K8S` for the testbed infrastructure (kind + EG v1.9.4 + 2 Envoy
   replicas, M1.1), for loadgen at 1 000 req/s against the two Envoy pods (no backend, all 404; M1.6) and for svc behind
   Envoy Gateway on kind (4 classes, Toxiproxy sidecars, depstub, Postgres; healthy p99 within SLO at 80 req/s, D-036 — 300 req/s
   not feasible on the 8-CPU Docker VM; calibration v1 D-035, v2 D-040 with CPU budget v2 D-039; M1.3; healthy runs at 80
-  req/s pass only intermittently, P-M1.7: 10/20 and 12/20). Code is skeletons plus the pure typed-clock/receipt
-  `internal/feedback` package, svc (`internal/svc`, `cmd/svc`, Helm chart, `graybench routes render`; `UNIT` + `K8S`), the
+  req/s pass only intermittently, P-M1.7: 10/20 and 12/20). Code includes the P-M2.1 runner specification, freeze,
+  resumable orchestration, Kubernetes backend, collection/reporting and seed CLI (`UNIT`; functional smoke
+  `K8S-dev`, D-042); the pure typed-clock/receipt `internal/feedback` package, svc (`internal/svc`, `cmd/svc`, Helm
+  chart, `graybench routes render`; `UNIT` + `K8S`), the
   loadgen (`internal/loadgen`, `cmd/loadgen`, `UNIT` + `K8S`), the class-table loaders
   (`internal/classes`, `graybench_runner.classes`, `UNIT`, D-034), the
-  B0 analysis (unit tests on SYNTHETIC data) and the C3-CG2.1 golden-vector generator with 234 vectors (`sim/golden`, `SIM`). No picker has run on Envoy, Envoy Gateway or Kubernetes; no fault has been injected; receipt v2 logging was exercised on kind at 80 req/s for 60 s (`K8S`, M1.4);
+  B0 analysis (unit tests on SYNTHETIC data) and the C3-CG2.1 golden-vector generator with 234 vectors (`sim/golden`, `SIM`). No picker has run on Envoy, Envoy Gateway or Kubernetes. The P-M2.1 smoke exercised healthy and F-CPU traffic on kind, functionally only (`K8S-dev`, D-042); receipt v2 logging was exercised on kind at 80 req/s for 60 s (`K8S`, M1.4);
   Gate A: 0 of 8 interviews. Never state more.
 
 ## 2. Standing rules (set by the user; apply to all work)

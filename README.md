@@ -4,16 +4,20 @@ Research project on class-specific gray failures behind Envoy Gateway: whether c
 beats native load balancing when one request class is slow on some pods. Verdict **SELECT WITH CONDITIONS** (C1–C5,
 `docs/final-package/00_GRAYBENCH_FINAL_DECISION.md`); system under test **C3-CG2**, implemented as **C3-CG2.1**.
 
-**Status (2026-12-05): Phase R complete; M0.1–M0.3 and M1.1–M1.6 done; next P-M2.1.** Evidence so far is `SRC`, `UNIT` and `SIM`,
+**Status (2026-12-05): Phase R complete; M0.1–M0.3 and M1.1–M1.6 done; P-M2.1 runner core done; next P-M2.2.** P-M1.7
+testbed stabilisation remains not accepted. The P-M2.1 smoke is functional-only on the D-042 development host
+(`K8S-dev`), not a measured result. Evidence so far is `SRC`, `UNIT` and `SIM`,
 plus `K8S` for the testbed infrastructure (kind + Envoy Gateway v1.9.4 + 2 Envoy replicas; `deploy/TESTBED.md`), loadgen
 sending 1 000 req/s to the two Envoy pods (M1.6), svc behind Envoy Gateway (M1.3: four classes on real resources and
 healthy p99 within SLO at 80 req/s (D-036: 300 req/s is not feasible on this 8-CPU VM), and receipt logging on kind
 (M1.4: 80 req/s for 60 s; all 4,884 2xx
-responses joined, 0 duration exceptions, 0 client feedback headers, 0 dropped records; §8.7). `cmd/picker` and most runner
-subcommands remain skeletons (`graybench routes render` works); `internal/feedback` now provides pure typed clocks and
+responses joined, 0 duration exceptions, 0 client feedback headers, 0 dropped records; §8.7). `cmd/picker` and remaining
+runner subcommands remain skeletons; P-M2.1 implements the runner specification, freeze, resumable execution, Kubernetes
+backend, collection/reporting and seed CLI (`UNIT`). `internal/feedback` provides pure typed clocks and
 receipt v2 encoding, with middleware/logging in `internal/svc`; the class table (`deploy/classes.yaml`) has Go and Python
 loaders that agree on 50 paths and the table hash (`UNIT`); `sim/golden/` holds 234 C3-CG2.1 golden vectors (`SIM`) for the
-future Go core; the Gate B0 pre-registration is a DRAFT with no B0 data. No picker has run and no fault has been injected.
+future Go core; the Gate B0 pre-registration is a DRAFT with no B0 data. No picker has run. The P-M2.1 smoke injected
+F-CPU on kind, but is a functional check only (`K8S-dev`, D-042); no measured study data exists.
 Live status: `progress-tracker.md` Status log (D-029) and `docs/agent/HANDOFF.md`.
 
 ## Starting a session

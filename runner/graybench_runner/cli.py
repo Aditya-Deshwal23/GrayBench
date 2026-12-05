@@ -1,10 +1,8 @@
 """CLI entry point: `graybench ...` equals `python -m graybench_runner ...` (decision D-025).
 
-Implemented: ``graybench routes render`` (P-M1.3): HTTPRoutes and the early-header-removal
-ClientTrafficPolicy from deploy/classes.yaml, as YAML on stdout (graybench_runner.routes).
-
-Every other subcommand is still a skeleton: it prints "not implemented (task <ID>)" and exits 2.
-The task IDs are the prompt-library tasks that build each command
+Implemented: ``graybench routes render`` (P-M1.3), plus ``freeze``, ``run``, ``report`` and
+``seeds check|allocate`` (P-M2.1). Other task subcommands remain skeletons: they print "not
+implemented (task <ID>)" and exit 2. The task IDs are in the prompt library
 (docs/agent/GRAYBENCH_PROMPT_LIBRARY.md). Without a subcommand the skeleton banner is printed and
 the exit code is 2, as before the layout migration (R3).
 """
