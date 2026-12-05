@@ -142,15 +142,7 @@ def _tool_versions(repo_root: Path) -> list[str]:
     return versions
 
 
-def freeze(
-    experiment_dir: str | Path,
-    *,
-    repo_root: str | Path = ROOT,
-    kubectl: KubectlReader | None = None,
-    now: datetime | None = None,
-) -> Path:
-    """Write FREEZE.json after validating sources, clean-tree policy, tools and cluster images."""
-    root = Path(repo_root).resolve()
+def _experiment_path(experiment_dir: str | Path, root: Path) -> Path:
     directory = Path(experiment_dir)
     directory = directory.resolve() if directory.is_absolute() else (root / directory).resolve()
     try:
@@ -159,18 +151,40 @@ def freeze(
         raise FreezeError("experiment path must stay inside the repository") from None
     if not directory.is_dir():
         raise FreezeError(f"experiment directory does not exist: {directory}")
+    return directory
 
+
+def _load_spec(directory: Path, root: Path) -> dict[str, object]:
     experiment_file = directory / "experiment.yaml"
     try:
-        parsed = spec.load(experiment_file, root / "experiments" / "SEED_REGISTRY.md")
+        return spec.load(experiment_file, root / "experiments" / "SEED_REGISTRY.md")
     except (OSError, spec.ExperimentSpecError) as error:
         raise FreezeError(str(error)) from None
+
+
+def _dirty_tree(repo_root: Path, ignored: frozenset[str] = frozenset()) -> bool:
+    status = _git("status", "--porcelain=v1", "-z", "--untracked-files=all", repo_root=repo_root)
+    return any(entry[3:] not in ignored for entry in status.split("\0") if entry)
+
+
+def _build_snapshot(
+    directory: Path,
+    root: Path,
+    parsed: dict[str, object],
+    client: KubectlReader,
+    *,
+    allow_freeze_file_dirty: bool = False,
+    now: datetime | None = None,
+) -> dict[str, object]:
+    experiment_file = directory / "experiment.yaml"
     kind = parsed["kind"]
     if not isinstance(kind, str):
         raise FreezeError("kind: invalid validated value")
     commit = _git("rev-parse", "HEAD", repo_root=root)
-    dirty = bool(_git("status", "--porcelain", "--untracked-files=all", repo_root=root))
-    if kind in FROZEN_KINDS and dirty:
+    freeze_relative = (directory / "FREEZE.json").relative_to(root).as_posix()
+    ignored = frozenset({freeze_relative}) if allow_freeze_file_dirty else frozenset()
+    dirty = _dirty_tree(root, ignored)
+    if kind in FROZEN_KINDS and dirty and not allow_freeze_file_dirty:
         raise FreezeError(f"kind {kind!r} requires a clean git tree")
 
     prereg = None
@@ -199,8 +213,7 @@ def freeze(
     if len(manifests) != len(arms):
         raise FreezeError("arms: invalid validated value")
 
-    client = kubectl or kube.Kubectl()
-    snapshot = {
+    return {
         "experiment_id": parsed["id"],
         "git_commit": commit,
         "dirty": dirty,
@@ -220,6 +233,20 @@ def freeze(
         .isoformat(timespec="seconds")
         .replace("+00:00", "Z"),
     }
+
+
+def freeze(
+    experiment_dir: str | Path,
+    *,
+    repo_root: str | Path = ROOT,
+    kubectl: KubectlReader | None = None,
+    now: datetime | None = None,
+) -> Path:
+    """Write FREEZE.json after validating sources, clean-tree policy, tools and cluster images."""
+    root = Path(repo_root).resolve()
+    directory = _experiment_path(experiment_dir, root)
+    parsed = _load_spec(directory, root)
+    snapshot = _build_snapshot(directory, root, parsed, kubectl or kube.Kubectl(), now=now)
     freeze_path = directory / "FREEZE.json"
     try:
         freeze_path.write_text(
@@ -228,3 +255,68 @@ def freeze(
     except OSError as error:
         raise FreezeError(f"{freeze_path}: could not write freeze file: {error}") from None
     return freeze_path
+
+
+def _freeze_only_commit(
+    recorded_commit: str, current_commit: str, freeze_path: Path, root: Path
+) -> bool:
+    if recorded_commit == current_commit:
+        return True
+    try:
+        ancestor = subprocess.run(
+            ["git", "merge-base", "--is-ancestor", recorded_commit, current_commit],
+            cwd=root,
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    if ancestor.returncode:
+        return False
+    changed = _git("diff", "--name-only", recorded_commit, current_commit, repo_root=root)
+    return set(changed.splitlines()) <= {freeze_path.relative_to(root).as_posix()}
+
+
+def verify(
+    experiment_dir: str | Path,
+    *,
+    repo_root: str | Path = ROOT,
+    kubectl: KubectlReader | None = None,
+) -> None:
+    """Refuse frozen experiments when inputs, tools, images or source commits have changed."""
+    root = Path(repo_root).resolve()
+    directory = _experiment_path(experiment_dir, root)
+    parsed = _load_spec(directory, root)
+    if parsed["kind"] == "smoke":
+        return
+    freeze_path = directory / "FREEZE.json"
+    try:
+        recorded = json.loads(freeze_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        raise FreezeError(f"{freeze_path}: missing or invalid freeze file: {error}") from None
+    if not isinstance(recorded, dict) or not isinstance(recorded.get("git_commit"), str):
+        raise FreezeError(f"{freeze_path}: invalid freeze record")
+
+    current = _build_snapshot(
+        directory,
+        root,
+        parsed,
+        kubectl or kube.Kubectl(),
+        allow_freeze_file_dirty=True,
+    )
+    current_commit = current["git_commit"]
+    if not isinstance(current_commit, str) or not _freeze_only_commit(
+        recorded["git_commit"], current_commit, freeze_path, root
+    ):
+        raise FreezeError("git commit differs from FREEZE.json")
+    current["git_commit"] = recorded["git_commit"]
+    current.pop("frozen_at")
+    expected = dict(recorded)
+    expected.pop("frozen_at", None)
+    if current != expected:
+        changed = sorted(
+            key for key in current.keys() | expected.keys() if current.get(key) != expected.get(key)
+        )
+        raise FreezeError(f"frozen inputs differ from FREEZE.json: {', '.join(changed)}")

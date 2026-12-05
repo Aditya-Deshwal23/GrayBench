@@ -125,6 +125,10 @@ def test_freeze_records_hashes_tools_images_and_commit(
     assert snapshot["tool_versions"] == ["python 3.13"]
     assert snapshot["frozen_at"] == "2026-12-05T00:00:00Z"
     assert client.calls == [(("get", "pods", "--all-namespaces", "-o", "json"), True)]
+    freeze.verify("experiments/demo", repo_root=repo, kubectl=client)
+    _git(repo, "add", "experiments/demo/FREEZE.json")
+    _git(repo, "commit", "-m", "record freeze")
+    freeze.verify("experiments/demo", repo_root=repo, kubectl=client)
 
 
 def test_measurement_kind_refuses_dirty_tree_before_cluster_read(
@@ -161,6 +165,22 @@ def test_freeze_surfaces_invalid_cluster_payload(
 
     with pytest.raises(freeze.FreezeError, match="no container image IDs"):
         freeze.freeze("experiments/demo", repo_root=repo, kubectl=InvalidKubectl())
+
+
+def test_verify_rejects_changed_input_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    repo = _repository(tmp_path)
+    monkeypatch.setattr(freeze, "_tool_versions", lambda _root: ["python 3.13"])
+    freeze.freeze("experiments/demo", repo_root=repo, kubectl=FakeKubectl())
+    (repo / "experiments" / "demo" / "config.json").write_text(
+        '{"threshold": 2}\n', encoding="utf-8"
+    )
+    with pytest.raises(freeze.FreezeError, match="frozen inputs differ from FREEZE.json"):
+        freeze.verify("experiments/demo", repo_root=repo, kubectl=FakeKubectl())
+
+
+def test_verify_skips_freeze_for_smoke_kind(tmp_path: Path) -> None:
+    repo = _repository(tmp_path, kind="smoke")
+    assert freeze.verify("experiments/demo", repo_root=repo) is None
 
 
 def test_freeze_rejects_experiment_path_outside_repository(tmp_path: Path) -> None:
