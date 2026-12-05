@@ -49,4 +49,4 @@ quote-style = "double"
 [tool.mypy]
 python_version = "3.13"
 strict = true
-files = ["runner/graybench_runner"]
+files = ["runner/graybench_runner", "experiments/gate-a/tally.py"]
