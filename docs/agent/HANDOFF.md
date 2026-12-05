@@ -47,6 +47,7 @@ from Phase 4: ≈ 40 % of 60 s runs with an SLO/non-2xx failure, ≈ 7 % of seco
 rate (ceiling v2 is 80 pass / 90 fail; D-036 change); (e) revert calibration v2 to v1 constants under budget v2
 (91320: p99 54.6 / 94.2 ms for list/search, but means −25 % / −45 % vs D-027 targets, outside ±15 %); (f) revert budget v2.
 Next prompt: user decision on the options above; P-M2.1 only after a stable baseline is accepted.
+CI for 8bf62df (commits 5ab0501, 6e1df8b, 8bf62df): https://github.com/Aditya-Deshwal23/GrayBench/actions/runs/47480698611 (success: make check, make sim-test).
 
 ## 2026-12-05 — P-M2.1 preparation baseline stability stop — GitHub Copilot agent mode / Copilot SDK (model name not exposed)
 
