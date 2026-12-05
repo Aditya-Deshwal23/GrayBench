@@ -46,6 +46,8 @@ def _state_rows(path: Path) -> list[dict[str, Any]]:
 
 def _host_label(run: dict[str, Any]) -> str:
     host = run.get("host")
+    if host is None:
+        return "Unavailable (run metadata collection failed)"
     if not isinstance(host, dict):
         raise ReportError("run.json is missing host metadata")
     label, os_name = host.get("label"), host.get("os")

@@ -292,22 +292,6 @@ def _execute(
     run_json = run_dir / "run.json"
     started_at = _wall_timestamp(now())
     fault_alignment: list[dict[str, object]] = []
-    metadata = backend.run_metadata()
-    git_commit, classes_hash, image_digests = (
-        metadata.get("git_commit"),
-        metadata.get("classes_hash"),
-        metadata.get("image_digests"),
-    )
-    if (
-        not isinstance(git_commit, str)
-        or not git_commit
-        or not isinstance(classes_hash, str)
-        or not classes_hash
-        or not isinstance(image_digests, dict)
-        or not isinstance(metadata.get("host"), dict)
-        or not isinstance(metadata.get("dirty"), bool)
-    ):
-        raise OrchestrationError("backend returned invalid run metadata")
     record: dict[str, object] = {
         "experiment_id": experiment_id,
         "run_id": run_id,
@@ -316,11 +300,11 @@ def _execute(
         "scenario": key.scenario,
         "arm": key.arm,
         "seed": key.seed,
-        "git_commit": git_commit,
-        "dirty": metadata["dirty"],
-        "host": metadata["host"],
-        "image_digests": image_digests,
-        "classes_hash": classes_hash,
+        "git_commit": None,
+        "dirty": None,
+        "host": None,
+        "image_digests": {},
+        "classes_hash": None,
         "clock_domains": {
             "runner_wall": "UTC wall clock; metadata only",
             "runner_mono": "runner process monotonic clock",
@@ -348,6 +332,37 @@ def _execute(
     collected: list[Path] = []
     baseline_results: Mapping[str, object] = {}
     try:
+        try:
+            metadata = backend.run_metadata()
+        except Exception as error:
+            raise RunStepError(
+                "failed_metadata", f"could not collect run metadata: {error}"
+            ) from error
+        git_commit, classes_hash, image_digests = (
+            metadata.get("git_commit"),
+            metadata.get("classes_hash"),
+            metadata.get("image_digests"),
+        )
+        if (
+            not isinstance(git_commit, str)
+            or not git_commit
+            or not isinstance(classes_hash, str)
+            or not classes_hash
+            or not isinstance(image_digests, dict)
+            or not isinstance(metadata.get("host"), dict)
+            or not isinstance(metadata.get("dirty"), bool)
+        ):
+            raise RunStepError("failed_metadata", "backend returned invalid run metadata")
+        record.update(
+            {
+                "git_commit": git_commit,
+                "dirty": metadata["dirty"],
+                "host": metadata["host"],
+                "image_digests": image_digests,
+                "classes_hash": classes_hash,
+            }
+        )
+        _write_run(run_json, record)
         baseline_results = backend.baseline_check(idle_id, key)
         record["baseline_checks"] = baseline_results
         feedback_mode = baseline_results.get("feedback_mode")

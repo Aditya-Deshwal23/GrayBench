@@ -297,6 +297,28 @@ def test_baseline_idle_switch_and_load_order_and_idle_state_metadata(tmp_path: P
     assert row["idle_run_id"] == result.idle_run_id
 
 
+def test_metadata_failure_is_recorded_and_next_run_continues(tmp_path: Path) -> None:
+    class FailingMetadataBackend(FakeBackend):
+        def run_metadata(self) -> dict[str, object]:
+            raise RuntimeError("Docker metadata unavailable")
+
+    backend = FailingMetadataBackend()
+    results = orchestrate.run(experiment(), tmp_path, backend)
+
+    assert len(results) == len(orchestrate.plan(experiment()))
+    assert all(result.status == "failed_metadata" for result in results)
+    rows = [
+        json.loads(line)
+        for line in (tmp_path / "raw" / "state.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
+    assert len(rows) == len(results)
+    for row in rows:
+        run = json.loads((tmp_path / "raw" / row["run_id"] / "run.json").read_text())
+        assert run["status"] == "failed_metadata"
+        assert run["host"] is None
+        assert "Docker metadata unavailable" in run["failure_reason"]
+
+
 def test_fault_scheduling_uses_runner_monotonic_offsets_only() -> None:
     fault = {
         "start_s": 20.0,
