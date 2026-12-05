@@ -27,7 +27,7 @@ class RunDataError(ValueError):
     """A run directory is missing a file or holds malformed records."""
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class Evidence:
     """One joined request usable as evidence: loadgen time plus the receipt's duration fields."""
 
