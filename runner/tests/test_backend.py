@@ -93,6 +93,91 @@ def test_baseline_retries_once_after_30_seconds(
     assert calls == 2
 
 
+def test_baseline_unexpected_error_is_failed_check_with_exception_type(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    delays: list[float] = []
+    runner = backend.KubernetesBackend(tmp_path, sleep=delays.append)
+
+    def fail_baseline(*_args: object) -> dict[str, object]:
+        raise backend.BackendError("probe tooling failed")
+
+    monkeypatch.setattr(runner, "_baseline_once", fail_baseline)
+    with pytest.raises(orchestrate.RunStepError) as failure:
+        runner.baseline_check("idle-run-1", orchestrate.RunKey("healthy", "baseline", 91200))
+
+    assert failure.value.status == "failed_baseline_check"
+    assert delays == [30]
+    attempts = failure.value.details["attempts"]
+    assert isinstance(attempts, list)
+    assert [attempt["exception_type"] for attempt in attempts] == [
+        "BackendError",
+        "BackendError",
+    ]
+
+
+def test_baseline_condition_failure_is_rejected_with_exception_type(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    runner = backend.KubernetesBackend(tmp_path, sleep=lambda _delay: None)
+
+    def fail_condition(*_args: object) -> dict[str, object]:
+        raise backend_resources.BaselineConditionError("Gateway is not Programmed", [])
+
+    monkeypatch.setattr(runner, "_baseline_once", fail_condition)
+    with pytest.raises(orchestrate.RunStepError) as failure:
+        runner.baseline_check("idle-run-1", orchestrate.RunKey("healthy", "baseline", 91200))
+
+    assert failure.value.status == "rejected_baseline"
+    attempts = failure.value.details["attempts"]
+    assert isinstance(attempts, list)
+    assert [attempt["exception_type"] for attempt in attempts] == [
+        "BaselineConditionError",
+        "BaselineConditionError",
+    ]
+
+
+def test_active_fault_state_rejects_baseline(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    runner = backend.KubernetesBackend(tmp_path, sleep=lambda _delay: None)
+
+    def fail_active_fault(*_args: object) -> dict[str, object]:
+        raise backend_resources.ActiveFaultError("F-CPU is active")
+
+    monkeypatch.setattr(runner, "_baseline_once", fail_active_fault)
+    with pytest.raises(orchestrate.RunStepError) as failure:
+        runner.baseline_check("idle-run-1", orchestrate.RunKey("healthy", "baseline", 91200))
+
+    assert failure.value.status == "rejected_baseline"
+
+
+def test_active_fault_state_is_distinct_from_fault_status_query_error(
+    tmp_path: Path,
+) -> None:
+    runner = backend.KubernetesBackend(tmp_path)
+
+    class ActiveAdmin(Admin):
+        def status(self) -> object:
+            return {
+                fault_id: {"running": fault_id == "F-CPU"}
+                for fault_id in ("F-CPU", "F-POOL", "F-LOCK", "F-DEP", "F-CACHE", "F-MEM")
+            }
+
+    class FailedQueryAdmin(Admin):
+        def status(self) -> object:
+            raise RuntimeError("faultd unavailable")
+
+    runner._clients["svc-0"] = ActiveAdmin()
+    with pytest.raises(backend_resources.ActiveFaultError, match="F-CPU"):
+        runner._assert_no_active_faults()
+
+    runner._clients["svc-0"] = FailedQueryAdmin()
+    with pytest.raises(backend.BackendError, match="faultd unavailable") as failure:
+        runner._assert_no_active_faults()
+    assert not isinstance(failure.value, backend_resources.ActiveFaultError)
+
+
 def test_succeeded_migration_pod_is_not_treated_as_an_unready_workload(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

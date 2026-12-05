@@ -15,6 +15,7 @@ from graybench_runner.backend_base import (
     ENVOY_NAMESPACE,
     ENVOY_SELECTOR,
     NAMESPACE,
+    ActiveFaultError,
     BackendBase,
     BackendError,
 )
@@ -523,6 +524,7 @@ class BackendResources(BackendBase):
                     "attempt": attempt,
                     "status": "failed",
                     "reason": str(error),
+                    "exception_type": type(error).__name__,
                 }
                 if isinstance(error, BaselineConditionError):
                     failed_attempt["condition_checks"] = error.condition_checks
@@ -530,8 +532,13 @@ class BackendResources(BackendBase):
                     failed_attempt["condition_checks"] = self._last_baseline_condition_checks
                 attempts.append(failed_attempt)
                 if attempt == BASELINE_ATTEMPTS:
+                    failure_status = (
+                        "rejected_baseline"
+                        if isinstance(error, (BaselineConditionError, ActiveFaultError))
+                        else "failed_baseline_check"
+                    )
                     raise orchestrate.RunStepError(
-                        "rejected_baseline",
+                        failure_status,
                         f"baseline failed after {BASELINE_ATTEMPTS} attempts: {error}",
                         {"attempts": attempts},
                     ) from error

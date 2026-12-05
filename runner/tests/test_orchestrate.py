@@ -359,6 +359,47 @@ def test_baseline_failure_does_not_stop_a_fault_that_never_started(tmp_path: Pat
     }
 
 
+def test_baseline_check_failure_attempts_are_recorded(tmp_path: Path) -> None:
+    class FailedBaselineCheckBackend(FakeBackend):
+        def baseline_check(self, idle_run_id: str, key: orchestrate.RunKey) -> dict[str, object]:
+            raise orchestrate.RunStepError(
+                "failed_baseline_check",
+                "baseline tooling failed",
+                {
+                    "attempts": [
+                        {
+                            "attempt": 1,
+                            "status": "failed",
+                            "reason": "kubectl unavailable",
+                            "exception_type": "BackendError",
+                        }
+                    ]
+                },
+            )
+
+    result = orchestrate.run(
+        experiment(),
+        tmp_path,
+        FailedBaselineCheckBackend(),
+        only=orchestrate.RunKey("cpu", "baseline", 91200),
+    )[0]
+
+    assert result.status == "failed_baseline_check"
+    run_path = next(tmp_path.glob("raw/*/run.json"))
+    record = json.loads(run_path.read_text(encoding="utf-8"))
+    assert record["baseline_checks"] == {
+        "status": "failed",
+        "attempts": [
+            {
+                "attempt": 1,
+                "status": "failed",
+                "reason": "kubectl unavailable",
+                "exception_type": "BackendError",
+            }
+        ],
+    }
+
+
 def test_fault_scheduling_uses_runner_monotonic_offsets_only() -> None:
     fault = {
         "start_s": 20.0,

@@ -7,16 +7,25 @@ import math
 from collections.abc import Mapping
 
 from graybench_runner import faults, orchestrate, spec
-from graybench_runner.backend_base import NAMESPACE, AdminClient, BackendBase, BackendError
+from graybench_runner.backend_base import (
+    NAMESPACE,
+    ActiveFaultError,
+    AdminClient,
+    BackendBase,
+    BackendError,
+)
 
 
 class BackendAdmin(BackendBase):
     def _assert_no_active_faults(self) -> dict[str, object]:
         result: dict[str, object] = {}
-        failures: list[str] = []
+        query_errors: list[str] = []
+        active_faults: list[str] = []
         missing_clients = self._missing_admin_clients()
         if missing_clients:
-            failures.append("admin clients unavailable for svc pods: " + ", ".join(missing_clients))
+            query_errors.append(
+                "admin clients unavailable for svc pods: " + ", ".join(missing_clients)
+            )
         for pod_name, client in self._clients.items():
             try:
                 status = client.status()
@@ -34,12 +43,14 @@ class BackendAdmin(BackendBase):
                         active.append(fault_id)
                 result[pod_name] = {"active_faults": active}
                 if active:
-                    failures.append(f"{pod_name} active faults: {', '.join(active)}")
+                    active_faults.append(f"{pod_name} active faults: {', '.join(active)}")
             except Exception as error:
                 result[pod_name] = {"error": str(error)}
-                failures.append(f"{pod_name} fault status: {error}")
-        if failures:
-            raise BackendError("; ".join(failures))
+                query_errors.append(f"{pod_name} fault status: {error}")
+        if query_errors:
+            raise BackendError("; ".join(query_errors))
+        if active_faults:
+            raise ActiveFaultError("; ".join(active_faults))
         return result
 
     def _close_admin_clients(self) -> None:

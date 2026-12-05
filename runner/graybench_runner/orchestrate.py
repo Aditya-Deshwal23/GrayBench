@@ -437,7 +437,7 @@ def _execute(
         status = error.status
         failure = str(error) or type(error).__name__
         record["step_failure_details"] = error.details
-        if error.status == "rejected_baseline":
+        if error.status in {"rejected_baseline", "failed_baseline_check"}:
             attempts = error.details.get("attempts")
             if isinstance(attempts, list):
                 record["baseline_checks"] = {"status": "failed", "attempts": attempts}

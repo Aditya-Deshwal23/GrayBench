@@ -31,6 +31,10 @@ class BackendError(RuntimeError):
     """A testbed operation failed with its step name preserved."""
 
 
+class ActiveFaultError(BackendError):
+    """A fault-status query succeeded and found an active fault."""
+
+
 class AdminClient(Protocol):
     def start(
         self, fault_id: str, params: dict[str, object], ramp_ms: int, max_duration_ms: int
