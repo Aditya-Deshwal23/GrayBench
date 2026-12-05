@@ -15,11 +15,17 @@ exactly:
 - ``α⁰_b`` = the mean of pod b's fourth-fit residuals kept by a fourth trim, pooled over all
   classes.
 
-Service time S is ``svc_us/1000`` in ms without a floor, as in the frozen ``calibrate()``; only
-``svc_us ≤ 0`` (below the receipt's 1 µs resolution) is read as 1 µs before the log, and such
-receipts are counted per class by ``graybench replay`` (D-044 task, user 2026-12-06).
-``runner/tests/test_calibrate.py`` checks that :func:`fit` reproduces the stored frozen calibration
-(``cal.pkl``) from the frozen calibration sample.
+Service-time transform (P-M3 Phase 0a; corrects the P-M2.3a no-floor change): calibration fits on
+the same transform as the frozen rule's residual, ``log(max(svc_us/1000, 0.5))`` (architecture.md
+§6.2, brief §C2 step 6, ``c3cg2.on_finish``), via :func:`log_service_ms`, which
+:mod:`graybench_runner.replay` also uses; :data:`FROZEN_FLOOR_MS` is defined only here. Fitting on
+an unfloored transform while the residual is floored would bias the residuals of classes whose
+service times are often below 0.5 ms (read on the testbed). ``svc_us ≤ 0`` (below the receipt's
+1 µs resolution) is read as 1 µs first; both cases are counted per class by ``graybench replay``.
+The frozen ``calibrate()`` takes no floor, but its sample never goes below 0.5 ms (minimum
+4.95 ms), so both transforms give it identical values: ``runner/tests/test_calibrate.py`` checks
+that :func:`fit` on the floored transform reproduces the stored frozen calibration (``cal.pkl``)
+from the frozen calibration sample, and that no sample value is below the floor.
 
 Fitting refuses every run that is not a B0 calibration-arm run (arm ``calibration``, seed
 90200–90204; D-027).
@@ -41,6 +47,7 @@ from graybench_runner import runjoin
 CALIBRATION_ARM = "calibration"
 CALIBRATION_SEEDS = range(90200, 90205)
 SVC_MIN_US = 1
+FROZEN_FLOOR_MS = 0.5  # architecture §6.2: log(max(svc_us/1000, 0.5)); the only definition
 TRIM_ROUNDS = 3
 MAD_SCALE = 1.4826
 TRIM_K = 3.0
@@ -126,9 +133,15 @@ def fit(
     return Fit(tuple(a), tuple(b), tuple(s2), tuple(alpha0), tuple(kept))
 
 
+def floored_log_ms(svc_ms: float) -> float:
+    """The frozen rule's service-time transform, ``log(max(svc_ms, 0.5))`` (architecture §6.2)."""
+    return math.log(max(svc_ms, FROZEN_FLOOR_MS))
+
+
 def log_service_ms(svc_us: int) -> float:
-    """log of the service time in ms; svc_us ≤ 0 is read as 1 µs (receipt resolution)."""
-    return math.log(max(svc_us, SVC_MIN_US) / 1000.0)
+    """Transform of a receipt's svc_us for calibration and residuals alike: svc_us ≤ 0 is read as
+    1 µs (receipt resolution), then :func:`floored_log_ms`."""
+    return floored_log_ms(max(svc_us, SVC_MIN_US) / 1000.0)
 
 
 def check_calibration_run(run: runjoin.RunData) -> None:

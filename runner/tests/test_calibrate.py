@@ -8,7 +8,8 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from graybench_runner import calibrate, replay_adapter, runjoin
+from graybench_runner import calibrate, replay, replay_adapter, runjoin
+from numpy.typing import NDArray
 
 from tests.test_runjoin import receipt, request, write_run
 
@@ -69,7 +70,9 @@ def test_reproduces_the_frozen_calibration() -> None:
             cls.append(k)
             pod.append(i)
             xs.append(math.log(x))
-            ys.append(math.log(model.base_ms(k, x) * model.SPEED[i] * model.noise(rng, k)))
+            svc_ms = model.base_ms(k, x) * model.SPEED[i] * model.noise(rng, k)
+            assert svc_ms >= calibrate.FROZEN_FLOOR_MS  # so the floored transform equals log()
+            ys.append(calibrate.floored_log_ms(svc_ms))
     result = calibrate.fit(cls, pod, xs, ys, model.K, model.R_DEF)
     assert result.a == pytest.approx(policies.A, abs=1e-9)
     assert result.b == pytest.approx(policies.B, abs=1e-9)
@@ -107,6 +110,75 @@ def test_fits_only_calibration_runs(tmp_path: Path) -> None:
     assert isinstance(runjoin.load_run(good[0]), runjoin.RunData)
 
 
-def test_service_time_has_no_floor_only_a_resolution_guard() -> None:
-    assert calibrate.log_service_ms(300) == math.log(0.3)  # below 0.5 ms: not floored
-    assert calibrate.log_service_ms(0) == calibrate.log_service_ms(-5) == math.log(0.001)
+def test_service_time_uses_the_frozen_floor_and_a_resolution_guard() -> None:
+    assert calibrate.FROZEN_FLOOR_MS == 0.5  # architecture §6.2
+    assert calibrate.log_service_ms(300) == math.log(0.5)  # below 0.5 ms: floored, as the rule
+    assert calibrate.log_service_ms(1234) == math.log(1.234)
+    assert calibrate.log_service_ms(0) == calibrate.log_service_ms(-5) == math.log(0.5)
+
+
+def _kept(
+    cls: NDArray[np.int64], log_size: NDArray[np.float64], y: NDArray[np.float64]
+) -> NDArray[np.bool_]:
+    """The final-trim mask of calibrate.fit, recomputed per class (test helper)."""
+    kept = np.zeros(len(y), dtype=bool)
+    for k in np.unique(cls):
+        idx = np.flatnonzero(cls == k)
+        design = np.vstack([np.ones(len(idx)), log_size[idx]]).T
+        keep = np.ones(len(idx), dtype=bool)
+        for _ in range(calibrate.TRIM_ROUNDS + 1):
+            coef = np.linalg.lstsq(design[keep], y[idx][keep], rcond=None)[0]
+            r = y[idx] - design @ coef
+            med = float(np.median(r))
+            mad = calibrate.MAD_SCALE * float(np.median(np.abs(r - med)))
+            keep = np.abs(r - med) < calibrate.TRIM_K * mad
+        kept[idx] = keep
+    return kept
+
+
+@pytest.mark.parametrize(("read_base_ms", "check_all_points"), [(0.7, True), (0.55, False)])
+def test_calibration_and_replay_residuals_share_the_floored_transform(
+    read_base_ms: float, check_all_points: bool
+) -> None:
+    """Many read service times below 0.5 ms (≈ 21 % and ≈ 41 %): after fitting on the shared
+    transform, replay residuals have mean ≈ 0 per class; an unfloored fit biases read upwards."""
+    rng = np.random.default_rng(91000 + 3)
+    n = 40_000
+    cls = rng.integers(0, 2, n)
+    pod = rng.integers(0, 4, n)
+    log_size = rng.normal(0.0, 0.5, n)
+    log_ms = (
+        np.take((math.log(read_base_ms), math.log(30.0)), cls)
+        + np.take((0.3, 0.5), cls) * log_size
+        + np.take((-0.05, 0.0, 0.02, 0.03), pod)
+        + rng.normal(0.0, 0.4, n)
+    )
+    svc_us = np.round(np.exp(log_ms) * 1000).astype(np.int64)
+    assert np.mean(svc_us[cls == 0] < 500) > 0.2
+
+    def replay_means(y: NDArray[np.float64]) -> tuple[list[float], list[float]]:
+        f = calibrate.fit(cls, pod, log_size, y, 2, 4)
+        cal = calibrate.Calibration(
+            ("read", "list"), ("p0", "p1", "p2", "p3"), f.a, f.b, f.s2, f.alpha0
+        )
+        r = np.array(
+            [
+                replay.residual(int(u), math.exp(x), cal, int(b), int(k))
+                for u, x, b, k in zip(svc_us, log_size, pod, cls, strict=True)
+            ]
+        )
+        kept = _kept(cls, log_size, y)
+        return (
+            [float(np.mean(r[cls == k])) for k in (0, 1)],
+            [float(np.mean(r[(cls == k) & kept])) for k in (0, 1)],
+        )
+
+    floored = np.array([calibrate.log_service_ms(int(u)) for u in svc_us])
+    all_points, kept_points = replay_means(floored)
+    assert max(abs(m) for m in kept_points) <= 0.01
+    if check_all_points:
+        assert max(abs(m) for m in all_points) <= 0.01
+    unfloored = np.log(np.maximum(svc_us, 1) / 1000.0)
+    all_unfloored, kept_unfloored = replay_means(unfloored)
+    assert kept_unfloored[0] > 0.04  # the inconsistency this test guards against
+    assert all_unfloored[0] > all_points[0] + 0.04

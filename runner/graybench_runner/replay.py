@@ -9,7 +9,9 @@ P-M2.3a (action plan P0-3; R-009; refinement report §3 A-2). Steps per run:
 3. residual ``r = clip(log max(svc_us/1000, 0.5) − (a_k + b_k·log size) − α⁰_b, −1.2, 2.5)`` with
    the calibration fitted on B0 calibration runs only (:mod:`graybench_runner.calibrate`); the
    0.5 ms floor is the frozen rule's own (architecture §6.2, brief §C2 step 6, ``c3cg2.on_finish``)
-   and stays; svc_us ≤ 0 is read as 1 µs first; both are counted per class in ``summary.json``;
+   and stays; svc_us ≤ 0 is read as 1 µs first; both are counted per class in ``summary.json``.
+   The transform is :func:`graybench_runner.calibrate.log_service_ms`, the same one the
+   calibration is fitted on (P-M3 Phase 0a);
 4. feed the frozen estimator and the frozen accusation rule (:mod:`graybench_runner.replay_adapter`,
    the est2 loop): evidence from loadgen T0, ticks every 500 ms, accusations counted inside the
    loadgen measured window only.
@@ -37,7 +39,6 @@ from scipy.stats import chi2  # type: ignore[import-untyped]
 from graybench_runner import calibrate, noise, replay_adapter, runjoin
 
 CLIP_LOW, CLIP_HIGH = -1.2, 2.5
-FROZEN_FLOOR_MS = 0.5  # architecture §6.2: log(max(svc_us/1000, 0.5))
 CSV_NAME = "replay_false_accusations.csv"
 SUMMARY_NAME = "summary.json"
 CALIBRATION_NAME = "calibration.json"
@@ -82,9 +83,8 @@ def poisson_interval(events: int, exposure: float) -> tuple[float, float]:
 
 
 def residual(svc_us: int, size: float, cal: calibrate.Calibration, pod: int, cls: int) -> float:
-    svc_ms = max(svc_us, calibrate.SVC_MIN_US) / 1000.0
     r = (
-        math.log(max(svc_ms, FROZEN_FLOOR_MS))
+        calibrate.log_service_ms(svc_us)
         - (cal.a[cls] + cal.b[cls] * math.log(size))
         - cal.alpha0[pod]
     )
@@ -116,7 +116,7 @@ def svc_counts(run: runjoin.RunData) -> tuple[dict[str, int], dict[str, int]]:
     for e in run.evidence:
         if e.svc_us <= 0:
             nonpositive[e.cls] = nonpositive.get(e.cls, 0) + 1
-        if e.svc_us < FROZEN_FLOOR_MS * 1000:
+        if e.svc_us < calibrate.FROZEN_FLOOR_MS * 1000:
             below[e.cls] = below.get(e.cls, 0) + 1
     return dict(sorted(nonpositive.items())), dict(sorted(below.items()))
 
