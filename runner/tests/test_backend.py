@@ -63,6 +63,42 @@ def test_baseline_retries_once_after_30_seconds(
     assert calls == 2
 
 
+def test_succeeded_migration_pod_is_not_treated_as_an_unready_workload(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pods = [
+        {
+            "metadata": {
+                "namespace": "graybench",
+                "name": "postgres-migrate-abc",
+                "labels": {"app.kubernetes.io/part-of": "graybench"},
+            },
+            "status": {"phase": "Succeeded"},
+        },
+        {
+            "metadata": {
+                "namespace": "graybench",
+                "name": "svc-0",
+                "labels": {
+                    "app.kubernetes.io/part-of": "graybench",
+                    "app.kubernetes.io/name": "svc",
+                },
+            },
+            "status": {
+                "phase": "Running",
+                "conditions": [{"type": "Ready", "status": "True"}],
+            },
+        },
+    ]
+    runner = backend.KubernetesBackend(tmp_path)
+    monkeypatch.setattr(runner.kubectl, "run", lambda *args, **kwargs: "{}")
+    monkeypatch.setattr(runner, "_json", lambda _output, _label: {"items": pods})
+
+    found = runner._all_graybench_pods()
+
+    assert [runner._metadata(pod)["name"] for pod in found] == ["svc-0"]
+
+
 def test_baseline_failure_is_recorded_and_later_run_continues(tmp_path: Path) -> None:
     config = {
         "id": "smoke",

@@ -36,6 +36,8 @@ class BackendResources(BackendBase):
             belongs = part == "graybench" or namespace == NAMESPACE or gateway == "graybench"
             if not belongs or metadata.get("deletionTimestamp"):
                 continue
+            if self._get(self._get(pod, "status", {}), "phase") == "Succeeded":
+                continue
             if not self._ready(pod):
                 raise BackendError(f"pod {namespace}/{metadata.get('name')} is not Ready")
             relevant.append(pod)

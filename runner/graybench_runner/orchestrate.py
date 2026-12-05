@@ -329,6 +329,7 @@ def _execute(
     load_waited = False
     collection_attempted = False
     interrupted = False
+    active_faults: list[Mapping[str, object]] = []
     collected: list[Path] = []
     baseline_results: Mapping[str, object] = {}
     try:
@@ -386,9 +387,11 @@ def _execute(
             scheduled_start = t0_obs + start_offset_s
             scheduled_stop = t0_obs + stop_offset_s
             sleep(max(0.0, scheduled_start - monotonic()))
+            active_faults.append(fault)
             start_ack = backend.start_fault(run_id, fault)
             sleep(max(0.0, scheduled_stop - monotonic()))
             stop_ack = backend.stop_fault(run_id, fault)
+            active_faults.pop()
             start_error_ms = (start_ack.runner_mono - scheduled_start) * 1000
             stop_error_ms = (stop_ack.runner_mono - scheduled_stop) * 1000
             alignment = {
@@ -439,12 +442,11 @@ def _execute(
         failure = str(error) or type(error).__name__
     finally:
         cleanup_errors: list[str] = []
-        for fault in faults:
-            if isinstance(fault, dict):
-                try:
-                    backend.stop_fault(run_id, fault)
-                except Exception as error:
-                    cleanup_errors.append(f"stop fault: {error}")
+        for fault in reversed(active_faults):
+            try:
+                backend.stop_fault(run_id, fault)
+            except Exception as error:
+                cleanup_errors.append(f"stop fault: {error}")
         if job is not None and interrupted:
             try:
                 backend.cancel_load(job)

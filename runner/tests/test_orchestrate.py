@@ -319,6 +319,24 @@ def test_metadata_failure_is_recorded_and_next_run_continues(tmp_path: Path) -> 
         assert "Docker metadata unavailable" in run["failure_reason"]
 
 
+def test_baseline_failure_does_not_stop_a_fault_that_never_started(tmp_path: Path) -> None:
+    class FailingBaselineBackend(FakeBackend):
+        def baseline_check(self, idle_run_id: str, key: orchestrate.RunKey) -> dict[str, object]:
+            self._event(f"baseline:{idle_run_id}")
+            raise orchestrate.RunStepError("rejected_baseline", "baseline probe failed")
+
+    backend = FailingBaselineBackend()
+    result = orchestrate.run(
+        experiment(),
+        tmp_path,
+        backend,
+        only=orchestrate.RunKey("cpu", "baseline", 91200),
+    )[0]
+
+    assert result.status == "rejected_baseline"
+    assert "stop_fault" not in backend.events
+
+
 def test_fault_scheduling_uses_runner_monotonic_offsets_only() -> None:
     fault = {
         "start_s": 20.0,
