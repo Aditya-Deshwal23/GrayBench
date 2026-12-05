@@ -1,10 +1,10 @@
 """CLI entry point: `graybench ...` equals `python -m graybench_runner ...` (decision D-025).
 
 Implemented: ``graybench routes render`` (P-M1.3), plus ``freeze``, ``run``, ``report`` and
-``seeds check|allocate`` (P-M2.1). Other task subcommands remain skeletons: they print "not
-implemented (task <ID>)" and exit 2. The task IDs are in the prompt library
-(docs/agent/GRAYBENCH_PROMPT_LIBRARY.md). Without a subcommand the skeleton banner is printed and
-the exit code is 2, as before the layout migration (R3).
+``seeds check|allocate`` (P-M2.1), and ``replay`` (P-M2.3a). Other task subcommands remain
+skeletons: they print "not implemented (task <ID>)" and exit 2. The task IDs are in the prompt
+library (docs/agent/GRAYBENCH_PROMPT_LIBRARY.md). Without a subcommand the skeleton banner is
+printed and the exit code is 2, as before the layout migration (R3).
 """
 
 from __future__ import annotations
@@ -21,6 +21,7 @@ from graybench_runner import (
     freeze,
     kube,
     orchestrate,
+    replay,
     report,
     routes,
     seeds,
@@ -49,7 +50,7 @@ NOT_IMPLEMENTED_EXIT = 2
 ERROR_EXIT = 1
 DEFAULT_CLASSES = Path(__file__).resolve().parents[2] / "deploy" / "classes.yaml"
 ROOT = Path(__file__).resolve().parents[2]
-IMPLEMENTED = frozenset({"freeze", "run", "report", "seeds"})
+IMPLEMENTED = frozenset({"freeze", "run", "report", "seeds", "replay"})
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -69,6 +70,12 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--retry-failed", action="store_true")
     rp_report = sub.add_parser("report", help="render results/report.md from recorded run files")
     rp_report.add_argument("experiment", type=Path)
+    rp_replay = sub.add_parser(
+        "replay", help="frozen-rule replay of healthy receipt streams (AT-R03/R04 tooling)"
+    )
+    rp_replay.add_argument("runs", nargs="*", type=Path, help="collected healthy run directories")
+    rp_replay.add_argument("--calibration-runs", nargs="+", type=Path, default=[])
+    rp_replay.add_argument("--out", type=Path, help="output directory")
     seeds_parser = sub.add_parser("seeds", help="check or allocate registered seed blocks")
     seeds_sub = seeds_parser.add_subparsers(dest="seeds_command", required=True)
     seeds_sub.add_parser("check", help="validate and list the seed registry")
@@ -176,6 +183,20 @@ def _report(ns: argparse.Namespace) -> int:
     return 0
 
 
+def _replay(ns: argparse.Namespace) -> int:
+    if not ns.runs or not ns.calibration_runs or ns.out is None:
+        print("graybench replay: needs RUN_DIR..., --calibration-runs and --out", file=sys.stderr)
+        return ERROR_EXIT
+    try:
+        paths = replay.run_replay(ns.runs, ns.calibration_runs, ns.out)
+    except (OSError, ValueError) as error:
+        print(f"graybench replay: {error}", file=sys.stderr)
+        return ERROR_EXIT
+    for path in paths:
+        print(path)
+    return 0
+
+
 def _seeds(ns: argparse.Namespace) -> int:
     try:
         if ns.seeds_command == "check":
@@ -211,6 +232,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _report(ns)
     if ns.command == "seeds":
         return _seeds(ns)
+    if ns.command == "replay":
+        return _replay(ns)
     task = SUBCOMMANDS[ns.command]
     print(f"graybench {ns.command}: not implemented (task {task})", file=sys.stderr)
     return NOT_IMPLEMENTED_EXIT
