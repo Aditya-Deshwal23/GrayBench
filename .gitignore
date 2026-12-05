@@ -29,3 +29,6 @@ experiments/*/raw/**
 
 # Locally regenerated per-run analysis JSON of the P-M2.1 smoke (P-M2.3a Phase 0)
 experiments/smoke/results/analysis/
+
+# Gate A private material (contact list, filled recruiting tracker, consented recordings); never committed (P-M3)
+experiments/gate-a/private/
