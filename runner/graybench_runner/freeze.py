@@ -1,0 +1,230 @@
+"""Reproducibility snapshot creation for experiment specifications."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import subprocess
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Protocol
+
+from graybench_runner import classes, kube, spec
+
+ROOT = Path(__file__).resolve().parents[2]
+FROZEN_KINDS = frozenset({"realism", "calibration", "aa", "validation", "confirmatory", "c0", "ha"})
+
+
+class FreezeError(RuntimeError):
+    """The experiment could not be frozen safely."""
+
+
+class KubectlReader(Protocol):
+    def run(self, *args: str, read_only: bool = False, timeout_s: int | None = None) -> str: ...
+
+
+def _git(*args: str, repo_root: Path) -> str:
+    try:
+        result = subprocess.run(
+            ["git", *args],
+            cwd=repo_root,
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+    except (OSError, subprocess.TimeoutExpired) as error:
+        raise FreezeError(f"git {' '.join(args)}: {error}") from None
+    if result.returncode:
+        raise FreezeError(f"git {' '.join(args)}: {result.stderr.strip()}")
+    return result.stdout.strip()
+
+
+def _repo_path(value: str, where: str, repo_root: Path) -> Path:
+    path = Path(value)
+    resolved = path.resolve() if path.is_absolute() else (repo_root / path).resolve()
+    try:
+        resolved.relative_to(repo_root.resolve())
+    except ValueError:
+        raise FreezeError(f"{where}: path must stay inside the repository") from None
+    if not resolved.is_file():
+        raise FreezeError(f"{where}: file does not exist: {resolved}")
+    return resolved
+
+
+def _file_record(path: Path, repo_root: Path) -> dict[str, str]:
+    resolved = path.resolve()
+    try:
+        relative = resolved.relative_to(repo_root.resolve())
+    except ValueError:
+        raise FreezeError(f"{path}: file must stay inside the repository") from None
+    return {
+        "path": relative.as_posix(),
+        "sha256": hashlib.sha256(resolved.read_bytes()).hexdigest(),
+    }
+
+
+def _manifest_records(value: object, arm: str, repo_root: Path) -> dict[str, dict[str, str]]:
+    if value is None:
+        return {}
+    if not isinstance(value, str) or not value.strip():
+        raise FreezeError(f"arms.{arm}.manifests: expected a directory path or null")
+    directory = (repo_root / value).resolve()
+    try:
+        directory.relative_to(repo_root.resolve())
+    except ValueError:
+        raise FreezeError(f"arms.{arm}.manifests: path must stay inside the repository") from None
+    if not directory.is_dir():
+        raise FreezeError(f"arms.{arm}.manifests: directory does not exist: {directory}")
+    files = sorted(path for path in directory.rglob("*") if path.is_file())
+    if not files:
+        raise FreezeError(f"arms.{arm}.manifests: directory contains no files")
+    return {
+        path.relative_to(repo_root.resolve()).as_posix(): _file_record(path, repo_root)
+        for path in files
+    }
+
+
+def _image_digests(client: KubectlReader) -> dict[str, str]:
+    try:
+        payload = json.loads(
+            client.run("get", "pods", "--all-namespaces", "-o", "json", read_only=True)
+        )
+    except (json.JSONDecodeError, kube.KubectlError) as error:
+        raise FreezeError(f"cannot read cluster image IDs: {error}") from None
+    if not isinstance(payload, dict) or not isinstance(payload.get("items"), list):
+        raise FreezeError("kubectl get pods returned an invalid object")
+    digests: dict[str, str] = {}
+    for pod in payload["items"]:
+        if not isinstance(pod, dict):
+            raise FreezeError("kubectl get pods returned an invalid pod")
+        metadata = pod.get("metadata")
+        status = pod.get("status")
+        if not isinstance(metadata, dict) or not isinstance(status, dict):
+            continue
+        namespace, name = metadata.get("namespace"), metadata.get("name")
+        if not isinstance(namespace, str) or not isinstance(name, str):
+            continue
+        for field in ("containerStatuses", "initContainerStatuses", "ephemeralContainerStatuses"):
+            statuses = status.get(field, [])
+            if statuses is None:
+                continue
+            if not isinstance(statuses, list):
+                raise FreezeError(f"pod {namespace}/{name}: invalid {field}")
+            for container in statuses:
+                if not isinstance(container, dict):
+                    raise FreezeError(f"pod {namespace}/{name}: invalid {field} entry")
+                container_name, image_id = container.get("name"), container.get("imageID")
+                if isinstance(container_name, str) and isinstance(image_id, str) and image_id:
+                    digests[f"{namespace}/{name}/{container_name}"] = image_id
+    if not digests:
+        raise FreezeError("cluster returned no container image IDs")
+    return dict(sorted(digests.items()))
+
+
+def _tool_versions(repo_root: Path) -> list[str]:
+    try:
+        result = subprocess.run(
+            ["make", "tool-versions"],
+            cwd=repo_root,
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+    except (OSError, subprocess.TimeoutExpired) as error:
+        raise FreezeError(f"make tool-versions: {error}") from None
+    if result.returncode:
+        raise FreezeError(f"make tool-versions: {result.stderr.strip()}")
+    versions = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+    if not versions:
+        raise FreezeError("make tool-versions returned no versions")
+    return versions
+
+
+def freeze(
+    experiment_dir: str | Path,
+    *,
+    repo_root: str | Path = ROOT,
+    kubectl: KubectlReader | None = None,
+    now: datetime | None = None,
+) -> Path:
+    """Write FREEZE.json after validating sources, clean-tree policy, tools and cluster images."""
+    root = Path(repo_root).resolve()
+    directory = Path(experiment_dir)
+    directory = directory.resolve() if directory.is_absolute() else (root / directory).resolve()
+    try:
+        directory.relative_to(root)
+    except ValueError:
+        raise FreezeError("experiment path must stay inside the repository") from None
+    if not directory.is_dir():
+        raise FreezeError(f"experiment directory does not exist: {directory}")
+
+    experiment_file = directory / "experiment.yaml"
+    try:
+        parsed = spec.load(experiment_file, root / "experiments" / "SEED_REGISTRY.md")
+    except (OSError, spec.ExperimentSpecError) as error:
+        raise FreezeError(str(error)) from None
+    kind = parsed["kind"]
+    if not isinstance(kind, str):
+        raise FreezeError("kind: invalid validated value")
+    commit = _git("rev-parse", "HEAD", repo_root=root)
+    dirty = bool(_git("status", "--porcelain", "--untracked-files=all", repo_root=root))
+    if kind in FROZEN_KINDS and dirty:
+        raise FreezeError(f"kind {kind!r} requires a clean git tree")
+
+    prereg = None
+    if "prereg" in parsed:
+        prereg_path = _repo_path(str(parsed["prereg"]), "prereg", root)
+        prereg = _file_record(prereg_path, root)
+    analysis = parsed["analysis"]
+    if not isinstance(analysis, dict):
+        raise FreezeError("analysis: invalid validated value")
+    analysis_script = _repo_path(str(analysis["script"]), "analysis.script", root)
+    analysis_config = _repo_path(str(analysis["config"]), "analysis.config", root)
+    classes_path = _repo_path(str(parsed["classes"]), "classes", root)
+    try:
+        class_hash = classes.table_hash(classes.load(classes_path))
+    except (OSError, classes.ClassTableError) as error:
+        raise FreezeError(f"classes: {error}") from None
+
+    arms = parsed["arms"]
+    if not isinstance(arms, dict):
+        raise FreezeError("arms: invalid validated value")
+    manifests = {
+        arm: _manifest_records(config["manifests"], arm, root)
+        for arm, config in arms.items()
+        if isinstance(config, dict)
+    }
+    if len(manifests) != len(arms):
+        raise FreezeError("arms: invalid validated value")
+
+    client = kubectl or kube.Kubectl()
+    snapshot = {
+        "experiment_id": parsed["id"],
+        "git_commit": commit,
+        "dirty": dirty,
+        "files": {
+            "experiment_yaml": _file_record(experiment_file, root),
+            "prereg": prereg,
+            "analysis_script": _file_record(analysis_script, root),
+            "analysis_config": _file_record(analysis_config, root),
+            "classes_yaml": _file_record(classes_path, root),
+            "classes_table_sha256": class_hash,
+            "arm_manifests": manifests,
+        },
+        "image_digests": _image_digests(client),
+        "tool_versions": _tool_versions(root),
+        "frozen_at": (now or datetime.now(UTC))
+        .astimezone(UTC)
+        .isoformat(timespec="seconds")
+        .replace("+00:00", "Z"),
+    }
+    freeze_path = directory / "FREEZE.json"
+    try:
+        freeze_path.write_text(
+            json.dumps(snapshot, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
+    except OSError as error:
+        raise FreezeError(f"{freeze_path}: could not write freeze file: {error}") from None
+    return freeze_path
