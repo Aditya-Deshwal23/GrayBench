@@ -77,6 +77,8 @@ def build_parser() -> argparse.ArgumentParser:
     rp_replay.add_argument("--calibration-runs", nargs="+", type=Path, default=[])
     rp_replay.add_argument("--out", type=Path, help="output directory")
     rp_replay.add_argument("--bootstrap-seed", type=int, help="seed of the slow-noise bootstrap")
+    rp_replay.add_argument("--selftest", action="store_true", help="SIM validation (P-M2.3a)")
+    rp_replay.add_argument("--workers", type=int, default=4, help="selftest worker processes")
     seeds_parser = sub.add_parser("seeds", help="check or allocate registered seed blocks")
     seeds_sub = seeds_parser.add_subparsers(dest="seeds_command", required=True)
     seeds_sub.add_parser("check", help="validate and list the seed registry")
@@ -185,6 +187,10 @@ def _report(ns: argparse.Namespace) -> int:
 
 
 def _replay(ns: argparse.Namespace) -> int:
+    if ns.selftest:
+        from graybench_runner import replay_selftest
+
+        return replay_selftest.selftest(ns.workers)
     if not ns.runs or not ns.calibration_runs or ns.out is None or ns.bootstrap_seed is None:
         print(
             "graybench replay: needs RUN_DIR..., --calibration-runs, --out and --bootstrap-seed",
