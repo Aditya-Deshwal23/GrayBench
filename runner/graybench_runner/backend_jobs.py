@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import re
 import shutil
 import tempfile
 from collections.abc import Mapping
@@ -128,7 +129,10 @@ class BackendJobs(BackendBase):
         rendered = template
         for placeholder, value in replacements.items():
             rendered = rendered.replace(placeholder, value)
-        if "__" in rendered:
+        if any(
+            re.search(r"__[A-Z][A-Z0-9_]*__", line.partition("#")[0])
+            for line in rendered.splitlines()
+        ):
             raise BackendError("loadgen Job template contains an unfilled placeholder")
 
         with tempfile.TemporaryDirectory(prefix="graybench-runner-") as temp_dir:

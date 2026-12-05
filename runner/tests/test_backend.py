@@ -4,7 +4,7 @@ from collections.abc import Mapping
 from pathlib import Path
 
 import pytest
-from graybench_runner import backend, backend_resources, orchestrate
+from graybench_runner import backend, backend_resources, kube, orchestrate
 
 
 class Admin:
@@ -97,6 +97,45 @@ def test_succeeded_migration_pod_is_not_treated_as_an_unready_workload(
     found = runner._all_graybench_pods()
 
     assert [runner._metadata(pod)["name"] for pod in found] == ["svc-0"]
+
+
+def test_loadgen_job_rendering_ignores_placeholder_names_in_comments(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    runner = backend.KubernetesBackend(tmp_path)
+    applied: list[str] = []
+    monkeypatch.setattr(
+        runner, "_image_ref", lambda _name: ("graybench/loadgen:smoke", "sha256:test")
+    )
+    monkeypatch.setattr(runner, "_wait_for_job_pod", lambda _job_name: "loadgen-pod")
+
+    def run(*args: str, **kwargs: object) -> str:
+        if "apply" in args:
+            manifest_path = Path(args[args.index("-f") + 1])
+            applied.append(manifest_path.read_text(encoding="utf-8"))
+        return ""
+
+    monkeypatch.setattr(runner.kubectl, "run", run)
+    monkeypatch.setattr(
+        runner.kubectl,
+        "stream_until",
+        lambda *args, **kwargs: kube.StreamObservation("schedule ready", 12.5),
+    )
+
+    job = runner._start_load_job(
+        "idle-probe",
+        orchestrate.RunKey("healthy", "baseline", 91200),
+        [{"start_s": 0.0, "rate_per_s": 20.0}],
+        0.0,
+        10.0,
+        0.0,
+        [{"gateway_id": "envoy-0", "addr": "127.0.0.1:8080", "share": 1.0}],
+    )
+
+    assert job.t0_observed_runner_mono == 12.5
+    assert len(applied) == 1
+    assert "__PLACEHOLDERS__" in applied[0]
+    assert "name: __JOB_NAME__" not in applied[0]
 
 
 def test_http_route_without_programmed_condition_passes_baseline(
