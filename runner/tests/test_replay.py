@@ -125,3 +125,24 @@ def test_refusals(dirs: tuple[list[Path], list[Path]], tmp_path: Path) -> None:
     with pytest.raises(calibrate.CalibrationError):
         replay.run_replay(runs, runs, tmp_path, 91599)
     assert cli.main(["replay", str(runs[0])]) == cli.ERROR_EXIT
+
+
+def test_floor_and_nonpositive_counts(tmp_path: Path) -> None:
+    requests = [request(f"x-{i}", 1000 + i) for i in range(4)]
+    receipts = [receipt(f"x-{i}", "pod-a", i) for i in range(4)]
+    for row, svc in zip(receipts, (0, 300, 499, 2000), strict=True):
+        row["svc_us"] = svc
+    run = runjoin.load_run(write_run(tmp_path / "r", requests, {"receipts-a.jsonl": receipts}))
+    assert replay.svc_counts(run) == ({"read": 1}, {"read": 3})
+    cal = calibrate.Calibration(("read",), ("pod-a",), (0.0,), (0.0,), (0.1,), (0.0,))
+    # The replay residual keeps the frozen rule's 0.5 ms floor (architecture §6.2).
+    assert replay.residual(300, 1.0, cal, 0, 0) == math.log(0.5)
+    assert replay.residual(0, 1.0, cal, 0, 0) == math.log(0.5)
+    assert replay.residual(2000, 1.0, cal, 0, 0) == math.log(2.0)
+    result = replay.RunReplay("r", [0.0], [0], [0], 4, {}, *replay.svc_counts(run))
+    report = replay.summary([result], cal, 91599, {"read": 2})
+    assert report["svc_us_nonpositive_by_class"] == {
+        "calibration": {"read": 2},
+        "replay": {"read": 1},
+    }
+    assert report["svc_below_frozen_0_5ms_floor_by_class"] == {"read": 3}

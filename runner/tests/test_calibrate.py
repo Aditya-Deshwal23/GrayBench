@@ -105,3 +105,8 @@ def test_fits_only_calibration_runs(tmp_path: Path) -> None:
     with pytest.raises(calibrate.CalibrationError, match="no calibration runs"):
         calibrate.fit_runs([])
     assert isinstance(runjoin.load_run(good[0]), runjoin.RunData)
+
+
+def test_service_time_has_no_floor_only_a_resolution_guard() -> None:
+    assert calibrate.log_service_ms(300) == math.log(0.3)  # below 0.5 ms: not floored
+    assert calibrate.log_service_ms(0) == calibrate.log_service_ms(-5) == math.log(0.001)

@@ -6,9 +6,11 @@ Streams come from :mod:`graybench_runner.replay_synth` (est2's generator, R pods
 600 s, first 30 s excluded) and go through the real record schemas, join, calibration, frozen-rule
 replay and slow-noise estimator.
 
-(i) Noise recovery: per-cell OU noise σ ∈ {0, 0.10, 0.15, 0.30} × θ ∈ {2 s, 5 s}, R = 5, 40
-receipts/s per pod, EST-2's own calibration constants; 10 runs per pair, seeds 91500–91579;
-bootstrap seed 91599. Pass: every interval (all cells, each class, each pod) covers σ·sqrt(θ/(θ+τ)).
+(i) Noise recovery (D-044 estimator): per-cell OU noise σ ∈ {0, 0.10, 0.15, 0.30} × θ ∈ {2 s, 5 s},
+R = 5, 40 receipts/s per pod, EST-2's own calibration constants; 10 runs per pair, seeds
+91500–91579; bootstrap seed 91599. Pass (user, 2026-12-06): σ = 0 → every assessed interval
+includes 0; σ > 0 → ≥ 90 % of assessed intervals cover σ·sqrt(θ/(θ+τ)) and the median relative
+bias over assessed cells is within ±10 %.
 
 (ii) EST-2 reproduction: every EST-2 healthy run (EST-2's seeds from 75000, R = 5/10/30 × 20/12/6
 runs per condition) with EST-2's calibration constants. Pass: C0, C2c and C3 rates inside the stored
@@ -66,7 +68,7 @@ def _run(seed: int, cond: str | dict[str, Any], n_pods: int, arm: str = "selftes
     )
 
 
-def _noise_job(job: tuple[int, float, float]) -> list[tuple[float, float] | None]:
+def _noise_job(job: tuple[int, float, float]) -> list[noise.CellNoise | None]:
     seed, sigma, theta = job
     cond = {"cellou": (sigma, theta)} if sigma > 0 else {}
     run = _run(seed, cond, 5)
@@ -132,6 +134,9 @@ def _map(pool: ProcessPoolExecutor, fn: Any, jobs: Sequence[Any]) -> list[Any]:
 
 
 def part_noise(pool: ProcessPoolExecutor, out: TextIO) -> bool:
+    """D-044 acceptance: σ = 0 → every assessed interval includes 0; σ > 0 → ≥ 90 % of assessed
+    intervals (all, class, pod and cell rows) cover the truth, and the median relative bias over
+    assessed cells is within ±10 % for every (σ, θ)."""
     tau = replay_adapter.frozen_constants().tau_ms
     jobs, seed = [], NOISE_SEED0
     for sigma in SIGMAS:
@@ -142,26 +147,64 @@ def part_noise(pool: ProcessPoolExecutor, out: TextIO) -> bool:
     cells = _map(pool, _noise_job, jobs)
     pods, classes = replay_synth.pod_names(5), replay_synth.class_names()
     print(
-        "(i) noise recovery [SIM] (R = 5, 40 receipts/s per pod, 600 s, 10 runs per row)", file=out
+        "(i) noise recovery [SIM], D-044 (R = 5, 40 receipts/s per pod, 600 s, 10 runs/row)",
+        file=out,
     )
-    print("sigma theta_s scope name truth estimate lo95 hi95 covered", file=out)
-    ok, i = True, 0
+    print("sigma theta_s scope name assessed truth estimate lo95 hi95 covered", file=out)
+    zero_ok, covered_n, assessed_n, bias_ok, i = True, 0, 0, True, 0
+    summaries = []
     for sigma in SIGMAS:
         for theta in THETAS_MS:
             group = cells[i : i + NOISE_RUNS]
             i += NOISE_RUNS
             truth = sigma * math.sqrt(theta / (theta + tau))
-            rng = np.random.default_rng(BOOTSTRAP_SEED)
-            for row in noise.aggregate(group, pods, classes, rng):
+            rows = noise.aggregate(group, pods, classes, np.random.default_rng(BOOTSTRAP_SEED))
+            pair_cov = pair_n = 0
+            for row in rows:
+                if not row.assessed:
+                    if row.scope != "cell":
+                        print(
+                            f"{sigma:.2f} {theta / 1000:.0f} {row.scope} {row.name} "
+                            f"{noise.NOT_ASSESSED.replace(' ', '_')} {truth:.4f} - - - -",
+                            file=out,
+                        )
+                    continue
                 covered = row.lo95 <= truth + 1e-12 and truth - 1e-12 <= row.hi95
-                ok &= covered
-                print(
-                    f"{sigma:.2f} {theta / 1000:.0f} {row.scope} {row.name} {truth:.4f} "
-                    f"{row.slow_noise_sd:.4f} {row.lo95:.4f} {row.hi95:.4f} "
-                    f"{'yes' if covered else 'NO'}",
-                    file=out,
-                )
-    print(f"(i) {'PASS' if ok else 'FAIL'}: every interval covers the true value", file=out)
+                pair_n += 1
+                pair_cov += covered
+                if row.scope != "cell":
+                    print(
+                        f"{sigma:.2f} {theta / 1000:.0f} {row.scope} {row.name} yes {truth:.4f} "
+                        f"{row.slow_noise_sd:.4f} {row.lo95:.4f} {row.hi95:.4f} "
+                        f"{'yes' if covered else 'NO'}",
+                        file=out,
+                    )
+            cell_rows = [r for r in rows if r.scope == "cell" and r.assessed]
+            if sigma == 0:
+                zero_ok &= pair_cov == pair_n
+                bias = math.nan
+            else:
+                covered_n += pair_cov
+                assessed_n += pair_n
+                bias = float(np.median([(r.slow_noise_sd - truth) / truth for r in cell_rows]))
+                bias_ok &= abs(bias) <= 0.10
+            not_assessed = sum(1 for r in rows if r.scope == "cell" and not r.assessed)
+            summaries.append(
+                f"{sigma:.2f} {theta / 1000:.0f}: assessed intervals covering {pair_cov}/{pair_n}; "
+                f"assessed cells {len(cell_rows)}, not assessed {not_assessed}; "
+                f"median relative bias {bias:+.3f}"
+            )
+    for line in summaries:
+        print(line, file=out)
+    coverage = covered_n / assessed_n if assessed_n else math.nan
+    print(f"sigma=0: every assessed interval includes 0: {'yes' if zero_ok else 'NO'}", file=out)
+    print(
+        f"sigma>0: coverage {covered_n}/{assessed_n} = {coverage:.3f} (need ≥ 0.90); "
+        f"|median bias| ≤ 10 % for every pair: {'yes' if bias_ok else 'NO'}",
+        file=out,
+    )
+    ok = zero_ok and coverage >= 0.90 and bias_ok
+    print(f"(i) {'PASS' if ok else 'FAIL'}", file=out)
     return ok
 
 

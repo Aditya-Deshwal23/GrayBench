@@ -91,6 +91,8 @@ def frozen_constants() -> RuleConstants:
     )
 
 
+EventHook = Callable[[float, int, int, float], None]
+"""Called for each event fed to the estimator: (t ms, pod, class, residual)."""
 TickHook = Callable[[float, list[float], list[float]], None]
 """After each tick: (tick ms, decayed cell means, decayed weights W); cell j = pod·K + class."""
 
@@ -159,6 +161,7 @@ def replay_stream(
     replay: FrozenRuleReplay,
     duration_ms: float,
     on_tick: TickHook | None = None,
+    on_event: EventHook | None = None,
 ) -> FrozenRuleReplay:
     """Feed time-ordered events; tick every ``tick_ms`` up to ``duration_ms`` (the est2 loop)."""
     iterator = iter(events)
@@ -172,6 +175,8 @@ def replay_stream(
                 raise ValueError("replay events are not in time order")
             last = nxt[0]
             replay.observe(*nxt)
+            if on_event is not None:
+                on_event(*nxt)
             nxt = next(iterator, None)
         mean, weights = replay.tick(tick)
         if on_tick is not None:

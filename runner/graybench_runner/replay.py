@@ -7,7 +7,9 @@ P-M2.3a (action plan P0-3; R-009; refinement report §3 A-2). Steps per run:
 2. place each event on the loadgen clock, ``t = (t_done_us − t0_us)/1000`` ms (one clock domain;
    A3, D-038);
 3. residual ``r = clip(log max(svc_us/1000, 0.5) − (a_k + b_k·log size) − α⁰_b, −1.2, 2.5)`` with
-   the calibration fitted on B0 calibration runs only (:mod:`graybench_runner.calibrate`);
+   the calibration fitted on B0 calibration runs only (:mod:`graybench_runner.calibrate`); the
+   0.5 ms floor is the frozen rule's own (architecture §6.2, brief §C2 step 6, ``c3cg2.on_finish``)
+   and stays; svc_us ≤ 0 is read as 1 µs first; both are counted per class in ``summary.json``;
 4. feed the frozen estimator and the frozen accusation rule (:mod:`graybench_runner.replay_adapter`,
    the est2 loop): evidence from loadgen T0, ticks every 500 ms, accusations counted inside the
    loadgen measured window only.
@@ -35,6 +37,7 @@ from scipy.stats import chi2  # type: ignore[import-untyped]
 from graybench_runner import calibrate, noise, replay_adapter, runjoin
 
 CLIP_LOW, CLIP_HIGH = -1.2, 2.5
+FROZEN_FLOOR_MS = 0.5  # architecture §6.2: log(max(svc_us/1000, 0.5))
 CSV_NAME = "replay_false_accusations.csv"
 SUMMARY_NAME = "summary.json"
 CALIBRATION_NAME = "calibration.json"
@@ -62,6 +65,8 @@ class RunReplay:
     raw: list[int]
     events: int
     counts: dict[str, int] = field(default_factory=dict)
+    svc_nonpositive: dict[str, int] = field(default_factory=dict)
+    svc_below_floor: dict[str, int] = field(default_factory=dict)
 
 
 TickHook = replay_adapter.TickHook
@@ -77,8 +82,9 @@ def poisson_interval(events: int, exposure: float) -> tuple[float, float]:
 
 
 def residual(svc_us: int, size: float, cal: calibrate.Calibration, pod: int, cls: int) -> float:
+    svc_ms = max(svc_us, calibrate.SVC_MIN_US) / 1000.0
     r = (
-        calibrate.log_service_ms(svc_us)
+        math.log(max(svc_ms, FROZEN_FLOOR_MS))
         - (cal.a[cls] + cal.b[cls] * math.log(size))
         - cal.alpha0[pod]
     )
@@ -103,10 +109,23 @@ def residual_events(run: runjoin.RunData, cal: calibrate.Calibration) -> list[re
     return out
 
 
+def svc_counts(run: runjoin.RunData) -> tuple[dict[str, int], dict[str, int]]:
+    """Per class: receipts with svc_us ≤ 0, and receipts below the frozen 0.5 ms residual floor."""
+    nonpositive: dict[str, int] = {}
+    below: dict[str, int] = {}
+    for e in run.evidence:
+        if e.svc_us <= 0:
+            nonpositive[e.cls] = nonpositive.get(e.cls, 0) + 1
+        if e.svc_us < FROZEN_FLOOR_MS * 1000:
+            below[e.cls] = below.get(e.cls, 0) + 1
+    return dict(sorted(nonpositive.items())), dict(sorted(below.items()))
+
+
 def replay_run(
     run: runjoin.RunData,
     cal: calibrate.Calibration,
     on_tick: Callable[[float, list[float], list[float]], None] | None = None,
+    on_event: Callable[[float, int, int, float], None] | None = None,
 ) -> RunReplay:
     if run.arm == calibrate.CALIBRATION_ARM:
         raise ReplayError(f"{run.run_id}: calibration runs are fitted, never replayed")
@@ -115,7 +134,7 @@ def replay_run(
     replay = replay_adapter.FrozenRuleReplay(
         n_pods, n_classes, cal.s2, warm_ms=run.window_start_s * 1000.0
     )
-    replay_adapter.replay_stream(events, replay, run.window_end_s * 1000.0, on_tick)
+    replay_adapter.replay_stream(events, replay, run.window_end_s * 1000.0, on_tick, on_event)
     hours = (run.window_end_s - run.window_start_s) / 3600.0
     seen = {b * n_classes + k for _, b, k, _ in events}
     return RunReplay(
@@ -125,6 +144,8 @@ def replay_run(
         raw=list(replay.raw),
         events=len(events),
         counts=dict(run.counts),
+        svc_nonpositive=svc_counts(run)[0],
+        svc_below_floor=svc_counts(run)[1],
     )
 
 
@@ -151,8 +172,19 @@ def accusation_table(results: Sequence[RunReplay], cal: calibrate.Calibration) -
     return buffer.getvalue()
 
 
+def _sum_by_class(parts: Sequence[dict[str, int]]) -> dict[str, int]:
+    total: dict[str, int] = {}
+    for part in parts:
+        for cls, n in part.items():
+            total[cls] = total.get(cls, 0) + n
+    return dict(sorted(total.items()))
+
+
 def summary(
-    results: Sequence[RunReplay], cal: calibrate.Calibration, bootstrap_seed: int | None = None
+    results: Sequence[RunReplay],
+    cal: calibrate.Calibration,
+    bootstrap_seed: int | None = None,
+    calibration_nonpositive: dict[str, int] | None = None,
 ) -> dict[str, object]:
     hours = sum(sum(r.cell_hours) for r in results)
     x = sum(sum(r.guarded) for r in results)
@@ -175,7 +207,14 @@ def summary(
         "rate_lo95": round(lo, 9) if hours > 0 else None,
         "rate_hi95": round(hi, 9) if hours > 0 else None,
         "at_r04_threshold_per_cell_hour": 0.02,
-        "slow_noise": "slow_noise.csv (AT-R03; threshold 0.10 per class and per pod)",
+        "slow_noise": "slow_noise.csv (AT-R03, D-044; threshold 0.10 per class and per pod)",
+        "svc_us_nonpositive_by_class": {
+            "calibration": calibration_nonpositive or {},
+            "replay": _sum_by_class([r.svc_nonpositive for r in results]),
+        },
+        "svc_below_frozen_0_5ms_floor_by_class": _sum_by_class(
+            [r.svc_below_floor for r in results]
+        ),
         "bootstrap_seed": bootstrap_seed,
     }
 
@@ -186,9 +225,10 @@ def write_outputs(
     cal: calibrate.Calibration,
     extra: dict[str, str] | None = None,
     bootstrap_seed: int | None = None,
+    calibration_nonpositive: dict[str, int] | None = None,
 ) -> list[Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
-    report = summary(results, cal, bootstrap_seed)
+    report = summary(results, cal, bootstrap_seed, calibration_nonpositive)
     files = {
         CSV_NAME: accusation_table(results, cal),
         SUMMARY_NAME: json.dumps(report, indent=2, sort_keys=True) + "\n",
@@ -205,24 +245,32 @@ def write_outputs(
 
 def replay_with_noise(
     run: runjoin.RunData, cal: calibrate.Calibration
-) -> tuple[RunReplay, list[tuple[float, float] | None]]:
-    """One pass over the ticks: accusations (AT-R04) and decayed-mean statistics (AT-R03)."""
+) -> tuple[RunReplay, list[noise.CellNoise | None]]:
+    """One pass: accusations (AT-R04) and the D-044 slow-noise statistics (AT-R03)."""
+    constants = replay_adapter.frozen_constants()
     collector = noise.NoiseCollector(
         len(cal.pods),
         len(cal.classes),
-        cal.s2,
-        replay_adapter.frozen_constants().wmin,
+        constants.tau_ms,
+        constants.wmin,
         run.window_start_s * 1000.0,
         run.window_end_s * 1000.0,
     )
-    return replay_run(run, cal, collector), collector.cells()
+    result = replay_run(run, cal, collector.on_tick, collector.on_event)
+    return result, collector.cells()
 
 
 def run_replay(
     run_dirs: Sequence[Path], calibration_dirs: Sequence[Path], out_dir: Path, bootstrap_seed: int
 ) -> list[Path]:
     """``graybench replay``: fit on calibration runs, replay the healthy runs, write the outputs."""
-    cal = calibrate.fit_run_dirs(calibration_dirs)
+    calibration_runs = []
+    for directory in calibration_dirs:
+        run = runjoin.load_run(directory)
+        calibrate.check_calibration_run(run)
+        calibration_runs.append(run)
+    cal = calibrate.fit_runs(calibration_runs)
+    cal_nonpositive = _sum_by_class([svc_counts(run)[0] for run in calibration_runs])
     results, cells = [], []
     for directory in sorted(run_dirs):
         result, run_cells = replay_with_noise(runjoin.load_run(directory), cal)
@@ -230,4 +278,4 @@ def run_replay(
         cells.append(run_cells)
     rows = noise.aggregate(cells, cal.pods, cal.classes, np.random.default_rng(bootstrap_seed))
     extra = {noise.CSV_NAME: noise.table(rows)}
-    return write_outputs(out_dir, results, cal, extra, bootstrap_seed)
+    return write_outputs(out_dir, results, cal, extra, bootstrap_seed, cal_nonpositive)
