@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import base64
 import json
-import subprocess
 from typing import Protocol
 from urllib import request
+
+from graybench_runner import kube
 
 
 class Transport(Protocol):
@@ -74,28 +76,27 @@ class FaultAdminClient:
             {"run_id": run_id},
         )
 
+    def run_status(self) -> object:
+        return self.transport.request("GET", f"{self.base_url}/v1/run", self.token)
+
     def receipt_status(self) -> object:
         return self.transport.request("GET", f"{self.base_url}/v1/receipt-log", self.token)
 
 
-def read_faultd_token(namespace: str = "graybench") -> str:
-    completed = subprocess.run(
-        [
-            "kubectl",
-            "--request-timeout=10s",
-            "-n",
-            namespace,
-            "get",
-            "secret",
-            "faultd-token",
-            "-o",
-            "jsonpath={.data.token}",
-        ],
-        check=True,
-        capture_output=True,
-        text=True,
-        timeout=15,
+def read_faultd_token(kubectl: kube.Kubectl, namespace: str = "graybench") -> str:
+    encoded = kubectl.run(
+        "--request-timeout=10s",
+        "-n",
+        namespace,
+        "get",
+        "secret",
+        "faultd-token",
+        "-o",
+        "jsonpath={.data.token}",
+        read_only=True,
+        timeout_s=15,
     )
-    import base64
-
-    return base64.b64decode(completed.stdout).decode("utf-8").strip()
+    token = base64.b64decode(encoded).decode("utf-8").strip()
+    if not token:
+        raise ValueError("faultd token secret is empty")
+    return token

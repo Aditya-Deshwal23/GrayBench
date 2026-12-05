@@ -85,6 +85,25 @@ def test_fault_requires_one_pod_selector_and_known_type(tmp_path: Path) -> None:
         parse(unknown, tmp_path)
 
 
+def test_fault_lead_and_lag_are_optional_nonnegative_seconds(tmp_path: Path) -> None:
+    fault = (
+        "      - {fault: F-CPU, pod_index: 0, start_s: 20, ramp_ms: 0, "
+        "duration_s: 20, params_ref: cpu}\n"
+    )
+    source = VALID.replace("    faults: []", "    faults:\n" + fault.rstrip())
+    parsed = parse(source, tmp_path)
+    scenario = parsed["scenarios"]["healthy"]
+    assert scenario["faults"][0]["start_s"] == 20
+    with pytest.raises(
+        spec.ExperimentSpecError, match="faults\\[0\\]\\.lead_s: must be non-negative"
+    ):
+        parse(source.replace("params_ref: cpu", "params_ref: cpu, lead_s: -0.1"), tmp_path)
+    with pytest.raises(
+        spec.ExperimentSpecError, match="faults\\[0\\]\\.lag_s: must be non-negative"
+    ):
+        parse(source.replace("params_ref: cpu", "params_ref: cpu, lag_s: -0.1"), tmp_path)
+
+
 def test_seed_block_must_be_registered_and_contain_each_seed(tmp_path: Path) -> None:
     with pytest.raises(spec.ExperimentSpecError, match="is not registered"):
         parse(VALID.replace("91200–91299", "91300–91399"), tmp_path)

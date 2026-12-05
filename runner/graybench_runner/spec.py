@@ -104,7 +104,7 @@ def _validate_faults(value: object, where: str) -> None:
             fault,
             at,
             {"fault", "start_s", "ramp_ms", "duration_s", "params_ref"},
-            {"pod_index", "pod_index_seed"},
+            {"pod_index", "pod_index_seed", "lead_s", "lag_s"},
         )
         if ("pod_index" in item) == ("pod_index_seed" in item):
             raise ExperimentSpecError(f"{at}: specify exactly one of pod_index or pod_index_seed")
@@ -116,6 +116,9 @@ def _validate_faults(value: object, where: str) -> None:
         if "pod_index_seed" in item:
             _nonnegative(item["pod_index_seed"], f"{at}.pod_index_seed", integer=True)
         _nonnegative(item["start_s"], f"{at}.start_s")
+        for key in ("lead_s", "lag_s"):
+            if key in item:
+                _nonnegative(item[key], f"{at}.{key}")
         _nonnegative(item["ramp_ms"], f"{at}.ramp_ms", integer=True)
         if _number(item["duration_s"], f"{at}.duration_s") <= 0:
             raise ExperimentSpecError(f"{at}.duration_s: must be positive")
