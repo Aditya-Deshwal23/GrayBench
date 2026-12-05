@@ -1,4 +1,5 @@
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -70,3 +71,38 @@ def test_invalid_timeout_is_rejected() -> None:
 def test_explicit_binary_path_is_preserved() -> None:
     path = Path("/tmp/kubectl")
     assert kube.Kubectl(path).binary == str(path)
+
+
+def test_context_is_applied_to_every_command(monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: list[list[str]] = []
+
+    def fake_run(command: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
+        seen.append(command)
+        return subprocess.CompletedProcess(command, 0, "ok", "")
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    assert kube.Kubectl("kubectl", context="kind-graybench").run("get", "pods") == "ok"
+    assert seen == [["kubectl", "--context", "kind-graybench", "get", "pods"]]
+
+
+def test_stream_until_records_runner_observation_and_does_not_retry_after_output() -> None:
+    stream = kube.Kubectl(sys.executable)
+    observation = stream.stream_until(
+        "-u",
+        "-c",
+        'import time; print("schedule ready", flush=True); time.sleep(10)',
+        event="schedule ready",
+        timeout_s=2,
+    )
+    assert observation.event_line == "schedule ready"
+    assert observation.runner_mono > 0
+
+    with pytest.raises(kube.KubectlStreamError) as error:
+        stream.stream_until(
+            "-u",
+            "-c",
+            'import time; print("partial output", flush=True); time.sleep(10)',
+            event="not present",
+            timeout_s=0.2,
+        )
+    assert error.value.produced_output
