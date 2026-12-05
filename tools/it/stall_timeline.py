@@ -1,13 +1,16 @@
 """Per-run stall timeline for the svc ITs (P-M1.7; report-only: no IT pass criterion uses it).
 
-  stall_timeline.py <run_dir> <samples.jsonl | -> <loadgen.log> <pods.json> [<pods.json> …]
+  stall_timeline.py <run_dir> <sampler_dir | samples.jsonl | -> <loadgen.log> <pods.json> \
+                    [<pods.json> …]
 
-Reads <run_dir>/requests.jsonl.gz + loadgen_summary.json, the sampler output
-(tools/it/stall_sampler.py), the loadgen pod log (`kubectl logs --timestamps`, for the "schedule
-ready" line) and one or more `kubectl get pods -A -o json` snapshots (pod UID → namespace/name/
-app). Writes <run_dir>/timeline.json and prints a compact summary ("#\t…" lines): one line per
-1 s bin (sent, completed, non-2xx, per-class p50/p99, client side), then the episodes. With "-"
-instead of a samples file (sampler off) only the client-side bins and episodes are produced.
+Reads <run_dir>/requests.jsonl.gz + loadgen_summary.json, the sampler output — v2 (P-M1.7b,
+tools/it/stall_sampler.py): a directory with meta.json, node-<node>.log, pg.jsonl, host.jsonl; v1
+(P-M1.7): one samples.jsonl file — the loadgen pod log (`kubectl logs --timestamps`, for the
+"schedule ready" line) and one or more `kubectl get pods -A -o json` snapshots (pod UID →
+namespace/name/app). Writes <run_dir>/timeline.json and prints a compact summary ("#\t…" lines):
+one line per 1 s bin (sent, completed, non-2xx, per-class p50/p99, client side), then the episodes.
+With "-" instead of a samples file (sampler off) only the client-side bins and episodes are
+produced.
 
 Bins are 1 s of the loadgen run clock: bin k = [k, k+1) s after t0 (requests by t_send_us − t0_us,
 completions by t_done_us − t0_us; both loadgen-monotonic). Sampler records are placed on the same
@@ -15,8 +18,10 @@ bins through the VM clock: the "schedule ready" log record's "time" (Go time.Now
 pod), the sampler's vm_time (`date` in a kind node) and pg_time (Postgres clock_timestamp()) all
 read the same VM kernel CLOCK_REALTIME, so differences are taken within one clock domain only
 (architecture.md A3, D-038). host/dstats records are placed through the VM time of their sampler
-iteration. Alignment error: the gap between the "schedule ready" log call and t0 (no I/O between
-them) plus the 1 s sampling interval; the episode window is therefore ±2 s.
+iteration (v1), or by the anchor rule of stall_sampler.py v2 (host-monotonic duration since the
+node reader's launch added to its first VM time). Alignment error: the gap between the
+"schedule ready" log call and t0 (no I/O between them) plus the 1 s sampling interval; the
+episode window is therefore ±2 s.
 
 Stall episodes (P-M1.7 prompt §2b; thresholds fixed here before any Phase 2 data):
   * per class, the run median of the per-bin p99 (bins with ≥ 1 2xx response of that class);
@@ -63,6 +68,10 @@ data was read):
                               above (1 + HOST_BAND) × the run median
   thr_ms_max                  context: largest throttled time (ms) of one svc or postgres pod in
                               one sample of the window
+v2 adds (report-only): container-level cpu.stat/cpu.pressure per bin ("containers", mapped to
+pod/container names through containerStatuses[].containerID of the pods snapshots), per-episode
+container throttling, the node reader's loop lag (VM-clock interval − 1 s; a VM responsiveness
+context value; exec_spike stays a v1-only indicator) and the reader loops' own CPU ("sampler").
 Standard library only (python3 -I).
 """
 
@@ -71,6 +80,7 @@ from __future__ import annotations
 import gzip
 import json
 import math
+import os
 import statistics
 import sys
 from datetime import datetime
@@ -143,6 +153,121 @@ def load_pods(paths: list[str]) -> dict[str, dict[str, str]]:
     return out
 
 
+def load_containers(paths: list[str]) -> dict[str, dict[str, str]]:
+    """containerd ID → pod UID / container name, from the pods snapshots."""
+    out: dict[str, dict[str, str]] = {}
+    for p in paths:
+        for it in json.load(open(p, encoding="utf-8"))["items"]:
+            st = it.get("status", {})
+            for c in (st.get("containerStatuses") or []) + (st.get("initContainerStatuses") or []):
+                cid = c.get("containerID", "").rpartition("://")[2]
+                if cid:
+                    out[cid] = {"pod_uid": it["metadata"]["uid"], "container": c["name"]}
+    return out
+
+
+def _cg_uid(path: str) -> str:
+    # …/kubelet-kubepods[-<qos>]-pod<uid with _>.slice → pod UID
+    slice_ = [x for x in path.split("/") if "-pod" in x][-1]
+    return slice_.rsplit("pod", 1)[1].removesuffix(".slice").replace("_", "-")
+
+
+def parse_v2_node(text: str, node: str) -> list[dict[str, Any]]:
+    """Parse one node reader log (stall_sampler.py v2) into v1-shaped node records.
+
+    Only blocks closed by "E" are kept (the last one may be cut off at stop)."""
+    recs: list[dict[str, Any]] = []
+    rec: dict[str, Any] | None = None
+    cur: dict[str, Any] | None = None
+    psi_res = ""
+    for line in text.splitlines():
+        if line.startswith("T "):
+            rec = {
+                "kind": "node",
+                "node": node,
+                "iter": len(recs),
+                "vm_time": float(line[2:]),
+                "psi": {},
+                "node_cg": {},
+                "pods": {},
+                "containers": {},
+            }
+            cur, psi_res = None, ""
+            continue
+        if rec is None:
+            continue
+        if line == "E":
+            recs.append(rec)
+            rec, cur = None, None
+        elif line.startswith("SELF "):
+            rec["self_ticks"] = sum(int(x) for x in line.split()[1:5])
+        elif line.startswith("PSI "):
+            psi_res = line[4:]
+            cur = rec["psi"].setdefault(psi_res, {})
+        elif line.startswith("STAT "):
+            rec["proc_stat_cpu"] = [int(x) for x in line.split()[2:]]
+            cur, psi_res = None, ""
+        elif line == "NODECG":
+            cur, psi_res = rec["node_cg"], ""
+        elif line.startswith("CG "):
+            path = line[3:]
+            psi_res = ""
+            if "/cri-containerd-" in path:
+                cid = path.rpartition("/cri-containerd-")[2].removesuffix(".scope")
+                cur = rec["containers"].setdefault(cid, {"pod": _cg_uid(path)})
+            else:
+                cur = rec["pods"].setdefault(_cg_uid(path), {})
+        elif cur is not None and line.startswith(("some ", "full ")):
+            kind, vals = parse_psi(line)
+            cur[kind if psi_res else f"psi_{kind}"] = vals
+        elif cur is not None:
+            k, _, v = line.partition(" ")
+            if v.strip().lstrip("-").isdigit():
+                cur[k] = int(v)
+    return recs
+
+
+def parse_psi(line: str) -> tuple[str, dict[str, float]]:
+    # "some avg10=0.00 avg60=0.09 avg300=0.39 total=1184003473"
+    kind, *kv = line.split()
+    return kind, {k: float(v) for k, v in (x.split("=") for x in kv)}
+
+
+def load_samples(path: str) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Sampler records in the v1 shape plus the v2 meta ({} for v1 or no sampler).
+
+    "-": no sampler; a directory: v2 (stall_sampler.py, P-M1.7b); a file: v1 samples.jsonl."""
+    if path == "-":
+        return [], {}
+    if not os.path.isdir(path):
+        return [json.loads(x) for x in open(path, encoding="utf-8") if x.strip()], {}
+    meta = json.load(open(f"{path}/meta.json", encoding="utf-8"))
+    recs: list[dict[str, Any]] = []
+    first_vm: dict[str, float] = {}
+    for n in meta["nodes"]:
+        try:
+            text = open(f"{path}/node-{n}.log", encoding="utf-8").read()
+        except OSError:
+            continue
+        nrs = parse_v2_node(text, n)
+        if nrs:
+            first_vm[n] = nrs[0]["vm_time"]
+        recs.extend(nrs)
+    for line in open(f"{path}/pg.jsonl", encoding="utf-8"):
+        line = line.strip()
+        if line.startswith("{"):
+            recs.append({"kind": "pg", **json.loads(line)})
+    # Host load: duration since the first node reader's launch, added to its first VM time.
+    ref = next((n for n in meta["nodes"] if n in first_vm), None)
+    if ref is not None:
+        for line in open(f"{path}/host.jsonl", encoding="utf-8"):
+            if line.strip():
+                h = json.loads(line)
+                vm = first_vm[ref] + (h["t_host_s"] - meta["launch_t_s"][ref])
+                recs.append({"kind": "host", "vm_time": vm, "loadavg": h["loadavg"]})
+    return recs, meta
+
+
 def build(run_dir: str, samples_p: str, log_p: str, pods_ps: list[str]) -> dict[str, Any]:
     summary = json.load(open(f"{run_dir}/loadgen_summary.json", encoding="utf-8"))
     t0 = int(summary["t0_us"])
@@ -150,6 +275,7 @@ def build(run_dir: str, samples_p: str, log_p: str, pods_ps: list[str]) -> dict[
     nb = int(math.ceil(dur))
     t_ready = schedule_ready_time(log_p)
     pods = load_pods(pods_ps)
+    ctrs = load_containers(pods_ps)
 
     # --- requests ------------------------------------------------------------------------
     classes: list[str] = []
@@ -176,11 +302,7 @@ def build(run_dir: str, samples_p: str, log_p: str, pods_ps: list[str]) -> dict[
     classes.sort()
 
     # --- sampler -------------------------------------------------------------------------
-    recs = (
-        []
-        if samples_p == "-"
-        else [json.loads(x) for x in open(samples_p, encoding="utf-8") if x.strip()]
-    )
+    recs, smeta = load_samples(samples_p)
     nodes_recs: dict[str, list[dict[str, Any]]] = {}
     iter_vm: dict[int, float] = {}
     for r in recs:
@@ -190,7 +312,7 @@ def build(run_dir: str, samples_p: str, log_p: str, pods_ps: list[str]) -> dict[
     bins: dict[int, dict[str, Any]] = {}
 
     def b(k: int) -> dict[str, Any]:
-        return bins.setdefault(k, {"k": k, "nodes": {}, "pods": {}})
+        return bins.setdefault(k, {"k": k, "nodes": {}, "pods": {}, "containers": {}})
 
     def kb(vm: float) -> int:
         return math.floor(vm - t_ready)
@@ -209,6 +331,29 @@ def build(run_dir: str, samples_p: str, log_p: str, pods_ps: list[str]) -> dict[
                 (z["node_cg"]["psi_some"]["total"] - a["node_cg"]["psi_some"]["total"]) / 1e6 / dt
             )
             nb_["exec_ms"] = z.get("exec_ms")
+            if "self_ticks" in z:  # v2: node reader loop lag and own CPU
+                nb_["loop_lag_ms"] = (dt - 1.0) * 1000
+                nb_["loop_cores"] = (z["self_ticks"] - a.get("self_ticks", 0)) / USER_HZ / dt
+            for cid, cz in z.get("containers", {}).items():
+                ca = a.get("containers", {}).get(cid)
+                if not ca or "usage_usec" not in cz or "usage_usec" not in ca:
+                    continue
+                pm = pods.get(cz["pod"], {"name": cz["pod"][:8], "role": "unknown"})
+                cname = ctrs.get(cid, {}).get("container", cid[:12])
+                x["containers"][f"{pm['name']}/{cname}"] = {
+                    "role": pm["role"],
+                    "cores": (cz["usage_usec"] - ca["usage_usec"]) / 1e6 / dt,
+                    "d_throttled": cz.get("nr_throttled", 0) - ca.get("nr_throttled", 0),
+                    "d_periods": cz.get("nr_periods", 0) - ca.get("nr_periods", 0),
+                    "throttled_ms": (cz.get("throttled_usec", 0) - ca.get("throttled_usec", 0))
+                    / 1000,
+                    "psi_some": (
+                        cz.get("psi_some", {}).get("total", 0)
+                        - ca.get("psi_some", {}).get("total", 0)
+                    )
+                    / 1e6
+                    / dt,
+                }
             if (
                 not vm_done
             ):  # VM-wide values are identical on every node: take them from the first node
@@ -245,8 +390,8 @@ def build(run_dir: str, samples_p: str, log_p: str, pods_ps: list[str]) -> dict[
         vm_done = True
     host = []
     for r in recs:
-        if r["kind"] == "host" and "loadavg" in r and r["iter"] in iter_vm:
-            k = kb(iter_vm[r["iter"]])
+        if r["kind"] == "host" and "loadavg" in r and ("vm_time" in r or r["iter"] in iter_vm):
+            k = kb(r["vm_time"] if "vm_time" in r else iter_vm[r["iter"]])
             b(k)["host_load1"] = r["loadavg"][0]
             host.append((k, r["loadavg"][0]))
         elif r["kind"] == "dstats" and "rows" in r and r["iter"] in iter_vm:
@@ -385,6 +530,12 @@ def build(run_dir: str, samples_p: str, log_p: str, pods_ps: list[str]) -> dict[
         thr_ms = [p["throttled_ms"] for x in xs for p in x["pods"].values() if p["role"] in thr]
         pgs = [iv for iv in pg_iv if iv["k0"] <= k1 + WINDOW and iv["k1"] >= k0 - WINDOW]
         ex = [v.get("exec_ms") or 0 for x in xs for v in x["nodes"].values()]
+        c_thr: dict[str, int] = {}
+        for x in xs:
+            for n, c in x.get("containers", {}).items():
+                if c["d_throttled"] >= THROTTLE_BURST:
+                    c_thr[n] = max(c_thr.get(n, 0), c["d_throttled"])
+        lag = [v["loop_lag_ms"] for x in xs for v in x["nodes"].values() if "loop_lag_ms" in v]
         role_max: dict[str, float] = {}
         for x in xs:
             for p in x["pods"].values():
@@ -414,6 +565,8 @@ def build(run_dir: str, samples_p: str, log_p: str, pods_ps: list[str]) -> dict[
                 iv["active"] >= max(PG_ACTIVE_MIN, 2 * pg_active_med) for iv in pgs
             ),
             "exec_spike": bool(ex) and max(ex) >= 3 * exec_med,
+            "throttled_containers": c_thr,
+            "loop_lag_ms_max": max(lag, default=math.nan),
             "envoy_cores_max": role_max.get("envoy", math.nan),
             "loadgen_cores_max": role_max.get("loadgen", math.nan),
             "vm_busy_cores_max": max((x.get("vm_busy_cores", 0) for x in xs), default=math.nan),
@@ -465,8 +618,58 @@ def build(run_dir: str, samples_p: str, log_p: str, pods_ps: list[str]) -> dict[
             c["cores"].append(p["cores"])
             c["d_throttled"] += p["d_throttled"]
             c["d_periods"] += p["d_periods"]
+    ctr: dict[str, dict[str, Any]] = {}
+    for k in range(nb):
+        for n, c in bins[k].get("containers", {}).items():
+            v = ctr.setdefault(
+                n, {"role": c["role"], "d_throttled": 0, "d_periods": 0, "thr_s": 0.0, "psi": []}
+            )
+            v["d_throttled"] += c["d_throttled"]
+            v["d_periods"] += c["d_periods"]
+            v["thr_s"] += c["throttled_ms"] / 1000
+            v["psi"].append(c["psi_some"])
+    vm_psi = [bins[k]["vm_psi_cpu_some"] for k in range(nb) if "vm_psi_cpu_some" in bins[k]]
+    loop_cores: dict[str, list[float]] = {}
+    lags: list[float] = []
+    for k in range(nb):
+        for node, v in bins[k]["nodes"].items():
+            if "loop_cores" in v:
+                loop_cores.setdefault(node, []).append(v["loop_cores"])
+                lags.append(v["loop_lag_ms"])
+    sampler = (
+        {
+            "format": smeta.get("format"),
+            "loop_cores_mean": {n: statistics.fmean(v) for n, v in sorted(loop_cores.items())},
+            "loop_lag_ms": {"p50": pct(lags, 50), "p99": pct(lags, 99), "max": max(lags)}
+            if lags
+            else {},
+            "spawned_during_run": smeta.get("spawned_during_run"),
+            "spawned_per_s_during_run": smeta.get("spawned_per_s_during_run"),
+            "host_cpu_s_self": smeta.get("host_cpu_s_self"),
+            "host_cpu_s_children": smeta.get("host_cpu_s_children"),
+            "run_s": smeta.get("run_s"),
+            "errors": smeta.get("errors"),
+        }
+        if smeta
+        else {}
+    )
     return {
-        "format": "graybench-stall-timeline v1",
+        "format": "graybench-stall-timeline v2",
+        "sampler_info": sampler,
+        "vm_psi_cpu_some": {"p50": pct(vm_psi, 50), "p99": pct(vm_psi, 99), "max": max(vm_psi)}
+        if vm_psi
+        else {},
+        "containers": {
+            n: {
+                "role": v["role"],
+                "d_throttled": v["d_throttled"],
+                "d_periods": v["d_periods"],
+                "throttled_s": v["thr_s"],
+                "psi_some_p50": pct(v["psi"], 50),
+                "psi_some_max": max(v["psi"]),
+            }
+            for n, v in sorted(ctr.items())
+        },
         "run_dir": run_dir,
         "seed": summary["seed"],
         "sampler": samples_p != "-",
@@ -575,6 +778,27 @@ def main() -> None:
             )
     for r, v in sorted(roles.items()):
         print(f"#\t  cpu {r} p50/p99 cores per pod: " + "; ".join(v))
+    thr_c = {n: c for n, c in t["containers"].items() if c["d_throttled"]}
+    if t["containers"]:
+        print(
+            "#\t  containers throttled (periods, s): "
+            + (
+                "; ".join(
+                    f"{n} {c['d_throttled']}/{c['d_periods']} {c['throttled_s']:.1f}"
+                    for n, c in thr_c.items()
+                )
+                or "none"
+            )
+        )
+    si = t["sampler_info"]
+    if si:
+        print(
+            f"#\t  sampler {si['format']}: loop CPU (cores) "
+            + ", ".join(f"{n} {v:.4f}" for n, v in si["loop_cores_mean"].items())
+            + f"; loop lag ms {si['loop_lag_ms']}; host processes spawned during the run "
+            f"{si['spawned_during_run']}; host CPU s self/children "
+            f"{si['host_cpu_s_self']}/{si['host_cpu_s_children']}; errors {si['errors']}"
+        )
     print(
         f"#\t  base rates over {t['quiet_windows']} quiet windows: "
         + ", ".join(f"{k} {v}" for k, v in t["base_counts"].items())

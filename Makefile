@@ -46,7 +46,7 @@ help:
 	@echo "tools          - install pinned golangci-lint, ruff, kind, kubectl, helm into .tools/bin (SHA-256 checked)"
 	@echo "tool-versions  - print the versions of the installed tools"
 	@echo "build          - compile cmd/{$(GO_CMDS)} into $(BIN_DIR)/ and byte-compile the runner"
-	@echo "test           - go test -race; pytest runner/tests; pytest $(B0_DIR)/tests (needs .venv)"
+	@echo "test           - go test -race; pytest runner/tests, tools/it/tests, $(B0_DIR)/tests (needs .venv)"
 	@echo "lint           - golangci-lint, ruff check, mypy (strict) for graybench_runner, helm lint/template"
 	@echo "fmt / fmt-check - format / check formatting of own code only (cmd, internal, ruff include list)"
 	@echo "golden         - regenerate the C3-CG2.1 golden vectors in a temp dir, compare with sim/golden/vectors; Go parity"
@@ -85,6 +85,7 @@ build: venv-check
 test: venv-check
 	$(GO) test ./... -race -count=1
 	$(PY) -m pytest -q -p no:cacheprovider runner/tests
+	$(PY) -m pytest -q -p no:cacheprovider tools/it/tests
 	cd $(B0_DIR) && $(PY) -m pytest -q -p no:cacheprovider tests
 
 # helm lint + helm template of the testbed profile (code-standards §10); the product profile must refuse to render

@@ -1,0 +1,243 @@
+T 1000001.005000000
+SELF 0 1 0 1
+PSI cpu
+some avg10=1.00 avg60=0.50 avg300=0.10 total=100000
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+PSI memory
+some avg10=0.00 avg60=0.00 avg300=0.00 total=0
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+PSI io
+some avg10=0.00 avg60=0.00 avg300=0.00 total=0
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+STAT cpu  100 0 50 700 0 0 0 0 0 0
+NODECG
+usage_usec 2000000
+nr_periods 0
+nr_throttled 0
+throttled_usec 0
+some avg10=0.00 avg60=0.00 avg300=0.00 total=1000
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+CG kubelet-kubepods-pod11111111_2222_3333_4444_555555555555.slice
+usage_usec 1000000
+nr_periods 10
+nr_throttled 3
+throttled_usec 50000
+some avg10=0.00 avg60=0.00 avg300=0.00 total=20000
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+CG kubelet-kubepods-pod11111111_2222_3333_4444_555555555555.slice/cri-containerd-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.scope
+usage_usec 999000
+nr_periods 10
+nr_throttled 3
+throttled_usec 40000
+some avg10=0.00 avg60=0.00 avg300=0.00 total=15000
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+CG kubelet-kubepods-pod11111111_2222_3333_4444_555555555555.slice/cri-containerd-dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.scope
+usage_usec 1000
+nr_periods 10
+nr_throttled 0
+throttled_usec 0
+some avg10=0.00 avg60=0.00 avg300=0.00 total=0
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+CG kubelet-kubepods-besteffort.slice/kubelet-kubepods-besteffort-podaaaaaaaa_bbbb_cccc_dddd_eeeeeeeeeeee.slice
+usage_usec 10000
+nr_periods 0
+nr_throttled 0
+throttled_usec 0
+some avg10=0.00 avg60=0.00 avg300=0.00 total=100
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+E
+T 1000002.010000000
+SELF 0 2 0 2
+PSI cpu
+some avg10=1.00 avg60=0.50 avg300=0.10 total=200000
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+PSI memory
+some avg10=0.00 avg60=0.00 avg300=0.00 total=0
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+PSI io
+some avg10=0.00 avg60=0.00 avg300=0.00 total=0
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+STAT cpu  200 0 100 1400 0 0 0 0 0 0
+NODECG
+usage_usec 4000000
+nr_periods 0
+nr_throttled 0
+throttled_usec 0
+some avg10=0.00 avg60=0.00 avg300=0.00 total=2000
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+CG kubelet-kubepods-pod11111111_2222_3333_4444_555555555555.slice
+usage_usec 2000000
+nr_periods 20
+nr_throttled 6
+throttled_usec 100000
+some avg10=0.00 avg60=0.00 avg300=0.00 total=40000
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+CG kubelet-kubepods-pod11111111_2222_3333_4444_555555555555.slice/cri-containerd-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.scope
+usage_usec 1999000
+nr_periods 20
+nr_throttled 6
+throttled_usec 80000
+some avg10=0.00 avg60=0.00 avg300=0.00 total=30000
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+CG kubelet-kubepods-pod11111111_2222_3333_4444_555555555555.slice/cri-containerd-dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.scope
+usage_usec 1000
+nr_periods 20
+nr_throttled 0
+throttled_usec 0
+some avg10=0.00 avg60=0.00 avg300=0.00 total=0
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+CG kubelet-kubepods-besteffort.slice/kubelet-kubepods-besteffort-podaaaaaaaa_bbbb_cccc_dddd_eeeeeeeeeeee.slice
+usage_usec 20000
+nr_periods 0
+nr_throttled 0
+throttled_usec 0
+some avg10=0.00 avg60=0.00 avg300=0.00 total=200
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+E
+T 1000003.015000000
+SELF 0 3 0 3
+PSI cpu
+some avg10=1.00 avg60=0.50 avg300=0.10 total=300000
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+PSI memory
+some avg10=0.00 avg60=0.00 avg300=0.00 total=0
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+PSI io
+some avg10=0.00 avg60=0.00 avg300=0.00 total=0
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+STAT cpu  300 0 150 2100 0 0 0 0 0 0
+NODECG
+usage_usec 6000000
+nr_periods 0
+nr_throttled 0
+throttled_usec 0
+some avg10=0.00 avg60=0.00 avg300=0.00 total=3000
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+CG kubelet-kubepods-pod11111111_2222_3333_4444_555555555555.slice
+usage_usec 3000000
+nr_periods 30
+nr_throttled 9
+throttled_usec 150000
+some avg10=0.00 avg60=0.00 avg300=0.00 total=60000
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+CG kubelet-kubepods-pod11111111_2222_3333_4444_555555555555.slice/cri-containerd-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.scope
+usage_usec 2999000
+nr_periods 30
+nr_throttled 9
+throttled_usec 120000
+some avg10=0.00 avg60=0.00 avg300=0.00 total=45000
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+CG kubelet-kubepods-pod11111111_2222_3333_4444_555555555555.slice/cri-containerd-dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.scope
+usage_usec 1000
+nr_periods 30
+nr_throttled 0
+throttled_usec 0
+some avg10=0.00 avg60=0.00 avg300=0.00 total=0
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+CG kubelet-kubepods-besteffort.slice/kubelet-kubepods-besteffort-podaaaaaaaa_bbbb_cccc_dddd_eeeeeeeeeeee.slice
+usage_usec 30000
+nr_periods 0
+nr_throttled 0
+throttled_usec 0
+some avg10=0.00 avg60=0.00 avg300=0.00 total=300
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+E
+T 1000004.020000000
+SELF 0 4 0 4
+PSI cpu
+some avg10=1.00 avg60=0.50 avg300=0.10 total=400000
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+PSI memory
+some avg10=0.00 avg60=0.00 avg300=0.00 total=0
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+PSI io
+some avg10=0.00 avg60=0.00 avg300=0.00 total=0
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+STAT cpu  400 0 200 2800 0 0 0 0 0 0
+NODECG
+usage_usec 8000000
+nr_periods 0
+nr_throttled 0
+throttled_usec 0
+some avg10=0.00 avg60=0.00 avg300=0.00 total=4000
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+CG kubelet-kubepods-pod11111111_2222_3333_4444_555555555555.slice
+usage_usec 4000000
+nr_periods 40
+nr_throttled 12
+throttled_usec 200000
+some avg10=0.00 avg60=0.00 avg300=0.00 total=80000
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+CG kubelet-kubepods-pod11111111_2222_3333_4444_555555555555.slice/cri-containerd-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.scope
+usage_usec 3999000
+nr_periods 40
+nr_throttled 12
+throttled_usec 160000
+some avg10=0.00 avg60=0.00 avg300=0.00 total=60000
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+CG kubelet-kubepods-pod11111111_2222_3333_4444_555555555555.slice/cri-containerd-dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.scope
+usage_usec 1000
+nr_periods 40
+nr_throttled 0
+throttled_usec 0
+some avg10=0.00 avg60=0.00 avg300=0.00 total=0
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+CG kubelet-kubepods-besteffort.slice/kubelet-kubepods-besteffort-podaaaaaaaa_bbbb_cccc_dddd_eeeeeeeeeeee.slice
+usage_usec 40000
+nr_periods 0
+nr_throttled 0
+throttled_usec 0
+some avg10=0.00 avg60=0.00 avg300=0.00 total=400
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+E
+T 1000005.025000000
+SELF 0 5 0 5
+PSI cpu
+some avg10=1.00 avg60=0.50 avg300=0.10 total=500000
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+PSI memory
+some avg10=0.00 avg60=0.00 avg300=0.00 total=0
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+PSI io
+some avg10=0.00 avg60=0.00 avg300=0.00 total=0
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+STAT cpu  500 0 250 3500 0 0 0 0 0 0
+NODECG
+usage_usec 10000000
+nr_periods 0
+nr_throttled 0
+throttled_usec 0
+some avg10=0.00 avg60=0.00 avg300=0.00 total=5000
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+CG kubelet-kubepods-pod11111111_2222_3333_4444_555555555555.slice
+usage_usec 5000000
+nr_periods 50
+nr_throttled 15
+throttled_usec 250000
+some avg10=0.00 avg60=0.00 avg300=0.00 total=100000
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+CG kubelet-kubepods-pod11111111_2222_3333_4444_555555555555.slice/cri-containerd-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.scope
+usage_usec 4999000
+nr_periods 50
+nr_throttled 15
+throttled_usec 200000
+some avg10=0.00 avg60=0.00 avg300=0.00 total=75000
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+CG kubelet-kubepods-pod11111111_2222_3333_4444_555555555555.slice/cri-containerd-dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.scope
+usage_usec 1000
+nr_periods 50
+nr_throttled 0
+throttled_usec 0
+some avg10=0.00 avg60=0.00 avg300=0.00 total=0
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+CG kubelet-kubepods-besteffort.slice/kubelet-kubepods-besteffort-podaaaaaaaa_bbbb_cccc_dddd_eeeeeeeeeeee.slice
+usage_usec 50000
+nr_periods 0
+nr_throttled 0
+throttled_usec 0
+some avg10=0.00 avg60=0.00 avg300=0.00 total=500
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+E
+T 1000099.0
+SELF 0 9 0 9
+PSI cpu

@@ -53,3 +53,9 @@ Registration (2026-12-05, P-M1.7, before first use; user instruction in the P-M1
 | Range | Use | Source | Registered |
 |---|---|---|---|
 | 91300–91399 | P-M1.7 testbed stabilisation: healthy `svc_healthy` runs only (no faults). Sub-allocation: 91300–91319 Phase 2 characterisation (20 unchanged runs); 91320–91339 calibration v2 (only if a Phase 3 CPU-budget change applies); 91340–91344 ceiling re-measurement (80/90/100/110/120 req/s); 91350–91369 Phase 4 acceptance (20 runs); 91390–91399 instrumentation development and the sampler on/off overhead pair. Testbed stability data — not B0, not A/A, no hypothesis test | user, 2026-12-05 (P-M1.7 prompt R7); `deploy/TESTBED.md` "P-M1.7 stabilisation" | 2026-12-05 (P-M1.7), before first use |
+
+Registration (2026-12-05, P-M1.7b, before first use; user instruction in the P-M1.7b task prompt):
+
+| Range | Use | Source | Registered |
+|---|---|---|---|
+| 91400–91499 | P-M1.7b observer-effect test for the stall sampler: healthy `svc_healthy` runs only (no faults), budget v2 + calibration v2, chart NetworkPolicy on. Sub-allocation: 91400–91419 observer-effect series (interleaved OFF, LIGHT, …: even seeds OFF, odd seeds LIGHT); 91420–91439 acceptance (20 LIGHT runs, only if the task prompt's rule A fires); 91440–91499 spare. A seed whose quiet-machine guard trips is retried, never skipped. Testbed stability data — not B0, not A/A, no hypothesis test | user, 2026-12-05 (P-M1.7b prompt); `deploy/TESTBED.md` "P-M1.7b observer-effect test" | 2026-12-05 (P-M1.7b), before first use |

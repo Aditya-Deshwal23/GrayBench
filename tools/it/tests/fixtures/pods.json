@@ -1,0 +1,41 @@
+{
+ "items": [
+  {
+   "metadata": {
+    "uid": "11111111-2222-3333-4444-555555555555",
+    "namespace": "graybench",
+    "name": "svc-x",
+    "labels": {
+     "app.kubernetes.io/name": "svc"
+    }
+   },
+   "spec": {
+    "nodeName": "node-a"
+   },
+   "status": {
+    "containerStatuses": [
+     {
+      "name": "svc",
+      "containerID": "containerd://cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+     },
+     {
+      "name": "toxiproxy",
+      "containerID": "containerd://dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+     }
+    ]
+   }
+  },
+  {
+   "metadata": {
+    "uid": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+    "namespace": "kube-system",
+    "name": "coredns-x",
+    "labels": {}
+   },
+   "spec": {
+    "nodeName": "node-a"
+   },
+   "status": {}
+  }
+ ]
+}

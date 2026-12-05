@@ -1,38 +1,62 @@
-"""Background stall sampler for the svc ITs (P-M1.7; report-only, changes no behaviour).
+"""Low-overhead stall sampler v2 for the svc ITs (P-M1.7b; report-only, changes no behaviour).
 
-  stall_sampler.py --out <samples.jsonl> --kubectl <path> --context <ctx> --nodes <n1,n2,...>
-                   [--interval 1] [--slow-every 5]
+  stall_sampler.py --out-dir <dir> --kubectl <path> --context <ctx> --nodes <n1,n2,...>
+                   [--max-s 900] [--slow-every 5]
 
-Writes one JSON object per line until SIGTERM/SIGINT (the IT stops it in a trap):
+Replaces the P-M1.7 sampler v1 (one `docker exec` per node per second, `docker stats`, one
+`kubectl exec … psql` per Postgres sample; its samples.jsonl format is still read by
+tools/it/stall_timeline.py). Runs in the foreground until SIGTERM/SIGINT (the IT starts it in the
+background and stops it in its EXIT trap); every process it spawns is started once per run:
 
-  kind "node"   every interval, one per kind node, from one `docker exec <node> sh -c …`:
-                vm_time (the VM kernel's CLOCK_REALTIME via `date +%s.%N`),
-                /proc/pressure/{cpu,memory,io} (VM-wide), /proc/stat cpu line (VM-wide), the node
-                container cgroup's cpu.stat + cpu.pressure, and cpu.stat + cpu.pressure of every
-                pod cgroup under kubelet-kubepods.slice (all QoS classes; keyed by pod UID).
-                exec_ms = host-monotonic round trip of the docker exec (upper bound; a duration,
-                not a timestamp).
-  kind "dstats" `docker stats --no-stream` for the node containers (own thread; ≈ 1–2 s a call).
-  kind "host"   every slow-every intervals: macOS `sysctl -n vm.loadavg`.
-  kind "pg"     every slow-every intervals: pg_stat_checkpointer, pg_stat_wal and pg_stat_activity
-                counts by state (client backends, own backend excluded) through
-                `kubectl exec deploy/postgres`; pg_time = clock_timestamp() of the server
-                (VM clock).
+  node readers  at start, ONE `docker exec -d <node> sh -c <NODE_LOOP>` per kind node (the node
+                image's /bin/sh is dash; no busybox). The loop uses shell builtins only (read,
+                echo, case, globbing) except `date` and `sleep` (two short-lived processes per
+                second inside the node). Every ≈ 1 s it appends one block to
+                /tmp/graybench-stall-<run>.log in the node (tmpfs, memory only):
+                  T <VM CLOCK_REALTIME, date +%s.%N>
+                  SELF <utime> <stime> <cutime> <cstime>   (/proc/<loop pid>/stat, USER_HZ ticks:
+                                                            the loop's own CPU incl. date/sleep)
+                  PSI cpu|memory|io + the /proc/pressure lines (VM-wide)
+                  STAT <first /proc/stat line>              (VM-wide)
+                  NODECG + the node cgroup's cpu.stat keys and cpu.pressure
+                  CG <path below kubelet-kubepods.slice> + cpu.stat keys (usage_usec,
+                     nr_periods, nr_throttled, throttled_usec) and cpu.pressure, for every pod
+                     cgroup (all QoS classes) AND every container cgroup (cri-containerd-<id>.scope)
+                  E
+                It stops at a stop file (or after --max-s iterations), removing its pid file.
+  postgres      at start, ONE `kubectl exec -i deploy/postgres -c postgres -- psql … -f -`
+                session running PG_SQL with `\\watch i=<slow-every> c=<max-s/slow-every>`; one
+                JSON line per tick (pg_time = clock_timestamp(), VM clock) to pg.jsonl.
+  host load     in this process: os.getloadavg() (the macOS vm.loadavg sysctl, no process
+                spawned) every --slow-every s, with the host-monotonic offset from the anchor,
+                to host.jsonl.
+  stop          ONE `docker exec <node> sh -c <STOP>` per node: creates the stop file, waits for
+                the loop to exit (≤ 3 s), prints the log and deletes it; the output goes to
+                node-<node>.log. Then ONE `kubectl exec … psql` that terminates the watch session
+                by its application_name (killing the local kubectl does not end the remote psql;
+                observed 2026-12-05). `docker cp` is not used: the node's /tmp is a tmpfs mount
+                that `docker cp` does not see (checked 2026-12-05).
 
-Time alignment (clock rule, architecture.md A3 / D-038): node and pg records carry VM-clock wall
-timestamps, the same clock domain as the loadgen pod's log "time" field (same VM kernel). host and
-dstats records carry only the loop iteration index ("iter"); the timeline assigns them the VM time
-of the node record of that iteration. No macOS-clock timestamp is ever subtracted from a VM-clock
-timestamp.
+meta.json records the anchor (host monotonic), each node reader's launch offset, every spawned
+process with its host-monotonic offset (to show that none is spawned per second during the run),
+and getrusage of this process and its reaped children at exit.
 
-Every external command has an explicit timeout; a failed or timed-out sample is recorded as
-{"error": …} and skipped. Standard library only (run with python3 -I).
+Time alignment (clock rule, architecture.md A3 / D-038): node and pg records carry VM-clock
+timestamps (same clock as the loadgen log "time"). Host-load records carry only host-monotonic
+offsets from the anchor; stall_timeline.py places them by adding that duration to the first node
+block's VM time minus the node reader's launch offset (durations only; no timestamp of one clock
+domain is subtracted from a timestamp of another). Alignment error: the docker exec -d start
+latency (≈ 0.1 s) plus the 5 s sampling interval.
+
+Standard library only (run with python3 -I).
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
+import resource
 import signal
 import subprocess
 import threading
@@ -40,15 +64,40 @@ import time
 from typing import Any
 
 KUBEPODS = "/sys/fs/cgroup/kubelet.slice/kubelet-kubepods.slice"
-NODE_SCRIPT = (
-    "date +%s.%N; "
-    'for r in cpu memory io; do echo "PSI $r"; cat /proc/pressure/$r; done; '
-    "echo STAT; head -1 /proc/stat; "
-    "echo NODECG; cat /sys/fs/cgroup/cpu.stat /sys/fs/cgroup/cpu.pressure; "
-    f"for d in {KUBEPODS}/kubelet-kubepods-pod*.slice "
-    f"{KUBEPODS}/kubelet-kubepods-*.slice/kubelet-kubepods-*-pod*.slice; do "
-    '[ -d "$d" ] || continue; echo "POD ${d##*/}"; '
-    'cat "$d/cpu.stat" "$d/cpu.pressure" 2>/dev/null; done'
+# $1 out file, $2 pid file, $3 max iterations. Builtins only, except date and sleep.
+NODE_LOOP = (
+    'O=$1; P=$2; N=$3; K="' + KUBEPODS + '"\n'
+    'echo $$ >"$P"\n'
+    'exec >>"$O"\n'
+    'emit() { while IFS= read -r l; do echo "$l"; done <"$1"; }\n'
+    "stat_keys() { while read -r k v; do case $k in "
+    'usage_usec|nr_periods|nr_throttled|throttled_usec) echo "$k $v";; esac; done <"$1"; }\n'
+    'cg() { echo "CG ${1#"$K"/}"; stat_keys "$1/cpu.stat"; emit "$1/cpu.pressure"; }\n'
+    "i=0\n"
+    'while [ "$i" -lt "$N" ] && [ ! -e "$P.stop" ]; do\n'
+    '  echo "T $(date +%s.%N)"\n'
+    "  read -r s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 s12 s13 s14 s15 s16 s17 rest </proc/$$/stat\n"
+    '  echo "SELF $s14 $s15 $s16 $s17"\n'
+    '  for r in cpu memory io; do echo "PSI $r"; emit /proc/pressure/$r; done\n'
+    '  read -r l </proc/stat; echo "STAT $l"\n'
+    "  echo NODECG; stat_keys /sys/fs/cgroup/cpu.stat; emit /sys/fs/cgroup/cpu.pressure\n"
+    '  for d in "$K"/kubelet-kubepods-pod*.slice '
+    '"$K"/kubelet-kubepods-*.slice/kubelet-kubepods-*-pod*.slice; do\n'
+    '    [ -d "$d" ] || continue\n'
+    '    cg "$d"\n'
+    '    for c in "$d"/cri-containerd-*.scope; do [ -d "$c" ] && cg "$c"; done\n'
+    "  done\n"
+    "  echo E\n"
+    "  i=$((i + 1))\n"
+    "  sleep 1\n"
+    "done\n"
+    'rm -f "$P" "$P.stop"\n'
+)
+# $1 out file, $2 pid file: stop the loop, wait ≤ 3 s for it to exit, print the log, delete it.
+NODE_STOP = (
+    'O=$1; P=$2; touch "$P.stop"; i=0\n'
+    'while [ -e "$P" ] && [ "$i" -lt 30 ]; do sleep 0.1; i=$((i + 1)); done\n'
+    'cat "$O" 2>/dev/null; rm -f "$O" "$P" "$P.stop"\n'
 )
 PG_SQL = (
     "select json_build_object("
@@ -64,194 +113,168 @@ PG_SQL = (
 STOP = threading.Event()
 
 
-def run(cmd: list[str], timeout: float) -> tuple[int, str]:
-    try:
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, check=False)
-    except subprocess.TimeoutExpired:
-        return -1, "timeout"
-    return r.returncode, r.stdout
+class Spawner:
+    """Starts every external process and records it (host-monotonic offset from the anchor)."""
 
+    def __init__(self, t0: float) -> None:
+        self.t0 = t0
+        self.log: list[dict[str, Any]] = []
 
-def parse_psi(line: str) -> tuple[str, dict[str, float]]:
-    # "some avg10=0.00 avg60=0.09 avg300=0.39 total=1184003473"
-    kind, *kv = line.split()
-    return kind, {k: float(v) for k, v in (x.split("=") for x in kv)}
-
-
-def parse_node(out: str) -> dict[str, Any]:
-    lines = out.splitlines()
-    rec: dict[str, Any] = {"vm_time": float(lines[0]), "psi": {}, "node_cg": {}, "pods": {}}
-    cur: dict[str, Any] | None = None
-    section = ""
-    for line in lines[1:]:
-        if line.startswith("PSI "):
-            section = line[4:]
-            rec["psi"][section] = {}
-            cur = rec["psi"][section]
-            continue
-        if line == "STAT":
-            section = "STAT"
-            continue
-        if line == "NODECG":
-            cur = rec["node_cg"]
-            section = "CG"
-            continue
-        if line.startswith("POD "):
-            # kubelet-kubepods-pod<uid>.slice or kubelet-kubepods-burstable-pod<uid>.slice
-            name = line[4:]
-            uid = name.rsplit("pod", 1)[1].removesuffix(".slice").replace("_", "-")
-            cur = rec["pods"].setdefault(uid, {})
-            section = "CG"
-            continue
-        if section == "STAT":
-            f = line.split()
-            # cpu user nice system idle iowait irq softirq steal guest guest_nice (USER_HZ ticks)
-            rec["proc_stat_cpu"] = [int(x) for x in f[1:]]
-            continue
-        if cur is None:
-            continue
-        if line.startswith(("some ", "full ")):
-            kind, vals = parse_psi(line)
-            if section.startswith(("cpu", "memory", "io")) and section in rec["psi"]:
-                cur[kind] = vals
-            else:
-                cur[f"psi_{kind}"] = vals
-        else:
-            k, _, v = line.partition(" ")
-            if v.strip().lstrip("-").isdigit():
-                cur[k] = int(v)
-    return rec
-
-
-class Writer:
-    def __init__(self, path: str) -> None:
-        self.f = open(path, "a", encoding="utf-8")
-        self.lock = threading.Lock()
-
-    def write(self, rec: dict[str, Any]) -> None:
-        with self.lock:
-            self.f.write(json.dumps(rec, separators=(",", ":")) + "\n")
-            self.f.flush()
-
-    def close(self) -> None:
-        with self.lock:
-            self.f.close()
-
-
-def dstats_loop(w: Writer, nodes: list[str], it_ref: list[int]) -> None:
-    fmt = "{{json .}}"
-    while not STOP.is_set():
-        i0 = it_ref[0]
-        rc, out = run(["docker", "stats", "--no-stream", "--format", fmt, *nodes], timeout=8)
-        rec: dict[str, Any] = {"kind": "dstats", "iter": i0, "iter_end": it_ref[0]}
-        if rc != 0:
-            rec["error"] = out[:200] or f"rc {rc}"
-        else:
-            rows = [json.loads(x) for x in out.splitlines() if x.strip()]
-            rec["rows"] = {
-                r["Name"]: {"cpu_pct": float(r["CPUPerc"].rstrip("%")), "mem": r["MemUsage"]}
-                for r in rows
-            }
-        w.write(rec)
-        STOP.wait(0.2)
-
-
-def slow_tasks(w: Writer, i: int, kubectl: str, ctx: str) -> None:
-    rc, out = run(["sysctl", "-n", "vm.loadavg"], timeout=2)
-    rec: dict[str, Any] = {"kind": "host", "iter": i}
-    if rc == 0:
-        rec["loadavg"] = [float(x) for x in out.strip().strip("{}").split()]
-    else:
-        rec["error"] = out[:200]
-    w.write(rec)
-    rc, out = run(
-        [
-            kubectl,
-            "--context",
-            ctx,
-            "-n",
-            "graybench",
-            "exec",
-            "deploy/postgres",
-            "-c",
-            "postgres",
-            "--",
-            "psql",
-            "-U",
-            "graybench",
-            "-d",
-            "graybench",
-            "-Atqc",
-            PG_SQL,
-        ],
-        timeout=4,
-    )
-    rec = {"kind": "pg", "iter": i}
-    try:
-        rec.update(json.loads(out) if rc == 0 else {"error": out[:200] or f"rc {rc}"})
-    except json.JSONDecodeError:
-        rec["error"] = out[:200]
-    w.write(rec)
+    def popen(self, what: str, cmd: list[str], **kw: Any) -> subprocess.Popen[Any]:
+        self.log.append({"t_s": round(time.monotonic() - self.t0, 3), "what": what})
+        return subprocess.Popen(cmd, **kw)
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", required=True)
+    ap.add_argument("--out-dir", required=True)
     ap.add_argument("--kubectl", required=True)
     ap.add_argument("--context", required=True)
     ap.add_argument("--nodes", required=True)
-    ap.add_argument("--interval", type=float, default=1.0)
+    ap.add_argument("--max-s", type=int, default=900)
     ap.add_argument("--slow-every", type=int, default=5)
     a = ap.parse_args()
     nodes = [n for n in a.nodes.split(",") if n]
-    w = Writer(a.out)
+    out = a.out_dir
+    os.makedirs(out, exist_ok=True)
     for s in (signal.SIGTERM, signal.SIGINT):
         signal.signal(s, lambda *_: STOP.set())
-    it_ref = [0]
-    threading.Thread(target=dstats_loop, args=(w, nodes, it_ref), daemon=True).start()
-    slow: threading.Thread | None = None
-    nxt = time.monotonic()
-    i = 0
-    while not STOP.is_set():
-        it_ref[0] = i
-        t_start = time.monotonic()
-        procs = {
-            n: subprocess.Popen(
-                ["docker", "exec", n, "sh", "-c", NODE_SCRIPT],
-                stdout=subprocess.PIPE,
-                stderr=subprocess.DEVNULL,
-                text=True,
-            )
-            for n in nodes
-        }
-        if i % a.slow_every == 0 and (slow is None or not slow.is_alive()):
-            slow = threading.Thread(
-                target=slow_tasks, args=(w, i, a.kubectl, a.context), daemon=True
-            )
-            slow.start()
-        for n, p in procs.items():
-            rec: dict[str, Any] = {"kind": "node", "iter": i, "node": n}
-            try:
-                out, _ = p.communicate(timeout=2)
-                # Host-monotonic duration (one clock domain): an upper bound of this exec's
-                # round trip, a VM responsiveness indicator.
-                rec["exec_ms"] = round((time.monotonic() - t_start) * 1000, 1)
-                rec.update(
-                    parse_node(out) if p.returncode == 0 else {"error": f"rc {p.returncode}"}
+    tag = f"{os.getpid()}-{int(time.time())}"
+    remote_out = f"/tmp/graybench-stall-{tag}.log"
+    remote_pid = f"/tmp/graybench-stall-{tag}.pid"
+
+    t0 = time.monotonic()
+    sp = Spawner(t0)
+    meta: dict[str, Any] = {
+        "format": "graybench-stall-sampler v2",
+        "nodes": nodes,
+        "kubepods": KUBEPODS,
+        "slow_every_s": a.slow_every,
+        "max_s": a.max_s,
+        "launch_t_s": {},
+        "errors": [],
+    }
+    for n in nodes:
+        meta["launch_t_s"][n] = round(time.monotonic() - t0, 3)
+        p = sp.popen(
+            f"docker exec -d {n} (node reader)",
+            ["docker", "exec", "-d", n, "sh", "-c", NODE_LOOP, "gbstall"]
+            + [remote_out, remote_pid, str(a.max_s)],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        try:
+            _, err = p.communicate(timeout=10)
+            if p.returncode != 0:
+                meta["errors"].append(f"{n} start rc {p.returncode}: {err[:200]}")
+        except subprocess.TimeoutExpired:
+            p.kill()
+            p.communicate()
+            meta["errors"].append(f"{n} start timeout")
+
+    pg_app = f"graybench-stall-{tag}"
+    pg_conn = f"dbname=graybench application_name={pg_app}"
+    meta["pg_application_name"] = pg_app
+    pg_out = open(f"{out}/pg.jsonl", "w", encoding="utf-8")
+    pg_err = open(f"{out}/pg.stderr", "w", encoding="utf-8")
+    pg = sp.popen(
+        "kubectl exec -i deploy/postgres psql \\watch (postgres)",
+        [a.kubectl, "--context", a.context, "-n", "graybench", "exec", "-i", "deploy/postgres"]
+        + ["-c", "postgres", "--", "psql", "-U", "graybench", "-d", pg_conn, "-Atq"]
+        + ["-v", "ON_ERROR_STOP=1", "-f", "-"],
+        stdin=subprocess.PIPE,
+        stdout=pg_out,
+        stderr=pg_err,
+        text=True,
+    )
+    assert pg.stdin is not None
+    pg.stdin.write(f"{PG_SQL}\n\\watch i={a.slow_every} c={a.max_s // a.slow_every}\n")
+    pg.stdin.close()
+
+    meta["t_run_start_s"] = round(time.monotonic() - t0, 3)
+    with open(f"{out}/host.jsonl", "w", encoding="utf-8") as host:
+        nxt = time.monotonic()
+        while not STOP.is_set():
+            host.write(
+                json.dumps(
+                    {"t_host_s": round(time.monotonic() - t0, 3), "loadavg": os.getloadavg()},
+                    separators=(",", ":"),
                 )
-            except subprocess.TimeoutExpired:
-                p.kill()
-                p.communicate()
-                rec["error"] = "timeout"
-            except (ValueError, IndexError) as e:
-                rec["error"] = f"parse: {e}"
-            w.write(rec)
-        i += 1
-        nxt += a.interval
-        STOP.wait(max(0.0, nxt - time.monotonic()))
-    if slow is not None:
-        slow.join(timeout=5)
-    w.close()
+                + "\n"
+            )
+            host.flush()
+            nxt += a.slow_every
+            STOP.wait(max(0.0, nxt - time.monotonic()))
+    meta["t_run_end_s"] = round(time.monotonic() - t0, 3)
+
+    stops = {
+        n: sp.popen(
+            f"docker exec {n} (stop + read)",
+            ["docker", "exec", n, "sh", "-c", NODE_STOP, "gbstop", remote_out, remote_pid],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        for n in nodes
+    }
+    for n, p in stops.items():
+        try:
+            log, err = p.communicate(timeout=15)
+        except subprocess.TimeoutExpired:
+            p.kill()
+            log, err = p.communicate()
+            meta["errors"].append(f"{n} stop timeout")
+        with open(f"{out}/node-{n}.log", "w", encoding="utf-8") as f:
+            f.write(log)
+        if p.returncode != 0:
+            meta["errors"].append(f"{n} stop rc {p.returncode}: {err[:200]}")
+    if pg.poll() is None:
+        pg.terminate()
+        try:
+            pg.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            pg.kill()
+            pg.wait()
+    pg_out.close()
+    pg_err.close()
+    sql = (
+        "select count(pg_terminate_backend(pid)) from pg_stat_activity "
+        f"where application_name = '{pg_app}'"
+    )
+    p = sp.popen(
+        "kubectl exec deploy/postgres psql (end the watch session)",
+        [a.kubectl, "--context", a.context, "-n", "graybench", "exec", "deploy/postgres"]
+        + ["-c", "postgres", "--", "psql", "-U", "graybench", "-d", "graybench", "-Atc", sql],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    try:
+        res, err = p.communicate(timeout=15)
+        meta["pg_sessions_terminated"] = res.strip() if p.returncode == 0 else f"rc {err[:200]}"
+    except subprocess.TimeoutExpired:
+        p.kill()
+        p.communicate()
+        meta["errors"].append("pg session cleanup timeout")
+
+    self_ru = resource.getrusage(resource.RUSAGE_SELF)
+    child_ru = resource.getrusage(resource.RUSAGE_CHILDREN)
+    run_s = meta["t_run_end_s"] - meta["t_run_start_s"]
+    during = [s for s in sp.log if meta["t_run_start_s"] < s["t_s"] < meta["t_run_end_s"]]
+    meta.update(
+        {
+            "spawned": sp.log,
+            "spawned_during_run": len(during),
+            "spawned_per_s_during_run": len(during) / run_s if run_s > 0 else 0.0,
+            "run_s": round(run_s, 3),
+            "host_cpu_s_self": round(self_ru.ru_utime + self_ru.ru_stime, 3),
+            "host_cpu_s_children": round(child_ru.ru_utime + child_ru.ru_stime, 3),
+            "t_end_s": round(time.monotonic() - t0, 3),
+        }
+    )
+    with open(f"{out}/meta.json", "w", encoding="utf-8") as f:
+        json.dump(meta, f, indent=1)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,3 @@
+{"pg_time": 1000001.0, "ckpt": {"num_timed": 1, "num_requested": 0, "num_done": 1, "write_time": 1.0, "sync_time": 0.0, "buffers_written": 10}, "wal_bytes": 1000, "states": {"idle": 40, "active": 1}}
+{"pg_time": 1000004.0, "ckpt": {"num_timed": 1, "num_requested": 0, "num_done": 2, "write_time": 1.0, "sync_time": 0.0, "buffers_written": 12}, "wal_bytes": 2000, "states": {"idle": 40, "active": 1}}
+

@@ -109,7 +109,8 @@ def main() -> None:
     d = sys.argv[1]
     rows = [ln.rstrip("\n").split("\t") for ln in open(f"{d}/series.tsv", encoding="utf-8")][1:]
     runs = []
-    for seed, rc, result, run_dir in rows:
+    for row in rows:
+        seed, rc, result, run_dir = row[:4]  # P-M1.7b series add a 5th column, arm
         r: dict[str, Any] = {"seed": int(seed), "rc": int(rc), "result": result, "run_dir": run_dir}
         try:
             r["svc"] = json.load(open(f"{run_dir}/svc_report.json", encoding="utf-8"))

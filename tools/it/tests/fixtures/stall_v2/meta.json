@@ -1,0 +1,18 @@
+{
+ "format": "graybench-stall-sampler v2",
+ "nodes": [
+  "node-a",
+  "node-missing"
+ ],
+ "launch_t_s": {
+  "node-a": 0.5,
+  "node-missing": 0.6
+ },
+ "slow_every_s": 5,
+ "errors": [],
+ "spawned_during_run": 0,
+ "spawned_per_s_during_run": 0.0,
+ "run_s": 5.0,
+ "host_cpu_s_self": 0.03,
+ "host_cpu_s_children": 0.2
+}

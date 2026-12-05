@@ -23,13 +23,14 @@
 #   SVC_IT_SEED, SVC_IT_RATE, SVC_IT_DURATION_S, SVC_IT_WARMUP_S
 #   SVC_IT_OUT_SUBDIR=<dir>  output under .graybench-data/<dir>/<run_id> (P-M1.7 stability series; the loadgen scenario
 #                            and so the schedule stay those of the mode)
-#   SVC_IT_SAMPLER=on|off    stall sampler (default on; off only for the overhead measurement)
+#   SVC_IT_SAMPLER=on|off    stall sampler (default on; off only for overhead/observer-effect measurements)
 #
 # P-M1.7 additions (report-only; the six pass criteria above are unchanged):
 #   - quiet-machine guard (macOS): the run is wrapped in `caffeinate -dims`; `pmset -g batt` must report AC power, else
 #     "FAIL not on charger"; the macOS load average before the run is printed and stored (quiet_machine.json);
 #   - a background sampler (tools/it/stall_sampler.py, explicit timeouts, stopped in the EXIT trap) writes
-#     samples.jsonl; after the report, tools/it/stall_timeline.py writes timeline.json (1 s bins: sent, completed,
+#     sampler/ (v2 since P-M1.7b: one long-lived reader per kind node, one psql \watch session, host load
+#     in-process; no host process spawned per second; v1 wrote samples.jsonl); after the report, tools/it/stall_timeline.py writes timeline.json (1 s bins: sent, completed,
 #     p50/p99 per class, non-2xx; PSI, pod CPU and throttling, host load, Postgres checkpoints/activity) and prints
 #     the per-bin and stall-episode summary (with the sampler off: client-side bins and episodes only). Neither
 #     affects PASS/FAIL.
@@ -115,7 +116,8 @@ SAMPLER_PID=""
 stop_sampler() {
   [[ -n "$SAMPLER_PID" ]] || return 0
   kill -TERM "$SAMPLER_PID" 2>/dev/null || true
-  for _ in $(seq 1 50); do kill -0 "$SAMPLER_PID" 2>/dev/null || break; sleep 0.1; done
+  # v2 stops its node readers, reads their logs and ends its psql session: allow 30 s.
+  for _ in $(seq 1 300); do kill -0 "$SAMPLER_PID" 2>/dev/null || break; sleep 0.1; done
   kill -KILL "$SAMPLER_PID" 2>/dev/null || true
   wait "$SAMPLER_PID" 2>/dev/null || true
   SAMPLER_PID=""
@@ -226,7 +228,7 @@ json.dump({"pmset_batt": batt, "macos_loadavg_before": load, "sampler": sampler,
 PY
 if [[ "$SAMPLER" == on ]]; then
   NODES="$(k get nodes -o jsonpath='{range .items[*]}{.metadata.name}{","}{end}')"
-  python3 -I "$ROOT/tools/it/stall_sampler.py" --out "$HOST_OUT/samples.jsonl" --kubectl "$KUBECTL" \
+  python3 -I "$ROOT/tools/it/stall_sampler.py" --out-dir "$HOST_OUT/sampler" --kubectl "$KUBECTL" \
     --context "$CTX" --nodes "$NODES" &
   SAMPLER_PID=$!
   sleep 3
@@ -289,7 +291,7 @@ cp "$TMP/all_pods.json" "$HOST_OUT/pods_before.json"
 cp "$TMP/all_pods_after.json" "$HOST_OUT/pods_after.json"
 if [[ -f "$HOST_OUT/requests.jsonl.gz" ]]; then
   samples="-"   # sampler off: client-side bins and episodes only
-  [[ "$SAMPLER" == on && -s "$HOST_OUT/samples.jsonl" ]] && samples="$HOST_OUT/samples.jsonl"
+  [[ "$SAMPLER" == on && -s "$HOST_OUT/sampler/meta.json" ]] && samples="$HOST_OUT/sampler"
   if ! tl_out="$(python3 -I "$ROOT/tools/it/stall_timeline.py" "$HOST_OUT" "$samples" \
       "$HOST_OUT/loadgen.log" "$HOST_OUT/pods_before.json" "$HOST_OUT/pods_after.json" 2>&1)"; then
     tl_out="#	stall timeline failed (report-only): ${tl_out//$'\n'/ }"
