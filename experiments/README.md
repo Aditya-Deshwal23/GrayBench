@@ -89,6 +89,27 @@ For B0, `b0-requests.csv` uses the preregistered columns
 `loadgen_summary.t0_us` on the loadgen clock. The P-M2.1 smoke is functional validation only (`K8S-dev`, D-042);
 it is not B0 evidence and is not a measured result.
 
+## P-M2.3a replay and slow-noise outputs (AT-R03/R04 tooling)
+
+```sh
+graybench replay <healthy run dirs...> --calibration-runs <calibration run dirs...> --bootstrap-seed <seed> --out <dir>
+graybench replay --selftest [--workers N]    # SIM validation only
+```
+
+Calibration is fitted only on B0 calibration-arm runs (arm `calibration`, seeds 90200–90204); any other run is refused,
+and calibration runs are never replayed. Receipts are joined to loadgen records by `lid`; unmatched requests, unmatched
+receipts and receipts that are not evidence (`out` ≠ `ok`, class mismatch, …) are counted per run in `summary.json`,
+never dropped silently. Events are ordered and placed only on the loadgen clock (`t_done_us − t0_us`); accusations and
+noise ticks count only inside the loadgen measured window. Outputs (sorted rows, fixed 6-decimal floats, byte-identical
+on re-run):
+
+| File | Contents |
+|---|---|
+| `replay_false_accusations.csv` | per cell (pod × class): `healthy_cell_hours`, `accusations` (frozen rule incl. the shared-failure guard), `rate_per_cell_hour`, exact Poisson 95 % `lo95`/`hi95` (χ²), `accusations_unguarded` |
+| `slow_noise.csv` | AT-R03: `all`, each class, each pod: `runs`, `var_emp`, `iid_pred` (mean s²_k/W), `excess_var`, `slow_noise_sd`, bootstrap-over-runs `lo95`/`hi95` |
+| `summary.json` | totals, rate and interval, per-run join counts, calibration run IDs, bootstrap seed, AT-R04 threshold 0.02 (no verdict) |
+| `calibration.json` | the fitted a_k, b_k, s²_k, α⁰_b with class and pod order |
+
 ## Rules (`CLAUDE.md`)
 
 Never invent results. Label every result `SIM`, `UNIT` or real-testbed (`SEP`/`PROXY`/`K8S`/`RFAULT`). Timestamps from

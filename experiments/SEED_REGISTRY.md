@@ -71,3 +71,9 @@ Registration (2026-12-05, graybench seeds allocate, before first use):
 | Range | Use | Source | Registered |
 |---|---|---|---|
 | 91500–91599 | P-M2.3a SIM validation (OU noise recovery; fitted-calibration replay) | user, 2026-12-05 (P-M2.3a prompt, Phase 1); runner/graybench_runner/replay.py selftest | 2026-12-05 |
+
+Usage note (2026-12-05, P-M2.3a; the block was registered before first use in `46c9cf5`): 91500–91599 is used as 91500–91579 selftest (i)
+OU noise recovery (8 (σ, θ) pairs × 10 runs, in σ-major order), 91580–91584 selftest (iii) synthetic calibration
+streams, 91590–91593 the `runner/tests/test_noise.py` dense-cell recovery check, 91599 the selftest/test bootstrap
+seed; the rest is spare. All `SIM`. The selftest's EST-2 reproduction uses EST-2's own seeds 75000–75417
+(`sim/audit6/PREREG_AUDIT6.md`), not this block.

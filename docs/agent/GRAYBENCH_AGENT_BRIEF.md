@@ -20,6 +20,7 @@
 `v1.17 · 2026-12-05 · P-M1.7b: §S2 stall sampler v2 (low overhead) and observer-effect result (rule B: instability without instrumentation; P-OPS1 recommended)`
 `v1.18 · 2026-12-05 · P-M2.1: §0.1 development-host smoke evidence; §R4 runner CLI/resume; §E9 runner outputs and clock domains`
 `v1.19 · 2026-12-05 · P-M2.3a Phase 0: §E9 P-M2.2 record (failed_baseline_check, dirty-tree rule, D-043, stats/analysis modules)`
+`v1.20 · 2026-12-06 · P-M2.3a (stopped at Phase 6 (i)): §E9 replay/slow-noise tooling and outputs; AT-R03 quantity pending a decision`
 
 **What this is.** A dense digest so that any coding agent, in any account or tool, can work on GrayBench without chat
 history. It is **not an authority**: if it disagrees with a source document (§A1), the source wins. Report the
@@ -1293,6 +1294,16 @@ faults, and collection copies only the attempt's own `run_id`.
 - Modules: `runner/graybench_runner/stats.py` (pure statistics ported from PREREG5; R-016 z-based seed count and a
   separately named t-refined helper) and `runner/graybench_runner/analysis.py` (pure per-run metrics; one clock
   domain per comparison); `UNIT` with Gate 4/5 golden reproduction (`510fa51`).
+
+**Amendment 2026-12-06 (P-M2.3a replay tooling; task stopped at Phase 6 (i)).** `graybench replay <runs> --calibration-runs
+<runs> --bootstrap-seed <n> --out <dir>` joins receipts to loadgen records by `lid` (unmatched counted), orders events
+by loadgen `t_done_us − t0_us` only, fits the residual calibration (frozen `model.calibrate()` procedure, B0 prereg
+§13.7) on calibration-arm runs 90200–90204 only, and replays the frozen rule through
+`runner/graybench_runner/replay_adapter.py` (the only runner import of `sim/`; no bytecode written). Outputs:
+`replay_false_accusations.csv`, `slow_noise.csv`, `summary.json`, `calibration.json` (layout in `experiments/README.md`).
+`SIM` validation (`--selftest`): EST-2 reproduced exactly (418/418 runs); slow-noise recovery failed because
+mean(s²_k/W) overstates the i.i.d. variance of the decayed mean (HANDOFF 2026-12-06). AT-R03's measured quantity
+awaits a user decision; nothing has run on real data.
 
 ---
 

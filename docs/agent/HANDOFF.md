@@ -2,6 +2,83 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-06 — P-M2.3a replay harness and slow-noise estimator — STOPPED at Phase 6 (i) — Claude Code / Opus 5.5 (`claude-opus-5-5`)
+
+Status: tooling built and committed (`UNIT` + `SIM`); **stopped by the task's stop rule**: Phase 6 (i) noise recovery
+failed and the cause is the pinned definition of the AT-R03 quantity, which needs a user decision. NOT RUN on real data.
+Nothing pushed (CLAUDE.md rule 1: push only after acceptance passes). No frozen file changed; `make verify-frozen` ALL OK
+before every commit; `git status --porcelain sim/` empty and no file under `sim/` newer than the session start.
+
+Commits (local, on `main`, not pushed): `56c94ad` docs: P-M2.2 record completion; `46c9cf5` replay adapter + seed block
+91500–91599 registered; `1b69f7b` receipt ↔ loadgen join; `6ef9582` calibration; `b6bb624` `graybench replay`;
+`64bc231` AT-R03 slow-noise estimator; `6389ce5` est2-equivalent synthetic streams; `08c6ee2` `--selftest`; plus the
+docs commit containing this entry. Each passed `make check` (final: 195 runner, 7 tools/IT, 22 B0 tests; 234 golden
+vectors; mypy, ruff clean).
+
+Done (evidence):
+- Phase 0: P-M2.2 record completion (entry below), `failed_baseline_check` and dirty-tree rule in
+  `experiments/README.md` and brief §E9 (v1.19), `.gitignore` smoke analysis dir.
+- Adapter parity (`SIM`): identical raw/guarded/offset accusation counts to `est2.run_healthy` on 5 EST-2 slices
+  (seeds 75000, 75120, 75160, 75180, 75240); constants read from `c3cg2.py` G3/V1, `prereg5_config.COMMON_V2`, frozen
+  `TablePolicy` wmin, equal to est2's.
+- Calibration (`UNIT`): frozen `model.calibrate()` procedure (B0 prereg §13.7 names it, so α⁰_b is not ambiguous:
+  mean of kept residuals per pod over all classes); reproduces the stored `cal.pkl` from the frozen calibration sample
+  within 1e-9; recovery and outlier-trimming tests pass; non-calibration runs refused.
+- Join/replay (`UNIT`): unmatched requests/receipts counted, duplicate lids rejected, loadgen-clock ordering, outputs
+  byte-identical on re-run; generator equal to `est2.receipts` for all 11 conditions.
+- Selftest (`SIM`, `graybench replay --selftest --workers 4`): runtime **560 s** (18 s / 384 s / 158 s), exit 1.
+
+(ii) EST-2 reproduction — **PASS**, every condition, through the real schemas and join (rate per healthy cell-hour,
+frozen rule; stored EST-2 value and interval identical): C0 0 [0, 0.0097]; C1 0; C2a 0; C2b 0; **C2c 4.5658
+[4.3535, 4.7858]** (1735 events); **C3 26.5895 [26.0735, 27.1131]** (10104); C4a/C4b 0 (C4b offset cell 1 event);
+C5 0; C6 0.0289 [0.0145, 0.0518]; C7 0.0105 [0.0029, 0.0270]. Per-run counts identical to stored `est2_healthy.csv` in
+418/418 runs.
+
+(iii) Fitted calibration (report only; 5 synthetic calibration streams, R 30, seeds 91580–91584): fitted vs frozen max
+|Δa| 0.0149, |Δb| 0.0155, s² ratio 0.956–1.026, |Δα⁰| 0.0137. C0 0 [0, 0.0097]; C2c 4.5053 [4.2944, 4.7238];
+C3 26.4474 [25.9328, 26.9696]: all inside the EST-2 intervals; per-run counts differ (9/38, 4/38 identical) because
+residuals shift by the small calibration differences.
+
+(i) Noise recovery — **FAIL** (71 of 96 intervals miss; R 5, 40 receipts/s per pod, 600 s, 10 runs per row, seeds
+91500–91579, bootstrap 91599). Estimate per class (truth = σ·√(θ/(θ+τ)), τ 4 s):
+
+| σ, θ | truth | read_hot | list | search | write | complex | export | pods |
+|---|---|---|---|---|---|---|---|---|
+| 0, 2 s / 5 s | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 (covered) |
+| 0.10, 2 s | 0.0577 | 0.0476 | 0.0289 | 0 | 0 | 0 | 0 | 0 |
+| 0.10, 5 s | 0.0745 | 0.0672 | 0.0524 | 0.0270 | 0.0354 | 0 | 0 | 0 |
+| 0.15, 2 s | 0.0866 | 0.0807 | 0.0717 | 0.0522 | 0.0592 | 0 | 0 | 0 |
+| 0.15, 5 s | 0.1118 | 0.1070 | 0.1000 | 0.0836 | 0.0869 | 0.0569 | 0 | 0.050–0.062 |
+| 0.30, 2 s | 0.1732 | 0.1676 | 0.1642 | 0.1611 | 0.1617 | 0.1474 | 0.0736 | 0.146–0.153 |
+| 0.30, 5 s | 0.2236 | 0.2177 ✓ | 0.2158 | 0.2115 | 0.2143 | 0.2012 | 0.1443 | 0.198–0.206 |
+
+Investigation (3 checks; scratch diagnostic, no product change): seeds — the generator equals est2's for every
+condition; ordering/join — (ii) identical per-run counts 418/418; calibration mapping — frozen `cal.pkl` reproduced.
+At σ = 0 the empirical variance of the decayed means equals the exact i.i.d. variance of an exponentially weighted mean,
+var(r)·Σw²/W² (read 0.00061 vs 0.00062, export 0.01731 vs 0.01795), so the code is correct. The pinned i.i.d.
+prediction mean(s²_k/W) is 2.7–3.1× too large: ≈ 2× because Σw²/W ≈ 1/2 for decayed weights, ≈ 1.3–1.4× because
+s²_k = (1.25·MAD)² exceeds the actual residual variance. With the exact prediction, σ 0.10 / θ 2 s gives 0.047–0.057
+(var(r)-based) instead of 0–0.048. Consequence: as pinned, AT-R03 is biased low (anti-conservative) in sparse cells;
+e.g. at σ 0.30 / θ 2 s (EST-2 C2c, 4.57 false accusations per cell-hour) export reads 0.074 < 0.10.
+
+**Pending user decision (AT-R03 quantity):** (A) keep mean(s²_k/W) as pinned ("variance beyond what the frozen
+estimator budgets"; AT-R04 still catches the accusations) and accept/redefine (i)'s target; or (B) use the exact
+i.i.d. variance of the decayed mean, s²·Σw²/W², with s² from calibration or estimated from the run, which recovers
+σ·√(θ/(θ+τ)) (the quantity the 0.10 threshold was derived on, report §3 A-2). Either way probably a D-row, since it
+fixes how the AT-R03 gate is measured. Recommendation: (B).
+
+Open (carried): the P-M2.2 open issues (a)–(d) above; replay needs the A/A pods to be the calibration pods (pod UIDs;
+a restarted pod is refused); svc_us below 0.5 ms floors at 0.5 ms in both fit and residual (read class ≈ 1.4 ms on
+the testbed); the AT-R04 verdict rule (point vs upper bound against 0.02) is not stated anywhere — summary.json reports
+both, no verdict.
+
+Context sync: tracker Status log row (M2.3a stopped), Appendix AT AT-R03/AT-R04 evidence, `PROJECT_FILE_INDEX.md`,
+`experiments/README.md`, `SEED_REGISTRY.md` usage note, brief v1.20.
+
+Next: user decision on the AT-R03 quantity (A or B), then finish P-M2.3a ((i) re-run, Phase 7 done-row, push + CI).
+After that: P-M3 kit, then the console phase per the user's 2026-12-05 plan; P-M2.3b/c wait for a measurement host
+(D-042).
+
 ## 2026-12-05 — P-M2.2 record completion (appended correction) — Claude Code / Opus 5.5 (`claude-opus-5-5`)
 
 Appended in P-M2.3a Phase 0. The P-M2.2 entry below lists only `510fa51`; it stays as written. All P-M2.2 commits, in
