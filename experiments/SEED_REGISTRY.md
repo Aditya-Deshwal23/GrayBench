@@ -65,3 +65,9 @@ Registration (2026-12-05, P-M2.1, before first use):
 | Range | Use | Source | Registered |
 |---|---|---|---|
 | 91200–91299 | P-M2.1 runner smoke: seed 91200 for healthy and F-CPU functional scenarios; no measurement claims (`K8S-dev`, D-042) | user instruction, 2026-12-05 (P-M2.1 prompt) | 2026-12-05 |
+
+Registration (2026-12-05, graybench seeds allocate, before first use):
+
+| Range | Use | Source | Registered |
+|---|---|---|---|
+| 91500–91599 | P-M2.3a SIM validation (OU noise recovery; fitted-calibration replay) | user, 2026-12-05 (P-M2.3a prompt, Phase 1); runner/graybench_runner/replay.py selftest | 2026-12-05 |
