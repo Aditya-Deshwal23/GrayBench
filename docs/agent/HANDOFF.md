@@ -2,6 +2,89 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-06 — P-M3 Phase 0 (P-M2.3a follow-ups) and the Gate A interview kit — Claude Code / Opus 5.5 (`claude-opus-5-5`)
+
+State before: `91704a9`, clean tree, `make verify-frozen` ALL OK. Newest D-row before and after this task: **D-044**
+(no D-row added: see the correction line below).
+
+**Correction (P-M3 Phase 0a; corrects the 2026-12-06 P-M2.3a completion entry below, which stays as written).**
+Service-time floor consistency: architecture §6.2 applies to calibration and residuals alike. Calibration now fits
+log(max(svc_us/1000, 0.5)), the frozen rule's residual transform; the P-M2.3a change that removed the floor from
+calibration (user instruction at the time, withdrawn by the user on 2026-12-06 as an error) made calibration and
+residuals use different transforms, which biases read-class residuals on real data where read times are often below
+0.5 ms. No D-row states that calibration has no floor (D-044 does not mention it), so this line records the correction;
+the brief v1.21 / `experiments/README.md` sentences were superseded by dated amendments (brief v1.22).
+
+Phase 0a (`6f6bfde`, `UNIT` + `SIM`):
+- `calibrate.FROZEN_FLOOR_MS = 0.5` and `calibrate.log_service_ms` (svc_us ≤ 0 → 1 µs, then the floor) are the single
+  definition; `replay.residual` and `replay.svc_counts` use them; `fit_runs` and the selftest's calibration use them.
+- Frozen `cal.pkl` still reproduced within 1e-9 **without** a `floor_ms=None` option: the frozen `model.calibrate()`
+  sample (seed 11, n 6000 per class) never goes below 0.5 ms (minimum 4.95 ms), so floored = unfloored there; the test
+  now feeds the floored transform and asserts every sample ≥ 0.5 ms.
+- New test (synthetic, seed 91003; read base 0.7 ms → 21.7 % of read below 0.5 ms, and 0.55 ms → 41.5 %): after
+  fitting on the shared transform, replay residual means on the calibration's kept points are ≤ 0.01 per class
+  (observed |mean| ≤ 5e-4); over all points ≤ 0.01 at 21.7 % (read 0.0061). An unfloored fit biases read by +0.052
+  (21.7 %) and +0.127 (41.5 %) on the kept points. Observation, not changed (frozen procedure): at 41.5 % below the
+  floor, the all-points read mean is +0.050, because the frozen 3-MAD trim removes only upper-tail points when the
+  lower tail is censored at the floor (so the test checks all points only at 21.7 %).
+
+Selftest re-run once (`SIM`, `graybench replay --selftest --workers 4`, on the Phase 0a code; **646 s**: 20 / 451 /
+175 s, slower than P-M2.3a's 383 s because `make check` ran concurrently; exit 1 only because (i) still fails, the
+known limitation below):
+- (ii) EST-2 reproduction — **PASS, unchanged**: identical per-run counts in 38/38 runs for each of the 11 conditions
+  (418/418); C0 0 [0, 0.0097]; C2c 4.5658 [4.3535, 4.7858] (1735); C3 26.5895 [26.0735, 27.1131] (10104); C6 0.0289
+  [0.0145, 0.0518]; C7 0.0105 [0.0029, 0.0270]; all others 0.
+- (iii) fitted calibration — **unchanged and inside the EST-2 intervals**: max |Δa| 0.0149, |Δb| 0.0155, s² ratio
+  0.956–1.026, |Δα⁰| 0.0137; C0 0 [0, 0.0097]; C2c 4.5053 [4.2944, 4.7238] (9/38 runs identical); C3 26.4474 [25.9328,
+  26.9696] (4/38). Unchanged because the synthetic service times never go below 0.5 ms.
+- (i) D-044 noise recovery — unchanged: σ = 0 clean (36/36 per θ); median bias −3.2 / −2.8 / −3.1 / −3.1 / −3.3 /
+  −2.5 %; coverage 151/216 = 0.699 < 0.90 → FAIL (known limitation, Phase 0b).
+
+Phase 0b — AT-R03 v1 limitation recorded (Status log row "M2.3a | done (known limitation)"; Appendix AT AT-R03 status).
+
+Phase 1 — Gate A kit (`experiments/gate-a/`; `f07c169`, `914592b`, `379dba7`, `7c04bd4`): README (purpose, pass rule,
+timeline months 1–3, consequence, coding definitions), recruiting (persona, channels, e-mail and LinkedIn templates:
+student research, nothing to sell), consent, guide (the 7 tracker §6 questions verbatim, neutral probes, 30-minute
+timing, what not to ask), `notes/TEMPLATE.md`, `recruiting_tracker_TEMPLATE.md` (IDs only), `tally.py` (strict;
+`python experiments/gate-a/tally.py experiments/gate-a/notes` or `cd experiments/gate-a && python -m tally notes`),
+19 tests on `tests/fixtures_SYNTHETIC/` (fake notes, refused without `--allow-synthetic`), `.gitignore`
+`experiments/gate-a/private/`. Wired into `make test` and mypy --strict. Added beyond the library's four coding fields,
+because the pass rule needs them: `subset_of_pods` and `last_12_months` (yes/no/unclear), plus `screen_*` persona
+fields; double coding (`coder_1`, `coder_2`, `agreed`). Kit recommendation not from tracker §6 (marked in
+`recruiting.md`): at most two interviewees per company; nobody who worked with the team on GrayBench. The supervisor
+should confirm whether the university's research-ethics process applies before the first contact (`consent.md`).
+**0 of 8 interviews held; no participant, quote or answer exists.**
+
+Process rule (Gate A): the human team (RL, EL, SV) recruits and runs every interview and writes or pastes the notes; an
+agent only anonymises and codes notes it is given, quoting only what it was given; disagreements are listed by
+`tally.py` and resolved by discussion, never silently. M3 is done only when 8 notes are coded; then a D-row "Gate A
+outcome" with the consequence (tracker §4 G-A).
+
+Verification: `make check` exit 0 before every commit (final: 199 runner, 7 tools/IT, 22 B0, 19 Gate A tests; 234
+golden vectors; ruff, mypy --strict clean); `make verify-frozen` ALL OK; `git status --porcelain sim/` empty.
+
+Commits (P-M3): `6f6bfde`, `f07c169`, `914592b`, `379dba7`, `7c04bd4`, and the docs commit containing this entry;
+pushed with `git push origin main` (CI in the final report).
+
+Open issues (carried forward):
+- **AT-R03 v2 — required before the PREREG-B0 freeze (P-M2.3b).** v1 (D-044) is biased low ≈ −3 % in `SIM` and its
+  pooled intervals (≈ ±1 %) cover only 0.70 < 0.90. Likely causes (NOT VERIFIED): each run's decayed means are centred
+  on that run's own mean (short, autocorrelated series; with B0's 180 s A/A runs, slow noise whose θ is comparable to
+  the run length would be largely hidden), and ŝ² contains the slow-noise variance itself. Planned fix: centre on the
+  pooled per-cell mean across the A/A runs of one deployment (same pods); estimate the i.i.d. variance with a short-lag
+  (nugget) estimator; validate with θ ∈ {2, 5, 30, 60} s at the B0 run length; acceptance |median bias| ≤ 5 % and
+  per-cell coverage ≥ 90 %. Not implemented (this task).
+- **A/A sizing for AT-R04.** The current B0-CONFIG A/A plan gives 20 healthy cell-hours (10 seeds × 2 arms × 180 s ×
+  5 pods × 4 classes); an upper-bound AT-R04 rule at 0.02 needs ≥ 185 with zero accusations (Garwood 3.689 / 0.02).
+  PREREG-B0 Revision 6 must resize the A/A design or choose the point-estimate rule explicitly.
+- Carried from P-M2.3a: (a) calibration and A/A runs on the same pods (pod-UID match) or refit per deployment; (c)
+  AT-R03 treatment of not-assessed sparse cells; P-M2.2 items (a)–(d).
+- New observation: the frozen 3-MAD trim on heavily floor-censored classes leaves a positive all-points residual mean
+  (+0.050 at 41.5 % below 0.5 ms, `UNIT` synthetic); relevant to the read class on real data; report in PREREG-B0.
+
+Next: the console phase per the user's 2026-12-05 plan; the first console task writes a D-row moving M12 ahead.
+P-M2.3b/c wait for a measurement host (D-042). Gate A interviews: human work, any time in months 1–3.
+
 ## 2026-12-06 — P-M2.3a completion after the AT-R03 decision (D-044) — Claude Code / Opus 5.5 (`claude-opus-5-5`)
 
 Appended after the stopped entry below (which stays as written). User decision 2026-12-06: AT-R03 = (B), refined,

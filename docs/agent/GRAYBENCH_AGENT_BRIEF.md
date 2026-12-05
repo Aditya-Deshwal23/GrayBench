@@ -22,6 +22,7 @@
 `v1.19 · 2026-12-05 · P-M2.3a Phase 0: §E9 P-M2.2 record (failed_baseline_check, dirty-tree rule, D-043, stats/analysis modules)`
 `v1.20 · 2026-12-06 · P-M2.3a (stopped at Phase 6 (i)): §E9 replay/slow-noise tooling and outputs; AT-R03 quantity pending a decision`
 `v1.21 · 2026-12-06 · D-044: AT-R03 operational definition and density rule; calibration without the 0.5 ms floor (§E9)`
+`v1.22 · 2026-12-06 · P-M3: §E9 calibration on the frozen 0.5 ms floored transform (corrects v1.21); §G1 Gate A kit and tally (0 of 8 interviews)`
 
 **What this is.** A dense digest so that any coding agent, in any account or tool, can work on GrayBench without chat
 history. It is **not an authority**: if it disagrees with a source document (§A1), the source wins. Report the
@@ -1313,6 +1314,13 @@ W ≥ 3, and cells with mean W < 10 "not assessed (insufficient density)"; `slow
 keeps the frozen 0.5 ms floor (architecture §6.2). `SIM` selftest: EST-2 reproduced exactly; noise recovery median bias
 −2.5 % to −3.3 %, assessed-interval coverage 0.70 (< 0.90 required; reported, not tuned).
 
+**Amendment 2026-12-06 (P-M3 Phase 0; supersedes the calibration sentence of the D-044 amendment above).** Calibration
+fits on the frozen rule's own transform, log(max(svc_us/1000, 0.5)) (architecture §6.2 applies to calibration and
+residuals alike); `calibrate.FROZEN_FLOOR_MS` and `calibrate.log_service_ms` are the single definition used by
+calibration and replay. The frozen `cal.pkl` is still reproduced within 1e-9 (its sample never goes below 0.5 ms).
+AT-R03 v1 (D-044) is a known limitation (`SIM`: biased ≈ −3 %, coverage 0.70); AT-R03 v2 is required before the
+PREREG-B0 freeze (P-M2.3b; HANDOFF 2026-12-06 P-M3).
+
 ---
 
 ## G · Gates and roadmap
@@ -1361,6 +1369,14 @@ Tracker IDs; months from roadmap 15; prompts are in the library.
 
 The tracker (§3) and roadmap 15 order some steps differently: 15 puts the integration spike in month 2. The deadlines
 that matter are B0 month 3, C0 month 5, G-P 12, PREREG-R 15, and G-B2 17 (decision) / 18 (analysis).
+
+**Amendment 2026-12-06 (P-M3 Gate A kit).** `experiments/gate-a/` holds the Gate A kit: README (pass rule ≥ 5 of 8 with
+all six codes `yes`: class_specific, subset_of_pods, last_12_months, manual_action, names_family, names_workaround),
+recruiting, consent, guide (tracker §6 questions verbatim), `notes/TEMPLATE.md` (two independent coders + `agreed`),
+and `tally.py` (strict; lists disagreements and missing fields; refuses SYNTHETIC fixtures; `make test`). Status: **0 of
+8 interviews**; M3 is done only when 8 notes are coded, then a D-row "Gate A outcome". The human team runs the
+interviews; an agent only anonymises and codes notes it is given. Private contact material: `experiments/gate-a/private/`
+(git-ignored).
 
 ---
 

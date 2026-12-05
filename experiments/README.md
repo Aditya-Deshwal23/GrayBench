@@ -1,8 +1,10 @@
 # experiments/
 
 One folder per experiment: `experiments/<id>/` (decision D-023, brief §R1). Seeds: `SEED_REGISTRY.md` (register a
-block before its first use). Current experiments: `b0-realism/` (Gate B0 draft pre-registration; no B0 data exists) and
-`smoke/` (P-M2.1 runner functional check on the D-042 development host; not a measured result).
+block before its first use). Current experiments: `b0-realism/` (Gate B0 draft pre-registration; no B0 data exists),
+`smoke/` (P-M2.1 runner functional check on the D-042 development host; not a measured result) and `gate-a/` (Gate A
+interview kit, P-M3: recruiting, consent, guide, notes template, `tally.py`; 0 of 8 interviews held; private contact
+material only in the git-ignored `gate-a/private/`).
 
 ## Layout of an experiment folder (brief §R1, §E9)
 
@@ -119,6 +121,11 @@ Addendum 2026-12-06 (D-044; supersedes the `slow_noise.csv` and `summary.json` r
 - Calibration uses log(svc_us/1000) without a floor (as the frozen `calibrate()`); svc_us ≤ 0 is read as 1 µs. The
   replay residual keeps the frozen rule's log(max(svc_ms, 0.5)) (architecture §6.2). `summary.json` adds
   `svc_us_nonpositive_by_class` (calibration and replay runs) and `svc_below_frozen_0_5ms_floor_by_class`.
+
+Addendum 2026-12-06 (P-M3 Phase 0a; supersedes the calibration sentence of the addendum above): calibration fits on the
+same transform as the frozen rule's residual, log(max(svc_us/1000, 0.5)) (architecture §6.2 applies to calibration and
+residuals alike); `calibrate.FROZEN_FLOOR_MS` / `calibrate.log_service_ms` are the single definition used by both. The
+frozen `cal.pkl` is still reproduced within 1e-9 (its calibration sample never goes below 0.5 ms).
 
 ## Rules (`CLAUDE.md`)
 
