@@ -19,6 +19,7 @@
 `v1.16 · 2026-12-05 · P-M1.7: §S2 CPU budget v2, calibration v2, ceiling v2 (D-039–D-041), stall instrumentation, Phase 4 not accepted; v1.14 line restored (overwritten in 75e392d)`
 `v1.17 · 2026-12-05 · P-M1.7b: §S2 stall sampler v2 (low overhead) and observer-effect result (rule B: instability without instrumentation; P-OPS1 recommended)`
 `v1.18 · 2026-12-05 · P-M2.1: §0.1 development-host smoke evidence; §R4 runner CLI/resume; §E9 runner outputs and clock domains`
+`v1.19 · 2026-12-05 · P-M2.3a Phase 0: §E9 P-M2.2 record (failed_baseline_check, dirty-tree rule, D-043, stats/analysis modules)`
 
 **What this is.** A dense digest so that any coding agent, in any account or tool, can work on GrayBench without chat
 history. It is **not an authority**: if it disagrees with a source document (§A1), the source wins. Report the
@@ -1280,6 +1281,18 @@ scheduled time and its faultd 2xx acknowledgement; absolute error over 250 ms ma
 `t_pod_us` and `wall` are opaque evidence only. No cross-clock conversion or subtraction is allowed. Faults stop in
 `finally`; baseline probes run under `idle-*` IDs, rollback verifies the idle ID on every svc pod and zero active
 faults, and collection copies only the attempt's own `run_id`.
+
+**Amendment 2026-12-05 (P-M2.2 record, appended in P-M2.3a).**
+- Run status `failed_baseline_check` (`a8b78b4`): `rejected_baseline` is kept for the two typed baseline findings
+  (Gateway/HTTPRoute condition not met; an active fault on a svc pod). Every other baseline failure after the retry
+  (query, client or port-forward error, pod not Ready, Postgres items ≠ 200,000, probe non-2xx) is
+  `failed_baseline_check`. Neither is a measured result.
+- Dirty-tree rule (`ce6197e`): `run.json` `dirty` and `graybench freeze` ignore only the experiment's own
+  `<exp>/FREEZE.json`, `<exp>/raw/**` and `<exp>/results/**`; every other change marks the tree dirty.
+- D-043: `numpy==2.5.3` and `scipy==1.18.1` are direct runner runtime dependencies (D-024 pins reused; simulator dependencies unchanged).
+- Modules: `runner/graybench_runner/stats.py` (pure statistics ported from PREREG5; R-016 z-based seed count and a
+  separately named t-refined helper) and `runner/graybench_runner/analysis.py` (pure per-run metrics; one clock
+  domain per comparison); `UNIT` with Gate 4/5 golden reproduction (`510fa51`).
 
 ---
 

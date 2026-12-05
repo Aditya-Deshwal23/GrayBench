@@ -65,6 +65,16 @@ Baseline failures are retried once after 30 seconds; if still failing, the run i
 the plan continues. `run.json` records the idle ID, run metadata, baseline results, status, fault alignment and collected
 file list; `manifest.json` records byte counts and SHA-256 hashes.
 
+Addendum 2026-12-05 (P-M2.3a, records P-M2.2 commits `a8b78b4` and `ce6197e`):
+- `rejected_baseline` is recorded only for the two typed baseline findings: a Gateway/HTTPRoute condition not met
+  (`BaselineConditionError`) or an active fault on a svc pod (`ActiveFaultError`). `failed_baseline_check` is every
+  other baseline failure after the retry: a query, client or port-forward error, a pod not Ready, a Postgres item
+  count other than 200,000, or a probe with non-2xx responses (`BackendError` and other exceptions). Neither status
+  is a measured result; `run.json` keeps each attempt's reason and exception type.
+- Dirty-tree rule (`run.json` `dirty`, `graybench freeze`): repository changes are ignored only for this experiment's
+  own `<exp>/FREEZE.json`, `<exp>/raw/**` and `<exp>/results/**`; any other change, including another experiment's
+  outputs, marks the tree dirty.
+
 Fault timing uses `t0_obs`: the runner-monotonic time when the loadgen's `schedule ready` event is observed
 (`t0_source=schedule_ready_log_observed`). The loadgen's true T0 precedes this observation by an unmeasured delay
 `d >= 0`, so loadgen-clock fault onset is later than the t0_obs-based schedule by `d`. Per-fault `lead_s` and `lag_s`

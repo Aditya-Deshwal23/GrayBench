@@ -2,6 +2,32 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-05 — P-M2.2 record completion (appended correction) — Claude Code / Opus 5.5 (`claude-opus-5-5`)
+
+Appended in P-M2.3a Phase 0. The P-M2.2 entry below lists only `510fa51`; it stays as written. All P-M2.2 commits, in
+order (all on `main`):
+- `cc3b727` Stabilize concurrent receipt counter test (P-M2.2)
+- `ce6197e` Scope dirty-tree checks to experiment outputs (P-M2.2)
+- `a8b78b4` Classify baseline check failures accurately (P-M2.2)
+- `1073951` Validate fault windows against run duration (P-M2.2)
+- `217c43e` Sanitize and record smoke report evidence (P-M2.2)
+- `e20d714` Pin runner statistics runtime dependencies (P-M2.2)
+- `510fa51` runner: pure statistics and metrics with golden reproduction (P-M2.2)
+- `d247444` docs: P-M2.2 record (P-M2.2)
+
+Correction to the P-M2.1 smoke record: its 7 `rejected_baseline` attempts (healthy a1–a3, f_cpu a1–a4) were mostly
+runner defects, not testbed states: the completed migrate-Job pod treated as not Ready, the HTTPRoute `Programmed`
+rule (EG v1.9.4 reports `Accepted`/`ResolvedRefs` on routes), a template placeholder in a YAML comment, and an
+underscore in the Kubernetes Job name. They were misclassified as `rejected_baseline` (since `a8b78b4`, a check that
+fails to run is `failed_baseline_check`) and are **not** evidence about host health (`K8S-dev`, D-042).
+
+Open issues carried forward:
+- (a) Exact fault onset on the loadgen clock is not observable live; B0 needs guard bands (`lead_s`/`lag_s` fixed in
+  prereg Revision 6 at P-M2.3b).
+- (b) A loadgen start barrier may be needed for G-B2 time-to-steer (Go change + decision when taken up).
+- (c) Faults within one scenario run sequentially only (validated by `1073951`).
+- (d) R-016 z-formula 25 seeds vs t-refined 29 at sd 0.30 (effect −20 %, 12 comparisons): decide at PREREG-R.
+
 ## 2026-12-05 — P-M2.2 analysis and statistics port — GitHub Copilot agent mode / model name not exposed
 
 Status: done (`UNIT`). Added pure runner statistics and per-run metrics in

@@ -26,3 +26,6 @@ experiments/*/raw/**
 
 # Per-user Claude Code settings
 .claude/settings.local.json
+
+# Locally regenerated per-run analysis JSON of the P-M2.1 smoke (P-M2.3a Phase 0)
+experiments/smoke/results/analysis/
