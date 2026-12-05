@@ -9,7 +9,7 @@ import random
 from pathlib import Path
 
 import pytest
-from graybench_runner import calibrate, cli, replay, runjoin
+from graybench_runner import calibrate, cli, noise, replay, runjoin
 
 from tests.test_runjoin import receipt, request, write_run
 
@@ -83,7 +83,7 @@ def test_slow_cell_is_accused_and_outputs_are_sorted(
     dirs: tuple[list[Path], list[Path]], tmp_path: Path
 ) -> None:
     cal_dirs, runs = dirs
-    replay.run_replay(runs, cal_dirs, tmp_path)
+    replay.run_replay(runs, cal_dirs, tmp_path, 91599)
     rows = list(csv.DictReader((tmp_path / replay.CSV_NAME).open(encoding="utf-8")))
     assert [(r["pod"], r["class"]) for r in rows] == sorted((p, c) for p in PODS for c in CLASSES)
     accused = {(r["pod"], r["class"]): int(r["accusations"]) for r in rows}
@@ -101,11 +101,13 @@ def test_outputs_are_byte_identical_across_runs(
     dirs: tuple[list[Path], list[Path]], tmp_path: Path
 ) -> None:
     cal_dirs, runs = dirs
-    args = ["replay", *map(str, runs), "--calibration-runs", *map(str, cal_dirs), "--out"]
+    args = ["replay", *map(str, runs), "--calibration-runs", *map(str, cal_dirs)]
+    args += ["--bootstrap-seed", "91599", "--out"]
     assert cli.main([*args, str(tmp_path / "one")]) == 0
     assert cli.main([*args, str(tmp_path / "two")]) == 0
     names = sorted(p.name for p in (tmp_path / "one").iterdir())
-    assert names == sorted([replay.CSV_NAME, replay.SUMMARY_NAME, replay.CALIBRATION_NAME])
+    expected = [replay.CSV_NAME, replay.SUMMARY_NAME, replay.CALIBRATION_NAME, noise.CSV_NAME]
+    assert names == sorted(expected)
     for name in names:
         assert (tmp_path / "one" / name).read_bytes() == (tmp_path / "two" / name).read_bytes()
 
@@ -121,5 +123,5 @@ def test_refusals(dirs: tuple[list[Path], list[Path]], tmp_path: Path) -> None:
     with pytest.raises(replay.ReplayError, match="not in the calibration"):
         replay.replay_run(runjoin.load_run(runs[0]), other)
     with pytest.raises(calibrate.CalibrationError):
-        replay.run_replay(runs, runs, tmp_path)
+        replay.run_replay(runs, runs, tmp_path, 91599)
     assert cli.main(["replay", str(runs[0])]) == cli.ERROR_EXIT

@@ -29,9 +29,10 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import numpy as np
 from scipy.stats import chi2  # type: ignore[import-untyped]
 
-from graybench_runner import calibrate, replay_adapter, runjoin
+from graybench_runner import calibrate, noise, replay_adapter, runjoin
 
 CLIP_LOW, CLIP_HIGH = -1.2, 2.5
 CSV_NAME = "replay_false_accusations.csv"
@@ -150,7 +151,9 @@ def accusation_table(results: Sequence[RunReplay], cal: calibrate.Calibration) -
     return buffer.getvalue()
 
 
-def summary(results: Sequence[RunReplay], cal: calibrate.Calibration) -> dict[str, object]:
+def summary(
+    results: Sequence[RunReplay], cal: calibrate.Calibration, bootstrap_seed: int | None = None
+) -> dict[str, object]:
     hours = sum(sum(r.cell_hours) for r in results)
     x = sum(sum(r.guarded) for r in results)
     lo, hi = poisson_interval(x, hours)
@@ -172,6 +175,8 @@ def summary(results: Sequence[RunReplay], cal: calibrate.Calibration) -> dict[st
         "rate_lo95": round(lo, 9) if hours > 0 else None,
         "rate_hi95": round(hi, 9) if hours > 0 else None,
         "at_r04_threshold_per_cell_hour": 0.02,
+        "slow_noise": "slow_noise.csv (AT-R03; threshold 0.10 per class and per pod)",
+        "bootstrap_seed": bootstrap_seed,
     }
 
 
@@ -180,11 +185,13 @@ def write_outputs(
     results: Sequence[RunReplay],
     cal: calibrate.Calibration,
     extra: dict[str, str] | None = None,
+    bootstrap_seed: int | None = None,
 ) -> list[Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
+    report = summary(results, cal, bootstrap_seed)
     files = {
         CSV_NAME: accusation_table(results, cal),
-        SUMMARY_NAME: json.dumps(summary(results, cal), indent=2, sort_keys=True) + "\n",
+        SUMMARY_NAME: json.dumps(report, indent=2, sort_keys=True) + "\n",
         CALIBRATION_NAME: cal.to_json(),
         **(extra or {}),
     }
@@ -196,10 +203,31 @@ def write_outputs(
     return paths
 
 
+def replay_with_noise(
+    run: runjoin.RunData, cal: calibrate.Calibration
+) -> tuple[RunReplay, list[tuple[float, float] | None]]:
+    """One pass over the ticks: accusations (AT-R04) and decayed-mean statistics (AT-R03)."""
+    collector = noise.NoiseCollector(
+        len(cal.pods),
+        len(cal.classes),
+        cal.s2,
+        replay_adapter.frozen_constants().wmin,
+        run.window_start_s * 1000.0,
+        run.window_end_s * 1000.0,
+    )
+    return replay_run(run, cal, collector), collector.cells()
+
+
 def run_replay(
-    run_dirs: Sequence[Path], calibration_dirs: Sequence[Path], out_dir: Path
+    run_dirs: Sequence[Path], calibration_dirs: Sequence[Path], out_dir: Path, bootstrap_seed: int
 ) -> list[Path]:
     """``graybench replay``: fit on calibration runs, replay the healthy runs, write the outputs."""
     cal = calibrate.fit_run_dirs(calibration_dirs)
-    results = [replay_run(runjoin.load_run(d), cal) for d in sorted(run_dirs)]
-    return write_outputs(out_dir, results, cal)
+    results, cells = [], []
+    for directory in sorted(run_dirs):
+        result, run_cells = replay_with_noise(runjoin.load_run(directory), cal)
+        results.append(result)
+        cells.append(run_cells)
+    rows = noise.aggregate(cells, cal.pods, cal.classes, np.random.default_rng(bootstrap_seed))
+    extra = {noise.CSV_NAME: noise.table(rows)}
+    return write_outputs(out_dir, results, cal, extra, bootstrap_seed)

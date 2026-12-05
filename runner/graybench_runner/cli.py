@@ -76,6 +76,7 @@ def build_parser() -> argparse.ArgumentParser:
     rp_replay.add_argument("runs", nargs="*", type=Path, help="collected healthy run directories")
     rp_replay.add_argument("--calibration-runs", nargs="+", type=Path, default=[])
     rp_replay.add_argument("--out", type=Path, help="output directory")
+    rp_replay.add_argument("--bootstrap-seed", type=int, help="seed of the slow-noise bootstrap")
     seeds_parser = sub.add_parser("seeds", help="check or allocate registered seed blocks")
     seeds_sub = seeds_parser.add_subparsers(dest="seeds_command", required=True)
     seeds_sub.add_parser("check", help="validate and list the seed registry")
@@ -184,11 +185,14 @@ def _report(ns: argparse.Namespace) -> int:
 
 
 def _replay(ns: argparse.Namespace) -> int:
-    if not ns.runs or not ns.calibration_runs or ns.out is None:
-        print("graybench replay: needs RUN_DIR..., --calibration-runs and --out", file=sys.stderr)
+    if not ns.runs or not ns.calibration_runs or ns.out is None or ns.bootstrap_seed is None:
+        print(
+            "graybench replay: needs RUN_DIR..., --calibration-runs, --out and --bootstrap-seed",
+            file=sys.stderr,
+        )
         return ERROR_EXIT
     try:
-        paths = replay.run_replay(ns.runs, ns.calibration_runs, ns.out)
+        paths = replay.run_replay(ns.runs, ns.calibration_runs, ns.out, ns.bootstrap_seed)
     except (OSError, ValueError) as error:
         print(f"graybench replay: {error}", file=sys.stderr)
         return ERROR_EXIT
