@@ -1,0 +1,254 @@
+"""Strict validation for experiment.yaml files."""
+
+from __future__ import annotations
+
+import math
+import re
+from pathlib import Path
+
+from graybench_runner import seeds
+from graybench_runner.strict_yaml import StrictYAMLError, parse_tree
+
+KINDS = frozenset(
+    {"smoke", "realism", "aa", "calibration", "validation", "confirmatory", "c0", "ha", "other"}
+)
+FAULT_TYPES = frozenset({"F-CPU", "F-POOL", "F-LOCK", "F-DEP", "F-CACHE", "F-MEM"})
+_RANGE = re.compile(r"([0-9]+)\s*[-–—]\s*([0-9]+)")
+
+
+class ExperimentSpecError(ValueError):
+    """The experiment specification is invalid."""
+
+
+def _object(
+    value: object,
+    where: str,
+    required: set[str],
+    optional: set[str] | frozenset[str] = frozenset(),
+) -> dict[str, object]:
+    if not isinstance(value, dict):
+        raise ExperimentSpecError(f"{where}: expected a mapping")
+    out: dict[str, object] = {}
+    allowed = required | optional
+    for key, item in value.items():
+        if not isinstance(key, str):
+            raise ExperimentSpecError(f"{where}: keys must be strings")
+        if key not in allowed:
+            raise ExperimentSpecError(f"{where}.{key}: unknown key")
+        out[key] = item
+    missing = required - out.keys()
+    if missing:
+        raise ExperimentSpecError(f"{where}: missing required key(s): {', '.join(sorted(missing))}")
+    return out
+
+
+def _string(value: object, where: str) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise ExperimentSpecError(f"{where}: expected a non-empty string")
+    return value
+
+
+def _number(value: object, where: str, *, integer: bool = False) -> int | float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ExperimentSpecError(f"{where}: expected {'an integer' if integer else 'a number'}")
+    if not math.isfinite(value) or (integer and not isinstance(value, int)):
+        raise ExperimentSpecError(
+            f"{where}: expected a finite {'integer' if integer else 'number'}"
+        )
+    return value
+
+
+def _integer(value: object, where: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ExperimentSpecError(f"{where}: expected an integer")
+    return value
+
+
+def _sequence(value: object, where: str) -> list[object]:
+    if not isinstance(value, list):
+        raise ExperimentSpecError(f"{where}: expected a list")
+    return value
+
+
+def _mapping(value: object, where: str) -> dict[str, object]:
+    if not isinstance(value, dict):
+        raise ExperimentSpecError(f"{where}: expected a mapping")
+    if not all(isinstance(key, str) for key in value):
+        raise ExperimentSpecError(f"{where}: keys must be strings")
+    return {key: item for key, item in value.items()}
+
+
+def _nonnegative(value: object, where: str, *, integer: bool = False) -> int | float:
+    number = _number(value, where, integer=integer)
+    if number < 0:
+        raise ExperimentSpecError(f"{where}: must be non-negative")
+    return number
+
+
+def _validate_load(value: object, where: str) -> None:
+    load = _object(value, where, {"phases"})
+    phases = _sequence(load["phases"], f"{where}.phases")
+    if not phases:
+        raise ExperimentSpecError(f"{where}.phases: must not be empty")
+    for index, phase in enumerate(phases):
+        at = f"{where}.phases[{index}]"
+        item = _object(phase, at, {"start_s", "rate_per_s"})
+        _nonnegative(item["start_s"], f"{at}.start_s")
+        _nonnegative(item["rate_per_s"], f"{at}.rate_per_s")
+
+
+def _validate_faults(value: object, where: str) -> None:
+    for index, fault in enumerate(_sequence(value, where)):
+        at = f"{where}[{index}]"
+        item = _object(
+            fault,
+            at,
+            {"fault", "start_s", "ramp_ms", "duration_s", "params_ref"},
+            {"pod_index", "pod_index_seed"},
+        )
+        if ("pod_index" in item) == ("pod_index_seed" in item):
+            raise ExperimentSpecError(f"{at}: specify exactly one of pod_index or pod_index_seed")
+        fault_type = _string(item["fault"], f"{at}.fault")
+        if fault_type not in FAULT_TYPES:
+            raise ExperimentSpecError(f"{at}.fault: unknown fault type {fault_type!r}")
+        if "pod_index" in item:
+            _nonnegative(item["pod_index"], f"{at}.pod_index", integer=True)
+        if "pod_index_seed" in item:
+            _nonnegative(item["pod_index_seed"], f"{at}.pod_index_seed", integer=True)
+        _nonnegative(item["start_s"], f"{at}.start_s")
+        _nonnegative(item["ramp_ms"], f"{at}.ramp_ms", integer=True)
+        if _number(item["duration_s"], f"{at}.duration_s") <= 0:
+            raise ExperimentSpecError(f"{at}.duration_s: must be positive")
+        _string(item["params_ref"], f"{at}.params_ref")
+
+
+def _registered_block(value: object, blocks: tuple[seeds.SeedBlock, ...]) -> seeds.SeedBlock:
+    text = _string(value, "seeds.registry_block")
+    match = _RANGE.fullmatch(text)
+    if match is None:
+        raise ExperimentSpecError("seeds.registry_block: expected a registered start-end range")
+    block = seeds.SeedBlock(int(match[1]), int(match[2]))
+    if block not in blocks:
+        raise ExperimentSpecError(f"seeds.registry_block: {block} is not registered")
+    return block
+
+
+def parse(
+    data: bytes | str, registry_path: str | Path = seeds.DEFAULT_REGISTRY
+) -> dict[str, object]:
+    """Parse and validate one experiment specification, including its registered seed block."""
+    try:
+        tree = parse_tree(data)
+    except StrictYAMLError as error:
+        raise ExperimentSpecError(str(error)) from None
+    spec = _object(
+        tree,
+        "experiment",
+        {
+            "id",
+            "kind",
+            "classes",
+            "topology",
+            "arms",
+            "scenarios",
+            "seeds",
+            "run",
+            "order",
+            "analysis",
+        },
+        frozenset({"prereg"}),
+    )
+    _string(spec["id"], "id")
+    kind = _string(spec["kind"], "kind")
+    if kind not in KINDS:
+        raise ExperimentSpecError(f"kind: unsupported value {kind!r}")
+    if kind != "smoke" and "prereg" not in spec:
+        raise ExperimentSpecError("prereg: required unless kind is smoke")
+    if "prereg" in spec:
+        _string(spec["prereg"], "prereg")
+    _string(spec["classes"], "classes")
+
+    topology = _object(
+        spec["topology"], "topology", {"gateways", "envoy_replicas", "svc_replicas", "shares"}
+    )
+    gateways = _number(topology["gateways"], "topology.gateways", integer=True)
+    if gateways <= 0:
+        raise ExperimentSpecError("topology.gateways: must be positive")
+    for key in ("envoy_replicas", "svc_replicas"):
+        if _number(topology[key], f"topology.{key}", integer=True) <= 0:
+            raise ExperimentSpecError(f"topology.{key}: must be positive")
+    shares = _mapping(topology["shares"], "topology.shares")
+    if len(shares) != gateways:
+        raise ExperimentSpecError("topology.shares: entry count must equal topology.gateways")
+    share_total = 0.0
+    for name, share in shares.items():
+        _string(name, "topology.shares key")
+        number = _nonnegative(share, f"topology.shares.{name}")
+        share_total += number
+    if not math.isclose(share_total, 1.0, rel_tol=0.0, abs_tol=1e-9):
+        raise ExperimentSpecError(
+            f"topology.shares: values must sum to 1 ± 1e-9, got {share_total}"
+        )
+
+    arms = _mapping(spec["arms"], "arms")
+    if not arms:
+        raise ExperimentSpecError("arms: must not be empty")
+    for name, arm in arms.items():
+        _string(name, "arm name")
+        item = _object(arm, f"arms.{name}", {"manifests", "params"})
+        if item["manifests"] is not None:
+            _string(item["manifests"], f"arms.{name}.manifests")
+        _mapping(item["params"], f"arms.{name}.params")
+
+    scenarios = _mapping(spec["scenarios"], "scenarios")
+    if not scenarios:
+        raise ExperimentSpecError("scenarios: must not be empty")
+    for name, scenario in scenarios.items():
+        _string(name, "scenario name")
+        item = _object(scenario, f"scenarios.{name}", {"load", "faults"})
+        _validate_load(item["load"], f"scenarios.{name}.load")
+        _validate_faults(item["faults"], f"scenarios.{name}.faults")
+
+    seed_spec = _object(spec["seeds"], "seeds", {"registry_block", "list"})
+    try:
+        registered = seeds.load_registry(registry_path)
+    except seeds.SeedRegistryError as error:
+        raise ExperimentSpecError(str(error)) from None
+    block = _registered_block(seed_spec["registry_block"], registered)
+    seed_list = _sequence(seed_spec["list"], "seeds.list")
+    if not seed_list:
+        raise ExperimentSpecError("seeds.list: must not be empty")
+    seen: set[int] = set()
+    for index, value in enumerate(seed_list):
+        seed = _integer(value, f"seeds.list[{index}]")
+        if not block.contains(seed):
+            raise ExperimentSpecError(
+                f"seeds.list[{index}]: {seed} is outside registered block {block}"
+            )
+        if seed in seen:
+            raise ExperimentSpecError(f"seeds.list[{index}]: duplicate seed {seed}")
+        seen.add(seed)
+
+    run = _object(spec["run"], "run", {"warmup_s", "measure_s", "cooldown_s"})
+    for key in ("warmup_s", "measure_s", "cooldown_s"):
+        number = _nonnegative(run[key], f"run.{key}")
+        if key == "measure_s" and number <= 0:
+            raise ExperimentSpecError("run.measure_s: must be positive")
+    _string(spec["order"], "order")
+    analysis = _object(spec["analysis"], "analysis", {"script", "config"})
+    for key in ("script", "config"):
+        _string(analysis[key], f"analysis.{key}")
+    return spec
+
+
+def load(path: str | Path, registry_path: str | Path = seeds.DEFAULT_REGISTRY) -> dict[str, object]:
+    """Read, parse and validate an experiment specification."""
+    spec_path = Path(path)
+    try:
+        content = spec_path.read_bytes()
+    except OSError as error:
+        raise ExperimentSpecError(f"{spec_path}: {error}") from None
+    try:
+        return parse(content, registry_path)
+    except (ExperimentSpecError, seeds.SeedRegistryError) as error:
+        raise ExperimentSpecError(f"{spec_path}: {error}") from None
