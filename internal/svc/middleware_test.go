@@ -266,7 +266,9 @@ func TestFeedbackCountersUnderConcurrentRequests(t *testing.T) {
 	const n = 1000
 	clock := &fakePodClock{}
 	s := newFeedbackService(t, FeedbackLog, clock, 16)
-	h := s.admit(fakeClass(), fakeHandler(func(context.Context) error {
+	class := fakeClass()
+	class.RouteTimeoutMs = 60_000 // Keep queued requests from timing out before they acquire admission.
+	h := s.admit(class, fakeHandler(func(context.Context) error {
 		return nil
 	}))
 	var wg sync.WaitGroup
