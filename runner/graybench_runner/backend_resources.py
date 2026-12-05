@@ -7,7 +7,7 @@ import os
 import platform
 from collections.abc import Mapping
 
-from graybench_runner import classes, kube, orchestrate
+from graybench_runner import classes, freeze, kube, orchestrate
 from graybench_runner.backend_base import (
     BASELINE_ATTEMPTS,
     BASELINE_ITEMS,
@@ -547,7 +547,7 @@ class BackendResources(BackendBase):
 
     def run_metadata(self) -> Mapping[str, object]:
         git_commit = self._command("git", "rev-parse", "HEAD").strip()
-        dirty = bool(self._command("git", "status", "--porcelain").strip())
+        dirty = freeze.experiment_dirty_tree(self.root, self.experiment_dir)
         docker = self._command("docker", "info", "--format", "{{.NCPU}} {{.MemTotal}}").split()
         if len(docker) != 2:
             raise BackendError("docker info did not return CPU and memory values")

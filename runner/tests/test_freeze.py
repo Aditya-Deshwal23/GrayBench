@@ -128,7 +128,34 @@ def test_freeze_records_hashes_tools_images_and_commit(
     freeze.verify("experiments/demo", repo_root=repo, kubectl=client)
     _git(repo, "add", "experiments/demo/FREEZE.json")
     _git(repo, "commit", "-m", "record freeze")
+    generated = repo / "experiments" / "demo"
+    (generated / "raw").mkdir()
+    (generated / "raw" / "state.jsonl").write_text("{}\n", encoding="utf-8")
+    (generated / "results").mkdir()
+    (generated / "results" / "report.md").write_text("report\n", encoding="utf-8")
     freeze.verify("experiments/demo", repo_root=repo, kubectl=client)
+
+
+def test_freeze_ignores_only_current_experiment_outputs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo = _repository(tmp_path)
+    experiment = repo / "experiments" / "demo"
+    (experiment / "FREEZE.json").write_text("{}\n", encoding="utf-8")
+    (experiment / "raw").mkdir()
+    (experiment / "raw" / "state.jsonl").write_text("{}\n", encoding="utf-8")
+    (experiment / "results").mkdir()
+    (experiment / "results" / "report.md").write_text("report\n", encoding="utf-8")
+    monkeypatch.setattr(freeze, "_tool_versions", lambda _root: ["python 3.13"])
+
+    snapshot_path = freeze.freeze("experiments/demo", repo_root=repo, kubectl=FakeKubectl())
+    assert json.loads(snapshot_path.read_text(encoding="utf-8"))["dirty"] is False
+
+    other_output = repo / "experiments" / "other" / "raw"
+    other_output.mkdir(parents=True)
+    (other_output / "state.jsonl").write_text("{}\n", encoding="utf-8")
+    with pytest.raises(freeze.FreezeError, match="requires a clean git tree"):
+        freeze.freeze("experiments/demo", repo_root=repo, kubectl=FakeKubectl())
 
 
 def test_measurement_kind_refuses_dirty_tree_before_cluster_read(

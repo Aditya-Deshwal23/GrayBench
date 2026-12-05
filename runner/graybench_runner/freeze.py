@@ -162,9 +162,40 @@ def _load_spec(directory: Path, root: Path) -> dict[str, object]:
         raise FreezeError(str(error)) from None
 
 
-def _dirty_tree(repo_root: Path, ignored: frozenset[str] = frozenset()) -> bool:
+def experiment_dirty_tree(repo_root: Path, experiment_dir: Path) -> bool:
+    """Check repository changes outside this experiment's generated files."""
+    root = repo_root.resolve()
+    directory = experiment_dir.resolve()
+    try:
+        relative = directory.relative_to(root).as_posix()
+    except ValueError:
+        raise FreezeError("experiment path must stay inside the repository") from None
+    ignored_file = f"{relative}/FREEZE.json"
+    ignored_directories = (f"{relative}/raw", f"{relative}/results")
     status = _git("status", "--porcelain=v1", "-z", "--untracked-files=all", repo_root=repo_root)
-    return any(entry[3:] not in ignored for entry in status.split("\0") if entry)
+    entries = [entry for entry in status.split("\0") if entry]
+    paths: list[str] = []
+    index = 0
+    while index < len(entries):
+        entry = entries[index]
+        index += 1
+        if len(entry) >= 3 and entry[2] == " ":
+            status_code, path = entry[:2], entry[3:]
+        else:
+            status_code, path = "", entry
+        paths.append(path)
+        if "R" in status_code or "C" in status_code:
+            if index < len(entries):
+                paths.append(entries[index])
+                index += 1
+
+    def is_generated(path: str) -> bool:
+        return path == ignored_file or any(
+            path == directory or path.startswith(f"{directory}/")
+            for directory in ignored_directories
+        )
+
+    return any(not is_generated(path) for path in paths)
 
 
 def _build_snapshot(
@@ -181,9 +212,7 @@ def _build_snapshot(
     if not isinstance(kind, str):
         raise FreezeError("kind: invalid validated value")
     commit = _git("rev-parse", "HEAD", repo_root=root)
-    freeze_relative = (directory / "FREEZE.json").relative_to(root).as_posix()
-    ignored = frozenset({freeze_relative}) if allow_freeze_file_dirty else frozenset()
-    dirty = _dirty_tree(root, ignored)
+    dirty = experiment_dirty_tree(root, directory)
     if kind in FROZEN_KINDS and dirty and not allow_freeze_file_dirty:
         raise FreezeError(f"kind {kind!r} requires a clean git tree")
 

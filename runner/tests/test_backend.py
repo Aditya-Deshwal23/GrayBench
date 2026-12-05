@@ -2,9 +2,39 @@ import gzip
 import json
 from collections.abc import Mapping
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from graybench_runner import backend, backend_resources, kube, orchestrate
+
+
+def test_run_metadata_uses_experiment_scoped_dirty_check(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    experiment_dir = tmp_path / "experiments" / "demo"
+    runner = backend.KubernetesBackend(experiment_dir, repo_root=tmp_path)
+    calls: list[tuple[Path, Path]] = []
+    monkeypatch.setattr(
+        backend_resources.freeze,
+        "experiment_dirty_tree",
+        lambda root, experiment: calls.append((root, experiment)) or False,
+    )
+    monkeypatch.setattr(
+        runner,
+        "_command",
+        lambda *args: "commit\n" if args == ("git", "rev-parse", "HEAD") else "2 1024",
+    )
+    monkeypatch.setattr(runner, "_image_ref", lambda name: (name, f"sha256:{name}"))
+    monkeypatch.setattr(
+        backend_resources.classes,
+        "load",
+        lambda _path: SimpleNamespace(hash="classes-hash"),
+    )
+
+    metadata = runner.run_metadata()
+
+    assert metadata["dirty"] is False
+    assert calls == [(tmp_path.resolve(), experiment_dir.resolve())]
 
 
 class Admin:
