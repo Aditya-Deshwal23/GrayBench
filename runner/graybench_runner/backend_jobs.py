@@ -56,7 +56,7 @@ class BackendJobs(BackendBase):
     @staticmethod
     def _job_name(run_id: str) -> str:
         digest = hashlib.sha256(run_id.encode("utf-8")).hexdigest()[:8]
-        slug = run_id[:44].rstrip("-._")
+        slug = re.sub(r"[^a-z0-9-]+", "-", run_id.lower())[:44].strip("-") or "run"
         return f"loadgen-{slug}-{digest}"
 
     @staticmethod

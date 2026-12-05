@@ -138,6 +138,15 @@ def test_loadgen_job_rendering_ignores_placeholder_names_in_comments(
     assert "name: __JOB_NAME__" not in applied[0]
 
 
+def test_loadgen_job_name_is_dns_compatible_for_underscored_scenarios() -> None:
+    job_name = backend.KubernetesBackend._job_name("smoke-f_cpu-baseline-91200-bd69f216-a5")
+
+    assert "_" not in job_name
+    assert len(job_name) <= 63
+    assert job_name.startswith("loadgen-smoke-f-cpu")
+    assert job_name[-9] == "-"
+
+
 def test_http_route_without_programmed_condition_passes_baseline(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
