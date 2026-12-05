@@ -1,0 +1,48 @@
+id: smoke
+kind: smoke
+classes: deploy/classes.yaml
+topology:
+  gateways: 2
+  envoy_replicas: 2
+  svc_replicas: 5
+  shares:
+    envoy-0: 0.5
+    envoy-1: 0.5
+arms:
+  baseline:
+    manifests: null
+    params:
+      cpu: {}
+scenarios:
+  healthy:
+    load:
+      phases:
+        - start_s: 0
+          rate_per_s: 80
+    faults: []
+  f_cpu:
+    load:
+      phases:
+        - start_s: 0
+          rate_per_s: 80
+    faults:
+      - fault: F-CPU
+        pod_index: 0
+        start_s: 20
+        ramp_ms: 300
+        duration_s: 20
+        params_ref: cpu
+        lead_s: 0
+        lag_s: 0
+seeds:
+  registry_block: "91200-91299"
+  list:
+    - 91200
+run:
+  warmup_s: 10
+  measure_s: 60
+  cooldown_s: 10
+order: declared
+analysis:
+  script: experiments/smoke/analyze_smoke.py
+  config: experiments/smoke/analysis.json
