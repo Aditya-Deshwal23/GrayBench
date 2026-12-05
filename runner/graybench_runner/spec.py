@@ -125,6 +125,38 @@ def _validate_faults(value: object, where: str) -> None:
         _string(item["params_ref"], f"{at}.params_ref")
 
 
+def _validate_fault_windows(scenarios: dict[str, object], load_duration_s: float) -> None:
+    """Validate fault windows against total run duration.
+
+    A window is [start_s - lead_s, start_s + duration_s + lag_s]. The only declared
+    load end is warmup_s + measure_s + cooldown_s.
+    """
+    for scenario_name, scenario in scenarios.items():
+        if not isinstance(scenario, dict) or not isinstance(scenario.get("faults"), list):
+            raise ExperimentSpecError(f"scenarios.{scenario_name}: invalid validated faults")
+        previous_start_s: float | None = None
+        previous_end_s: float | None = None
+        for index, fault in enumerate(scenario["faults"]):
+            if not isinstance(fault, dict):
+                raise ExperimentSpecError(
+                    f"scenarios.{scenario_name}.faults[{index}]: invalid validated fault"
+                )
+            at = f"scenarios.{scenario_name}.faults[{index}]"
+            start_s = float(fault["start_s"]) - float(fault.get("lead_s", 0))
+            end_s = (
+                float(fault["start_s"]) + float(fault["duration_s"]) + float(fault.get("lag_s", 0))
+            )
+            if start_s < 0:
+                raise ExperimentSpecError(f"{at}: fault window starts before load")
+            if previous_start_s is not None and start_s < previous_start_s:
+                raise ExperimentSpecError(f"{at}: fault windows are unordered")
+            if previous_end_s is not None and start_s < previous_end_s:
+                raise ExperimentSpecError(f"{at}: fault window overlaps the preceding fault")
+            if end_s > load_duration_s:
+                raise ExperimentSpecError(f"{at}: fault window ends after the run load duration")
+            previous_start_s, previous_end_s = start_s, end_s
+
+
 def _registered_block(value: object, blocks: tuple[seeds.SeedBlock, ...]) -> seeds.SeedBlock:
     text = _string(value, "seeds.registry_block")
     match = _RANGE.fullmatch(text)
@@ -233,10 +265,13 @@ def parse(
         seen.add(seed)
 
     run = _object(spec["run"], "run", {"warmup_s", "measure_s", "cooldown_s"})
+    load_duration_s = 0.0
     for key in ("warmup_s", "measure_s", "cooldown_s"):
         number = _nonnegative(run[key], f"run.{key}")
         if key == "measure_s" and number <= 0:
             raise ExperimentSpecError("run.measure_s: must be positive")
+        load_duration_s += number
+    _validate_fault_windows(scenarios, load_duration_s)
     _string(spec["order"], "order")
     analysis = _object(spec["analysis"], "analysis", {"script", "config"})
     for key in ("script", "config"):

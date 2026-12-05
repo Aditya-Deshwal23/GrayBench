@@ -90,7 +90,9 @@ def test_fault_lead_and_lag_are_optional_nonnegative_seconds(tmp_path: Path) -> 
         "      - {fault: F-CPU, pod_index: 0, start_s: 20, ramp_ms: 0, "
         "duration_s: 20, params_ref: cpu}\n"
     )
-    source = VALID.replace("    faults: []", "    faults:\n" + fault.rstrip())
+    source = VALID.replace("    faults: []", "    faults:\n" + fault.rstrip()).replace(
+        "measure_s: 1", "measure_s: 60"
+    )
     parsed = parse(source, tmp_path)
     scenario = parsed["scenarios"]["healthy"]
     assert scenario["faults"][0]["start_s"] == 20
@@ -102,6 +104,38 @@ def test_fault_lead_and_lag_are_optional_nonnegative_seconds(tmp_path: Path) -> 
         spec.ExperimentSpecError, match="faults\\[0\\]\\.lag_s: must be non-negative"
     ):
         parse(source.replace("params_ref: cpu", "params_ref: cpu, lag_s: -0.1"), tmp_path)
+
+
+def test_fault_windows_must_be_ordered_nonoverlapping_and_within_run(tmp_path: Path) -> None:
+    faults = (
+        "      - {fault: F-CPU, pod_index: 0, start_s: 10, ramp_ms: 0, "
+        "duration_s: 5, params_ref: cpu}\n"
+        "      - {fault: F-CPU, pod_index: 0, start_s: 20, ramp_ms: 0, "
+        "duration_s: 5, params_ref: cpu}\n"
+    )
+    source = VALID.replace("    faults: []", "    faults:\n" + faults.rstrip()).replace(
+        "measure_s: 1", "measure_s: 60"
+    )
+    assert parse(source, tmp_path)["kind"] == "smoke"
+
+    negative_start = source.replace(
+        "start_s: 10, ramp_ms: 0, duration_s: 5",
+        "start_s: 1, ramp_ms: 0, duration_s: 5, lead_s: 2",
+    )
+    with pytest.raises(spec.ExperimentSpecError, match="starts before load"):
+        parse(negative_start, tmp_path)
+
+    unordered = source.replace("start_s: 10, ramp_ms: 0", "start_s: 25, ramp_ms: 0")
+    with pytest.raises(spec.ExperimentSpecError, match="fault windows are unordered"):
+        parse(unordered, tmp_path)
+
+    overlapping = source.replace("start_s: 20, ramp_ms: 0", "start_s: 14, ramp_ms: 0")
+    with pytest.raises(spec.ExperimentSpecError, match="overlaps the preceding fault"):
+        parse(overlapping, tmp_path)
+
+    after_run = source.replace("start_s: 20, ramp_ms: 0", "start_s: 59, ramp_ms: 0")
+    with pytest.raises(spec.ExperimentSpecError, match="ends after the run load duration"):
+        parse(after_run, tmp_path)
 
 
 def test_seed_block_must_be_registered_and_contain_each_seed(tmp_path: Path) -> None:
