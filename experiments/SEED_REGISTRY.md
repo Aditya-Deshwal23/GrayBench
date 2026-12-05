@@ -59,3 +59,9 @@ Registration (2026-12-05, P-M1.7b, before first use; user instruction in the P-M
 | Range | Use | Source | Registered |
 |---|---|---|---|
 | 91400–91499 | P-M1.7b observer-effect test for the stall sampler: healthy `svc_healthy` runs only (no faults), budget v2 + calibration v2, chart NetworkPolicy on. Sub-allocation: 91400–91419 observer-effect series (interleaved OFF, LIGHT, …: even seeds OFF, odd seeds LIGHT); 91420–91439 acceptance (20 LIGHT runs, only if the task prompt's rule A fires); 91440–91499 spare. A seed whose quiet-machine guard trips is retried, never skipped. Testbed stability data — not B0, not A/A, no hypothesis test | user, 2026-12-05 (P-M1.7b prompt); `deploy/TESTBED.md` "P-M1.7b observer-effect test" | 2026-12-05 (P-M1.7b), before first use |
+
+Registration (2026-12-05, P-M2.1, before first use):
+
+| Range | Use | Source | Registered |
+|---|---|---|---|
+| 91200–91299 | P-M2.1 runner smoke: seed 91200 for healthy and F-CPU functional scenarios; no measurement claims (`K8S-dev`, D-042) | user instruction, 2026-12-05 (P-M2.1 prompt) | 2026-12-05 |
