@@ -8,10 +8,12 @@ version = "0.0.0"
 description = "GrayBench runner (skeleton)"
 # Python 3.13.18 everywhere: runner, console API, frozen simulator (decision D-024).
 requires-python = ">=3.13,<3.14"
-# Runtime: class table loader (graybench_runner.classes, P-M1.2). Exact pins; recorded in deploy/VERSIONS.md.
+# Runtime: class table loader and pure analysis dependencies. Exact pins; recorded in deploy/VERSIONS.md.
 dependencies = [
   "pyyaml==6.0.4",
   "jsonschema==4.26.0",
+  "numpy==2.5.3",
+  "scipy==1.18.1",
 ]
 
 [project.optional-dependencies]

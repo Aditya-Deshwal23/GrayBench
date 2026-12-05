@@ -250,3 +250,8 @@ not pushed, tag = `git describe --always --dirty --abbrev=12`, `bin/image/svc.re
 same image runs the svc and depstub roles. The `kind_up` IT now checks own images (`graybench/<name>`) by the `.ref` tag and
 the node repo digest instead of VERSIONS.md. This supersedes "Container image digests for svc … — no images exist yet" in
 "Not pinned yet" for svc (picker still has no image).
+
+## Runner analysis runtime dependencies (D-043, 2026-12-05)
+
+`pyproject.toml` directly pins NumPy 2.5.3 and SciPy 1.18.1 for the pure runner statistics and analysis modules. These
+reuse the exact frozen-simulator pins from D-024 and `sim/requirements-frozen.txt`; no simulator dependency changed.
