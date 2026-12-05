@@ -19,6 +19,15 @@ from graybench_runner.backend_base import (
     BackendError,
 )
 
+ENVOY_GATEWAY_CONTROLLER = "gateway.envoyproxy.io/gatewayclass-controller"
+BASELINE_HTTP_ROUTES = ("route-read", "route-list", "route-search", "route-export")
+
+
+class BaselineConditionError(BackendError):
+    def __init__(self, message: str, condition_checks: list[dict[str, object]]) -> None:
+        super().__init__(message)
+        self.condition_checks = condition_checks
+
 
 class BackendResources(BackendBase):
     def _all_graybench_pods(self) -> list[dict[str, object]]:
@@ -67,6 +76,7 @@ class BackendResources(BackendBase):
             "pods": resources["pods"],
             "gateway": resources["gateway"],
             "httproutes": resources["httproutes"],
+            "condition_checks": resources["condition_checks"],
             "postgres_items": items,
             "faults_before": faults_before,
             "faults_after": faults_after,
@@ -90,7 +100,24 @@ class BackendResources(BackendBase):
             ),
             "Gateway",
         )
-        self._require_conditions(gateway, ("Accepted", "Programmed"), "Gateway")
+        gateway_name = self._metadata(gateway).get("name")
+        gateway_namespace = self._metadata(gateway).get("namespace", NAMESPACE)
+        gateway_generation = self._metadata(gateway).get("generation")
+        gateway_conditions = self._items(
+            self._get(self._get(gateway, "status", {}), "conditions", [])
+        )
+        gateway_check, gateway_errors = self._condition_check(
+            "Gateway",
+            gateway_name,
+            gateway_generation,
+            gateway_conditions,
+            ("Accepted", "Programmed"),
+        )
+        condition_checks = [gateway_check]
+        self._last_baseline_condition_checks = condition_checks
+        if gateway_errors:
+            raise BaselineConditionError("; ".join(gateway_errors), condition_checks)
+
         routes_result = self._json(
             self.kubectl.run(
                 "-n",
@@ -105,15 +132,170 @@ class BackendResources(BackendBase):
             "HTTPRoutes",
         )
         routes = self._items(routes_result, "items")
-        if not routes:
-            raise BackendError("no HTTPRoutes found")
-        for route in routes:
-            self._require_conditions(route, ("Accepted", "Programmed"), "HTTPRoute")
+        routes_by_name = {
+            str(self._metadata(route).get("name")): route
+            for route in routes
+            if self._metadata(route).get("name") is not None
+        }
+        expected_parent_ref = {
+            "group": "gateway.networking.k8s.io",
+            "kind": "Gateway",
+            "namespace": gateway_namespace,
+            "name": gateway_name,
+        }
+        route_errors: list[str] = []
+        route_names = [
+            *BASELINE_HTTP_ROUTES,
+            *sorted(set(routes_by_name).difference(BASELINE_HTTP_ROUTES)),
+        ]
+        for route_name in route_names:
+            route = routes_by_name.get(route_name)
+            if route is None:
+                check, errors = self._condition_check(
+                    "HTTPRoute",
+                    route_name,
+                    None,
+                    [],
+                    ("Accepted", "ResolvedRefs"),
+                    missing_reason="HTTPRouteMissing",
+                    controller_name=ENVOY_GATEWAY_CONTROLLER,
+                )
+                check["parentRef"] = expected_parent_ref
+                route_errors.extend(errors)
+                condition_checks.append(check)
+                self._last_baseline_condition_checks = condition_checks
+                continue
+            route_namespace = self._metadata(route).get("namespace", NAMESPACE)
+            generation = self._metadata(route).get("generation")
+            parents = self._items(self._get(self._get(route, "status", {}), "parents", []))
+            matching_parent = next(
+                (
+                    parent
+                    for parent in parents
+                    if self._route_parent_matches(
+                        parent,
+                        gateway_name,
+                        gateway_namespace,
+                        route_namespace,
+                        ENVOY_GATEWAY_CONTROLLER,
+                    )
+                ),
+                None,
+            )
+            parent_conditions = (
+                self._items(self._get(matching_parent, "conditions", []))
+                if matching_parent is not None
+                else []
+            )
+            check, errors = self._condition_check(
+                "HTTPRoute",
+                route_name,
+                generation,
+                parent_conditions,
+                ("Accepted", "ResolvedRefs"),
+                missing_reason=(None if matching_parent is not None else "MatchingParentMissing"),
+                controller_name=ENVOY_GATEWAY_CONTROLLER,
+            )
+            check["parentRef"] = expected_parent_ref
+            route_errors.extend(errors)
+            condition_checks.append(check)
+            self._last_baseline_condition_checks = condition_checks
+        if route_errors:
+            raise BaselineConditionError("; ".join(route_errors), condition_checks)
+
         return {
             "pods": [self._metadata(pod).get("name") for pod in pods],
-            "gateway": self._metadata(gateway).get("name"),
-            "httproutes": [self._metadata(route).get("name") for route in routes],
+            "gateway": gateway_name,
+            "httproutes": route_names,
+            "condition_checks": condition_checks,
         }
+
+    def _condition_check(
+        self,
+        resource_type: str,
+        name: object,
+        generation: object,
+        conditions: list[dict[str, object]],
+        required: tuple[str, ...],
+        *,
+        missing_reason: str | None = None,
+        controller_name: str | None = None,
+    ) -> tuple[dict[str, object], list[str]]:
+        evidence: list[dict[str, object]] = []
+        errors: list[str] = []
+        valid_generation = isinstance(generation, int) and not isinstance(generation, bool)
+        for condition_type in required:
+            matches = [
+                condition for condition in conditions if condition.get("type") == condition_type
+            ]
+            if not matches:
+                evidence.append(
+                    {
+                        "type": condition_type,
+                        "status": "Missing",
+                        "reason": missing_reason or "ConditionMissing",
+                        "observedGeneration": None,
+                    }
+                )
+                errors.append(f"{resource_type} {name} is missing {condition_type}")
+                continue
+            if len(matches) > 1:
+                errors.append(f"{resource_type} {name} has duplicate {condition_type} conditions")
+            for condition in matches:
+                status = condition.get("status")
+                observed_generation = condition.get("observedGeneration")
+                evidence.append(
+                    {
+                        "type": condition_type,
+                        "status": status,
+                        "reason": condition.get("reason"),
+                        "observedGeneration": observed_generation,
+                    }
+                )
+                if status != "True":
+                    errors.append(
+                        f"{resource_type} {name} {condition_type}={status!r}, expected 'True'"
+                    )
+                valid_observed_generation = isinstance(observed_generation, int) and not isinstance(
+                    observed_generation, bool
+                )
+                if (
+                    not valid_generation
+                    or not valid_observed_generation
+                    or observed_generation != generation
+                ):
+                    errors.append(
+                        f"{resource_type} {name} {condition_type} observedGeneration="
+                        f"{observed_generation!r}, expected metadata.generation={generation!r}"
+                    )
+        check: dict[str, object] = {
+            "resource": resource_type,
+            "name": name,
+            "generation": generation,
+            "conditions": evidence,
+        }
+        if controller_name is not None:
+            check["controllerName"] = controller_name
+        return check, errors
+
+    @classmethod
+    def _route_parent_matches(
+        cls,
+        parent: dict[str, object],
+        gateway_name: object,
+        gateway_namespace: object,
+        route_namespace: object,
+        controller_name: str,
+    ) -> bool:
+        parent_ref = cls._get(parent, "parentRef", {})
+        return (
+            cls._get(parent, "controllerName") == controller_name
+            and cls._get(parent_ref, "group", "gateway.networking.k8s.io")
+            == "gateway.networking.k8s.io"
+            and cls._get(parent_ref, "kind", "Gateway") == "Gateway"
+            and cls._get(parent_ref, "name") == gateway_name
+            and cls._get(parent_ref, "namespace", route_namespace) == gateway_namespace
+        )
 
     def _check_nonprobe_baseline(self) -> dict[str, object]:
         pods = self._all_graybench_pods()
@@ -333,10 +515,20 @@ class BackendResources(BackendBase):
     def baseline_check(self, idle_run_id: str, key: orchestrate.RunKey) -> Mapping[str, object]:
         attempts: list[dict[str, object]] = []
         for attempt in range(1, BASELINE_ATTEMPTS + 1):
+            self._last_baseline_condition_checks = []
             try:
                 details = self._baseline_once(idle_run_id, key, attempt)
             except Exception as error:
-                attempts.append({"attempt": attempt, "status": "failed", "reason": str(error)})
+                failed_attempt: dict[str, object] = {
+                    "attempt": attempt,
+                    "status": "failed",
+                    "reason": str(error),
+                }
+                if isinstance(error, BaselineConditionError):
+                    failed_attempt["condition_checks"] = error.condition_checks
+                elif self._last_baseline_condition_checks:
+                    failed_attempt["condition_checks"] = self._last_baseline_condition_checks
+                attempts.append(failed_attempt)
                 if attempt == BASELINE_ATTEMPTS:
                     raise orchestrate.RunStepError(
                         "rejected_baseline",

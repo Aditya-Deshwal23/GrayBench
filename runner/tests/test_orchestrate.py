@@ -323,7 +323,18 @@ def test_baseline_failure_does_not_stop_a_fault_that_never_started(tmp_path: Pat
     class FailingBaselineBackend(FakeBackend):
         def baseline_check(self, idle_run_id: str, key: orchestrate.RunKey) -> dict[str, object]:
             self._event(f"baseline:{idle_run_id}")
-            raise orchestrate.RunStepError("rejected_baseline", "baseline probe failed")
+            raise orchestrate.RunStepError(
+                "rejected_baseline",
+                "baseline probe failed",
+                {
+                    "attempts": [
+                        {
+                            "attempt": 1,
+                            "condition_checks": [{"resource": "HTTPRoute", "name": "route-read"}],
+                        }
+                    ]
+                },
+            )
 
     backend = FailingBaselineBackend()
     result = orchestrate.run(
@@ -335,6 +346,17 @@ def test_baseline_failure_does_not_stop_a_fault_that_never_started(tmp_path: Pat
 
     assert result.status == "rejected_baseline"
     assert "stop_fault" not in backend.events
+    run_path = next(tmp_path.glob("raw/*/run.json"))
+    record = json.loads(run_path.read_text(encoding="utf-8"))
+    assert record["baseline_checks"] == {
+        "status": "failed",
+        "attempts": [
+            {
+                "attempt": 1,
+                "condition_checks": [{"resource": "HTTPRoute", "name": "route-read"}],
+            }
+        ],
+    }
 
 
 def test_fault_scheduling_uses_runner_monotonic_offsets_only() -> None:

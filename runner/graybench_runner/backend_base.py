@@ -88,6 +88,7 @@ class BackendBase:
         self._jobs: dict[str, JobState] = {}
         self._active_arm_params: dict[str, object] = {}
         self._feedback_mode: str | None = None
+        self._last_baseline_condition_checks: list[dict[str, object]] = []
 
     def _baseline_resources(self, pods: list[dict[str, object]]) -> dict[str, object]:
         raise NotImplementedError
@@ -269,16 +270,6 @@ class BackendBase:
             condition.get("type") == "Ready" and condition.get("status") == "True"
             for condition in conditions
         )
-
-    @classmethod
-    def _require_conditions(cls, resource: object, required: tuple[str, ...], label: str) -> None:
-        status = cls._get(resource, "status", {})
-        conditions = cls._items(cls._get(status, "conditions", []))
-        states = {condition.get("type"): condition.get("status") for condition in conditions}
-        missing = [condition for condition in required if states.get(condition) != "True"]
-        if missing:
-            name = cls._metadata(resource).get("name", label)
-            raise BackendError(f"{label} {name} conditions not True: {', '.join(missing)}")
 
     @staticmethod
     def _run_id(value: object) -> str | None:

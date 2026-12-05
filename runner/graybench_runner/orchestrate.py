@@ -437,6 +437,10 @@ def _execute(
         status = error.status
         failure = str(error) or type(error).__name__
         record["step_failure_details"] = error.details
+        if error.status == "rejected_baseline":
+            attempts = error.details.get("attempts")
+            if isinstance(attempts, list):
+                record["baseline_checks"] = {"status": "failed", "attempts": attempts}
     except Exception as error:
         status = "failed_execution"
         failure = str(error) or type(error).__name__

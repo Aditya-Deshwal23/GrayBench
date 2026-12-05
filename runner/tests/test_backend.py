@@ -4,7 +4,7 @@ from collections.abc import Mapping
 from pathlib import Path
 
 import pytest
-from graybench_runner import backend, orchestrate
+from graybench_runner import backend, backend_resources, orchestrate
 
 
 class Admin:
@@ -97,6 +97,146 @@ def test_succeeded_migration_pod_is_not_treated_as_an_unready_workload(
     found = runner._all_graybench_pods()
 
     assert [runner._metadata(pod)["name"] for pod in found] == ["svc-0"]
+
+
+def test_http_route_without_programmed_condition_passes_baseline(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    runner, _gateway, _routes = baseline_resource_fixture(tmp_path, monkeypatch)
+
+    result = runner._baseline_resources([])
+
+    assert result["httproutes"] == [
+        "route-read",
+        "route-list",
+        "route-search",
+        "route-export",
+    ]
+    checks = result["condition_checks"]
+    assert isinstance(checks, list)
+    assert [check["resource"] for check in checks] == [
+        "Gateway",
+        "HTTPRoute",
+        "HTTPRoute",
+        "HTTPRoute",
+        "HTTPRoute",
+    ]
+    assert all(
+        set(condition) == {"type", "status", "reason", "observedGeneration"}
+        for check in checks
+        for condition in check["conditions"]
+    )
+    assert "Programmed" not in {
+        condition["type"] for check in checks[1:] for condition in check["conditions"]
+    }
+
+
+def test_http_route_stale_observed_generation_fails_baseline(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    runner, _gateway, routes = baseline_resource_fixture(tmp_path, monkeypatch)
+    routes["items"][0]["status"]["parents"][0]["conditions"][0]["observedGeneration"] = 2
+
+    with pytest.raises(backend_resources.BaselineConditionError) as failure:
+        runner._baseline_resources([])
+
+    assert "observedGeneration=2" in str(failure.value)
+    route_check = failure.value.condition_checks[1]
+    assert route_check["name"] == "route-read"
+    assert route_check["conditions"][0]["observedGeneration"] == 2
+
+
+def test_http_route_unresolved_references_fail_baseline(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    runner, _gateway, routes = baseline_resource_fixture(tmp_path, monkeypatch)
+    routes["items"][0]["status"]["parents"][0]["conditions"][1]["status"] = "False"
+
+    with pytest.raises(backend_resources.BaselineConditionError, match="ResolvedRefs='False'"):
+        runner._baseline_resources([])
+
+
+def test_http_route_parent_from_other_controller_is_ignored(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    runner, _gateway, routes = baseline_resource_fixture(tmp_path, monkeypatch)
+    route = routes["items"][0]
+    matching = route["status"]["parents"][0]
+    foreign = {
+        **matching,
+        "controllerName": "other.example/controller",
+        "conditions": [dict(condition) for condition in matching["conditions"]],
+    }
+    matching["conditions"][1]["status"] = "False"
+    route["status"]["parents"].insert(0, foreign)
+
+    with pytest.raises(
+        backend_resources.BaselineConditionError, match="ResolvedRefs='False'"
+    ) as failure:
+        runner._baseline_resources([])
+
+    assert failure.value.condition_checks[1]["controllerName"] == (
+        "gateway.envoyproxy.io/gatewayclass-controller"
+    )
+    assert failure.value.condition_checks[1]["conditions"][1]["status"] == "False"
+
+
+def baseline_resource_fixture(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> tuple[backend.KubernetesBackend, dict[str, object], dict[str, object]]:
+    generation = 7
+    gateway: dict[str, object] = {
+        "metadata": {"name": "graybench", "namespace": "graybench", "generation": generation},
+        "status": {
+            "conditions": [
+                {
+                    "type": condition_type,
+                    "status": "True",
+                    "reason": condition_type,
+                    "observedGeneration": generation,
+                }
+                for condition_type in ("Accepted", "Programmed")
+            ]
+        },
+    }
+    routes: dict[str, object] = {
+        "items": [
+            {
+                "metadata": {
+                    "name": route_name,
+                    "namespace": "graybench",
+                    "generation": generation,
+                },
+                "status": {
+                    "parents": [
+                        {
+                            "parentRef": {
+                                "group": "gateway.networking.k8s.io",
+                                "kind": "Gateway",
+                                "name": "graybench",
+                            },
+                            "controllerName": "gateway.envoyproxy.io/gatewayclass-controller",
+                            "conditions": [
+                                {
+                                    "type": condition_type,
+                                    "status": "True",
+                                    "reason": condition_type,
+                                    "observedGeneration": generation,
+                                }
+                                for condition_type in ("Accepted", "ResolvedRefs")
+                            ],
+                        }
+                    ]
+                },
+            }
+            for route_name in ("route-read", "route-list", "route-search", "route-export")
+        ]
+    }
+    runner = backend.KubernetesBackend(tmp_path)
+    monkeypatch.setattr(runner.kubectl, "run", lambda *args, **kwargs: "{}")
+    responses: dict[str, dict[str, object]] = {"Gateway": gateway, "HTTPRoutes": routes}
+    monkeypatch.setattr(runner, "_json", lambda _output, label: responses[label])
+    return runner, gateway, routes
 
 
 def test_baseline_failure_is_recorded_and_later_run_continues(tmp_path: Path) -> None:
