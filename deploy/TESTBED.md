@@ -347,6 +347,13 @@ smoke evidence, not B0. Client p99 values below are µs for all traffic and, whe
 | F-CACHE | 45 012 / 121 065 / 193 182 / 487 501 | 37 652 / 107 160 / 179 537 / 487 501 |
 | F-MEM | 44 707 / 108 758 / 230 226 / 422 766 | 57 564 / 108 758 / 201 884 / 422 766 |
 
+NetworkPolicy: a temporary depstub listener on TCP 9091 was reachable without the policy and returned HTTP 200 from
+the policy-protected listener. This kind CNI therefore reported `not-enforced` in the local test; localhost binding and
+bearer-token controls remain the controls.
+
+Correction note (2026-12-05, appended in P-M1.7b): commit 75e392d had replaced the paragraph above in place with the
+paragraph below; the original is restored byte-identical from 6853c50 and the newer facts follow unchanged.
+
 NetworkPolicy correction (2026-12-05): the earlier TCP 9091 port-forward result was invalid evidence for NetworkPolicy,
 because kubectl port-forward enters the pod network namespace through the container runtime and is not subject to the
 CNI policy path. The corrected test used a client pod pinned to the Postgres alpine image and connected directly by

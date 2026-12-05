@@ -7,7 +7,9 @@
 #                  (bin/image/loadgen.ref tag: node repo digest + logged version)
 #   rate           measured-window achieved rate within 2 % of 1 000 req/s
 #   dropped        dropped client_overload = 0, every scheduled arrival sent, run complete
-#   records        requests.jsonl.gz has one line per arrival with the §E9 keys
+#   records        requests.jsonl.gz has one line per arrival with the §E9 keys (incl. `feedback_header`, Amendment
+#                  2026-12-04-W5), in order; the key list is tools/it/loadgen_record_keys.json, shared with the
+#                  receipts_log report and pinned to loadgen.RecordFields by a Go test (P-M1.7b)
 # Also prints the achieved rate per gateway, the status and error counts and the send lag. Statuses do not matter yet
 # (no backend: Envoy answers 404). Needs `make kind-up` and `make images` first. Prints "check <name>: PASS|FAIL …"
 # and finally "IT loadgen_rate: PASS|FAIL …"; exit 0 only on PASS. Run data stays in
@@ -22,6 +24,7 @@ EG_NS=envoy-gateway-system
 DATA_DIR="$ROOT/.graybench-data"
 REF_FILE="$ROOT/bin/image/loadgen.ref"
 TEMPLATE="$ROOT/deploy/testbed/templates/loadgen-job.yaml"
+RECORD_KEYS="$ROOT/tools/it/loadgen_record_keys.json"
 ENVOY_SELECTOR=gateway.envoyproxy.io/owning-gateway-name=graybench,gateway.envoyproxy.io/owning-gateway-namespace=graybench
 # Unit-test seed block 69000–69099 (experiments/SEED_REGISTRY.md); 69010 = this IT.
 SEED=69010
@@ -144,9 +147,10 @@ else
 fi
 
 # --- rate, dropped, records ----------------------------------------------------------------------------------------
-summary_out="$(python3 -I - "$HOST_OUT" "$RATE_PER_S" "$TOLERANCE" 2>&1 <<'PY'
+summary_out="$(python3 -I - "$HOST_OUT" "$RATE_PER_S" "$TOLERANCE" "$RECORD_KEYS" 2>&1 <<'PY'
 import gzip, json, sys
 out, rate, tol = sys.argv[1], float(sys.argv[2]), float(sys.argv[3])
+keys = json.load(open(sys.argv[4], encoding="utf-8"))
 try:
     s = json.load(open(f"{out}/loadgen_summary.json", encoding="utf-8"))
 except OSError as e:
@@ -160,7 +164,6 @@ print(f"rate\t{'PASS' if abs(dev) <= tol else 'FAIL'}\tachieved {m['achieved_rat
 ok = s["dropped_client_overload"] == 0 and s["sent"] == s["scheduled"] == s["dispatched"] and s["complete"]
 print(f"dropped\t{'PASS' if ok else 'FAIL'}\tdropped client_overload {s['dropped_client_overload']}; scheduled "
       f"{s['scheduled']}, dispatched {s['dispatched']}, sent {s['sent']}; complete {s['complete']}")
-keys = ["rid", "lid", "class", "size", "gateway", "t_send_us", "t_done_us", "status", "pod", "err"]
 n, bad = 0, 0
 with gzip.open(f"{out}/requests.jsonl.gz", "rt", encoding="utf-8") as f:
     for line in f:

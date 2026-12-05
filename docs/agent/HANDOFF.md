@@ -80,8 +80,8 @@ Implemented the six testbed faults inside `internal/faultd`, a loopback-only aut
 a mounted `faultd-token` Secret, run and receipt log switching, Toxiproxy upstream latency toxic control, and Helm
 testbed NetworkPolicy/runner typed client. Evidence: `UNIT` + `K8S` smoke (not B0). `go test ./... -race -count=1`,
 `make check`, `make deploy-testbed`, `faults_smoke`, `receipts_log`, `svc_healthy`, `kind_up`, and `make verify-frozen`
-passed after migration/table restoration. The original P-M1.5 entry called NetworkPolicy `not-enforced` from an invalid
-port-forward probe; that claim is superseded by the 2026-12-05 direct in-pod test above. AT-X04 is corrected to enforced.
+passed after migration/table restoration. NetworkPolicy enforcement was `not-enforced` on this kind CNI; AT-X04 is
+partial, with localhost binding plus bearer token as controls.
 Implementation commit: `feef4e3`. CI: https://github.com/Aditya-Deshwal23/GrayBench/actions/runs/47408875671
 
 A/B diagnosis: baseline b1e8337 passed the unchanged seed-69011 healthy IT twice (6/6; list p99 94.23 ms and 94.34 ms,
@@ -96,6 +96,12 @@ Decisions: none changed. Toxiproxy F-DEP uses `stream=upstream`, 771 ms latency 
 and access date are in `deploy/VERSIONS.md`.
 
 Next prompt: P-M2.1 (runner spec/freeze/orchestrate/collect).
+
+Correction (2026-12-05, appended in P-M1.7b; commit 75e392d had replaced the two lines "passed after migration/table
+restoration. NetworkPolicy enforcement … as controls." above in place; they are restored byte-identical from 6853c50):
+the original P-M1.5 entry called NetworkPolicy `not-enforced` from an invalid port-forward probe; that claim is
+superseded by the 2026-12-05 direct in-pod test (entry "P-M2.1 NetworkPolicy evidence correction"). AT-X04 is
+corrected to enforced.
 
 ## 2026-12-04 — P-M1.4 receipt middleware and logging — GitHub Copilot agent mode / Auto (model selected dynamically)
 

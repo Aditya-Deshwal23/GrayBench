@@ -1,4 +1,9 @@
-"""Join receipt JSONL with loadgen request records for tools/it/test_receipts_log.sh."""
+"""Join receipt JSONL with loadgen request records for tools/it/test_receipts_log.sh.
+
+The loadgen record key list (brief §E9 with Amendment 2026-12-04-W5) is read from
+tools/it/loadgen_record_keys.json, the one list shared with tools/it/test_loadgen_rate.sh
+and pinned to loadgen.RecordFields by a Go test (P-M1.7b).
+"""
 
 from __future__ import annotations
 
@@ -9,6 +14,8 @@ import pathlib
 import sys
 from collections import defaultdict
 from typing import Any
+
+RECORD_KEYS_PATH = pathlib.Path(__file__).with_name("loadgen_record_keys.json")
 
 
 def percentile(values: list[float], p: float) -> float:
@@ -28,6 +35,8 @@ def report(run_dir: pathlib.Path, status_dir: pathlib.Path) -> bool:
 
     with gzip.open(requests_path, "rt", encoding="utf-8") as source:
         requests = [json.loads(line) for line in source if line.strip()]
+    record_keys = json.loads(RECORD_KEYS_PATH.read_text(encoding="utf-8"))
+    bad_keys = sum(1 for r in requests if list(r) != record_keys)
     receipt_by_lid: dict[str, dict[str, Any]] = {}
     duplicate_lids: list[str] = []
     for path in receipt_paths:
@@ -76,6 +85,10 @@ def report(run_dir: pathlib.Path, status_dir: pathlib.Path) -> bool:
     print(
         f"check client_feedback_header: {'PASS' if not client_headers else 'FAIL'} "
         f"{len(client_headers)} client responses carried x-graybench-feedback"
+    )
+    print(
+        f"check record_keys: {'PASS' if not bad_keys else 'FAIL'} "
+        f"{bad_keys}/{len(requests)} loadgen records with keys other than {RECORD_KEYS_PATH.name}"
     )
     print(
         f"check unique_lid: {'PASS' if not duplicate_lids else 'FAIL'} "
@@ -154,6 +167,7 @@ def report(run_dir: pathlib.Path, status_dir: pathlib.Path) -> bool:
             plausible_rate >= 0.999,
             not client_headers,
             not duplicate_lids,
+            not bad_keys,
             dropped_ok,
         ]
     )

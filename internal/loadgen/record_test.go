@@ -152,3 +152,20 @@ func TestOutputFiles(t *testing.T) {
 	}
 	o2.Abort()
 }
+
+// TestRecordFieldsMatchITSchema pins RecordFields to tools/it/loadgen_record_keys.json, the one key list the ITs
+// (loadgen_rate records check, receipts_log report) read (brief §E9 with Amendment 2026-12-04-W5; P-M1.7b), so the
+// writer and the IT checks cannot drift apart again.
+func TestRecordFieldsMatchITSchema(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join("..", "..", "tools", "it", "loadgen_record_keys.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var keys []string
+	if err := json.Unmarshal(raw, &keys); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(keys, RecordFields) {
+		t.Fatalf("tools/it/loadgen_record_keys.json %v != RecordFields %v", keys, RecordFields)
+	}
+}
