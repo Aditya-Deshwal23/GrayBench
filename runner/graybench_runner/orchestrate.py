@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 import time
 from collections.abc import Callable, Mapping
@@ -12,7 +13,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Protocol
 
-from graybench_runner import freeze
+from graybench_runner import collect, freeze
 
 
 class OrchestrationError(RuntimeError):
@@ -22,7 +23,9 @@ class OrchestrationError(RuntimeError):
 class RunStepError(RuntimeError):
     """A run failed at a named orchestration step."""
 
-    def __init__(self, status: str, message: str) -> None:
+    def __init__(
+        self, status: str, message: str, details: Mapping[str, object] | None = None
+    ) -> None:
         super().__init__(message)
         if not (
             status.startswith("failed_")
@@ -35,6 +38,7 @@ class RunStepError(RuntimeError):
         ):
             raise ValueError(f"invalid run failure status {status!r}")
         self.status = status
+        self.details = details or {}
 
 
 @dataclass(frozen=True)
@@ -48,8 +52,23 @@ class RunKey:
 class RunResult:
     key: RunKey
     run_id: str
+    idle_run_id: str
     status: str
     failure_reason: str | None
+
+
+@dataclass(frozen=True)
+class LoadJob:
+    name: str
+    pod_name: str
+    t0_observed_runner_mono: float
+
+
+@dataclass(frozen=True)
+class FaultAck:
+    runner_mono: float
+    runner_wall: datetime
+    response: object
 
 
 @dataclass(frozen=True)
@@ -61,27 +80,54 @@ class StateEntry:
 class Backend(Protocol):
     def run_metadata(self) -> Mapping[str, object]: ...
 
-    def baseline_check(self) -> None: ...
+    def baseline_check(self, idle_run_id: str, key: RunKey) -> Mapping[str, object]: ...
 
     def apply_arm(self, name: str, config: Mapping[str, object]) -> None: ...
 
-    def configure_run(self, run_id: str, feedback_mode: str) -> None: ...
+    def configure_run(self, run_id: str, feedback_mode: str) -> Mapping[str, object]: ...
 
     def start_load(
         self, run_id: str, key: RunKey, scenario: Mapping[str, object], run: Mapping[str, object]
-    ) -> object: ...
+    ) -> LoadJob: ...
 
-    def start_fault(self, run_id: str, fault: Mapping[str, object]) -> None: ...
+    def start_fault(self, run_id: str, fault: Mapping[str, object]) -> FaultAck: ...
 
-    def stop_fault(self, run_id: str, fault: Mapping[str, object]) -> None: ...
+    def stop_fault(self, run_id: str, fault: Mapping[str, object]) -> FaultAck: ...
 
-    def wait_load(self, job: object) -> None: ...
+    def wait_load(self, job: LoadJob) -> None: ...
 
     def collect(self, run_id: str, destination: Path) -> list[Path]: ...
 
-    def rollback(self, baseline: Mapping[str, object]) -> None: ...
+    def rollback(
+        self, idle_run_id: str, baseline: Mapping[str, object]
+    ) -> Mapping[str, object]: ...
 
-    def cancel_load(self, job: object) -> None: ...
+    def cancel_load(self, job: LoadJob) -> None: ...
+
+
+def _wall_timestamp(value: datetime) -> dict[str, str]:
+    return {
+        "value": value.astimezone(UTC).isoformat(timespec="microseconds").replace("+00:00", "Z"),
+        "clock": "runner_wall",
+    }
+
+
+def fault_schedule_offsets(fault: Mapping[str, object]) -> tuple[float, float]:
+    """Return start/stop offsets in runner monotonic seconds from the observed loadgen event."""
+    start_s, duration_s = fault.get("start_s"), fault.get("duration_s")
+    lead_s, lag_s = fault.get("lead_s", 0.0), fault.get("lag_s", 0.0)
+
+    def seconds(value: object) -> float:
+        if (
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or not math.isfinite(value)
+        ):
+            raise OrchestrationError("fault timing must use finite numeric seconds")
+        return float(value)
+
+    start, duration, lead, lag = map(seconds, (start_s, duration_s, lead_s, lag_s))
+    return start - lead, start + duration + lag
 
 
 def plan(experiment: Mapping[str, object]) -> tuple[RunKey, ...]:
@@ -241,9 +287,11 @@ def _execute(
         raise OrchestrationError(f"scenario {key.scenario!r} is invalid")
 
     run_id = _run_id(experiment_id, key, attempt)
+    idle_id = f"idle-{run_id}"
     run_dir = experiment_dir / "raw" / run_id
     run_json = run_dir / "run.json"
-    started_at = now().astimezone(UTC).isoformat(timespec="seconds").replace("+00:00", "Z")
+    started_at = _wall_timestamp(now())
+    fault_alignment: list[dict[str, object]] = []
     metadata = backend.run_metadata()
     git_commit, classes_hash, image_digests = (
         metadata.get("git_commit"),
@@ -256,51 +304,113 @@ def _execute(
         or not isinstance(classes_hash, str)
         or not classes_hash
         or not isinstance(image_digests, dict)
+        or not isinstance(metadata.get("host"), dict)
+        or not isinstance(metadata.get("dirty"), bool)
     ):
         raise OrchestrationError("backend returned invalid run metadata")
     record: dict[str, object] = {
         "experiment_id": experiment_id,
         "run_id": run_id,
+        "idle_run_id": idle_id,
         "phase": experiment.get("kind"),
         "scenario": key.scenario,
         "arm": key.arm,
         "seed": key.seed,
         "git_commit": git_commit,
+        "dirty": metadata["dirty"],
+        "host": metadata["host"],
         "image_digests": image_digests,
         "classes_hash": classes_hash,
+        "clock_domains": {
+            "runner_wall": "UTC wall clock; metadata only",
+            "runner_mono": "runner process monotonic clock",
+            "loadgen_mono_us": "loadgen process monotonic microseconds",
+            "pod_mono_us": "svc pod monotonic microseconds",
+        },
         "start": started_at,
         "end": None,
         "status": "running",
         "failure_reason": None,
+        "feedback_mode": None,
+        "baseline_checks": [],
+        "fault_alignment": fault_alignment,
+        "run_switch_checks": {},
+        "rollback": {},
+        "files": [],
     }
     _write_run(run_json, record)
     failure: str | None = None
     status = "ok"
-    job: object | None = None
+    job: LoadJob | None = None
     load_waited = False
     collection_attempted = False
     interrupted = False
     collected: list[Path] = []
+    baseline_results: Mapping[str, object] = {}
     try:
-        backend.baseline_check()
+        baseline_results = backend.baseline_check(idle_id, key)
+        record["baseline_checks"] = baseline_results
+        feedback_mode = baseline_results.get("feedback_mode")
+        if not isinstance(feedback_mode, str) or not feedback_mode:
+            raise RunStepError("failed_baseline_metadata", "baseline did not report feedback mode")
+        record["feedback_mode"] = feedback_mode
         backend.apply_arm(key.arm, arm_config)
-        backend.configure_run(run_id, "log")
+        record["run_switch_checks"] = backend.configure_run(run_id, feedback_mode)
         job = backend.start_load(run_id, key, scenario, run_config)
-        load_started = monotonic()
+        t0_obs = job.t0_observed_runner_mono
+        record["t0_source"] = "schedule_ready_log_observed"
+        record["t0_obs"] = {"value": t0_obs, "clock": "runner_mono"}
+        record["t0_note"] = (
+            "Fault onset on the loadgen clock is later than scheduled by an unmeasured delay d; "
+            "the true loadgen T0 precedes t0_obs by d >= 0."
+        )
         for fault in faults:
             if not isinstance(fault, dict):
                 raise OrchestrationError(f"scenario {key.scenario!r} contains invalid fault")
-            start_s, duration_s = fault.get("start_s"), fault.get("duration_s")
-            if not isinstance(start_s, (int, float)) or not isinstance(duration_s, (int, float)):
-                raise OrchestrationError(f"scenario {key.scenario!r} contains invalid fault timing")
-            sleep(max(0.0, float(start_s) - (monotonic() - load_started)))
-            backend.start_fault(run_id, fault)
-            sleep(float(duration_s))
-            backend.stop_fault(run_id, fault)
+            start_offset_s, stop_offset_s = fault_schedule_offsets(fault)
+            scheduled_start = t0_obs + start_offset_s
+            scheduled_stop = t0_obs + stop_offset_s
+            sleep(max(0.0, scheduled_start - monotonic()))
+            start_ack = backend.start_fault(run_id, fault)
+            sleep(max(0.0, scheduled_stop - monotonic()))
+            stop_ack = backend.stop_fault(run_id, fault)
+            start_error_ms = (start_ack.runner_mono - scheduled_start) * 1000
+            stop_error_ms = (stop_ack.runner_mono - scheduled_stop) * 1000
+            alignment = {
+                "fault": fault.get("fault"),
+                "scheduled_start": {"value": scheduled_start, "clock": "runner_mono"},
+                "ack_start": {"value": start_ack.runner_mono, "clock": "runner_mono"},
+                "actual_start_wall": _wall_timestamp(start_ack.runner_wall),
+                "start_alignment_error_ms": start_error_ms,
+                "faultd_start_evidence": {
+                    "clock": "faultd_opaque",
+                    "response": start_ack.response,
+                },
+                "scheduled_stop": {"value": scheduled_stop, "clock": "runner_mono"},
+                "ack_stop": {"value": stop_ack.runner_mono, "clock": "runner_mono"},
+                "actual_stop_wall": _wall_timestamp(stop_ack.runner_wall),
+                "stop_alignment_error_ms": stop_error_ms,
+                "faultd_stop_evidence": {
+                    "clock": "faultd_opaque",
+                    "response": stop_ack.response,
+                },
+                "lead_s": fault.get("lead_s", 0.0),
+                "lag_s": fault.get("lag_s", 0.0),
+            }
+            fault_alignment.append(alignment)
+            if max(abs(start_error_ms), abs(stop_error_ms)) > 250:
+                raise RunStepError(
+                    "fault_misaligned",
+                    f"{fault.get('fault')} acknowledgment exceeded 250 ms alignment tolerance",
+                )
         load_waited = True
         backend.wait_load(job)
         collection_attempted = True
         collected = backend.collect(run_id, run_dir)
+        try:
+            collected.extend(collect.process_run(run_dir, record, experiment))
+        except collect.CollectionError as error:
+            raise RunStepError("failed_collect", str(error)) from error
     except KeyboardInterrupt:
         status = "interrupted"
         failure = "KeyboardInterrupt"
@@ -308,6 +418,7 @@ def _execute(
     except RunStepError as error:
         status = error.status
         failure = str(error) or type(error).__name__
+        record["step_failure_details"] = error.details
     except Exception as error:
         status = "failed_execution"
         failure = str(error) or type(error).__name__
@@ -337,19 +448,29 @@ def _execute(
             except Exception as error:
                 cleanup_errors.append(f"collect: {error}")
         try:
-            backend.rollback(arms["baseline"] if isinstance(arms.get("baseline"), dict) else {})
+            record["rollback"] = backend.rollback(idle_id, baseline_results)
         except Exception as error:
             cleanup_errors.append(f"rollback: {error}")
+            if isinstance(error, RunStepError):
+                record["rollback"] = {"status": error.status, "details": error.details}
         if cleanup_errors:
             cleanup = "; ".join(cleanup_errors)
             failure = f"{failure}; {cleanup}" if failure else cleanup
             if status == "ok":
                 status = "failed_cleanup"
 
-    ended_at = now().astimezone(UTC).isoformat(timespec="seconds").replace("+00:00", "Z")
-    record["end"] = ended_at
+    record["end"] = _wall_timestamp(now())
     record["status"] = status
     record["failure_reason"] = failure
+    try:
+        record["files"] = [
+            path.resolve().relative_to(run_dir.resolve()).as_posix() for path in collected
+        ]
+    except ValueError as error:
+        failure = f"{failure}; invalid collected file: {error}" if failure else str(error)
+        status = "failed_manifest"
+        record["status"] = status
+        record["failure_reason"] = failure
     try:
         _write_run(run_json, record)
         _update_manifest(experiment_dir, run_dir, [run_json, *collected])
@@ -359,7 +480,7 @@ def _execute(
         record["status"] = status
         record["failure_reason"] = failure
         _write_run(run_json, record)
-    return RunResult(key, run_id, status, failure)
+    return RunResult(key, run_id, idle_id, status, failure)
 
 
 def run(
@@ -419,6 +540,7 @@ def run(
                 "arm": key.arm,
                 "seed": key.seed,
                 "run_id": result.run_id,
+                "idle_run_id": result.idle_run_id,
                 "status": result.status,
                 "failure_reason": result.failure_reason,
             },
