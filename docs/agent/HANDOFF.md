@@ -2,6 +2,38 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-05 — P-M2.2 analysis and statistics port — GitHub Copilot agent mode / model name not exposed
+
+Status: done (`UNIT`). Added pure runner statistics and per-run metrics in
+`runner/graybench_runner/stats.py` and `runner/graybench_runner/analysis.py`, with frozen Gate 4/5 golden tests
+and focused analysis/statistics tests.
+
+Verification:
+- `make check`: 156 runner tests passed, 7 tools/IT tests passed, 22 B0 tests passed, 234 golden vectors matched,
+  Go race tests passed, mypy clean, ruff/golangci-lint/Helm checks passed.
+- Focused golden run: Gate 4 matched all numeric fields within `1e-9`; Gate 5 c3cg2_pg WCR
+  `1.096347134438934`, interval `[1.065309150876652, 1.201890556245271]`; Peak-EWMA
+  `2.451187676497112`; LeastRequest `3.927637460778915`; t-interval coverage `936/1000 = 93.6%`.
+- Pylance diagnostics: no findings in the P-M2.2 Python files.
+- `make verify-frozen`: `ALL OK`.
+
+Clarifications:
+- Added latency now implements architecture §9 as shadow-arm percentile minus baseline-arm percentile; a focused test
+  distinguishes this from percentile-of-paired-differences.
+- R-016 remains binding for confirmatory seed counts. Implemented `confirmatory_seed_count()` as the z-based
+  10–30 seed rule and separately named `seeds_needed_t_refined()` as the GB5 simulator-reference helper. At
+  `sd=0.30`, `effect=-20%`, 12 comparisons, R-016 gives 25 while t-refinement gives 29.
+- No frozen value or decision changed.
+
+Open: PREREG-R (P-M10) must decide whether to retain R-016's z formula or adopt the t-refined 29-seed value for
+that case; this does not change R-016 now.
+
+Commit: `510fa51` (`runner: pure statistics and metrics with golden reproduction (P-M2.2)`).
+
+Context sync: `PROJECT_FILE_INDEX.md` has P-M2.2 module/test rows; progress status is appended in the Status log.
+
+Next prompt: P-M2.3a.
+
 ## 2026-12-05 — P-M2.1 runner core and smoke — GitHub Copilot agent mode / gpt-6-luna
 
 Status: done (`UNIT` + `K8S-dev`, functional only; D-042; not a measured result). M1.7 baseline stability remains not
