@@ -16,7 +16,18 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from graybench_runner import banner, classes, routes
+from graybench_runner import (
+    backend,
+    banner,
+    classes,
+    freeze,
+    kube,
+    orchestrate,
+    report,
+    routes,
+    seeds,
+    spec,
+)
 
 # Subcommand -> the task that implements it.
 SUBCOMMANDS: dict[str, str] = {
@@ -39,14 +50,34 @@ SUBCOMMANDS: dict[str, str] = {
 NOT_IMPLEMENTED_EXIT = 2
 ERROR_EXIT = 1
 DEFAULT_CLASSES = Path(__file__).resolve().parents[2] / "deploy" / "classes.yaml"
+ROOT = Path(__file__).resolve().parents[2]
+IMPLEMENTED = frozenset({"freeze", "run", "report", "seeds"})
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="graybench", description="GrayBench runner (skeleton).")
+    parser = argparse.ArgumentParser(prog="graybench", description="GrayBench experiment runner.")
     sub = parser.add_subparsers(dest="command", metavar="<command>")
     for name, task in SUBCOMMANDS.items():
+        if name in IMPLEMENTED:
+            continue
         p = sub.add_parser(name, help=f"not implemented (task {task})")
         p.add_argument("args", nargs=argparse.REMAINDER, help=argparse.SUPPRESS)
+    fp = sub.add_parser("freeze", help="record experiment inputs and cluster image digests")
+    fp.add_argument("experiment", type=Path)
+    run = sub.add_parser("run", help="execute or preview an experiment plan")
+    run.add_argument("experiment", type=Path)
+    run.add_argument("--dry-run", action="store_true")
+    run.add_argument("--only", metavar="SCENARIO/ARM/SEED")
+    run.add_argument("--retry-failed", action="store_true")
+    rp_report = sub.add_parser("report", help="render results/report.md from recorded run files")
+    rp_report.add_argument("experiment", type=Path)
+    seeds_parser = sub.add_parser("seeds", help="check or allocate registered seed blocks")
+    seeds_sub = seeds_parser.add_subparsers(dest="seeds_command", required=True)
+    seeds_sub.add_parser("check", help="validate and list the seed registry")
+    allocate = seeds_sub.add_parser("allocate", help="append the next available seed block")
+    allocate.add_argument("use")
+    allocate.add_argument("source")
+    allocate.add_argument("--confirm", action="store_true")
     rp = sub.add_parser("routes", help="render HTTPRoutes and the ClientTrafficPolicy (P-M1.3)")
     rsub = rp.add_subparsers(dest="routes_command", metavar="<routes command>", required=True)
     render = rsub.add_parser("render", help="print the route manifests for deploy/classes.yaml")
@@ -72,6 +103,101 @@ def _routes_render(ns: argparse.Namespace) -> int:
     return 0
 
 
+def _experiment_dir(value: Path) -> Path:
+    directory = (value if value.is_absolute() else ROOT / value).resolve()
+    try:
+        directory.relative_to(ROOT)
+    except ValueError:
+        raise ValueError("experiment path must stay inside the repository") from None
+    return directory
+
+
+def _freeze(ns: argparse.Namespace) -> int:
+    try:
+        path = freeze.freeze(
+            _experiment_dir(ns.experiment),
+            repo_root=ROOT,
+            kubectl=kube.Kubectl(context="kind-graybench"),
+        )
+    except (ValueError, freeze.FreezeError) as error:
+        print(f"graybench freeze: {error}", file=sys.stderr)
+        return ERROR_EXIT
+    print(path.relative_to(ROOT))
+    return 0
+
+
+def _run(ns: argparse.Namespace) -> int:
+    try:
+        directory = _experiment_dir(ns.experiment)
+        experiment = spec.load(
+            directory / "experiment.yaml", ROOT / "experiments" / "SEED_REGISTRY.md"
+        )
+        only = orchestrate.parse_only(ns.only) if ns.only else None
+        result = orchestrate.run(
+            experiment,
+            directory,
+            backend.KubernetesBackend(
+                directory, repo_root=ROOT, kubectl=kube.Kubectl(context="kind-graybench")
+            ),
+            dry_run=ns.dry_run,
+            only=only,
+            retry_failed=ns.retry_failed,
+        )
+    except (
+        OSError,
+        ValueError,
+        backend.BackendError,
+        freeze.FreezeError,
+        orchestrate.OrchestrationError,
+        spec.ExperimentSpecError,
+    ) as error:
+        print(f"graybench run: {error}", file=sys.stderr)
+        return ERROR_EXIT
+    if ns.dry_run:
+        for item in result:
+            if not isinstance(item, orchestrate.RunKey):
+                raise RuntimeError("dry-run returned an execution result")
+            print(f"{item.scenario}/{item.arm}/{item.seed}")
+        return 0
+    failures = 0
+    for item in result:
+        if not isinstance(item, orchestrate.RunResult):
+            raise RuntimeError("run returned a plan outside dry-run mode")
+        print(f"{item.run_id} {item.status}")
+        failures += item.status != "ok"
+    return ERROR_EXIT if failures else 0
+
+
+def _report(ns: argparse.Namespace) -> int:
+    try:
+        output = report.generate(_experiment_dir(ns.experiment))
+    except (OSError, ValueError, report.ReportError) as error:
+        print(f"graybench report: {error}", file=sys.stderr)
+        return ERROR_EXIT
+    print(output.relative_to(ROOT))
+    return 0
+
+
+def _seeds(ns: argparse.Namespace) -> int:
+    try:
+        if ns.seeds_command == "check":
+            blocks = seeds.check(ROOT / "experiments" / "SEED_REGISTRY.md")
+            for block in blocks:
+                print(block)
+            return 0
+        block = seeds.allocate(
+            ns.use,
+            ns.source,
+            confirm=ns.confirm,
+            path=ROOT / "experiments" / "SEED_REGISTRY.md",
+        )
+    except (OSError, ValueError, seeds.SeedRegistryError) as error:
+        print(f"graybench seeds {ns.seeds_command}: {error}", file=sys.stderr)
+        return ERROR_EXIT
+    print(block)
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     ns = build_parser().parse_args(argv)
     if ns.command is None:
@@ -79,6 +205,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         return NOT_IMPLEMENTED_EXIT
     if ns.command == "routes":
         return _routes_render(ns)
+    if ns.command == "freeze":
+        return _freeze(ns)
+    if ns.command == "run":
+        return _run(ns)
+    if ns.command == "report":
+        return _report(ns)
+    if ns.command == "seeds":
+        return _seeds(ns)
     task = SUBCOMMANDS[ns.command]
     print(f"graybench {ns.command}: not implemented (task {task})", file=sys.stderr)
     return NOT_IMPLEMENTED_EXIT
