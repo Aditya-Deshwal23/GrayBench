@@ -131,3 +131,54 @@ refinement report §8, each with its unit and age; values older than twice their
 - **§5.7 Audit:** `cap_release` events and mode changes alongside exclusions and recoveries.
 - **§6 States:** "stale" is a first-class state for every metric widget.
 - **§11 Strict rules:** no invented, interpolated or decorative metrics; simulation results are always labelled `SIM`.
+
+## Amendment 2026-12-06-UI-A1 (console design language; append-only)
+
+Decisions D-045 (console built now, ahead of M4–M11; the `planned` state) and D-046 (design language "Instrument"),
+recorded in `progress-tracker.md` "Decision log continuation". This block changes only the items named below; every
+other rule of this file stays in force, including §11 and Amendment 2026-11-29-R1. Per D-045 the §12 timing ("Earlier
+than M12.1 …" and the M7.4 prerequisite in the header) is waived for sources that already exist; the §12 order (API →
+skeleton → screens → polish) is unchanged.
+
+**§3 Design system — changed items only.**
+- Typography (supersedes the Inter / JetBrains Mono sentence): IBM Plex Sans for UI text and IBM Plex Mono for IDs,
+  numbers in tables and code, self-hosted via @fontsource (OFL); sizes 13/14/16/20 px; weights 400/500/600; tabular
+  figures; numbers right-aligned in tables.
+- Iconography (supersedes "one outline icon set"): @primer/octicons-react at 16 px (MIT), only where it carries meaning
+  (status, freshness, evidence level, navigation); never the GitHub mark, Copilot or sparkle icons.
+- Colour tokens: the light and dark values in `docs/design/tokens.json` (brief §U2), re-verified by
+  `tools/design/contrast.py` (`make design-check`, part of `make check`); this adds `--surface-2`, `--border-control`
+  and `--text-3` to the tokens §3 names. The chart series colours and their fixed order are unchanged.
+
+**§4 Information architecture — layout added** (the seven sections and the top-bar content stay): layout per
+`docs/design/CONSOLE_DESIGN_LANGUAGE.md` — left rail 248 px (collapsed 56 px), top bar 48 px, tab strip 36 px,
+inspector drawer 360 px, event drawer 240 px; breakpoints 1280 and 768 px (as §9).
+
+**§6 States — new state `planned`.**
+
+| State | Trigger | Display |
+|---|---|---|
+| planned | the source does not exist yet (D-045) | panel title; one sentence on what it will show (catalog metric names with units, where they exist); the building milestone and its prerequisite chain with current statuses. The panel's controls may be shown disabled (`aria-disabled`, tooltip naming the milestone) so the final layout is visible; they never send requests. No numbers, no sample rows, no skeletons (skeletons mean loading). |
+
+**Evidence pills (display of §2 item 3; the exact level stays in the tooltip, brief §F5; never "production"):**
+Simulator (`SIM`, dashed outline) · Real testbed (`K8S`, solid outline) · Real testbed · dev host (`K8S-dev`, solid
+outline, D-042; tooltip "Real testbed — development host (D-042), not a measured result") · Record (`SRC`/`UNIT`,
+neutral). Shape and text differ, not only colour.
+
+**§7 API and event contracts — additions (read-only, `/v1`, GET only, bound to 127.0.0.1).**
+
+| Endpoint | Returns (key fields) | Used by |
+|---|---|---|
+| `GET /v1/overview` | repository state (branch, HEAD, dirty, origin/main as of the last fetch), milestones (newest Status log row per task, else the tracker §2 cell, each with its source line), gates G-A, G-B0, G-C0, G-P, G-B2 (tracker §4 text), Gate A count (`experiments/gate-a/tally.py`), hosts (D-042), evidence counts | Overview |
+| `GET /v1/acceptance` | `progress-tracker.md` Appendix AT rows, verbatim | Overview, Audit |
+| `GET /v1/seeds` | `experiments/SEED_REGISTRY.md` rows and usage notes | Experiments, Audit |
+| `GET /v1/testbed/noise` | the §5.6 noise-calibration panel of Amendment 2026-11-29-R1 (library P-M12.1): `not_measured` with its reason until A/A runs exist on a measurement host (D-042) | Testbed |
+
+- "Every response includes `generated_at` and `source`": `generated_at` is the API host's UTC wall clock, labelled
+  with its clock; `source` is carried as `sources[]`, one entry per input (repo-relative path, SHA-256 or commit,
+  evidence level, observed_at). Unknown values are `null` with a reason, never 0.
+- Responses for sources that do not exist yet carry `availability: planned` (building milestone, prerequisite chain,
+  what will appear) — for example `GET /v1/picker/state` until M7.4.
+- `SSE /v1/stream/run`: until loadgen `--live-bins` exists (D-045 (5)) the stream carries `run_state`, `fault` and a
+  `heartbeat` every 2 s, with monotonic event IDs and `Last-Event-ID` resume; `bin`, `share` and `picker_transition`
+  are planned.
