@@ -6,7 +6,7 @@ TOOLS_BIN     := $(CURDIR)/.tools/bin
 
 GO            ?= go
 # Python 3.13.18 in the project virtualenv (decision D-024). Create it once:
-#   python3.13 -m venv .venv && .venv/bin/pip install -e '.[dev]' -r sim/requirements-frozen.txt
+#   python3.13 -m venv .venv && .venv/bin/pip install -e '.[dev,console]' -r sim/requirements-frozen.txt
 VENV          := $(CURDIR)/.venv
 PY            ?= $(VENV)/bin/python
 GOLANGCI_LINT ?= $(TOOLS_BIN)/golangci-lint
@@ -48,8 +48,8 @@ help:
 	@echo "tools          - install pinned golangci-lint, ruff, kind, kubectl, helm into .tools/bin (SHA-256 checked)"
 	@echo "tool-versions  - print the versions of the installed tools"
 	@echo "build          - compile cmd/{$(GO_CMDS)} into $(BIN_DIR)/ and byte-compile the runner"
-	@echo "test           - go test -race; pytest runner/tests, tools/it/tests, $(B0_DIR)/tests, $(GATE_A_DIR)/tests (needs .venv)"
-	@echo "lint           - golangci-lint, ruff check, mypy (strict) for graybench_runner and gate-a tally, helm lint/template"
+	@echo "test           - go test -race; pytest runner, tools/it, tools/design, console/api, $(B0_DIR), $(GATE_A_DIR) tests (needs .venv)"
+	@echo "lint           - golangci-lint, ruff check, mypy (strict: graybench_runner, gate-a tally, design check, console/api), helm"
 	@echo "fmt / fmt-check - format / check formatting of own code only (cmd, internal, ruff include list)"
 	@echo "golden         - regenerate the C3-CG2.1 golden vectors in a temp dir, compare with sim/golden/vectors; Go parity"
 	@echo "verify-frozen  - check every frozen file (sim/PROVENANCE.json, PREREG5, FREEZE5, FREEZE3, PREREG4, AUDIT6)"
@@ -66,7 +66,7 @@ tools:
 	./tools/install.sh
 
 venv-check:
-	@test -x "$(PY)" || { echo "missing $(PY) — create it: python3.13 -m venv .venv && .venv/bin/pip install -e '.[dev]' -r sim/requirements-frozen.txt" >&2; exit 1; }
+	@test -x "$(PY)" || { echo "missing $(PY) — create it: python3.13 -m venv .venv && .venv/bin/pip install -e '.[dev,console]' -r sim/requirements-frozen.txt" >&2; exit 1; }
 
 tool-versions: venv-check
 	@$(GO) version
@@ -90,6 +90,7 @@ test: venv-check
 	$(PY) -m pytest -q -p no:cacheprovider runner/tests
 	$(PY) -m pytest -q -p no:cacheprovider tools/it/tests
 	$(PY) -m pytest -q -p no:cacheprovider tools/design/tests
+	$(PY) -m pytest -q -p no:cacheprovider console/api/tests
 	cd $(B0_DIR) && $(PY) -m pytest -q -p no:cacheprovider tests
 	cd $(GATE_A_DIR) && $(PY) -m pytest -q -p no:cacheprovider tests
 

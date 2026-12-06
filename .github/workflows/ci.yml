@@ -35,7 +35,7 @@ jobs:
       - name: Python environment
         run: |
           python -m venv .venv
-          .venv/bin/pip install -e '.[dev]' -r sim/requirements-frozen.txt
+          .venv/bin/pip install -e '.[dev,console]' -r sim/requirements-frozen.txt
 
       - name: Pinned tools (SHA-256 checked)
         run: ./tools/install.sh
