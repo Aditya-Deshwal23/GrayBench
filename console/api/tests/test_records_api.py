@@ -316,3 +316,16 @@ def test_acceptance_seeds_picker_and_noise(client: TestClient) -> None:
     assert [r.id for r in noise.acceptance_rows] == ["AT-R03", "AT-R04"]
     assert noise.status_rows and all(s.task == "M2.3a" for s in noise.status_rows)
     assert {q.record for q in noise.reason_records} == {"D-042", "AT-R03"}
+
+
+def test_milestone_chain_statuses_come_from_the_tracker(client: TestClient) -> None:
+    body = client.get("/v1/milestones/M12.3/chain").json()
+    head = body["building_milestone"]
+    line, cells = _raw_row("| M12.3 |")
+    assert head["id"] == "M12.3" and head["depends_on"] == ["M12.2"]
+    overview = Overview.model_validate(client.get("/v1/overview").json())
+    statuses = {m.id: m.status for m in overview.milestones}
+    assert head["status"] == statuses["M12.3"]
+    for item in body["prerequisite_chain"]:
+        assert item["status"] == statuses.get(item["id"], item["status"])
+    assert client.get("/v1/milestones/M99.9/chain").status_code == 404

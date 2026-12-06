@@ -14,6 +14,10 @@ RUFF          ?= $(TOOLS_BIN)/ruff
 KIND          ?= $(TOOLS_BIN)/kind
 HELM          ?= $(TOOLS_BIN)/helm
 KUBECTL       ?= $(TOOLS_BIN)/kubectl
+NODE_BIN      := $(CURDIR)/.tools/node/bin
+WEB           := console/web
+# npm and the scripts it runs use the pinned Node.js (tools/install.sh), never a system node.
+NPM           := PATH="$(NODE_BIN):$$PATH" $(NODE_BIN)/npm --prefix $(WEB)
 
 # Use the locally installed Go toolchain only; never download another one.
 export GOTOOLCHAIN := local
@@ -41,7 +45,7 @@ GO_FMT_PKGS := $(foreach d,$(GO_OWN_DIRS),./$(d)/...)
 SIM_ENV     := PYTHONDONTWRITEBYTECODE=1
 
 .PHONY: help tools tool-versions build test lint fmt fmt-check golden verify-frozen design-check sim-test sim-parity \
-	check console-api console-openapi \
+	check console-api console-openapi web-deps web-check console-web console console-e2e console-screens \
 	kind-up kind-down up down it images deploy-testbed clean venv-check
 
 help:
@@ -58,6 +62,11 @@ help:
 	@echo "check          - fmt-check lint test golden verify-frozen design-check"
 	@echo "console-api    - read-only console API on http://127.0.0.1:8787 (uvicorn console.api.app:app; docs at /docs)"
 	@echo "console-openapi - export console/api/openapi.json (sorted keys) and check it matches the app"
+	@echo "web-check      - console/web: format:check, lint, typecheck, unit tests, client + token drift (in check)"
+	@echo "console-web    - console API + Vite dev server on http://127.0.0.1:5173 (WEB_PORT=… to change)"
+	@echo "console        - build console/web, then API + vite preview on http://127.0.0.1:4173; Ctrl+C stops both"
+	@echo "console-e2e    - Playwright (chromium) + axe against API + vite preview (builds first)"
+	@echo "console-screens - Playwright screenshots of Overview and Picker, both themes, into docs/design/screens/"
 	@echo "kind-up / kind-down (aliases up / down) - idempotent testbed bring-up / tear-down (need Docker)"
 	@echo "it TEST=<name> - run tools/it/test_<name>.sh on kind"
 	@echo "images         - build the images ($(IMAGES)) on distroless/static and load them into kind $(KIND_CLUSTER)"
@@ -153,9 +162,38 @@ sim-test: venv-check
 sim-parity: venv-check
 	$(SIM_ENV) $(PY) tools/sim/parity_c3cg2_1.py --jobs $(or $(JOBS),8)
 
-check: fmt-check lint test golden verify-frozen design-check
+check: fmt-check lint test golden verify-frozen design-check web-check
 
 # Console API (task C1, D-045): read-only, GET only, bound to 127.0.0.1 only. Interactive docs at /docs.
+# console/web (task C2): npm ci only when package-lock.json changed since the last install.
+web-deps:
+	@test -x "$(NODE_BIN)/node" || { echo "missing pinned Node.js in .tools/node: run make tools" >&2; exit 1; }
+	@if [ ! -f $(WEB)/node_modules/.package-lock.json ] || [ $(WEB)/package-lock.json -nt $(WEB)/node_modules/.package-lock.json ]; then \
+		$(NPM) ci --ignore-scripts; fi
+
+web-check: web-deps
+	$(NPM) run format:check
+	$(NPM) run lint
+	$(NPM) run typecheck
+	$(NPM) test -- --run
+	$(NPM) run check:api
+	$(NPM) run check:tokens
+
+console-web: venv-check web-deps
+	./tools/console/serve.sh dev
+
+console: venv-check web-deps
+	$(NPM) run build
+	./tools/console/serve.sh preview
+
+console-e2e: venv-check web-deps
+	$(NPM) run build
+	$(NPM) run e2e:smoke
+
+console-screens: venv-check web-deps
+	$(NPM) run build
+	$(NPM) run screenshots
+
 console-api: venv-check
 	$(PY) -m uvicorn console.api.app:app --host 127.0.0.1 --port 8787
 

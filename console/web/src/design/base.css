@@ -1,0 +1,135 @@
+/* Base and layout (design language §3, §5, §7). Flat surfaces, 1 px borders, shadows on overlays
+   only, one blue accent for focus, links and the selected-state bar. No gradients, blur or glow. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+body {
+  background: var(--bg);
+  color: var(--text-1);
+}
+a {
+  color: var(--accent);
+}
+button {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.skip-link {
+  position: absolute;
+  left: var(--space-2);
+  top: -100px;
+  z-index: 100;
+  background: var(--surface);
+  border: 1px solid var(--border-control);
+  padding: var(--space-2) var(--space-3);
+}
+.skip-link:focus {
+  top: var(--space-2);
+}
+
+/* ---------------------------------------------------------------- shell grid */
+.shell {
+  display: grid;
+  grid-template-columns: var(--rail-w, var(--left-rail)) minmax(0, 1fr) auto;
+  grid-template-rows: var(--top-bar) auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "top top top"
+    "rail banner inspector"
+    "rail main inspector"
+    "rail console inspector";
+  height: 100vh;
+  overflow: hidden;
+}
+.shell[data-rail="collapsed"] {
+  --rail-w: var(--left-rail-collapsed);
+}
+@media (max-width: 1279px) {
+  .shell {
+    --rail-w: var(--left-rail-collapsed);
+  }
+}
+@media (max-width: 767px) {
+  .shell {
+    display: block;
+    height: auto;
+    overflow: visible;
+  }
+}
+.topbar {
+  grid-area: top;
+}
+.rail {
+  grid-area: rail;
+}
+.banner-slot {
+  grid-area: banner;
+}
+.main {
+  grid-area: main;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.inspector {
+  grid-area: inspector;
+}
+.console {
+  grid-area: console;
+}
+.screen {
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.screen-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+@media (max-width: 1279px) {
+  .grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .overlay {
+    animation: fade-in var(--motion-overlay) ease-out;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

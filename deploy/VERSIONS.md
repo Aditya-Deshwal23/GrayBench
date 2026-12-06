@@ -290,3 +290,48 @@ OpenTelemetry SDK, exporter, instrumentation or distro distribution is installed
 `opentelemetry-api` is present only because fastapi requires it as a core dependency (verified on PyPI: fastapi 0.165.2
 requires `opentelemetry-api>=1.44.0`; the SDK and the OTLP exporter sit behind fastapi's optional extras, which are not
 installed).
+
+## Console web `console/web` (task C2, P-M12.2; D-046) — 2026-12-06
+
+**Node.js 26.14.0** (Active LTS line v26 "Lithium": LTS since 2026-10-28, maintenance from 2027-10-20; newest v26
+release on 2026-12-06, published 2026-11-30), bundled **npm 11.21.3**. Installed by `tools/install.sh` into
+`.tools/node` (links in `.tools/bin`), the same way as the other tools; CI runs the same binary. Source:
+`https://nodejs.org/dist/index.json` and `https://raw.githubusercontent.com/nodejs/Release/main/schedule.json`
+(accessed 2026-12-06); SHA-256 from the official `https://nodejs.org/dist/v26.14.0/SHASUMS256.txt`:
+
+| Platform | File | SHA-256 |
+|---|---|---|
+| darwin/arm64 | `node-v26.14.0-darwin-arm64.tar.gz` | `1c65aaa7d4f1a86e3448f09c536ea45f6e23e2ef472390eee080e9a8deb9a1fe` |
+| linux/amd64 | `node-v26.14.0-linux-x64.tar.gz` | `a7fa9204c3f21869de0e3e6658ad8fbd119ade99de373d5791c3b72a7f34341c` |
+
+npm packages: exact versions (no `^` or `~`; `.npmrc` `save-exact=true`), the newest stable release on the npm registry
+on 2026-12-06 unless a peer range forces an older line (noted). `console/web/package-lock.json` (493 packages) holds
+the resolved tree and SHA-512 integrity of every package. `npm ci --ignore-scripts` is the install command
+(`.npmrc` `ignore-scripts=true`); the only package in the tree that declares an install script is `fsevents` 2.3.3
+(optional, macOS file watching for Vite), which ships a prebuilt binary and works without it.
+
+| Package | Pinned | Kind | Note |
+|---|---|---|---|
+| react, react-dom | **19.3.1** | runtime | |
+| @tanstack/react-query | **5.108.5** | runtime | |
+| @tanstack/react-router | **1.171.0** | runtime | code-based route tree; no router plugin or codegen |
+| @tanstack/react-table | **9.3.1** | runtime | v9 API (`useTable`, `tableFeatures`) |
+| @observablehq/plot | **0.6.19** | runtime | loaded lazily (own chunk) |
+| @radix-ui/react-dialog / -dropdown-menu / -popover / -scroll-area / -tabs / -tooltip | **1.3.2 / 2.2.2 / 1.3.2 / 1.4.1 / 1.2.2 / 1.4.2** | runtime | |
+| @primer/octicons-react | **19.43.0** | runtime | brand / Copilot / sparkle icons banned by ESLint |
+| @fontsource/ibm-plex-sans, @fontsource/ibm-plex-mono | **5.3.0**, **5.3.0** | runtime | latin; sans 400/500/600, mono 400/500 |
+| openapi-fetch | **0.17.0** | runtime | |
+| openapi-typescript | **7.13.0** | dev | generates `src/api/schema.d.ts` |
+| typescript | **5.9.3** | dev | not 7.0.2 (latest): typescript-eslint 8.74.0 requires `>=4.8.4 <6.1.0` and openapi-typescript 7.13.0 `^5.x` |
+| vite, @vitejs/plugin-react | **8.4.1**, **6.3.1** | dev | |
+| vitest, jsdom | **5.1.2**, **31.0.1** | dev | |
+| @testing-library/react, @testing-library/dom | **16.3.3**, **10.4.2** | dev | `@testing-library/dom` is the required peer of `@testing-library/react` |
+| @playwright/test | **1.65.2** | dev | the Playwright test runner package (D-046 "playwright"); Chromium build 1255 via `playwright install chromium` |
+| @axe-core/playwright | **4.14.1** | dev | |
+| eslint, @eslint/js | **9.39.5**, **9.39.5** | dev | not 10.x: eslint-plugin-jsx-a11y 6.10.2 supports ESLint ≤ 9; npm marks 9.39.5 "no longer supported" (deprecation notice, 2026-12-06) — revisit when jsx-a11y supports 10 |
+| typescript-eslint, eslint-plugin-react-hooks, eslint-plugin-jsx-a11y | **8.74.0**, **7.1.1**, **6.10.2** | dev | |
+| prettier | **3.10.2** | dev | |
+| @types/react, @types/react-dom | **19.3.3**, **19.3.0** | dev | type definitions of react / react-dom (needed by TypeScript strict; not named in D-046's list) |
+
+Not installed: `@types/node` (scripts and Node-API tests are plain `.mjs`), `@testing-library/jest-dom` (three DOM
+matchers are written in `test/setup.ts`), any router plugin or codegen.

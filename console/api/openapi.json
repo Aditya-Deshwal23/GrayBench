@@ -3213,6 +3213,44 @@
         "title": "Milestone",
         "type": "object"
       },
+      "MilestoneChain": {
+        "additionalProperties": false,
+        "description": "A tracker §2 task with its transitive prerequisites and their current statuses (newest\nStatus-log row per task, D-029). Used by sections whose screens are not built yet.",
+        "properties": {
+          "building_milestone": {
+            "$ref": "#/components/schemas/ChainItem"
+          },
+          "generated_at": {
+            "$ref": "#/components/schemas/TimeStamp"
+          },
+          "prerequisite_chain": {
+            "items": {
+              "$ref": "#/components/schemas/ChainItem"
+            },
+            "title": "Prerequisite Chain",
+            "type": "array"
+          },
+          "record": {
+            "$ref": "#/components/schemas/LineRef"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            },
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "generated_at",
+          "sources",
+          "building_milestone",
+          "prerequisite_chain",
+          "record"
+        ],
+        "title": "MilestoneChain",
+        "type": "object"
+      },
       "MonoReading": {
         "additionalProperties": false,
         "description": "A monotonic-clock reading; comparable only with readings of the same clock and process.",
@@ -4722,6 +4760,17 @@
             "title": "Arm",
             "type": "string"
           },
+          "dirty": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dirty"
+          },
           "end": {
             "anyOf": [
               {
@@ -4749,6 +4798,17 @@
               }
             ],
             "title": "Failure Reason"
+          },
+          "git_commit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Git Commit"
           },
           "host_label": {
             "anyOf": [
@@ -6769,6 +6829,49 @@
         ]
       }
     },
+    "/v1/milestones/{task_id}/chain": {
+      "get": {
+        "description": "A tracker §2 task and its prerequisite chain with current statuses (D-029).",
+        "operationId": "get_milestone_chain_v1_milestones__task_id__chain_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "title": "Task Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MilestoneChain"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Milestone Chain",
+        "tags": [
+          "records"
+        ]
+      }
+    },
     "/v1/overview": {
       "get": {
         "description": "Repository state, milestones, gates G-A…G-B2, Gate A count, hosts, latest runs.",
@@ -6992,6 +7095,24 @@
         "description": "Server-sent events for the run monitor (read-only).",
         "operationId": "stream_run_v1_stream_run_get",
         "parameters": [
+          {
+            "description": "Resume point for a client-initiated reconnect (EventSource cannot set headers); the Last-Event-ID header wins when both are sent.",
+            "in": "query",
+            "name": "last_event_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Resume point for a client-initiated reconnect (EventSource cannot set headers); the Last-Event-ID header wins when both are sent.",
+              "title": "Last Event Id"
+            }
+          },
           {
             "in": "header",
             "name": "last-event-id",

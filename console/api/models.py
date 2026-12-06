@@ -89,6 +89,15 @@ class Planned(Model):
     record: LineRef
 
 
+class MilestoneChain(Envelope):
+    """A tracker §2 task with its transitive prerequisites and their current statuses (newest
+    Status-log row per task, D-029). Used by sections whose screens are not built yet."""
+
+    building_milestone: ChainItem
+    prerequisite_chain: list[ChainItem]
+    record: LineRef
+
+
 class RecordQuote(Model):
     record: str
     quote: str
@@ -115,6 +124,8 @@ class RunAttempt(Model):
     start: TimeStamp | None
     end: TimeStamp | None
     host_label: str | None
+    git_commit: str | None = None
+    dirty: bool | None = None
     evidence: EvidenceInfo
     state_line: LineRef | None
     run_json: str | None

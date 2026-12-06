@@ -145,3 +145,24 @@ def test_stream_resume_from_last_event_id(tmp_path: Path) -> None:
     assert events[0]["event"] == "run_state" and "id" not in events[0]
     assert gap["resumed"] is False and "older than the buffer" in gap["note"]
     assert [e.get("id") for e in events[1:3]] == ["2", "3"]
+
+
+def test_stream_resume_from_query_parameter(tmp_path: Path) -> None:
+    """A client-initiated reconnect resumes via ?last_event_id= (EventSource sets no headers)."""
+    write_run(tmp_path, "ok")
+    settings = Settings(
+        root=tmp_path, sse_max_events=2, sse_heartbeat_s=0.05, sse_poll_s=0.01, sse_buffer_size=4
+    )
+    client = client_for(settings)
+    hub = client.app.state.hub  # type: ignore[attr-defined]
+    for n in range(3):
+        hub.publish("run_state", json.dumps({"n": n}))
+    with client.stream("GET", "/v1/stream/run?last_event_id=2") as response:
+        events = parse_events(response.read().decode("utf-8"))
+    assert [(e.get("id"), json.loads(e["data"])) for e in events][:1] == [("3", {"n": 2})]
+    # The header wins over the query parameter.
+    with client.stream(
+        "GET", "/v1/stream/run?last_event_id=0", headers={"Last-Event-ID": "2"}
+    ) as response:
+        events = parse_events(response.read().decode("utf-8"))
+    assert events[0].get("id") == "3"

@@ -48,3 +48,46 @@ jobs:
 
       - name: make sim-test
         run: make sim-test
+
+  # Console web (task C2): the pinned Node.js from tools/install.sh (same version and SHA-256 as on
+  # the Mac), npm ci without lifecycle scripts, the web checks and the build.
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13.18"
+
+      - name: Python environment (console API for the e2e run)
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -e '.[dev,console]' -r sim/requirements-frozen.txt
+
+      - name: Pinned tools incl. Node.js (SHA-256 checked)
+        run: ./tools/install.sh
+
+      - name: npm ci --ignore-scripts
+        run: PATH="$PWD/.tools/node/bin:$PATH" npm --prefix console/web ci --ignore-scripts
+
+      - name: format, lint, typecheck, unit tests, client and token drift
+        working-directory: console/web
+        run: |
+          export PATH="$GITHUB_WORKSPACE/.tools/node/bin:$PATH"
+          node --version
+          npm run format:check
+          npm run lint
+          npm run typecheck
+          npm test -- --run
+          npm run check:api
+          npm run check:tokens
+
+      - name: build
+        working-directory: console/web
+        run: |
+          export PATH="$GITHUB_WORKSPACE/.tools/node/bin:$PATH"
+          npm run build

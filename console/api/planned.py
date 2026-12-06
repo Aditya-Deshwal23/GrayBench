@@ -4,7 +4,7 @@ prerequisite chain (current statuses from the tracker) and one sentence on what 
 from __future__ import annotations
 
 from console.api.milestones import ChainEntry, prerequisite_chain, resolve_milestones
-from console.api.models import ChainItem, LineRef, Planned
+from console.api.models import ChainItem, LineRef, MilestoneChain, Planned
 from console.api.records import TRACKER
 from console.api.repo import Repo, SourceLog
 
@@ -126,4 +126,25 @@ def planned(repo: Repo, log: SourceLog, key: str) -> Planned:
         building_milestone=_item(head_entry),
         prerequisite_chain=[_item(c) for c in chain],
         record=LineRef(path=TRACKER, line=d045.line if d045 else None),
+    )
+
+
+def milestone_chain(repo: Repo, task_id: str) -> MilestoneChain | None:
+    """GET /v1/milestones/{task_id}/chain; None when the tracker has no such §2 task."""
+    log = SourceLog()
+    loaded = repo.tracker()
+    if loaded is None:
+        return None
+    tracker, snap = loaded
+    if task_id not in {task.id for task in tracker.tasks}:
+        return None
+    log.file(snap, "SRC")
+    resolved = resolve_milestones(tracker)
+    head, chain = prerequisite_chain(task_id, tracker.tasks, resolved)
+    return MilestoneChain(
+        generated_at=repo.now(),
+        sources=log.list(),
+        building_milestone=_item(head),
+        prerequisite_chain=[_item(c) for c in chain],
+        record=LineRef(path=TRACKER, line=head.line),
     )

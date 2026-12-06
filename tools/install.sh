@@ -14,6 +14,9 @@ RUFF_VERSION=0.17.6
 KIND_VERSION=0.33.0
 KUBECTL_VERSION=1.36.4
 HELM_VERSION=3.22.1
+# Node.js: the Active LTS (v26 "Lithium") for console/web (D-046; task C2). SHA-256 from the official
+# https://nodejs.org/dist/v${NODE_VERSION}/SHASUMS256.txt (accessed 2026-12-06).
+NODE_VERSION=26.14.0
 
 PLATFORM="$(uname -s)/$(uname -m)"
 case "$PLATFORM" in
@@ -24,6 +27,8 @@ case "$PLATFORM" in
     KIND_SHA256=0c8c7dbe5e23594a198b786c4bc13dacc101fa6196b0cb0b23a1ca44e61f4b4f
     KUBECTL_SHA256=c9e4f713d6fee0043a3d835cca13077cda2bc0973840eb9779360df0b5bdfc69
     HELM_SHA256=e73da8a0b0d5193774fdff17ce6319c7436bb22ee229b45fd64f3c40368c753a
+    NODE_PLATFORM=darwin-arm64
+    NODE_SHA256=1c65aaa7d4f1a86e3448f09c536ea45f6e23e2ef472390eee080e9a8deb9a1fe
     ;;
   Linux/x86_64)
     OS=linux; ARCH=amd64; RUFF_TRIPLE=x86_64-unknown-linux-gnu
@@ -32,6 +37,8 @@ case "$PLATFORM" in
     KIND_SHA256=aee6151561422756b764a4ae28e7f44cda5af5a9eead3cc9985112b1de8d8e0d
     KUBECTL_SHA256=8b8f088da2dab964f853b38464033b1be15ede2839eca751482357c45abdd05a
     HELM_SHA256=896cf63684a42a723d61c980369d6e588330927deb13676ca0d85006dd6da0ea
+    NODE_PLATFORM=linux-x64
+    NODE_SHA256=a7fa9204c3f21869de0e3e6658ad8fbd119ade99de373d5791c3b72a7f34341c
     ;;
   *)
     echo "tools/install.sh: only darwin/arm64 and linux/amd64 are pinned; got $PLATFORM" >&2
@@ -78,6 +85,14 @@ install -m 0755 "$WORK/kubectl" "$BIN/kubectl"
 fetch "https://get.helm.sh/helm-v${HELM_VERSION}-${OS}-${ARCH}.tar.gz" helm.tgz "$HELM_SHA256"
 tar -xzf "$WORK/helm.tgz" -C "$WORK"
 install -m 0755 "$WORK/${OS}-${ARCH}/helm" "$BIN/helm"
+
+# Node.js keeps its own tree (npm resolves its lib/ relative to the binary): .tools/node, plus
+# node/npm/npx links in .tools/bin. The Makefile and CI put .tools/node/bin first on PATH.
+fetch "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-${NODE_PLATFORM}.tar.gz" node.tgz "$NODE_SHA256"
+tar -xzf "$WORK/node.tgz" -C "$WORK"
+rm -rf "$ROOT/.tools/node"
+mv "$WORK/node-v${NODE_VERSION}-${NODE_PLATFORM}" "$ROOT/.tools/node"
+for b in node npm npx; do ln -sf "../node/bin/$b" "$BIN/$b"; done
 
 echo "installed into $BIN:"
 ls -1 "$BIN"

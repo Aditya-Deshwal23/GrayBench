@@ -381,6 +381,8 @@ def attempts(repo: Repo, r: Runner) -> list[RunAttempt]:
                 start=runner_wall(run.get("start")) if run else None,
                 end=runner_wall(run.get("end")) if run else None,
                 host_label=host_label(run) if run else None,
+                git_commit=as_str(run.get("git_commit")) if run else None,
+                dirty=dirty if run and isinstance(dirty := run.get("dirty"), bool) else None,
                 evidence=evidence_info("K8S-dev"),
                 state_line=LineRef(path=r.state_rel or "", line=row.line),
                 run_json=run_rel if run else None,

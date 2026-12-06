@@ -17,3 +17,6 @@ require (
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/text v0.41.0 // indirect
 )
+
+// console/web/node_modules holds npm packages, some of which ship Go sources (task C2); they are not part of this module.
+ignore ./console/web/node_modules

@@ -41,7 +41,7 @@ def test_only_get_head_options_routes(client: TestClient) -> None:
     methods = {m for route in app.routes for m in (getattr(route, "methods", None) or set())}
     assert methods <= {"GET", "HEAD", "OPTIONS"}
     v1 = [r for r in app.routes if isinstance(r, APIRoute) and r.path.startswith("/v1/")]
-    assert len(v1) == 14 and all(r.methods == {"GET"} for r in v1)
+    assert len(v1) == 15 and all(r.methods == {"GET"} for r in v1)
     root = [r for r in app.routes if isinstance(r, APIRoute) and r.path == "/"]
     assert len(root) == 1 and root[0].methods == {"GET"}
 
@@ -70,6 +70,7 @@ def _urls() -> list[str]:
         "/v1/audit",
         "/v1/audit?type=run_attempt,fault,freeze",
         "/v1/picker/state",
+        "/v1/milestones/M12.3/chain",
         "/v1/testbed/noise",
         "/v1/testbed",
         "/v1/runs/current",

@@ -18,7 +18,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from console.api import audit as audit_view
-from console.api import experiments, overview, recordviews, runs, stream
+from console.api import experiments, overview, planned, recordviews, runs, stream
 from console.api.core import Settings
 from console.api.models import (
     Acceptance,
@@ -26,6 +26,7 @@ from console.api.models import (
     CurrentRun,
     ExperimentDetail,
     ExperimentList,
+    MilestoneChain,
     Overview,
     PickerState,
     Results,
@@ -182,6 +183,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         except audit_view.AuditQueryError as error:
             raise HTTPException(status_code=422, detail=str(error)) from None
 
+    @app.get("/v1/milestones/{task_id}/chain", response_model=MilestoneChain, tags=["records"])
+    def get_milestone_chain(task_id: str) -> MilestoneChain:
+        """A tracker §2 task and its prerequisite chain with current statuses (D-029)."""
+        chain = planned.milestone_chain(repo, task_id)
+        if chain is None:
+            raise HTTPException(status_code=404, detail=f"unknown tracker task {task_id!r}")
+        return chain
+
     @app.get("/v1/picker/state", response_model=PickerState, tags=["planned"])
     def get_picker_state() -> PickerState:
         """Planned until M7.4: building milestone, prerequisite chain and the report §8 catalog."""
@@ -239,14 +248,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         },
     )
     async def stream_run(
-        request: Request, last_event_id: str | None = Header(default=None)
+        request: Request,
+        last_event_id: str | None = Header(default=None),
+        resume_from: str | None = Query(
+            default=None,
+            alias="last_event_id",
+            description=(
+                "Resume point for a client-initiated reconnect (EventSource cannot set headers); "
+                "the Last-Event-ID header wins when both are sent."
+            ),
+        ),
     ) -> StreamingResponse:
         """Server-sent events for the run monitor (read-only)."""
         generator = stream.event_stream(
             hub,
             watcher,
             repo,
-            stream.parse_last_event_id(last_event_id),
+            stream.parse_last_event_id(last_event_id if last_event_id is not None else resume_from),
             request.is_disconnected,
         )
         return StreamingResponse(
