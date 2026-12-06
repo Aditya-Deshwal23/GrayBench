@@ -61,6 +61,7 @@ files = [
   "experiments/gate-a/tally.py",
   "tools/design/contrast.py",
   "tools/console/capture_fixtures.py",
+  "tools/console/capture_web_fixtures.py",
   "console/api",
 ]
 plugins = ["pydantic.mypy"]

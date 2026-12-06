@@ -1,0 +1,260 @@
+{
+  "faults": [
+    {
+      "duration_s": 20.0,
+      "fault": "F-CPU",
+      "label": "scheduled",
+      "lag_s": 0.0,
+      "lead_s": 0.0,
+      "note": "scheduled, in scenario seconds from the experiment spec; the loadgen-clock onset is later than scheduled by an unmeasured delay d ≥ 0 (run.json t0_note; P-M2.2 carried item (a))",
+      "params_ref": "cpu",
+      "pod_index": 0,
+      "pod_index_seed": null,
+      "ramp_ms": 300,
+      "start_s": 20.0,
+      "window_end_s": 40.0,
+      "window_start_s": 20.0
+    }
+  ],
+  "generated_at": {
+    "clock": "api_host_wall",
+    "value": "2026-12-06T13:52:01.824728Z"
+  },
+  "last_run": {
+    "arm": "baseline",
+    "dirty": true,
+    "end": {
+      "clock": "runner_wall",
+      "value": "2026-12-05T15:27:45.940982Z"
+    },
+    "evidence": {
+      "label": "Real testbed · dev host",
+      "level": "K8S-dev",
+      "tooltip": "Real testbed — development host (D-042), not a measured result"
+    },
+    "experiment_id": "smoke",
+    "git_commit": "fa09e91734abbeb2f6ddeaceb33817290f0535c7",
+    "host_label": "development host (D-042) — not a measured result",
+    "run_id": "smoke-f_cpu-baseline-91200-bd69f216-a5",
+    "scenario": "f_cpu",
+    "seed": 91200,
+    "start": {
+      "clock": "runner_wall",
+      "value": "2026-12-05T15:26:07.534063Z"
+    },
+    "status": "ok"
+  },
+  "reason": null,
+  "run": null,
+  "sources": [
+    {
+      "commit": null,
+      "evidence": "SRC",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.804672Z"
+      },
+      "path": "experiments/smoke/experiment.yaml",
+      "sha256": "dc2befd05b9d62007fd5f9129aa7366cbe5e00847fb700b512113e183294fe85"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": "runner attempt log (append-only)",
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.808623Z"
+      },
+      "path": "experiments/smoke/raw/state.jsonl",
+      "sha256": "5b95022b1cca4d978e19fa514f3aec050a750340dbb859d88f45dc42537e26bd"
+    },
+    {
+      "commit": null,
+      "evidence": "SRC",
+      "kind": "file",
+      "note": "tracked manifest of raw files (bytes, SHA-256)",
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.809109Z"
+      },
+      "path": "experiments/smoke/raw/manifest.json",
+      "sha256": "d3ad3e1b3dbf18245c0a69d7c045bdb07168aa505bfb4e773c8b15ce0d84fbcc"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.807843Z"
+      },
+      "path": "experiments/smoke/raw/smoke-healthy-baseline-91200-647d4149-a1/run.json",
+      "sha256": "dc29bf6fae86c97357953860b46ba5d50ccf7452cce30b85e48666fc05e8323e"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.795860Z"
+      },
+      "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a1/run.json",
+      "sha256": "574cdb903c46e6f9cb3aec6e27520b9b5259dd18b334998fee3ec21c517f8842"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.808728Z"
+      },
+      "path": "experiments/smoke/raw/smoke-healthy-baseline-91200-647d4149-a2/run.json",
+      "sha256": "844a18abf821b888cda8b4796dd2701a7449c28cd0f348faebe90a7292ddf609"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.797826Z"
+      },
+      "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a2/run.json",
+      "sha256": "0faba47d81b5e0e921065df7fe3bbea6273105b57a649d90ad5a35f589e8ccbd"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.809694Z"
+      },
+      "path": "experiments/smoke/raw/smoke-healthy-baseline-91200-647d4149-a3/run.json",
+      "sha256": "f2eeeab818b37b8268998edb37b35e85c3b9eb0491e390c386e0bdf674b7dbf0"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.802653Z"
+      },
+      "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a3/run.json",
+      "sha256": "1cb55b1f412b8a83c65140ca614c93385446a4d6d861910860ab8be152c39a16"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.815807Z"
+      },
+      "path": "experiments/smoke/raw/smoke-healthy-baseline-91200-647d4149-a4/run.json",
+      "sha256": "fc887e3c53daaab207efb4aec21dc5fef15cd5c53f86cdb10bda5d20d838a618"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.804394Z"
+      },
+      "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a4/run.json",
+      "sha256": "ef2f5cb75939d487357a43a0fe492dbe625653c2dd945f938a31c371f3269419"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.806615Z"
+      },
+      "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a5/run.json",
+      "sha256": "b371d7d670fc95c79d86d0dc4ed6c2dc63a0645f66e1a9a4aa54ae3abece0004"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": "faultd log (pod clock, opaque)",
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:49.252533Z"
+      },
+      "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a5/faults-25819875-93cd-41b9-b54f-df3bb36aec76.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": "faultd log (pod clock, opaque)",
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:49.252676Z"
+      },
+      "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a5/faults-66f2b08c-3673-4757-b905-1b5e5f3c50ea.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": "faultd log (pod clock, opaque)",
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:49.252777Z"
+      },
+      "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a5/faults-70991a9d-f8f7-4350-af04-5f9f5bdd674c.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": "faultd log (pod clock, opaque)",
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:49.252872Z"
+      },
+      "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a5/faults-ae4ddf28-622d-4bf2-9e31-a84e0c8115f7.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": "faultd log (pod clock, opaque)",
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:49.253268Z"
+      },
+      "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a5/faults-d706d6ce-ed13-4a58-8072-3f269bac60a3.jsonl",
+      "sha256": "57e1b5d8d1f3b05030f5536b72c42812b6048980c789e7bc90f0106601967105"
+    }
+  ],
+  "state": "idle",
+  "t_elapsed_note": "display only, not a measurement (runner wall start vs API host wall clock)",
+  "t_elapsed_reason": "no run in progress",
+  "t_elapsed_s": null,
+  "t_planned_s": 80.0
+}

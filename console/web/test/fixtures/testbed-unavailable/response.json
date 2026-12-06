@@ -1,0 +1,1742 @@
+{
+  "arms": {
+    "availability": "planned",
+    "building_milestone": {
+      "depends_on": [
+        "M1.1"
+      ],
+      "evidence": "",
+      "id": "M4.1",
+      "note": null,
+      "source": {
+        "line": 42,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "Per-class HTTPRoutes + LeastRequest and BackendUtilization policies verified against the pinned EG API reference"
+    },
+    "prerequisite_chain": [
+      {
+        "depends_on": [
+          "M0.1"
+        ],
+        "evidence": "`K8S` (testbed infrastructure only: kind v0.33.0 + EG v1.9.4 + 2 Envoy replicas; no GrayBench component ran): two clean `make kind-up` 106 s and 108 s (< 600 s; node image cached, other images pulled); re-run on the healthy cluster 3 s, nothing changed (helm skipped, every apply \"unchanged\"); `make it TEST=kind_up` \"IT kind_up: PASS 7/7 checks\" after each clean bring-up (Gateway Programmed; 2 Envoy pods Ready on graybench-worker and graybench-worker2; replicas/resources/spread/concurrency read back, QoS Guaranteed; image digests = `deploy/VERSIONS.md`; node image; run-data mount written as UID 0 and 65532 on both workers and read on the host); `deploy/TESTBED.md` (C1 machine met, D-032); `deploy/EG_V1_9_4_DOC_CHECK.md` (`SRC`, 15 rows + 5 items, none DIFFERENT); `make check`, `make verify-frozen` ALL OK",
+        "id": "M1.1",
+        "note": "Status log",
+        "source": {
+          "line": 343,
+          "line_end": null,
+          "path": "progress-tracker.md"
+        },
+        "status": "done",
+        "title": "kind cluster + Envoy Gateway v1.9.x pinned, 2 Envoy replicas; `deploy/VERSIONS.md`"
+      },
+      {
+        "depends_on": [],
+        "evidence": "`UNIT`: CI run https://github.com/Aditya-Deshwal23/GrayBench/actions/runs/47093077400 conclusion success on 32a5511 (ubuntu-24.04: `make check`, golden SKIPPED until P-M0.3, verify-frozen ALL OK; `make sim-test`); layout criterion per D-030",
+        "id": "M0.1",
+        "note": "Status log",
+        "source": {
+          "line": 340,
+          "line_end": null,
+          "path": "progress-tracker.md"
+        },
+        "status": "done",
+        "title": "Repo skeleton, six docs at root, `AGENTS.md`, `.github/copilot-instructions.md`, path-scoped instructions, Makefile, CI with `make check`"
+      }
+    ],
+    "record": {
+      "line": 261,
+      "line_end": null,
+      "path": "progress-tracker.md"
+    },
+    "will_show": "Arms available (installed / not installed) from deploy/arms/ (D-030 assigns it to M4.1)."
+  },
+  "classes": [
+    {
+      "method": "GET",
+      "name": "read",
+      "path": "/api/read",
+      "route_timeout_ms": 300,
+      "slo_ms": 100
+    },
+    {
+      "method": "GET",
+      "name": "list",
+      "path": "/api/list",
+      "route_timeout_ms": 750,
+      "slo_ms": 250
+    },
+    {
+      "method": "GET",
+      "name": "search",
+      "path": "/api/search",
+      "route_timeout_ms": 1200,
+      "slo_ms": 400
+    },
+    {
+      "method": "GET",
+      "name": "export",
+      "path": "/api/export",
+      "route_timeout_ms": 4500,
+      "slo_ms": 1500
+    }
+  ],
+  "classes_hash": "232d0370463661564714986a0d05579678d32ecdc70cf0105cea26d0f75c8f63",
+  "eg_version": {
+    "live_controller_image": null,
+    "live_reason": "kubectl get exited 1: Error in configuration: context was not found for specified context: graybench-fixture-no-such-context",
+    "pinned": "v1.9.4",
+    "pinned_source": {
+      "line": 11,
+      "line_end": null,
+      "path": "deploy/VERSIONS.md"
+    }
+  },
+  "generated_at": {
+    "clock": "api_host_wall",
+    "value": "2026-12-06T13:52:02.156200Z"
+  },
+  "hosts": [
+    {
+      "declared": true,
+      "label": "development host (D-042)",
+      "observed": {
+        "cpu_count": 10,
+        "docker_cpus": 8,
+        "docker_memory_bytes": 10418937856,
+        "label": "development host (D-042)",
+        "os": "Darwin",
+        "run_id": "smoke-f_cpu-baseline-91200-bd69f216-a5"
+      },
+      "reason": null,
+      "record": {
+        "quote": "**Development host vs measurement host.** The MacBook Air M5 (fanless; 4 performance + 6 efficiency cores; Docker VM configured for 8 CPUs) is a development host only. P-M1.7 stability acceptance was not achieved on it (12/20 healthy runs passed; `K8S`, testbed stability), and P-M1.7b's healthy OFF arm passed 6/10; svc CPU per request drifted from 12.0 to 17–22 ms within the series (`K8S`, testbed stability). Mac evidence may establish functional correctness (`UNIT`, `K8S-dev`) but never measured claims. Stability acceptance, B0, A/A, C0 measurements, and G-B2 begin only on a declared measurement host after it passes acceptance (future P-OPS1, with a new D-row). This limits measurement claims; it does not rescind D-032: C1 binds the machine capability, and the Mac's C1 status remains as recorded there.",
+        "record": "D-042",
+        "source": {
+          "line": 258,
+          "line_end": null,
+          "path": "progress-tracker.md"
+        }
+      },
+      "related_records": [],
+      "role": "development"
+    },
+    {
+      "declared": false,
+      "label": null,
+      "observed": null,
+      "reason": "none declared: no D-row after D-042 declares a measurement host",
+      "record": {
+        "quote": "Stability acceptance, B0, A/A, C0 measurements, and G-B2 begin only on a declared measurement host after it passes acceptance (future P-OPS1, with a new D-row).",
+        "record": "D-042",
+        "source": {
+          "line": 258,
+          "line_end": null,
+          "path": "progress-tracker.md"
+        }
+      },
+      "related_records": [],
+      "role": "measurement"
+    }
+  ],
+  "live": {
+    "availability": "unavailable",
+    "context": "graybench-fixture-no-such-context",
+    "deployments": [],
+    "endpointslices": [],
+    "evidence": {
+      "label": "Real testbed · dev host",
+      "level": "K8S-dev",
+      "tooltip": "Real testbed — development host (D-042), not a measured result"
+    },
+    "gateway_classes": [],
+    "gateways": [],
+    "httproutes": [],
+    "namespaces": [
+      "graybench",
+      "envoy-gateway-system"
+    ],
+    "nodes": [],
+    "observed_at": {
+      "clock": "api_host_wall",
+      "value": "2026-12-06T13:52:02.109875Z"
+    },
+    "pods": [],
+    "reason": "kubectl get exited 1: Error in configuration: context was not found for specified context: graybench-fixture-no-such-context",
+    "services": []
+  },
+  "records": [
+    {
+      "level": 1,
+      "markdown": "\nCreated 2026-12-03 (P-M1.1, tracker M1.1). Evidence: the machine and Docker figures are measurements taken on\n2026-12-03 with the commands shown; the cluster facts are `K8S` for the **testbed infrastructure only** (kind +\nEnvoy Gateway v1.9.4 + 2 Envoy replicas). No GrayBench component (svc, picker, loadgen, faultd) has run on this\ntestbed. Versions and digests: `deploy/VERSIONS.md`. A second host (P-OPS1) would get its own section here.",
+      "source": {
+        "line": 1,
+        "line_end": 6,
+        "path": "deploy/TESTBED.md"
+      },
+      "title": "GrayBench testbed — machine, C1, settings, run-data path (P-M1.1)"
+    },
+    {
+      "level": 2,
+      "markdown": "\n| Item | Value | Command |\n|---|---|---|\n| Model | `Mac17,3` | `sysctl -n hw.model` |\n| Chip | Apple M5 | `sysctl -n machdep.cpu.brand_string` |\n| CPU cores | **10** (`hw.ncpu`; `hw.physicalcpu` 10, `hw.logicalcpu` 10) | `sysctl -n hw.ncpu hw.physicalcpu hw.logicalcpu` |\n| Core split | 2 performance levels: level 0 \"Super\" 4 cores, level 1 \"Efficiency\" 6 cores | `sysctl -n hw.nperflevels hw.perflevel0.name hw.perflevel0.physicalcpu hw.perflevel1.name hw.perflevel1.physicalcpu` |\n| Memory | **17179869184 bytes** = 16.0 GiB exactly (= 17.18 GB decimal) | `sysctl -n hw.memsize` |\n| OS | macOS 27.0.1 (build 26A434) | `sw_vers` |\n| Docker Desktop | 4.82.0 (233772); Docker Engine client and server 29.6.1 | `docker version --format '{{.Server.Platform.Name}} {{.Server.Version}}'` |\n| Docker VM CPUs | **NCPU 10** (see the note below) | `docker info --format '{{.NCPU}}'` |\n| Docker VM memory | **MemTotal 12528381952 bytes** = 11.668 GiB | `docker info --format '{{.MemTotal}}'` |\n| Docker VM kernel | 6.12.76-linuxkit | `docker info --format '{{.KernelVersion}}'` |\n| View inside a kind node | `nproc` 10; `MemTotal: 12234748 kB` (= 11.668 GiB) — same on `graybench-worker` and `graybench-control-plane` (22:00 IST, new cluster) | `docker exec graybench-worker sh -c 'nproc; grep MemTotal /proc/meminfo'` |\n\n**Docker CPU setting vs measurement.** The user reports that Docker Desktop is set to **8 CPUs / 12 GB** and was\nrestarted before this task (user statement, 2026-12-03; not a measurement). `docker info` reported **NCPU 10** at\n21:44 IST and again at 22:00 IST, after the node containers had restarted (they were \"Up 17 minutes\" at 21:44). Both\nfigures are recorded; the difference is NOT resolved — the Docker Desktop settings file was not read (that read was\nrefused in this session). The memory figure (12528381952 bytes ≈ 11.7 GiB) is consistent with a 12 GB setting minus VM\noverhead, but that is an inference, NOT VERIFIED.",
+      "source": {
+        "line": 8,
+        "line_end": 29,
+        "path": "deploy/TESTBED.md"
+      },
+      "title": "1. Machine record (2026-12-03, 21:44 IST)"
+    },
+    {
+      "level": 2,
+      "markdown": "\n00 §1, verbatim: \"(C1) a machine with Docker and ≥ 8 cores / 16 GB by month 1\".\n\nInterpretation decided by the user on 2026-12-03 (decision D-032 \"C1 interpretation\", `progress-tracker.md`): C1 binds\nthe **machine**, as 00 §1 says literally.\n\n- **C1 machine: met** — a machine with Docker (Docker Desktop 4.82.0, Engine 29.6.1), **10 cores** (`hw.ncpu`) ≥ 8 and\n  **17179869184 bytes** (16.0 GiB) ≥ 16 GB, measured 2026-12-03 (month 1 = December 2026).\n- **Docker VM (the testbed's effective resources, not C1):** `docker info` NCPU **10** (user-set value: 8, see §1),\n  MemTotal **12528381952 bytes = 11.668 GiB**. All three kind nodes are containers in this one VM and share it; each\n  node sees 10 CPUs and 12234748 kB. The VM memory is **below 16 GB**; the VM CPU count is not below 8 (10 reported;\n  8 if the user's setting applies).\n- If testbed runs later show CPU throttling or memory pressure, revisit through P-OPS1 (D-032).",
+      "source": {
+        "line": 31,
+        "line_end": 44,
+        "path": "deploy/TESTBED.md"
+      },
+      "title": "2. C1 verdict"
+    },
+    {
+      "level": 2,
+      "markdown": "\nD-027 lists pod limits as still open; these values are testbed settings recorded here, not frozen values. Field names\nwere verified against the EG v1.9 API reference and the installed v1.9.4 CRD schema (`deploy/VERSIONS.md`, section\n\"M1.1 (P-M1.1)\").\n\n| Setting | Value | Where | Why |\n|---|---|---|---|\n| Envoy replicas | **2** | EnvoyProxy `graybench-proxy` `spec.provider.kubernetes.envoyDeployment.replicas` | brief §S2, architecture §2 (2–4 Envoy pods) |\n| Envoy container resources | requests = limits: **cpu \"1\", memory 512Mi** | `envoyDeployment.container.resources` | noise control; no documented project value exists (searched 2026-12-03) |\n| shutdown-manager resources | requests = limits: **cpu 100m, memory 128Mi** | `envoyDeployment.patch` (StrategicMerge, documented in the v1.9 task \"Customize EnvoyProxy\") | EG adds this container with requests 10m/32Mi and no limits, which makes the pod Burstable. It used ≈ 57 MB on 2026-12-03 (`crictl stats`), so 32Mi as a limit would be OOM-killed; 128Mi ≈ 2× headroom, 100m avoids start-up throttling. Result: pod QoS **Guaranteed** (IT `envoy_settings`) |\n| Envoy worker threads | **`concurrency: 1`** (`spec.concurrency`; Envoy started with `--concurrency 1`) | EnvoyProxy `spec.concurrency` | matches the 1-CPU limit; EG default \"the number of cpuset threads on the platform\" would be 10 here |\n| Spread | `topologySpreadConstraints`: `kubernetes.io/hostname`, maxSkew 1, `DoNotSchedule`, `nodeTaintsPolicy: Honor`, `matchLabelKeys: [pod-template-hash]`, labelSelector = the Gateway's Envoy pod labels | `envoyDeployment.pod.topologySpreadConstraints` | Honor: the tainted control plane is not an empty domain; pod-template-hash: a rolling update spreads the new revision's pods. No required pod anti-affinity (with 2 workers it blocks the surge pod) |\n| Envoy budget | 2 × (1.1 CPU, 640 MiB), requests = limits | — | 2.2 of 10 VM CPUs; 1280 MiB of 11.7 GiB |\n| Envoy Service | NodePort (unchanged since 2026-11-30); server-filled `externalTrafficPolicy: Local` | `envoyService.type` | kind has no load balancer |\n| Run-data path | host `<repo>/.graybench-data` (git-ignored) → `/graybench-data` on **both workers only** (kind `extraMounts`); pods use a `hostPath` volume `/graybench-data`, `type: Directory` | `deploy/kind/cluster.yaml` (template) + `tools/kind-up.sh` | brief §S2 \"Run data\"; the runner moves files into `experiments/<id>/raw/<run_id>/` (library P-M2.1 step g) |\n\nOther workloads are unchanged from 2026-11-30 (Postgres 18.7, shared Toxiproxy until P-M1.3, W9).",
+      "source": {
+        "line": 46,
+        "line_end": 63,
+        "path": "deploy/TESTBED.md"
+      },
+      "title": "3. Testbed settings chosen in P-M1.1 (testbed settings, not frozen values)"
+    },
+    {
+      "level": 3,
+      "markdown": "\n- `tools/kind-up.sh` creates `<repo>/.graybench-data` (`mkdir -p`), renders `deploy/kind/cluster.yaml` (placeholder\n  `__GRAYBENCH_DATA_HOSTPATH__`, twice) into a `mktemp` file removed by `trap`, and creates the cluster from it. On an\n  existing cluster it checks each worker's mounts with `docker inspect` and stops with\n  \"recreate: make kind-down && make kind-up\" if the mount is missing (shown on 2026-12-03 against the 2026-11-30\n  cluster: \"worker graybench-worker has no run-data mount … (found: 'none')\"). `make kind-down` never touches\n  `.graybench-data`.\n- Docker Desktop reports the bind source sometimes as `/host_mnt/Users/…/GrayBench/.graybench-data` and sometimes as\n  `<local-path>` (both workers showed `/host_mnt/…` after creation; a later re-run saw `<local-path>`\n  on graybench-worker2); RW, propagation `rprivate`. `kind-up.sh` accepts both spellings. No macOS privacy prompt appeared; `/Users` is shared by Docker Desktop\n  file sharing (kind v0.33.0 docs: \"check that the hostPath is included in the Preferences -> Resources -> File\n  Sharing\").\n- **Write test** (`make it TEST=kind_up`, check `run_data_mount`): a pod on each worker (image: the pinned Postgres\n  18.7-alpine digest, `/bin/sh`) writes one file as **root (UID 0)** and one as **non-root UID 65532**; the host reads\n  every file with the expected content. **Non-root result: UID 65532 can write** — no fix was needed (folder mode stays\n  `drwxr-xr-x`, owner the macOS user). On the host every file is owned by **501:20** (the macOS user), whatever UID\n  wrote it: Docker Desktop file sharing maps ownership, so the host owner does not identify the writing pod. Test files\n  live only under `.graybench-data/_it/` and are removed at the end of the IT.",
+      "source": {
+        "line": 65,
+        "line_end": 83,
+        "path": "deploy/TESTBED.md"
+      },
+      "title": "3.1 Run-data mount (verified 2026-12-03)"
+    },
+    {
+      "level": 2,
+      "markdown": "\n\"Clean\" here means: a new kind cluster (all three node containers and their containerd stores are new), but the node\nimage `kindest/node@sha256:099e049362a1526b2db71494e1947aae99bd16290d7c895f2b7ea312e3cbfaed` (1.28 GB) is already cached\nin Docker Desktop (`docker images kindest/node --digests`, unchanged across the cycles). The new nodes pulled the\nEnvoy Gateway, Envoy, Postgres and Toxiproxy images from their registries (pod events \"Successfully pulled image …\"),\nand helm pulled the chart (`Pulled: docker.io/envoyproxy/gateway-helm:v1.9.4`). A first-ever pull of the node image would\nadd time and is not measured here.\n\n| Step | Start (IST) | Seconds | Result |\n|---|---|---|---|\n| a) `make kind-down` (the 2026-11-30 cluster) | 21:52:09 | 2 | deleted |\n| (development, not counted) clean `make kind-up` with the script before two fixes (Envoy rollout wait; `/host_mnt` mount source) | 21:52:23 | 83 | up; then torn down (`make kind-down`, 2 s) |\n| b) cycle 1: `make kind-up` (clean) | 21:55:57 | **106** | up; chart digest `sha256:34ea35e4…776e44` = VERSIONS.md |\n| b) cycle 1: `make kind-up` again (healthy cluster) | 21:57:47 | **3** | nothing changed: helm skipped (\"already deployed with gateway-helm-v1.9.4\"; `helm history` revision 1 before and after), every apply \"unchanged\", Secret kept |\n| b) cycle 1: `make it TEST=kind_up` | after 21:57:50 (not timed) | — | **IT kind_up: PASS 7/7 checks** |\n| c) `make kind-down` | before 21:58:31 | 2 | deleted |\n| c) cycle 2: `make kind-up` (clean) | 21:58:31 | **108** | up; chart digest `sha256:34ea35e4…776e44` = VERSIONS.md |\n| c) cycle 2: `make it TEST=kind_up` | after 22:00:19 (not timed) | — | **IT kind_up: PASS 7/7 checks** |\n\nBoth clean bring-ups are under 600 s (tracker M1.1: \"< 10 min\"). The cluster was left up at the end of P-M1.1.",
+      "source": {
+        "line": 85,
+        "line_end": 105,
+        "path": "deploy/TESTBED.md"
+      },
+      "title": "4. Bring-up timings (2026-12-03; `date +%s` around each command)"
+    },
+    {
+      "level": 2,
+      "markdown": "\n| Image | Running digest (status `imageID`) | = VERSIONS.md |\n|---|---|---|\n| `docker.io/envoyproxy/gateway:v1.9.4` (controller, shutdown-manager, certgen job) | `sha256:defcc385af0998a5e879d56c2760825cd6f107b2ddd62002166c3731f8173164` | yes |\n| `docker.io/envoyproxy/envoy:distroless-v1.39.6` | `sha256:1cac8b3a2f72d5a0918f54d7b49e68aae0b0ba325c2d50c8a9a3fff7a4d1f994` | yes |\n| `docker.io/library/postgres:18.7-alpine` | `sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71` | yes |\n| `ghcr.io/shopify/toxiproxy:2.13.0` | `sha256:5d3dae09bc185dcc5ff6cf43abf6062a4a720aff0c4306a471e773acdcd107aa` | yes |\n| kind node containers (`docker inspect … .Config.Image`) | `kindest/node:v1.36.4@sha256:099e049362a1526b2db71494e1947aae99bd16290d7c895f2b7ea312e3cbfaed` | yes |\n| EG Helm chart (helm \"Digest:\" on both clean installs) | `sha256:34ea35e4e79924115ed18f454caaa26d0d416cd5536de53f10a2b1f419776e44` | yes |\n\nkube-system images (`kindnetd v20260820-69b56db7`, `coredns v1.14.2`, `etcd 3.6.8-0`, `kube-apiserver`,\n`kube-controller-manager`, `kube-proxy`, `kube-scheduler` v1.36.4) and `local-path-provisioner v20260820-69b56db7`\n(`local-path-storage`) come preloaded in the pinned node image (\"already present on machine\"); they are covered by the\nnode image digest and are listed, not digest-checked, by the IT.",
+      "source": {
+        "line": 107,
+        "line_end": 121,
+        "path": "deploy/TESTBED.md"
+      },
+      "title": "5. Digests re-observed on the new cluster (2026-12-03, IT check `image_digests` / `node_image`)"
+    },
+    {
+      "level": 2,
+      "markdown": "\n`docker info` now reports values that differ from §1 (§1 stays as recorded at 21:44 / 22:00 IST):\n\n| Item | Value | Command |\n|---|---|---|\n| Docker VM CPUs | **NCPU 8** | `docker info --format 'NCPU={{.NCPU}} MemTotal={{.MemTotal}}'` |\n| Docker VM memory | **MemTotal 10418937856 bytes** = 9.703 GiB | same |\n| View inside a kind node | `nproc` 8; `MemTotal: 10174744 kB` (`graybench-worker`) | `docker exec graybench-worker sh -c 'nproc; grep MemTotal /proc/meminfo'` |\n| Docker Engine | 29.6.1 (unchanged) | `docker version --format '{{.Server.Version}}'` |\n\nNCPU 8 now matches the user-set 8 CPUs (index §3 row 26); what changed between 22:00 and 22:23 IST, and why memory is\n9.703 GiB rather than the 12 GB the user set, is NOT VERIFIED (the Docker Desktop settings were not read). C1 is\nunaffected (D-032 binds the machine). The §2 \"effective resources\" figures (NCPU 10, 11.668 GiB) are superseded by this\nmeasurement for runs from now on; no testbed run used either figure. Nothing was re-run on the cluster in P-M1.2.",
+      "source": {
+        "line": 123,
+        "line_end": 137,
+        "path": "deploy/TESTBED.md"
+      },
+      "title": "6. Re-measurement (2026-12-03, 22:23 IST, P-M1.2)"
+    },
+    {
+      "level": 2,
+      "markdown": "\n| Setting | Value | Where | Why |\n|---|---|---|---|\n| loadgen container resources | requests = limits **cpu \"1\", memory 1Gi** → QoS **Guaranteed** (read back by the IT) | `deploy/testbed/templates/loadgen-job.yaml` | noise control; no documented project value. 1 CPU: the run at 1 000 req/s used one in-flight peak of 30–240 requests (IT runs below). 1Gi: the run keeps one record per arrival in memory until the end (≈ 60 000 at 1 000 req/s × 60 s); longer runs must re-check it |\n| Job | `backoffLimit: 0`, `restartPolicy: Never` (a failed run is never re-run by Kubernetes), `activeDeadlineSeconds` = duration + 5 s + 120 s, `imagePullPolicy: Never` (image from `make images`) | same | no retries (code-standards §4 rule 6) |\n| Pod security | non-root 65532, `readOnlyRootFilesystem`, all capabilities dropped, no privilege escalation, seccomp RuntimeDefault, no service-account token | same | brief §R3 \"Images\" |\n| Inputs / outputs | ConfigMap `<job>`: `spec.json` + `classes.yaml` (copy of `deploy/classes.yaml`) at `/etc/graybench/run`; results to the spec's `out_dir` under hostPath `/graybench-data` | same | §3.1 run-data mount |\n| Targets | Envoy **pod IPs** and the Envoy Service's `targetPort` for port 80 (**10080**), discovered at run time; Host header `graybench.test` (the Gateway listener has no hostname) | `tools/it/test_loadgen_rate.sh` | brief §S2 \"loadgen: … targeting Envoy pod IPs with configured shares\" |\n\nDevelopment IT runs (`make it TEST=loadgen_rate`, seed 69010, 1 000 req/s for 60 s, shares 0.5/0.5, image\n`graybench/loadgen:ed6ba38461fe-dirty`, i.e. the uncommitted P-M1.6 tree, before the summary's lag fields were renamed;\nthe clean-tree run that counts as the M1.6 evidence is recorded below the table; both runs had the same schedule hash\n`5db187a1…`, 59 761 arrivals; every response 404, no route yet):\n\n| Run | Achieved rate (window [0, 60) s) | Dropped | Per gateway (req/s) | Send lag p50 / p99 / max (µs) | Max in flight |\n|---|---|---|---|---|---|\n| it-loadgen-rate-20261203t173517z (job check then failed on the image-ID comparison, since replaced) | 996.02 (−0.398 %) | 0 | 498.45 / 497.57 | 583 / 1 328 / 14 387 | 30 |\n| it-loadgen-rate-20261203t202151z — **PASS 5/5** | 996.00 (−0.400 %) | 0 | 498.45 / 497.57 | 590 / 23 415 / 163 420 | 240 |\n\nThe −0.4 % is the Poisson count of this seed (59 761 scheduled for an expected 60 000), not sender loss: every arrival\nwas sent. The second run's larger lag tail (p99 23 ms, max 163 ms; one request sent after 60 s) was not investigated\n(cause NOT VERIFIED); it did not change the achieved rate beyond 1 request.\n\n**Clean-tree IT run (M1.6 evidence, 2026-12-04):** `it-loadgen-rate-20261203t203310z`, image `graybench/loadgen:a900c1f96904`\n(built by `make images` from commit a900c1f, no `-dirty`), \"IT loadgen_rate: PASS 5/5 checks\": Job Complete after 64 s on\ngraybench-worker, QoS Guaranteed, logged version a900c1f96904; **achieved 996.00 req/s over [0, 60) s (−0.400 %;\nscheduled 59 761, all sent, one after 60 s), dropped client_overload 0**; per gateway 498.45 / 497.57 req/s; every\nresponse 404; **send lag p50 / p99 / max 581 / 1 327 / 16 052 µs** (reported only, no threshold yet); max in flight 34;\nschedule hash `5db187a1…` (same as both development runs).",
+      "source": {
+        "line": 139,
+        "line_end": 168,
+        "path": "deploy/TESTBED.md"
+      },
+      "title": "7. loadgen Job (2026-12-04, P-M1.6; testbed settings, not frozen values)"
+    },
+    {
+      "level": 2,
+      "markdown": "\nEvidence `K8S` for the svc testbed profile on this cluster. The calibration runs used the uncommitted P-M1.3 tree (images\n`graybench/svc:39efb96efd35-dirty`, `graybench/loadgen:39efb96efd35-dirty`); the clean-tree IT is §8.6. Latencies are\n**client-side** (loadgen `t_done_us − t_send_us`, through Envoy, 2xx only, nearest-rank percentiles), not svc-side service\ntime (receipts come with P-M1.4). Run outputs stay in `.graybench-data/calibration/svc/<run>/` and\n`.graybench-data/it/svc_healthy/<run>/` (`requests.jsonl.gz`, `loadgen_summary.json`, `svc_report.json`; git-ignored, never\ncommitted). Decisions: D-035 \"Testbed calibration v1\", D-036 \"M1.3 IT rate deviation\".",
+      "source": {
+        "line": 170,
+        "line_end": 177,
+        "path": "deploy/TESTBED.md"
+      },
+      "title": "8. svc testbed profile, calibration v1 and the M1.3 IT rate (2026-12-04, P-M1.3; testbed settings, not frozen values)"
+    },
+    {
+      "level": 3,
+      "markdown": "\n`make images` (loadgen, svc) → `tools/deploy-testbed.sh`: Secret `graybench/postgres-auth` gets keys `password` (random, created\nonce) and `dsn` (built from it; never printed or written to disk); the pre-P-M1.3 kubectl objects `postgres` and `toxiproxy`\n(Deployments and Services not owned by Helm) are deleted once; `helm upgrade --install graybench deploy/helm/graybench -f\nvalues-testbed.yaml --set-file classesYaml=deploy/classes.yaml` (`--wait`); then `graybench routes render | kubectl apply` and a wait\nuntil each HTTPRoute is Accepted + ResolvedRefs and the ClientTrafficPolicy Accepted.\n\n| Object | Settings |\n|---|---|\n| svc Deployment | 5 replicas; spread over the two workers (hostname, maxSkew 1, DoNotSchedule, nodeTaintsPolicy Honor, matchLabelKeys pod-template-hash; 3 + 2); pod security: non-root 65532, read-only root filesystem, no privilege escalation, all capabilities dropped, seccomp RuntimeDefault, no service-account token; `POD_UID` from the downward API; flags `--role=service --concurrency=8 --echo-pod=true --feedback=off --dep-url=http://127.0.0.1:20001 --list-base-rows --search-base-iters`; readiness `/readyz` (DB ping + Toxiproxy proxy `dep` present), liveness `/healthz`; GOMAXPROCS = Go default (2 under the 400m limit, logged at start-up) |\n| Toxiproxy sidecar | native sidecar (init container, `restartPolicy: Always`) per svc pod, pinned digest (`deploy/VERSIONS.md`); `-host=127.0.0.1 -port=8474 -config=…/toxiproxy.json`: proxy `dep` 127.0.0.1:20001 → `depstub.graybench.svc:8080`; API reachable only inside the pod |\n| depstub Deployment | 1 replica; the svc image with `--role=depstub --dep-base-delay-ms=257` |\n| Postgres Deployment | moved from `deploy/testbed/20-postgres.yaml`; 18.7-alpine pinned digest; emptyDir (data lost on a pod restart; the migration Job restores it) |\n| Migration Job | Helm post-install/post-upgrade hook; `files/migrate.sql`: items(id bigint PK, payload bytea), 200 000 rows, payload = md5(id) × 8 (256 B), idempotent and convergent (upsert + delete outside 0…199 999 + VACUUM ANALYZE); prints rows and a content md5 (`c2493c97fffa18e2eb741168774fed58` on 2026-12-04) |\n| Routes | 4 HTTPRoutes `route-<class>` (Exact path + method, `timeouts.request` = route_timeout_ms, backendRef `svc:8080`, annotation `graybench.io/classes-hash`), ClientTrafficPolicy `graybench-early-header-removal` (`earlyRequestHeaders.remove`: x-gateway-destination-endpoint, x-graybench-class, x-graybench-feedback, x-graybench-pod) |\n| Labels | every chart object and every generated route carries `app.kubernetes.io/part-of=graybench`, `app.kubernetes.io/managed-by=graybench` |",
+      "source": {
+        "line": 179,
+        "line_end": 195,
+        "path": "deploy/TESTBED.md"
+      },
+      "title": "8.1 What `make deploy-testbed` installs"
+    },
+    {
+      "level": 3,
+      "markdown": "\nAll kind nodes share the VM's 8 CPUs, so the budget is one list for the whole VM.\n\n| Pod | Count | CPU each (requests = limits) | CPU total | Memory each | Memory total | Set in |\n|---|---|---|---|---|---|---|\n| Envoy (envoy 1 + shutdown-manager 0.1) | 2 | 1.1 | 2.2 | 640Mi | 1280Mi | §3 (M1.1) |\n| loadgen Job (during runs) | 1 | 1 | 1.0 | 1Gi | 1Gi | §7 (M1.6) |\n| Postgres | 1 | 1.75 | 1.75 | 1Gi | 1Gi | `values-testbed.yaml` |\n| svc pod = svc 400m / 256Mi + Toxiproxy sidecar 50m / 64Mi | 5 | 0.45 | 2.25 | 320Mi | 1600Mi | `values-testbed.yaml` |\n| depstub | 1 | 0.1 | 0.1 | 64Mi | 64Mi | `values-testbed.yaml` |\n| Envoy Gateway controller (chart default, unchanged: requests 100m / 256Mi, memory limit 1Gi, **no CPU limit**) | 1 | budget 0.2 | 0.2 | ≤ 1Gi | 1Gi | EG chart v1.9.4 |\n| System reserve (control plane, 3 kubelets, containerd, kube-proxy, kindnet, CoreDNS, local-path; Docker VM processes) | — | budget 0.5 | 0.5 | — | — | — |\n| **Total** | | | **8.0** | | ≈ 5.9 GiB + system | |\n\nThe migration Job (200m / 128Mi) runs only inside `helm upgrade`, never during a load run. svc gets \"what fits\": 8 − 5.75 =\n2.25 CPU → 0.45 per pod. Measured (whole node cgroups minus the Guaranteed pods; this also contains loadgen, which started\nafter the first snapshot): 0.140–0.160 cores during runs 91112–91114 and the development IT; whole-VM use at 80 req/s ≈ 1.6\ncores. An alternative split (svc 350m + 50m, Postgres 2 CPUs; runs 91107–91110) was worse at 80 req/s (91110 failed) and was\nreverted.",
+      "source": {
+        "line": 197,
+        "line_end": 216,
+        "path": "deploy/TESTBED.md"
+      },
+      "title": "8.2 CPU and memory budget (Docker VM: NCPU 8, 9.703 GiB, §6; requests = limits; user decision 3, 2026-12-04)"
+    },
+    {
+      "level": 3,
+      "markdown": "\nWork per request = base × size^e / exp(0.5·σ²·e²) (σ = 0.5 and e from `deploy/classes.yaml`), so the class mean of work ≈ base.\n\n| Class | Constant (Helm value) | Value | Work at size 1 | Work at size 20 (clip max) |\n|---|---|---|---|---|\n| list (e 0.5) | `calibration.listBaseRows` | **31 000** rows of `SELECT md5(payload) FROM items ORDER BY id LIMIT n` | 30 046 rows | 134 371 rows (< 200 000 in the table) |\n| search (e 0.3) | `calibration.searchBaseIters` | **640 000** chained SHA-256 rounds | 632 840 | 1 554 545 |\n| export (e 0.7) | `calibration.depBaseDelayMs` | **257 ms** depstub wait per 16 384 B unit (timer, no CPU) | 15 411 B / ≈ 241.7 ms | 125 470 B / ≈ 1 968 ms |\n| read (e 0.0) | — | **not calibrated** (user, 2026-12-04): LRU hit, else primary-key SELECT | — | — |\n\nCalibration runs (seeds 91100–91112, healthy only, 90 s with a 30 s warm-up) stopped when list, search and export were all\nwithin ±15 % at 80 req/s. **Final run 91112** (80 req/s, the §8.2 budget):\n\n| Class | n | Mean (ms) | vs target | p50 | p99 | SLO (p99) |\n|---|---|---|---|---|---|---|\n| read | 1 824 | 1.65 | −86.2 % vs 12 (not calibrated) | 0.32 | 42.74 | 100 |\n| list | 1 843 | 30.80 | −12.0 % vs 35 | 26.32 | 102.51 | 250 |\n| search | 1 036 | 62.27 | −11.0 % vs 70 | 39.92 | 196.44 | 400 |\n| export | 100 | 249.83 | −3.9 % vs 260 | 238.53 | 448.96 | 1 500 |\n\n0 non-2xx of 7 155; svc CPU 33.5 % of 2.25 cores (9.963 ms CPU per request); Postgres 0.756 of 1.75 cores. These are\ncalibration targets, not thresholds, and say nothing about the simulator.",
+      "source": {
+        "line": 218,
+        "line_end": 240,
+        "path": "deploy/TESTBED.md"
+      },
+      "title": "8.3 Calibration constants v1 (D-035)"
+    },
+    {
+      "level": 3,
+      "markdown": "\nMeans and p99 in ms (read / list / search / export); \"svc CPU\" = svc pods' use of their limits; \"pred. 300\" = svc CPU per\nrequest × 300 req/s ÷ svc limits; throttling = CFS periods throttled / periods and throttled time (svc: sum of 5 pods).\n\n| Seed | Rate | Settings (rows / iters / delay; svc pod; Postgres) | Means | p99 | non-2xx | svc CPU | pred. 300 | svc throttling | Postgres CPU, throttling | Result |\n|---|---|---|---|---|---|---|---|---|---|---|\n| 91100 | 60 | 2 000 / 100 000 / 250; 450m; 1 CPU (`SELECT payload`, 50 000 × 128 B) | 1.2 / 2.3 / 11.2 / 242.8 | 8 / 17 / 31 / 447 | 0 | 7.3 % | 38.1 % | 2/3556, 0.005 s | 0.027; 0/884 | pass, far below targets |\n| 91101 | 60 | 40 000 / 550 000 / 257; 450m; 1 CPU (200 000 × 128 B) | 0.9 / 9.2 / 45.0 / 261.1 | 11 / 59 / 143 / 497 | 0 | 23.8 % | 124.7 % | 150/3770, 5.7 s | 0.157; 0/902 | pass; list per row too cheap → md5 query, 256 B rows |\n| 91102 | 60 | 32 000 / 820 000 / 257; 450m; 1 CPU | 13.5 / 125.1 / 117.8 / 295.9 | 191 / 707 / 435 / 633 | 187 | 33.4 % | 170.1 % | 546/4131, 15.5 s | 0.674; 363/900, 90.3 s | FAIL (Postgres throttled) |\n| 91103 | 80 | 28 000 / 650 000 / 257; 450m; 1.75 | 2.4 / 30.9 / 66.9 / 279.2 | 60 / 134 / 237 / 515 | 0 | 35.8 % | 140.7 % | 423/4249, 10.1 s | 0.710; 34/906, 2.4 s | pass |\n| 91104 | 105 | as 91103 | 5.6 / 42.8 / 97.0 / 279.5 | 79 / 196 / 338 / 547 | 0 | 47.9 % | 141.6 % | 754/4424, 20.0 s | 1.012; 135/919, 13.8 s | pass; list +22 %, search +39 % |\n| 91105 | 115 | 24 000 / 520 000 / 257; 450m; 1.75 | 2.0 / 25.7 / 50.8 / 261.9 | 54 / 109 / 187 / 560 | 0 | 40.7 % | 111.6 % | 370/4428, 8.5 s | 0.859; 33/919, 2.0 s | pass; list −27 %, search −28 % |\n| 91106 | 120 | 28 000 / 580 000 / 257; 450m; 1.75 | 10.3 / 78.6 / 106.8 / 286.4 | 138 / 511 / 418 / 580 | 13 (11 × 504, 2 × 503) | 53.2 % | 138.1 % | 975/4462, 30.2 s | 1.183; 269/906, 40.8 s | **FAIL** |\n| 91107 | 105 | 30 000 / 450 000 / 257; 350m + 50m; 2 | 2.8 / 34.4 / 53.3 / 256.3 | 76 / 189 / 436 / 487 | 1 (504) | 38.1 % | 114.9 % | 278/4373, 8.5 s | 0.975; 51/904, 4.7 s | **FAIL** (search p99) |\n| 91108 | 105 | as 91107, GOMAXPROCS 1 | 13.9 / 90.1 / 77.1 / 298.1 | 181 / 675 / 467 / 555 | 156 (150 × 504, 6 × 503) | 41.8 % | 124.9 % | 521/4379, 12.5 s | 1.108; 152/918, 37.1 s | **FAIL** |\n| 91109 | 80 | as 91107 (GOMAXPROCS default) | 1.5 / 27.8 / 44.6 / 264.6 | 40 / 95 / 216 / 757 | 0 | 29.7 % | 115.1 % | 231/4183, 6.9 s | 0.760; 11/917, 0.7 s | pass; list −21 %, search −36 % |\n| 91110 | 80 | 36 000 / 560 000 / 257; 350m + 50m; 2 | 3.8 / 43.2 / 74.4 / 277.8 | 82 / 343 / 471 / 662 | 33 (504) | 38.1 % | 150.5 % | 466/4257, 16.9 s | 0.962; 81/906, 15.9 s | **FAIL** → budget reverted |\n| 91111 | 80 | 29 000 / 640 000 / 257; 450m; 1.75 | 1.6 / 29.4 / 63.3 / 265.8 | 43 / 122 / 222 / 519 | 0 | 32.5 % | 128.7 % | 232/4176, 10.5 s | 0.704; 19/909, 1.5 s | pass; list −16.0 % |\n| **91112** | **80** | **31 000 / 640 000 / 257; 450m; 1.75 (final)** | 1.7 / 30.8 / 62.3 / 249.8 | 43 / 103 / 196 / 449 | 0 | 33.5 % | 132.8 % | 400/4200, 13.2 s | 0.756; 28/907, 1.5 s | **pass, all within ±15 %** |\n| 91113 | 90 | final | 2.1 / 33.7 / 68.8 / 251.3 | 53 / 159 / 210 / 535 | 0 | 39.2 % | 136.2 % | 509/4344, 16.2 s | 0.865; 55/910, 6.8 s | pass (ceiling probe) |\n| 91114 | 100 | final | 4.7 / 63.2 / 89.1 / 280.6 | 75 / 508 / 320 / 596 | 3 (504) | 43.5 % | 139.6 % | 686/4385, 22.7 s | 1.017; 167/925, 24.6 s | **FAIL** (ceiling probe; list p99) |",
+      "source": {
+        "line": 242,
+        "line_end": 263,
+        "path": "deploy/TESTBED.md"
+      },
+      "title": "8.4 All calibration and ceiling runs (seed block 91100–91199; healthy, no faults; 90 s, warm-up 30 s)"
+    },
+    {
+      "level": 3,
+      "markdown": "\n- **Rule of 2026-12-04:** 300 req/s if the predicted svc CPU use is ≤ 60 %, else the highest rate giving ≤ 50 %. Predicted at\n  300 req/s with the final budget and constants: **128.7–139.6 %** (runs 91111–91114) → the rule's rate ≈ **107–117 req/s**\n  (measured svc CPU at 100 req/s: 43.5 %).\n- **Measured ceiling** (final constants and budget): highest rate that passed **90 req/s** (91113), lowest that failed\n  **100 req/s** (91114). Earlier budgets: 105 req/s passed once (91104) and failed twice (91107, 91108); 120 req/s failed (91106).\n- **CFS throttling evidence** (final settings; from `cpu.stat` of the pod cgroups, run window ≈ 95 s):\n\n  | Rate | Run | svc pods: throttled periods / periods, time | Postgres: use, throttled periods / periods, time | Outcome |\n  |---|---|---|---|---|\n  | 80 | 91112 | 400 / 4 200 (9.5 %), 13.2 s | 0.756 of 1.75 cores (43.2 %); 28 / 907 (3.1 %), 1.5 s | pass |\n  | 90 | 91113 | 509 / 4 344 (11.7 %), 16.2 s | 0.865 (49.4 %); 55 / 910 (6.0 %), 6.8 s | pass |\n  | 100 | 91114 | 686 / 4 385 (15.6 %), 22.7 s | 1.017 (58.1 %); 167 / 925 (18.1 %), 24.6 s | fail |\n\n- **Observation (not a decision):** the whole VM used ≈ 1.6–2.2 of 8 CPUs in these runs; the failures come from the per-pod CFS\n  quotas (requests = limits, noise control) under bursts — several 25–30 ms list queries at once in Postgres, and searches of\n  ≈ 30–40 ms CPU against a 40 ms-per-100 ms svc container quota, which also stalls read and list on the same pod — not from VM\n  CPU exhaustion.\n- **IT rate: 80 req/s** (user, 2026-12-04, D-036) — one step below the measured ceiling and the calibration rate. SLO thresholds\n  unchanged. The IT prints the predicted (300 req/s) and measured svc CPU use on every run.\n- Development IT (uncommitted tree, `it-svc-healthy-20261203t215152z`, 80 req/s, 60 s, seed 69011): PASS 6/6 — p99 read 39.72,\n  list 100.11, search 219.81, export 489.75 ms; 0 non-2xx of 4 772; 4 772/4 772 with x-graybench-pod; svc CPU 33.1 %.",
+      "source": {
+        "line": 265,
+        "line_end": 287,
+        "path": "deploy/TESTBED.md"
+      },
+      "title": "8.5 IT rate and measured throughput ceiling (D-036)"
+    },
+    {
+      "level": 3,
+      "markdown": "\nAfter commit 3aa9b71: `make deploy-testbed` (images `graybench/svc:3aa9b71d48c2`, `graybench/loadgen:3aa9b71d48c2`; Helm\nrevision 14; migration content md5 `c2493c97fffa18e2eb741168774fed58`; 4 HTTPRoutes Accepted + ResolvedRefs,\nClientTrafficPolicy Accepted), then `make it TEST=svc_healthy` — run `it-svc-healthy-20261203t220232z`, seed 69011,\n80 req/s for 60 s (no warm-up), **\"IT svc_healthy (it): PASS 6/6 checks\"**:\n\n| Class | n | non-2xx | Mean (ms) | p50 | p99 | Max | SLO (p99) | p99 ≤ SLO |\n|---|---|---|---|---|---|---|---|---|\n| read | 1 832 | 0 | 2.12 | 0.32 | 51.40 | 151.28 | 100 | yes |\n| list | 1 746 | 0 | 30.70 | 26.05 | 101.27 | 182.42 | 250 | yes |\n| search | 1 089 | 0 | 62.88 | 39.99 | 244.62 | 351.05 | 400 | yes |\n| export | 105 | 0 | 258.40 | 255.82 | 479.02 | 548.80 | 1 500 | yes |\n\nAchieved 79.53 req/s (= the seed's scheduled count; −0.58 % vs nominal), 4 772 sent, 0 dropped, send lag p99 2 342 µs;\n4 772/4 772 responses carry `x-graybench-pod`, each a current svc pod UID; all 5 pods served (929–974 each; pods 2 + 3 on\nthe two workers, each 2/2 Ready, QoS Guaranteed). CPU: svc pods 33.8 % of 2.25 cores (10.195 ms CPU per request; predicted\nat 300 req/s 135.9 %, rate for 50 % ≈ 110 req/s); Postgres 0.710 of 1.75 cores, throttled 15/617 periods (0.77 s); svc pods\nthrottled 16–66 of ≈ 560 periods each. Then `make it TEST=kind_up`: **\"IT kind_up: PASS 7/7 checks\"** (image_digests: 12\ncontainers match VERSIONS.md digests incl. the 5 Toxiproxy sidecars, 6 own-image containers match `bin/image/*.ref`).",
+      "source": {
+        "line": 289,
+        "line_end": 308,
+        "path": "deploy/TESTBED.md"
+      },
+      "title": "8.6 Clean-tree IT (M1.3 evidence, 2026-12-04)"
+    },
+    {
+      "level": 3,
+      "markdown": "\nThe initial `make deploy-testbed` attempt exposed that unquoted Helm `off` rendered as boolean false; the chart default was\nquoted and final `make check` passed before the successful deployment (revision 22). The receipt IT deployed\n`svc.feedback=log`, run ID `it-receipts-20261204t142414z`, seed 91120, 80 req/s for 60 s, and waited 3 s for log flush.\nThe loadgen Job completed: 4,884 scheduled/dispatched/sent, all status 200. Receipt join by `lid`: 4,884/4,884 2xx\n(100 %); duration plausibility passed for 4,884/4,884 (100 %), with no exceptions to explain; 0 client responses carried\n`x-graybench-feedback`; 0 dropped records across 5 pod status endpoints, with no writer errors. All timings below are µs\n(p50/p99, nearest rank). The reported gap is client latency − (wait + svc), Envoy + network overhead only. Its\ncross-clock comparison is a **plausibility check (offline analysis, D-038)**; no timestamps were subtracted.\n\n| Class | Joined 2xx | svc_us p50/p99 | wait_us p50/p99 | Client latency p50/p99 | Gap p50/p99 |\n|---|---:|---:|---:|---:|---:|\n| export | 115 | 249829 / 454721 | 2 / 24 | 250141 / 454938 | 331 / 6996 |\n| list | 1,858 | 25595 / 89195 | 2 / 13 | 26084 / 101782 | 274 / 38416 |\n| read | 1,833 | 91 / 12840 | 2 / 17 | 329 / 50551 | 243 / 42933 |\n| search | 1,078 | 38978 / 204969 | 2 / 17 | 39347 / 205479 | 270 / 14432 |\n\n`svc.feedback=off` was redeployed before the healthy-behavior check. Run `it-svc-healthy-20261204t142546z`, seed 69011,\n80 req/s for 60 s: **IT svc_healthy (it): PASS 6/6 checks**, 4,772/4,772 status 200, all class p99s within SLO,\n5/5 svc pods served. `make it TEST=kind_up`: **IT kind_up: PASS 7/7 checks**, including testbed-only run-data write/read\nas UID 65532 on both workers. These are local `K8S` results from the implementation worktree, not clean-tree or product\nperformance claims.",
+      "source": {
+        "line": 310,
+        "line_end": 332,
+        "path": "deploy/TESTBED.md"
+      },
+      "title": "8.7 Receipt logging IT (P-M1.4, 2026-12-04)"
+    },
+    {
+      "level": 3,
+      "markdown": "\nThe P-M1.5 mechanics smoke at 80 req/s × 60 s, seeds 91130–91136, passed after restoring the Postgres migration and\nchecking that no fault remained running, no Toxiproxy toxic remained and no idle-in-transaction session remained. It is\nsmoke evidence, not B0. Client p99 values below are µs for all traffic and, when available, the fixed targeted pod:\n\n| Run | All traffic p99 µs by class (read/list/search/export) | Targeted pod p99 µs |\n|---|---|---|\n| no-fault | 69 845 / 528 134 / 266 566 / 645 249 | 80 260 / 547 875 / 328 182 / 645 249 |\n| F-CPU | 109 878 / 297 292 / 313 704 / 510 712 | 147 165 / 345 010 / 358 601 / 510 712 |\n| F-POOL | 57 298 / 107 313 / 209 253 / 733 984 | 79 081 / 111 868 / 237 579 / 733 984 |\n| F-LOCK | 58 056 / 174 527 / 313 562 / 561 656 | 69 227 / 186 035 / 435 585 / 397 687 |\n| F-DEP | 58 936 / 115 615 / 211 119 / 1 421 223 | 73 055 / 111 680 / 204 896 / 1 421 223 |\n| F-CACHE | 45 012 / 121 065 / 193 182 / 487 501 | 37 652 / 107 160 / 179 537 / 487 501 |\n| F-MEM | 44 707 / 108 758 / 230 226 / 422 766 | 57 564 / 108 758 / 201 884 / 422 766 |\n\nNetworkPolicy: a temporary depstub listener on TCP 9091 was reachable without the policy and returned HTTP 200 from\nthe policy-protected listener. This kind CNI therefore reported `not-enforced` in the local test; localhost binding and\nbearer-token controls remain the controls.\n\nCorrection note (2026-12-05, appended in P-M1.7b): commit 75e392d had replaced the paragraph above in place with the\nparagraph below; the original is restored byte-identical from 6853c50 and the newer facts follow unchanged.\n\nNetworkPolicy correction (2026-12-05): the earlier TCP 9091 port-forward result was invalid evidence for NetworkPolicy,\nbecause kubectl port-forward enters the pod network namespace through the container runtime and is not subject to the\nCNI policy path. The corrected test used a client pod pinned to the Postgres alpine image and connected directly by\nTCP to the depstub pod IP:9091. It reached the listener without a policy, timed out/refused with a deny-all-ingress\npolicy on the server, and reached it again after the policy was deleted: `NetworkPolicy enforcement = enforced`.\nAgainst the deployed svc pods with the chart's `deny-faultd-admin` policy, direct pod-IP `8080/healthz` checks reached\nall 5 pods. Direct pod-IP 9091 remained unreachable (wget exit 1); the admin listener is bound to 127.0.0.1, so that\nrefusal is expected independently of policy. Localhost binding and the bearer-token Secret remain controls.\n\nThe clean A/B diagnosis used seed 69011 and the unchanged `svc_healthy` 80 req/s × 60 s IT. b1e8337 A passed twice:\nlist p99 94.23 ms, then 94.34 ms; 0 non-2xx both times. Current B passed after the migration table was restored:\nlist p99 128.11 ms and 151.06 ms in the final runs; 0 non-2xx. The first clean-state failures were traced to the\nPostgres `items` table being absent after a Postgres rollout without rerunning migration, not to P-M1.5.\n\nThe final receipt IT passed 4,884/4,884 joins and 0 dropped records. The final healthy IT passed 6/6:\nread 47.47 ms, list 151.06 ms, search 245.34 ms, export 474.55 ms p99; 4,772/4,772 status 200. `kind_up` passed 7/7.",
+      "source": {
+        "line": 334,
+        "line_end": 372,
+        "path": "deploy/TESTBED.md"
+      },
+      "title": "8.8 Faultd smoke and A/B evidence (P-M1.5, 2026-12-05)"
+    },
+    {
+      "level": 3,
+      "markdown": "\nRecorded late (P-M1.7, 2026-12-05): the P-M2.1-preparation check below was recorded only in HANDOFF (entry \"P-M2.1\npreparation baseline stability stop\"), `experiments/SEED_REGISTRY.md` (seeds 91140–91149) and commit 75e392d, not\nhere. Testbed stability data — not B0, not A/A, not fault-realism data; no parameter was tuned from it.\n\nTen unchanged `svc_healthy` runs (80 req/s × 60 s, calibration v1, budget §8.2), seeds 91140–91149, alternating the\nchart's `deny-faultd-admin` NetworkPolicy on (P) and off (N), 5 each, with `items` = 200 000 asserted before every run;\nthe policy was restored afterwards. Images `graybench/{svc,loadgen}:c7cf7012d24c-dirty`. The per-run values below are\nread from the stored run reports (`.graybench-data/it/svc_healthy/<run_id>/svc_report.json`, git-ignored); the P/N\ncolumn follows the alternation recorded in HANDOFF (91149 = N) — the run data does not store the policy state.\n\n| Seed | Policy | Run | p99 read / list / search / export (ms) | non-2xx | Result |\n|---|---|---|---|---|---|\n| 91140 | P | it-svc-healthy-20261204t195249z | 51.14 / 98.76 / 188.44 / 748.27 | 0 | PASS |\n| 91141 | N | it-svc-healthy-20261204t195354z | 32.90 / 97.04 / 184.07 / 485.55 | 0 | PASS |\n| 91142 | P | it-svc-healthy-20261204t195500z | 35.18 / 98.87 / 203.27 / 553.76 | 0 | PASS |\n| 91143 | N | it-svc-healthy-20261204t195606z | 44.86 / 157.71 / 235.54 / 510.54 | 0 | PASS |\n| 91144 | P | it-svc-healthy-20261204t195712z | 46.81 / 97.17 / 205.22 / 613.37 | 0 | PASS |\n| 91145 | N | it-svc-healthy-20261204t195817z | 60.86 / 139.21 / 231.64 / 533.85 | 0 | PASS |\n| 91146 | P | it-svc-healthy-20261204t195923z | 43.55 / 229.51 / 220.52 / 500.41 | 0 | PASS |\n| 91147 | N | it-svc-healthy-20261204t200028z | 49.78 / 111.50 / 195.07 / 573.81 | 0 | PASS |\n| 91148 | P | it-svc-healthy-20261204t200134z | 47.20 / 116.65 / 191.96 / 580.96 | 0 | PASS |\n| 91149 | N | it-svc-healthy-20261204t200239z | 146.98 / 506.42 / 1 050.57 / 1 290.57 | 110 (504) | **FAIL** (slo, non2xx, pod_echo) |\n\nOutcome (as recorded in HANDOFF): run 10 failed, which triggered the stop rule \"baseline unstable\"; P-M2.1 did not\nstart. The cause was investigated in P-M1.7 (next section).",
+      "source": {
+        "line": 374,
+        "line_end": 400,
+        "path": "deploy/TESTBED.md"
+      },
+      "title": "8.9 2026-12-05 baseline stability, policy on/off (recorded late, P-M1.7)"
+    },
+    {
+      "level": 2,
+      "markdown": "\nWorkspace task P-M1.7: find the cause of the intermittent stalls behind the §8.9 stop and fix or control it. Healthy runs\nonly; no fault was injected in the stability series. Seed block 91300–91399 (`experiments/SEED_REGISTRY.md`). All numbers\nbelow are testbed stability data, `K8S`, client side through Envoy unless stated; raw data in\n`.graybench-data/stability/p-m1.7/` (git-ignored). Agent: Claude Code / Opus 5.5 (`claude-opus-5-5`).",
+      "source": {
+        "line": 402,
+        "line_end": 407,
+        "path": "deploy/TESTBED.md"
+      },
+      "title": "9. P-M1.7 stabilisation (2026-12-05; testbed stability (not B0, not A/A))"
+    },
+    {
+      "level": 3,
+      "markdown": "\n- `tools/it/stall_sampler.py` (background, 1 s, explicit timeouts, stopped in the IT's EXIT trap): VM-wide\n  `/proc/pressure/{cpu,memory,io}` and `/proc/stat` through `docker exec` into each kind node; `cpu.stat` +\n  `cpu.pressure` of every **pod** cgroup (all QoS classes) and of each node container; `docker stats --no-stream`;\n  every 5 s the macOS `vm.loadavg` and Postgres `pg_stat_checkpointer`, `pg_stat_wal`, `pg_stat_activity` counts by state.\n  Time alignment uses the VM clock only (loadgen \"schedule ready\" log time, node `date`, Postgres `clock_timestamp()`;\n  architecture.md A3, D-038); host-side records carry the sampler iteration index.\n- `tools/it/stall_timeline.py` writes `timeline.json` for every run (with the sampler off: client-side bins only) and\n  prints one line per 1 s bin (sent, completed, non-2xx, per-class p50/p99) plus the stall episodes. Stall bin: ≥ 2\n  classes with per-bin p99 > 2 × that class's run median p99, or any non-2xx; episode window ±2 s.\n- `tools/it/stall_series_report.py` + `tools/it/stability_series.sh` (asserts `items` = 200 000 before every run).\n- Quiet-machine guard in `tools/it/test_svc_healthy.sh` (macOS): re-exec under `caffeinate -dims`; `pmset -g batt` must\n  show AC power, else \"FAIL not on charger\" (it fired twice on 2026-12-05 when the Mac was unplugged; no run started);\n  the macOS load average before the run is printed and stored in `quiet_machine.json`.\n- **Limitation found later:** the sampler reads pod-level cgroups only. Container quotas throttle separately: cumulative\n  container counters after Phase 2 showed each svc container (400m) with ≈ 2 600 throttled periods (150–162 s), the\n  Toxiproxy sidecars (50m) 18–65 periods (1.3–5.6 s), Postgres 2 266 periods (254 s); the Envoy container was not\n  throttled (2–12 periods) but its 100m shutdown-manager was (1 074–1 360 periods; not in the request path).\n\n**Sampler overhead.** Idle VM, `/proc/stat` busy cores over 30 s, sampler off / on / off / on: 0.246 / 0.360 / 0.287 /\n0.386 → ≈ 0.10–0.11 of 8 CPUs. One same-seed pair (seed 91391, 80 req/s × 60 s, both PASS 6/6, 0 non-2xx):\n\n| Sampler | p99 read / list / search / export (ms) | mean read / list / search / export (ms) | Stall episodes |\n|---|---|---|---|\n| on | 47.96 / 98.93 / 186.85 / 511.46 | 1.8 / 29.8 / 58.7 / 252.3 | 4 |\n| off | 43.80 / 94.06 / 186.07 / 510.42 | 1.4 / 28.8 / 57.6 / 252.4 | 2 |\n\nOne pair only (noise not known): p99 +0.2 % to +9.5 % with the sampler on. Whether B0 runs use it is open (HANDOFF).\n\n**VM PSI is confounded by CFS throttling on this kernel** (6.12.76-linuxkit; controlled check 2026-12-05): one busy pod\ncapped at 100m on the otherwise idle control-plane node raised VM-wide `/proc/pressure/cpu` \"some\" from 0.7 % to 15.4 %\nover 20.08 s (avg10 13.86) while the pod itself was throttled ≈ 94 % of the time (pod PSI 23.8 %). Therefore the user\ndecided (2026-12-05) that VM-wide PSI is not a discriminator; see the primary rule in §9.2.",
+      "source": {
+        "line": 409,
+        "line_end": 442,
+        "path": "deploy/TESTBED.md"
+      },
+      "title": "9.1 Instrumentation (Phase 1; report-only, pass criteria unchanged)"
+    },
+    {
+      "level": 3,
+      "markdown": "\nSettings: budget §8.2, calibration v1 (D-035), images `graybench/{svc,loadgen}:3633197c138f` (= commit 5ab0501 before a\nreport-only amend), 80 req/s × 60 s, sampler on, back to back. **10/20 PASS; 994 non-2xx; 75 stall episodes, 144 stall s.**\n\n| Seed | Result | p99 read / list / search / export (ms) | non-2xx | Stall episodes (s) | macOS load1 before / median during | VM busy cores median / max |\n|---|---|---|---|---|---|---|\n| 91300 | PASS | 54.0 / 108.5 / 191.8 / 531.5 | 0 | 0 (0) | 4.15 / 3.88 | 1.72 / 2.31 |\n| 91301 | PASS | 66.1 / 129.5 / 212.4 / 512.4 | 0 | 4 (6) | 4.14 / 4.04 | 1.79 / 2.60 |\n| 91302 | PASS | 36.0 / 103.3 / 200.4 / 596.9 | 0 | 2 (3) | 3.69 / 3.93 | 1.75 / 2.40 |\n| 91303 | PASS | 60.0 / 115.6 / 251.1 / 614.4 | 0 | 3 (4) | 3.62 / 4.51 | 1.76 / 2.71 |\n| 91304 | **FAIL** (slo) | 100.6 / 489.3 / 420.7 / 577.4 | 0 | 4 (6) | 4.72 / 4.86 | 2.12 / 4.19 |\n| 91305 | PASS | 66.2 / 149.3 / 298.4 / 598.7 | 0 | 5 (6) | 4.96 / 5.89 | 1.98 / 3.30 |\n| 91306 | **FAIL** (slo) | 73.8 / 192.7 / 414.3 / 539.3 | 0 | 5 (7) | 6.35 / 6.63 | 2.02 / 3.62 |\n| 91307 | **FAIL** (slo non2xx pod_echo) | 157.4 / 680.9 / 556.5 / 761.2 | 142 | 3 (15) | 6.26 / 9.29 | 2.29 / 4.28 |\n| 91308 | **FAIL** (slo) | 78.8 / 252.8 / 302.9 / 575.4 | 0 | 5 (6) | 13.44 / 9.98 | 2.03 / 3.35 |\n| 91309 | PASS | 41.8 / 86.6 / 194.7 / 669.6 | 0 | 7 (7) | 6.95 / 4.62 | 1.65 / 2.21 |\n| 91310 | PASS | 39.4 / 161.5 / 193.3 / 664.6 | 0 | 4 (5) | 3.83 / 3.80 | 1.76 / 2.40 |\n| 91311 | PASS | 47.1 / 214.4 / 270.2 / 539.4 | 0 | 4 (4) | 3.84 / 3.91 | 1.90 / 2.96 |\n| 91312 | **FAIL** (slo non2xx pod_echo) | 206.9 / 560.8 / 983.6 / 865.8 | 147 | 4 (13) | 3.43 / 3.87 | 2.04 / 4.79 |\n| 91313 | **FAIL** (slo non2xx pod_echo) | 83.0 / 615.6 / 456.1 / 591.2 | 23 | 4 (10) | 7.94 / 8.37 | 2.06 / 4.10 |\n| 91314 | **FAIL** (slo non2xx pod_echo) | 263.0 / 695.0 / 1094.7 / 1940.8 | 599 | 3 (17) | 9.13 / 9.87 | 2.03 / 4.09 |\n| 91315 | **FAIL** (slo) | 64.0 / 265.0 / 396.9 / 501.9 | 0 | 3 (6) | 7.63 / 5.35 | 2.05 / 3.62 |\n| 91316 | PASS | 68.1 / 191.1 / 349.7 / 602.0 | 0 | 3 (4) | 4.60 / 4.44 | 1.94 / 3.45 |\n| 91317 | **FAIL** (slo) | 78.4 / 278.2 / 578.3 / 509.0 | 0 | 4 (5) | 3.98 / 3.88 | 2.08 / 3.97 |\n| 91318 | **FAIL** (slo non2xx pod_echo) | 90.6 / 665.3 / 362.6 / 591.6 | 83 | 4 (13) | 2.94 / 3.27 | 1.90 / 4.04 |\n| 91319 | PASS | 66.7 / 231.8 / 333.8 / 608.3 | 0 | 4 (7) | 3.72 / 3.67 | 1.84 / 3.87 |\n\nThe VM never ran out of CPU (busy ≤ 4.79 of 8 cores; steal always 0). In the worst episodes (non-2xx, 5–9 s long),\nnever-throttled pods (Envoy, loadgen, add-ons) showed CPU pressure of 4–52 % while ≥ 3 VM cores were idle, and the\nmacOS load1 median during the run was elevated in 7 of the 10 failing runs (4.86–9.98) vs 3.67–4.62 in 9 of the 10\npassing runs (5.89 in 91305). The Mac has 10\ncores (4 performance + 6 efficiency) for a VM of 8 vCPUs.\n\n**Attribution.** Primary rule (user decision 2026-12-05): QUOTA if ≥ 70 % of the episodes coincide (±2 s) with a\nthrottling burst in svc and/or Postgres AND no never-throttled pod shows a pressure (scheduling-latency) rise AND no\ndocker-exec latency spike AND the macOS load stays within its run median ±50 %; HOST/VM if most episodes show a\nnever-throttled-pod rise, an exec spike or host load above +50 %; POSTGRES (checkpoint or non-idle-backend spike) and\nMIXED as originally written. Definitions fixed before the Phase 2 data were read (`tools/it/stall_timeline.py`).\n\n| Reading | QUOTA | HOST/VM | POSTGRES | Verdict |\n|---|---|---|---|---|\n| Primary (user decision) | 47/75 (63 %) | 28/75 | 29/75 | **MIXED/UNKNOWN, QUOTA the largest share** |\n| As originally written (VM PSI avg10 < 10 %) | 16/75 | 13/75 | 29/75 (none 33) | MIXED/UNKNOWN, POSTGRES the largest share |\n\n| Indicator | Episodes (75) | Base rate (728 quiet ±2 s windows) |\n|---|---|---|\n| throttle_svc | 75 (100%) | 720 (99%) |\n| throttle_pg | 57 (76%) | 288 (40%) |\n| vm_psi_jump | 74 (99%) | 659 (91%) |\n| idle_pods_psi | 2 (3%) | 0 (0%) |\n| bystander_psi | 4 (5%) | 0 (0%) |\n| host_load_spike | 12 (16%) | 43 (6%) |\n| pg_checkpoint | 9 (12%) | 168 (23%) |\n| pg_active_spike | 21 (28%) | 83 (11%) |\n| exec_spike | 6 (8%) | 0 (0%) |\n| unthrottled_rise | 28 (37%) | 27 (4%) |\n| host_load_within | 72 (96%) | 728 (100%) |\n| host_load_high | 3 (4%) | 0 (0%) |\n\nThrottling is almost always present (svc bursts in 99 % of quiet windows), so the coincidence alone is weak evidence;\nepisodes had more of it (largest throttled time of one svc/Postgres pod in one 1 s sample: median 494 ms, p90 2 534 ms\nin episodes vs 207 / 382 ms in quiet windows).\n\nCPU per pod over the 20 load windows (1 s samples; pod cgroups):\n\n| Pod / role | CPU p50 (cores) | p99 | 1 s samples |\n|---|---|---|---|\n| depstub-78d76d568c-z2ntp | 0.001 | 0.004 | 1174 |\n| eg-controller | 0.001 | 0.018 | 1174 |\n| envoy-graybench-graybench-78cbb3a0-5564559c7-bwwb5 | 0.009 | 0.053 | 1175 |\n| envoy-graybench-graybench-78cbb3a0-5564559c7-s8jfb | 0.009 | 0.047 | 1174 |\n| idle | 0.000 | 0.013 | 10558 |\n| loadgen | 0.010 | 0.057 | 1158 |\n| postgres-69466648bb-jtpt2 | 0.832 | 1.755 | 1175 |\n| svc-757fb748b9-2g4k8 | 0.172 | 0.401 | 1174 |\n| svc-757fb748b9-2mthv | 0.166 | 0.391 | 1175 |\n| svc-757fb748b9-skggp | 0.169 | 0.374 | 1174 |\n| svc-757fb748b9-wcr6p | 0.166 | 0.365 | 1175 |\n| svc-757fb748b9-wmxlx | 0.170 | 0.395 | 1174 |\n| unknown | 0.009 | 0.097 | 4688 |\n\n| Role | Throttled periods / periods (pod cgroup) | Throttled time (s, 20 runs) |\n|---|---|---|\n| depstub | 12 / 1429 (0.8%) | 0.1 |\n| envoy | 0 / 20876 (0.0%) | 0.0 |\n| loadgen | 2 / 10312 (0.0%) | 0.1 |\n| postgres | 1235 / 11673 (10.6%) | 156.9 |\n| svc | 5759 / 54748 (10.5%) | 240.8 |",
+      "source": {
+        "line": 444,
+        "line_end": 532,
+        "path": "deploy/TESTBED.md"
+      },
+      "title": "9.2 Characterisation (Phase 2): 20 unchanged runs, seeds 91300–91319, chart NetworkPolicy on"
+    },
+    {
+      "level": 3,
+      "markdown": "\nThe primary verdict is MIXED with QUOTA the largest share, so the task prompt's \"CPU budget v2\" branch applied.\n\n| Pod | v1 CPU (requests = limits) | v2 CPU | Rule |\n|---|---|---|---|\n| Envoy ×2 (envoy + shutdown-manager) | 1 + 0.1 | **0.25** + 0.1 | max(250m, 2 × p99 use 0.053) |\n| loadgen Job (svc ITs) | 1 | **0.25** | max(250m, 2 × p99 use 0.057); `loadgen_rate` (1 000 req/s) keeps 1 CPU via the Job template placeholder |\n| Postgres | 1.75 | **2.65** | +0.90 of the freed 2.25 |\n| svc ×5 (svc + Toxiproxy) | 0.40 + 0.05 | **0.67** + 0.05 | +0.27 per pod (1.35 in total) |\n| depstub / EG controller / reserve | 0.1 / 0.2 / 0.5 | unchanged | |\n| **Total** | 8.0 | **8.0** | Guaranteed QoS everywhere (read back) |\n\nFreed CPU split in proportion to the Phase 2 throttled time (svc 240.8 s, Postgres 156.9 s → 60.5 % / 39.5 % →\n1 362 m / 888 m, rounded to 270m per svc pod and 900m for Postgres). Postgres was restarted by the change; the migration\nre-ran (200 000 rows, md5 `c2493c97…`).\n\n**Calibration v2** (D-035 method: calibration mode, 80 req/s, 90 s with a 30 s warm-up, stop when list, search and export\nare all within ±15 % of 35 / 70 / 260 ms; seeds 91320–91322):\n\n| Seed | list rows / search rounds / delay | Means read / list / search / export (ms) | vs target list / search / export | p99 (ms) | svc CPU per request | svc throttled | Result |\n|---|---|---|---|---|---|---|---|\n| 91320 | 31 000 / 640 000 / 257 (v1) | 0.50 / 26.18 / 38.27 / 261.49 | −25.2 % / −45.3 % / +0.6 % | 3.3 / 54.6 / 94.2 / 677.8 | 9.70 ms | 58/4 167 periods, 1.2 s | PASS, outside ±15 % |\n| 91321 | 41 000 / 1 170 000 / 257 | 4.55 / 54.22 / 140.18 / 266.99 | +54.9 % / +100.3 % / +2.7 % | 87.2 / 194.3 / 470.7 / 576.9 | 18.88 ms | 613/4 302, 19.7 s | FAIL (1 non-2xx) |\n| **91322** | **35 000 / 850 000 / 257** | 1.37 / 38.49 / 68.11 / 271.24 | **+10.0 % / −2.7 % / +4.3 %** | 29.9 / 176.0 / 225.9 / 494.1 | 13.72 ms | 238/4 193, 7.0 s | **PASS, all within ±15 %** |\n\nWith v1 constants the CPU cost per request was unchanged (9.70 ms vs 9.96 ms in D-035): the v1 means had reached the\ntargets partly through CFS throttling waits. Reaching the D-027 means without them needs ≈ 40 % more svc CPU per request.\n\n**Ceiling re-measured** (calibration v2, budget v2; 90 s, warm-up 30 s, one run each; seeds 91340–91344; next to D-036):\n\n| Seed | Rate | p99 read / list / search / export (ms) | non-2xx | svc use / limits (cores) | svc throttled | Postgres use, throttled | Result |\n|---|---|---|---|---|---|---|---|\n| 91340 | 80 | 40.4 / 94.0 / 206.5 / 724.8 | 0 | 1.079 / 3.60 | 282/4 235, 8.1 s | 0.986; 13/919, 0.3 s | PASS |\n| 91341 | 90 | 62.9 / 142.3 / 291.7 / 534.8 | 1 | 1.446 / 3.60 | 626/4 360, 18.6 s | 1.335; 81/910, 4.5 s | FAIL (non2xx, pod_echo) |\n| 91342 | 100 | 82.0 / 425.6 / 432.0 / 627.8 | 9 | 1.748 / 3.60 | 893/4 465, 27.4 s | 1.660; 215/920, 9.3 s | FAIL |\n| 91343 | 110 | 124.6 / 587.1 / 700.0 / 564.8 | 15 | 2.092 / 3.60 | 1 206/4 497, 38.0 s | 1.989; 400/913, 22.0 s | FAIL |\n| 91344 | 120 | 256.1 / 737.2 / 727.5 / 649.8 | 535 | 2.437 / 3.60 | 1 306/4 528, 39.5 s | 2.259; 691/924, 49.6 s | FAIL |\n\nMeasured ceiling v2: highest passing **80 req/s**, lowest failing **90 req/s** (v1: 90 / 100, D-036). The IT rate stays\n80 req/s (D-036 unchanged) but now has no measured headroom.",
+      "source": {
+        "line": 534,
+        "line_end": 574,
+        "path": "deploy/TESTBED.md"
+      },
+      "title": "9.3 Fix (Phase 3): CPU budget v2 (D-039) and calibration v2 (D-040)"
+    },
+    {
+      "level": 3,
+      "markdown": "\nSettings: budget v2, calibration v2, images `graybench/{svc,loadgen}:6e1df8b3e5e5` (commit 6e1df8b, clean tree),\n80 req/s × 60 s, sampler on, chart NetworkPolicy on. Acceptance needed 20/20 PASS and 0 non-2xx in total:\n**12/20 PASS, 211 non-2xx** → not accepted; per the task prompt the work stopped here (no second Phase 3 iteration).\n\n| Seed | Result | p99 read / list / search / export (ms) | non-2xx | Stall episodes (s) | macOS load1 before / median during | VM busy cores median / max |\n|---|---|---|---|---|---|---|\n| 91350 | PASS | 26.3 / 72.0 / 159.3 / 572.2 | 0 | 1 (1) | 3.48 / 3.66 | 2.05 / 2.76 |\n| 91351 | PASS | 54.6 / 124.8 / 244.4 / 511.2 | 0 | 2 (4) | 3.24 / 3.06 | 2.53 / 4.64 |\n| 91352 | **FAIL** (slo) | 77.3 / 191.8 / 486.0 / 560.3 | 0 | 5 (7) | 3.84 / 4.21 | 3.58 / 5.66 |\n| 91353 | PASS | 72.5 / 220.3 / 365.9 / 482.8 | 0 | 2 (3) | 5.21 / 5.02 | 3.34 / 4.82 |\n| 91354 | **FAIL** (slo) | 68.6 / 260.7 / 406.2 / 528.5 | 0 | 6 (8) | 4.40 / 4.50 | 3.34 / 5.16 |\n| 91355 | **FAIL** (slo non2xx pod_echo) | 102.6 / 503.7 / 448.8 / 527.1 | 27 | 2 (3) | 4.62 / 7.54 | 3.50 / 6.03 |\n| 91356 | **FAIL** (slo non2xx pod_echo) | 85.6 / 521.8 / 592.1 / 575.6 | 4 | 3 (4) | 7.31 / 6.47 | 3.67 / 5.91 |\n| 91357 | PASS | 66.0 / 191.1 / 363.3 / 634.1 | 0 | 1 (2) | 5.59 / 4.82 | 3.28 / 5.48 |\n| 91358 | PASS | 63.4 / 235.9 / 373.4 / 479.8 | 0 | 1 (1) | 4.22 / 4.59 | 3.34 / 5.06 |\n| 91359 | PASS | 48.4 / 190.4 / 320.4 / 623.7 | 0 | 3 (3) | 4.23 / 3.99 | 3.06 / 5.07 |\n| 91360 | PASS | 62.1 / 156.8 / 341.8 / 480.7 | 0 | 1 (1) | 3.95 / 5.88 | 3.30 / 4.45 |\n| 91361 | **FAIL** (slo) | 65.3 / 247.3 / 456.5 / 543.6 | 0 | 4 (6) | 5.03 / 5.09 | 3.13 / 5.22 |\n| 91362 | **FAIL** (slo non2xx pod_echo) | 271.5 / 699.4 / 920.8 / 793.8 | 168 | 4 (15) | 4.63 / 7.86 | 3.50 / 7.08 |\n| 91363 | PASS | 17.8 / 78.1 / 176.5 / 509.4 | 0 | 4 (4) | 8.52 / 6.08 | 2.20 / 3.43 |\n| 91364 | **FAIL** (slo non2xx pod_echo) | 55.5 / 470.9 / 584.8 / 536.0 | 11 | 2 (4) | 4.22 / 4.70 | 2.43 / 5.28 |\n| 91365 | PASS | 32.1 / 80.2 / 193.5 / 455.5 | 0 | 5 (5) | 4.53 / 3.66 | 2.12 / 3.34 |\n| 91366 | PASS | 22.9 / 72.0 / 152.3 / 536.3 | 0 | 2 (2) | 3.88 / 3.77 | 2.01 / 3.01 |\n| 91367 | **FAIL** (slo non2xx pod_echo) | 42.5 / 297.9 / 265.6 / 556.8 | 1 | 4 (5) | 3.22 / 3.97 | 2.15 / 4.31 |\n| 91368 | PASS | 23.0 / 86.0 / 198.6 / 439.8 | 0 | 5 (5) | 3.74 / 3.71 | 2.08 / 4.02 |\n| 91369 | PASS | 13.1 / 69.9 / 136.0 / 771.4 | 0 | 2 (2) | 3.41 / 3.15 | 1.96 / 3.16 |\n\n| Series | PASS | non-2xx | Stall episodes (s) | Primary QUOTA / HOST/VM / POSTGRES | Literal QUOTA / HOST/VM / POSTGRES | svc throttled time | Postgres throttled time |\n|---|---|---|---|---|---|---|---|\n| Phase 2 (v1) | 10/20 | 994 | 75 (144) | 47 / 28 / 29 of 75 → MIXED (QUOTA largest) | 16 / 13 / 29 | 240.8 s | 156.9 s |\n| Phase 4 (v2) | 12/20 | 211 | 59 (85) | 35 / 24 / 29 of 59 → MIXED (QUOTA largest) | 23 / 7 / 29 | 241.3 s | 37.4 s |\n\nPer-class log p99 over the 20 runs of each series (natural log of ms; ms in brackets):\n\n| Class | Phase 2 median log p99 (ms) | min | max | sd | Phase 4 median log p99 (ms) | min | max | sd |\n|---|---|---|---|---|---|---|---|---|\n| read | 4.211 (67.4) | 3.585 (36.0) | 5.572 (263.0) | 0.515 | 4.073 (58.7) | 2.570 (13.1) | 5.604 (271.5) | 0.691 |\n| list | 5.407 (222.9) | 4.461 (86.6) | 6.544 (695.0) | 0.695 | 5.255 (191.4) | 4.247 (69.9) | 6.550 (699.4) | 0.732 |\n| search | 5.834 (341.6) | 5.257 (191.8) | 6.998 (1094.7) | 0.504 | 5.865 (352.4) | 4.913 (136.0) | 6.825 (920.8) | 0.518 |\n| export | 6.387 (594.2) | 6.218 (501.9) | 7.571 (1940.8) | 0.296 | 6.284 (536.2) | 6.086 (439.8) | 6.677 (793.8) | 0.153 |\n\nPhase 4 indicators and CPU:\n\n| Indicator | Episodes (59) | Base rate (860 quiet ±2 s windows) |\n|---|---|---|\n| throttle_svc | 59 (100%) | 792 (92%) |\n| throttle_pg | 38 (64%) | 305 (35%) |\n| vm_psi_jump | 51 (86%) | 522 (61%) |\n| idle_pods_psi | 3 (5%) | 0 (0%) |\n| bystander_psi | 5 (8%) | 0 (0%) |\n| host_load_spike | 6 (10%) | 24 (3%) |\n| pg_checkpoint | 14 (24%) | 188 (22%) |\n| pg_active_spike | 21 (36%) | 120 (14%) |\n| exec_spike | 8 (14%) | 5 (1%) |\n| unthrottled_rise | 24 (41%) | 94 (11%) |\n| host_load_within | 59 (100%) | 860 (100%) |\n| host_load_high | 0 (0%) | 0 (0%) |\n\n| Pod / role | CPU p50 (cores) | p99 | 1 s samples |\n|---|---|---|---|\n| depstub-56df5b99b9-dpzch | 0.001 | 0.003 | 1184 |\n| eg-controller | 0.001 | 0.010 | 1184 |\n| envoy-graybench-graybench-78cbb3a0-757768699c-9578n | 0.009 | 0.031 | 1185 |\n| envoy-graybench-graybench-78cbb3a0-757768699c-t6hwv | 0.009 | 0.037 | 1184 |\n| idle | 0.000 | 0.010 | 10663 |\n| loadgen | 0.010 | 0.030 | 1167 |\n| postgres-779fd4f774-8b6fm | 1.125 | 2.572 | 1185 |\n| svc-7847f9f9b-4qhnm | 0.254 | 0.606 | 1185 |\n| svc-7847f9f9b-ccmrr | 0.260 | 0.598 | 1184 |\n| svc-7847f9f9b-dxgdf | 0.258 | 0.607 | 1184 |\n| svc-7847f9f9b-fvptz | 0.253 | 0.629 | 1184 |\n| svc-7847f9f9b-vd6mf | 0.256 | 0.588 | 1185 |\n| unknown | 0.009 | 0.057 | 4740 |\n\n| Role | Throttled periods / periods (pod cgroup) | Throttled time (s, 20 runs) |\n|---|---|---|\n| depstub | 6 / 1344 (0.4%) | 0.2 |\n| envoy | 3 / 20770 (0.0%) | 0.0 |\n| loadgen | 4 / 10473 (0.0%) | 0.2 |\n| postgres | 882 / 11768 (7.5%) | 37.4 |\n| svc | 7010 / 55527 (12.6%) | 241.3 |\n\n**Reading (observations, not decisions).** Budget v2 removed most Postgres throttling (156.9 → 37.4 s) and cut non-2xx\nby 79 % and stall seconds by 41 %, but calibration v2 spent the freed svc CPU on more work per request, so svc\nthrottling stayed at the Phase 2 level and the pass rate barely moved (10 → 12 of 20). 37 % (Phase 2) and 41 % (Phase 4) of\nthe episodes also show a pressure rise in never-throttled pods, an effect of the host or VM that a quota change cannot\nremove. The VM itself got busier in Phase 4 (median busy cores per run 1.96–3.67, max 7.08 of 8 in 91362; Phase 2:\n1.65–2.29, max 4.79). Options for the user are in HANDOFF (2026-12-05, P-M1.7).",
+      "source": {
+        "line": 576,
+        "line_end": 665,
+        "path": "deploy/TESTBED.md"
+      },
+      "title": "9.4 Acceptance (Phase 4): 20 runs, seeds 91350–91369 — **NOT ACCEPTED**"
+    },
+    {
+      "level": 2,
+      "markdown": "\nWorkspace task P-M1.7b: test whether the P-M1.7 stall sampler (v1, \"heavy\") caused the Phase 4 failures, after two\nregression fixes. Healthy runs only; no fault injected; budget v2 (D-039), calibration v2 (D-040) and the chart\nNetworkPolicy unchanged; images `graybench/{svc,loadgen}:6e1df8b3e5e5` (as Phase 4). Seed block 91400–91499\n(`experiments/SEED_REGISTRY.md`). All numbers `K8S`, client side through Envoy unless stated; raw data in\n`.graybench-data/stability/p-m1.7b/` (git-ignored). Agent: Claude Code / Opus 5.5 (`claude-opus-5-5`).",
+      "source": {
+        "line": 667,
+        "line_end": 673,
+        "path": "deploy/TESTBED.md"
+      },
+      "title": "10. P-M1.7b observer-effect test (2026-12-05; testbed stability (not B0, not A/A))"
+    },
+    {
+      "level": 3,
+      "markdown": "\nHEAD = origin/main = `61603df`, branch main, clean tree. Docker Desktop had stopped; it was started and the kind cluster\ncame back without `make kind-up` / `make deploy-testbed` (all pods Ready; svc pods Running since a restart of the\nDocker VM; Postgres container restarted once with its volume): `items` = 200 000 verified before any run. Docker VM:\n8 CPUs, 10 418 937 856 bytes, kernel 6.12.76-linuxkit. macOS load 2.25 / 2.30 / 2.54, AC power. Heavy processes: the\nDocker VM (≈ 49 % of one core), Claude Code (≈ 20 %), VS Code renderer (≈ 10 %), WindowServer (≈ 7 %), xprotectd\n(≈ 4 %), WhatsApp (≈ 1 %). Quiet-machine guard on throughout; it never tripped (0 retries).",
+      "source": {
+        "line": 675,
+        "line_end": 682,
+        "path": "deploy/TESTBED.md"
+      },
+      "title": "10.1 Environment (step 0, 2026-12-05 05:37 UTC)"
+    },
+    {
+      "level": 3,
+      "markdown": "\n- `loadgen_rate` records check: the expected key list now lives in `tools/it/loadgen_record_keys.json` (§E9 +\n  Amendment 2026-12-04-W5, incl. `feedback_header`), read by `tools/it/test_loadgen_rate.sh` and by a new\n  `record_keys` check in `tools/it/receipts_log_report.py`, and pinned to `loadgen.RecordFields` by\n  `TestRecordFieldsMatchITSchema`. `make it TEST=loadgen_rate` (1 CPU loadgen): **PASS 5/5**, achieved 996.00 req/s\n  (−0.400 %), dropped 0, records 59 761 lines, 0 with other keys (run `it-loadgen-rate-20261205t053807z`; statuses\n  200: 1 393, 503: 7, 504: 58 361 — the svc backend is behind the routes now; statuses are not a check of this IT).\n  The receipts report with the new check, run offline on the stored run `it-receipts-20261205t043544z`: all checks\n  PASS (record_keys 0/4 884).\n- Append-only repairs of 75e392d: the two P-M1.5 HANDOFF lines and the §8.8 NetworkPolicy paragraph restored\n  byte-identical from 6853c50 (verified: `git diff 6853c50` of both files has 0 deleted lines), each followed by a\n  dated correction note carrying the newer facts.",
+      "source": {
+        "line": 684,
+        "line_end": 696,
+        "path": "deploy/TESTBED.md"
+      },
+      "title": "10.2 Part 1: regressions (commit d87e637)"
+    },
+    {
+      "level": 3,
+      "markdown": "\n`tools/it/stall_sampler.py` v2 starts ONE long-lived reader per kind node (`docker exec -d <node> sh -c …`; the node\nimage's `/bin/sh` is dash, there is no busybox), which every ≈ 1 s appends one block (VM clock time, its own CPU ticks,\n`/proc/pressure/{cpu,memory,io}`, `/proc/stat`, node cgroup, and `cpu.stat` + `cpu.pressure` of every pod AND\ncontainer cgroup under `/sys/fs/cgroup/kubelet.slice/kubelet-kubepods.slice` — the path on this kind version) to a\nfile in the node's `/tmp`; shell builtins only, except `date` and `sleep`. The node's `/tmp` is a noexec tmpfs that\n`docker cp` cannot see (checked), so at stop one `docker exec` per node ends the loop (stop file) and prints the file.\nPostgres: one `kubectl exec -i … psql` session with `\\watch i=5`, named by `application_name` and terminated at stop\n(killing the local kubectl left the remote psql running in a first test; the session was terminated). macOS load:\n`os.getloadavg()` (the vm.loadavg sysctl) every 5 s inside the sampler process — no process spawned. Container\ncgroups are mapped to pod/container names from the pods snapshots (`containerStatuses[].containerID`).\n`tools/it/stall_timeline.py` reads v2 directories and v1 `samples.jsonl` (unit tests on committed fixtures:\n`tools/it/tests`, 7 passed; on a stored Phase 4 run the new code reproduces every v1 field identically).\n\nSampler cost (idle VM, `/proc/stat` busy cores over 30 s windows, same method as §9.1):\n\n| Window | off | v2 | off | v2 | off | v1 (P-M1.7) |\n|---|---|---|---|---|---|---|\n| VM busy cores | 0.249 | 0.263 | 0.247 | 0.258 | 0.237 | 0.353 |\n\nv2 ≈ +0.011 cores (reader loops' own CPU 0.013–0.017 cores, sum of 3 nodes); v1 ≈ +0.116. Host side: 0 processes\nspawned during the run (4 at start, 4 at stop); sampler host CPU 0.05 s self + 0.21–0.25 s children per ≈ 33 s.\nDuring the 10 LIGHT runs of §10.4: reader loops 0.0071–0.0110 cores (sum of nodes), loop lag p99 ≤ 11.3 ms, 0 host\nprocesses spawned during each run, no sampler errors. (The IT harness itself, unchanged and equal in both arms, polls\n`kubectl get job` once per second and takes `docker exec` CPU snapshots before and after the load.)\n\nIncident (raw data only): a test of the new timeline code wrote `timeline.json` into the stored Phase 4 run\n`it-svc-healthy-20261205t041131z`; it was regenerated with the committed v1 code (deterministic) from the same inputs.\nNo other stored run was touched.",
+      "source": {
+        "line": 698,
+        "line_end": 727,
+        "path": "deploy/TESTBED.md"
+      },
+      "title": "10.3 Part 2: low-overhead stall sampler v2 (commit 23ceec9; report-only)"
+    },
+    {
+      "level": 3,
+      "markdown": "\nOFF = no sampler (client-side timeline only); LIGHT = sampler v2. `items` = 200 000 and the quiet-machine guard\nasserted before every run (guard trips: 0). 2026-12-05 06:01–06:24 UTC, back to back.\n\n| Seed | Arm | Result | non-2xx | p99 read / list / search / export (ms) | Episodes (s) |\n|---|---|---|---|---|---|\n| 91400 | OFF | PASS | 0 | 21.0 / 72.2 / 149.1 / 578.6 | 2 (2) |\n| 91401 | LIGHT | PASS | 0 | 11.2 / 68.7 / 149.1 / 472.3 | 1 (1) |\n| 91402 | OFF | PASS | 0 | 15.0 / 73.7 / 155.7 / 632.3 | 1 (1) |\n| 91403 | LIGHT | PASS | 0 | 42.8 / 98.4 / 215.2 / 550.5 | 4 (5) |\n| 91404 | OFF | PASS | 0 | 41.6 / 81.9 / 201.8 / 484.7 | 3 (4) |\n| 91405 | LIGHT | PASS | 0 | 42.6 / 116.7 / 222.3 / 565.4 | 5 (5) |\n| 91406 | OFF | PASS | 0 | 46.3 / 127.4 / 257.9 / 519.4 | 5 (5) |\n| 91407 | LIGHT | PASS | 0 | 54.7 / 160.6 / 309.1 / 530.7 | 1 (2) |\n| 91408 | OFF | PASS | 0 | 45.5 / 128.4 / 255.0 / 551.2 | 5 (6) |\n| 91409 | LIGHT | PASS | 0 | 68.3 / 177.2 / 331.1 / 569.8 | 3 (3) |\n| 91410 | OFF | **FAIL** (slo non2xx pod_echo) | 169 | 217.9 / 694.4 / 987.2 / 2701.4 | 1 (8) |\n| 91411 | LIGHT | PASS | 0 | 72.0 / 160.7 / 330.0 / 812.5 | 2 (2) |\n| 91412 | OFF | PASS | 0 | 51.0 / 177.5 / 315.8 / 579.6 | 3 (3) |\n| 91413 | LIGHT | PASS | 0 | 49.8 / 152.9 / 275.4 / 594.9 | 1 (1) |\n| 91414 | OFF | **FAIL** (slo) | 0 | 72.3 / 161.5 / 401.1 / 512.2 | 3 (4) |\n| 91415 | LIGHT | **FAIL** (slo) | 0 | 76.8 / 188.2 / 466.7 / 520.6 | 3 (5) |\n| 91416 | OFF | **FAIL** (slo non2xx pod_echo) | 12 | 86.4 / 432.3 / 540.0 / 593.8 | 4 (5) |\n| 91417 | LIGHT | PASS | 0 | 70.5 / 208.3 / 385.9 / 582.3 | 2 (2) |\n| 91418 | OFF | **FAIL** (slo) | 0 | 58.9 / 251.3 / 351.9 / 539.7 | 1 (1) |\n| 91419 | LIGHT | PASS | 0 | 68.1 / 190.7 / 342.2 / 573.4 | 1 (1) |\n\nLIGHT runs (sampler v2): container throttling = throttled periods / periods, throttled s (sums over the containers\nof the role, load window); never-throttled pods' max cpu.pressure some (1 s sample); VM CPU PSI some p50 / max (1 s);\nmacOS load1 median / max; reader loops' CPU (cores, sum of nodes); host processes spawned during the run.\n\n| Seed | svc ctr | toxiproxy ctr | postgres ctr | envoy ctr | never-thr. pods PSI max | VM PSI p50 / max | load1 med / max | loop CPU | spawned |\n|---|---|---|---|---|---|---|---|---|---|\n| 91401 | 158/2775, 7.0 s | 1/176, 0.1 s | 2/596, 0.0 s | 0/971, 0.0 s | 0.9% (17 pods) | 2.7% / 12.3% | 3.37 / 3.72 | 0.0071 | 0 |\n| 91403 | 261/2756, 12.2 s | 1/175, 0.0 s | 9/598, 0.3 s | 0/987, 0.0 s | 1.2% (18 pods) | 2.8% / 20.8% | 4.60 / 5.94 | 0.0078 | 0 |\n| 91405 | 325/2798, 14.8 s | 1/199, 0.0 s | 10/598, 0.3 s | 0/1023, 0.0 s | 4.1% (17 pods) | 5.0% / 21.2% | 3.97 / 4.60 | 0.0083 | 0 |\n| 91407 | 500/2815, 24.3 s | 1/196, 0.0 s | 32/598, 2.2 s | 0/1060, 0.0 s | 1.1% (18 pods) | 7.4% / 29.8% | 3.25 / 3.97 | 0.0100 | 0 |\n| 91409 | 626/2863, 33.3 s | 0/224, 0.0 s | 48/597, 2.8 s | 0/1121, 0.0 s | 1.3% (17 pods) | 12.2% / 35.3% | 3.65 / 4.20 | 0.0108 | 0 |\n| 91411 | 614/2832, 32.7 s | 0/161, 0.0 s | 44/601, 2.9 s | 0/1069, 0.0 s | 1.6% (18 pods) | 10.6% / 38.6% | 4.72 / 5.12 | 0.0103 | 0 |\n| 91413 | 589/2813, 29.2 s | 1/174, 0.1 s | 49/596, 2.3 s | 0/1040, 0.0 s | 0.7% (17 pods) | 8.8% / 31.4% | 3.59 / 3.83 | 0.0103 | 0 |\n| 91415 | 700/2832, 40.8 s | 1/161, 0.1 s | 48/598, 3.1 s | 0/1087, 0.0 s | 1.4% (18 pods) | 11.9% / 46.2% | 4.70 / 4.99 | 0.0106 | 0 |\n| 91417 | 736/2861, 41.1 s | 0/214, 0.0 s | 67/599, 4.0 s | 0/1092, 0.0 s | 1.2% (17 pods) | 12.2% / 43.8% | 3.62 / 4.36 | 0.0110 | 0 |\n| 91419 | 673/2844, 40.2 s | 3/186, 0.1 s | 53/596, 3.4 s | 0/1077, 0.0 s | 1.2% (17 pods) | 13.2% / 39.2% | 3.25 / 3.86 | 0.0110 | 0 |\n\n| Series / arm | PASS | non-2xx | Episodes (s) | read median log p99 (ms), sd | list median log p99 (ms), sd | search median log p99 (ms), sd | export median log p99 (ms), sd |\n|---|---|---|---|---|---|---|---|\n| OFF | 6/10 | 181 | 28 (39) | 3.883 (48.6), 0.737 | 4.970 (144.0), 0.755 | 5.654 (285.4), 0.577 | 6.336 (564.7), 0.508 |\n| LIGHT | 9/10 | 0 | 23 (27) | 4.111 (61.0), 0.571 | 5.079 (160.7), 0.349 | 5.766 (319.4), 0.330 | 6.341 (567.6), 0.141 |\n| Phase 4 (heavy sampler v1) | 12/20 | 211 | 59 (85) | 4.073 (58.7), 0.691 | 5.255 (191.4), 0.732 | 5.865 (352.4), 0.518 | 6.284 (536.2), 0.153 |\n\n**Rule (task prompt §3c, applied exactly): OFF 6/10, LIGHT 9/10 → rule B** — OFF ≤ 8/10 PASS → instability exists without instrumentation; STOP\n\nPhase 4 row: §9.4 (heavy sampler v1, same budget/calibration/images, 20 runs). Total requests in this series 95 915,\nnon-2xx 181 (0.189 %), all in OFF runs; stall seconds OFF 39 of 600 s (6.5 %), LIGHT 27 of 600 s (4.5 %). With 10 runs\nper arm the OFF/LIGHT difference (6 vs 9 passes) is within run-to-run noise; no effect of the light sampler is claimed.\n\n**Outcome: rule B** — instability exists without instrumentation (4 of 10 OFF runs failed, 2 with non-2xx). STOP: no\nacceptance runs (91420–91439 unused), nothing tuned, no resource or calibration change, no D-row.\n\n**Short attribution from the LIGHT runs (observations, not decisions).** All 23 LIGHT episodes coincide with a\nthrottling burst of a svc **container** (svc container: 158–736 throttled periods, 7.0–41.1 s per run; Toxiproxy\nsidecar 0–3 periods; Postgres 2–67 periods, 0.0–4.0 s; Envoy 0). Never-throttled pods showed little CPU pressure\n(max 0.7–4.1 % per 1 s sample) and the macOS load stayed within ±50 % of its run median in all 23 episodes. Primary\nrule of §9.2 over the 23 LIGHT episodes: QUOTA 20/23 (87 %), HOST/VM 2/23, POSTGRES 6/23 → QUOTA (≥ 70 %; v2 has no\n`docker exec` round trip, so the rule's exec_spike term is always false here).\n**Drift:** svc CPU time per request rose across the series in both arms, from 12.0 ms (91400) to 17.0–22.0 ms\n(91409–91419), with svc container throttling and VM PSI rising with it (VM CPU PSI some p50 2.7 % → 13.2 %); the\nfailing runs are all in the second half (91410–91418). The same per-request CPU swing is in the stored Phase 4 runs\n(12.0–22.6 ms; failing runs high) and, smaller, in Phase 2 (9.5–12.9 ms). Identical work costing up to ≈ 1.8× the CPU\ntime per request between runs points to a host/VM-level change in CPU speed (e.g. frequency or the macOS scheduling of\nthe VM's vCPUs onto performance vs efficiency cores) that the quota then turns into throttling; this cause is NOT\nVERIFIED (no host CPU-frequency data is available here). Measured contamination of unchanged healthy 60 s runs on\nthis Mac: 4/10 OFF runs (40 %) and 5/20 runs overall (25 %) failed an SLO/non-2xx check; 0.189 % of requests non-2xx;\n4.5–6.5 % of seconds in stall episodes. Recommendation: P-OPS1 (Linux host, fixed CPU frequency, no other desktop\nload) before B0; on this Mac a B0/A/A design would have to tolerate the contamination above.",
+      "source": {
+        "line": 729,
+        "line_end": 804,
+        "path": "deploy/TESTBED.md"
+      },
+      "title": "10.4 Part 3: observer-effect series, seeds 91400–91419 (interleaved OFF, LIGHT; 80 req/s × 60 s)"
+    }
+  ],
+  "sources": [
+    {
+      "commit": null,
+      "evidence": "SRC",
+      "kind": "file",
+      "note": "class table 232d03704636…",
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T13:52:02.101920Z"
+      },
+      "path": "deploy/classes.yaml",
+      "sha256": "64a412d0ce68a084154c086e25958ff702fda7a78e9e5fe6547a1f95b197f9a7"
+    },
+    {
+      "commit": null,
+      "evidence": "SRC",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T13:52:02.142918Z"
+      },
+      "path": "deploy/VERSIONS.md",
+      "sha256": "738396cbba7da2802fcfa89eaeceb1e4c3ccc8b12d83bdb9eea63c67a5b7bf98"
+    },
+    {
+      "commit": null,
+      "evidence": "SRC",
+      "kind": "file",
+      "note": "testbed record; its sections carry their own evidence levels",
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T13:52:02.144384Z"
+      },
+      "path": "deploy/TESTBED.md",
+      "sha256": "94e5551d9f6692a8160ff5ee63f1965323d755b51dce00e6714672eca098505a"
+    },
+    {
+      "commit": null,
+      "evidence": "SRC",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T13:52:02.146724Z"
+      },
+      "path": "experiments/b0-realism/prereg.md",
+      "sha256": "15993b00a87c9fda25d8e561992ded044bb01b6e7b35a671beefbcaebe8a1c3d"
+    },
+    {
+      "commit": null,
+      "evidence": "SRC",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T13:52:02.147182Z"
+      },
+      "path": "experiments/b0-realism/B0-CONFIG.json",
+      "sha256": "a53edc23debd932343fe2f213f7889f07f2878d2b756d84dc67960ad3d897117"
+    },
+    {
+      "commit": null,
+      "evidence": "SRC",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T13:52:02.147494Z"
+      },
+      "path": "experiments/smoke/experiment.yaml",
+      "sha256": "dc2befd05b9d62007fd5f9129aa7366cbe5e00847fb700b512113e183294fe85"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": "runner attempt log (append-only)",
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T13:52:02.148763Z"
+      },
+      "path": "experiments/smoke/raw/state.jsonl",
+      "sha256": "5b95022b1cca4d978e19fa514f3aec050a750340dbb859d88f45dc42537e26bd"
+    },
+    {
+      "commit": null,
+      "evidence": "SRC",
+      "kind": "file",
+      "note": "tracked manifest of raw files (bytes, SHA-256)",
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T13:52:02.148949Z"
+      },
+      "path": "experiments/smoke/raw/manifest.json",
+      "sha256": "d3ad3e1b3dbf18245c0a69d7c045bdb07168aa505bfb4e773c8b15ce0d84fbcc"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T13:52:02.149220Z"
+      },
+      "path": "experiments/smoke/raw/smoke-healthy-baseline-91200-647d4149-a1/run.json",
+      "sha256": "dc29bf6fae86c97357953860b46ba5d50ccf7452cce30b85e48666fc05e8323e"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T13:52:02.149424Z"
+      },
+      "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a1/run.json",
+      "sha256": "574cdb903c46e6f9cb3aec6e27520b9b5259dd18b334998fee3ec21c517f8842"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T13:52:02.149619Z"
+      },
+      "path": "experiments/smoke/raw/smoke-healthy-baseline-91200-647d4149-a2/run.json",
+      "sha256": "844a18abf821b888cda8b4796dd2701a7449c28cd0f348faebe90a7292ddf609"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T13:52:02.149821Z"
+      },
+      "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a2/run.json",
+      "sha256": "0faba47d81b5e0e921065df7fe3bbea6273105b57a649d90ad5a35f589e8ccbd"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T13:52:02.150026Z"
+      },
+      "path": "experiments/smoke/raw/smoke-healthy-baseline-91200-647d4149-a3/run.json",
+      "sha256": "f2eeeab818b37b8268998edb37b35e85c3b9eb0491e390c386e0bdf674b7dbf0"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T13:52:02.150312Z"
+      },
+      "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a3/run.json",
+      "sha256": "1cb55b1f412b8a83c65140ca614c93385446a4d6d861910860ab8be152c39a16"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T13:52:02.150600Z"
+      },
+      "path": "experiments/smoke/raw/smoke-healthy-baseline-91200-647d4149-a4/run.json",
+      "sha256": "fc887e3c53daaab207efb4aec21dc5fef15cd5c53f86cdb10bda5d20d838a618"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T13:52:02.150911Z"
+      },
+      "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a4/run.json",
+      "sha256": "ef2f5cb75939d487357a43a0fe492dbe625653c2dd945f938a31c371f3269419"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T13:52:02.151306Z"
+      },
+      "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a5/run.json",
+      "sha256": "b371d7d670fc95c79d86d0dc4ed6c2dc63a0645f66e1a9a4aa54ae3abece0004"
+    },
+    {
+      "commit": null,
+      "evidence": "SRC",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T13:52:02.151909Z"
+      },
+      "path": "progress-tracker.md",
+      "sha256": "a727c4e98d2616588583bc27e10676ef4240acea95f8b49d1e2b1631891c4b21"
+    }
+  ],
+  "versions": [
+    {
+      "header": [
+        "Component",
+        "Pinned",
+        "Source"
+      ],
+      "heading": "Gateway and cluster",
+      "rows": [
+        {
+          "cells": [
+            "Envoy Gateway",
+            "**v1.9.4** (newest patch on the 1.9 line; v1.10.0 is the newest release overall and is deliberately not used)",
+            "https://github.com/envoyproxy/gateway/releases — v1.9.4 released 17 Nov"
+          ],
+          "header": [
+            "Component",
+            "Pinned",
+            "Source"
+          ],
+          "source": {
+            "line": 11,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        },
+        {
+          "cells": [
+            "Envoy Proxy (bundled by EG v1.9)",
+            "distroless-v1.39.x",
+            "https://gateway.envoyproxy.io/news/releases/matrix/ (v1.9 row)"
+          ],
+          "header": [
+            "Component",
+            "Pinned",
+            "Source"
+          ],
+          "source": {
+            "line": 12,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        },
+        {
+          "cells": [
+            "Gateway API",
+            "v1.6.1",
+            "same matrix, v1.9 row"
+          ],
+          "header": [
+            "Component",
+            "Pinned",
+            "Source"
+          ],
+          "source": {
+            "line": 13,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        },
+        {
+          "cells": [
+            "Kubernetes versions supported by EG v1.9",
+            "v1.33, v1.34, v1.35, v1.36 (EG v1.9 end of life: 2027/02/14)",
+            "same matrix, v1.9 row"
+          ],
+          "header": [
+            "Component",
+            "Pinned",
+            "Source"
+          ],
+          "source": {
+            "line": 14,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        },
+        {
+          "cells": [
+            "kind",
+            "v0.33.0",
+            "https://github.com/kubernetes-sigs/kind/releases"
+          ],
+          "header": [
+            "Component",
+            "Pinned",
+            "Source"
+          ],
+          "source": {
+            "line": 15,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        },
+        {
+          "cells": [
+            "kind node image",
+            "`kindest/node:v1.36.4@sha256:099e049362a1526b2db71494e1947aae99bd16290d7c895f2b7ea312e3cbfaed`",
+            "v0.33.0 release notes. kind's default image is v1.37.0, which EG v1.9 does **not** support, so the image is pinned explicitly"
+          ],
+          "header": [
+            "Component",
+            "Pinned",
+            "Source"
+          ],
+          "source": {
+            "line": 16,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        }
+      ],
+      "source": {
+        "line": 9,
+        "line_end": null,
+        "path": "deploy/VERSIONS.md"
+      }
+    },
+    {
+      "header": [
+        "Tool",
+        "Pinned",
+        "Source / note"
+      ],
+      "heading": "Languages and tools",
+      "rows": [
+        {
+          "cells": [
+            "Go",
+            "1.27.3 (`go.mod`; `GOTOOLCHAIN=local` in the Makefile)",
+            "Installed locally. go1.27.4 is the newest 1.27 patch (https://go.dev/dl/?mode=json) — not adopted without the user's approval"
+          ],
+          "header": [
+            "Tool",
+            "Pinned",
+            "Source / note"
+          ],
+          "source": {
+            "line": 25,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        },
+        {
+          "cells": [
+            "Python",
+            "3.14.7 (`.python-version`; `requires-python >=3.14,<3.15`)",
+            "Installed locally. **Superseded 2026-12-03 by D-024: 3.13.18** (section \"Python environment\" below)"
+          ],
+          "header": [
+            "Tool",
+            "Pinned",
+            "Source / note"
+          ],
+          "source": {
+            "line": 26,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        },
+        {
+          "cells": [
+            "golangci-lint",
+            "v2.15.0",
+            "https://github.com/golangci/golangci-lint/releases"
+          ],
+          "header": [
+            "Tool",
+            "Pinned",
+            "Source / note"
+          ],
+          "source": {
+            "line": 27,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        },
+        {
+          "cells": [
+            "golang.org/x/tools (test-only AT-U09)",
+            "v0.53.0",
+            "https://pkg.go.dev/golang.org/x/tools?tab=versions — pinned in `go.mod`; source date 2026-12-04"
+          ],
+          "header": [
+            "Tool",
+            "Pinned",
+            "Source / note"
+          ],
+          "source": {
+            "line": 28,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        },
+        {
+          "cells": [
+            "ruff",
+            "0.17.6 (`required-version` in `pyproject.toml`)",
+            "https://github.com/astral-sh/ruff/releases"
+          ],
+          "header": [
+            "Tool",
+            "Pinned",
+            "Source / note"
+          ],
+          "source": {
+            "line": 29,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        },
+        {
+          "cells": [
+            "kubectl",
+            "v1.36.4",
+            "Matches the kind node image (Kubernetes v1.36.4). https://dl.k8s.io/release/v1.36.4/"
+          ],
+          "header": [
+            "Tool",
+            "Pinned",
+            "Source / note"
+          ],
+          "source": {
+            "line": 30,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        },
+        {
+          "cells": [
+            "helm",
+            "v3.22.1",
+            "Newest Helm 3 release (15 Oct 2026, GitHub releases API). Helm v4.3.2 is newer; Helm 3 was chosen because Envoy Gateway's `helm install … oci://` flow is documented for Helm 3 and Helm 4 compatibility with the EG v1.9.4 chart is NOT VERIFIED"
+          ],
+          "header": [
+            "Tool",
+            "Pinned",
+            "Source / note"
+          ],
+          "source": {
+            "line": 31,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        }
+      ],
+      "source": {
+        "line": 23,
+        "line_end": null,
+        "path": "deploy/VERSIONS.md"
+      }
+    },
+    {
+      "header": [
+        "File",
+        "SHA-256"
+      ],
+      "heading": "Installed tools (2026-11-30)",
+      "rows": [
+        {
+          "cells": [
+            "`golangci-lint-2.15.0-darwin-arm64.tar.gz`",
+            "`d1e409481a8ca846c4bc97e781eb5cb1bd5c23353a0b3977a1cbda1b1b6447d5`"
+          ],
+          "header": [
+            "File",
+            "SHA-256"
+          ],
+          "source": {
+            "line": 41,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        },
+        {
+          "cells": [
+            "`ruff-aarch64-apple-darwin.tar.gz` (0.17.6)",
+            "`72a886253072cd1bb6a5978a33a5a7add848ee315a8b0f1589f164a11c26328d`"
+          ],
+          "header": [
+            "File",
+            "SHA-256"
+          ],
+          "source": {
+            "line": 42,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        },
+        {
+          "cells": [
+            "`kind-darwin-arm64` (v0.33.0)",
+            "`0c8c7dbe5e23594a198b786c4bc13dacc101fa6196b0cb0b23a1ca44e61f4b4f`"
+          ],
+          "header": [
+            "File",
+            "SHA-256"
+          ],
+          "source": {
+            "line": 43,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        },
+        {
+          "cells": [
+            "`kubectl` darwin/arm64 (v1.36.4)",
+            "`c9e4f713d6fee0043a3d835cca13077cda2bc0973840eb9779360df0b5bdfc69`"
+          ],
+          "header": [
+            "File",
+            "SHA-256"
+          ],
+          "source": {
+            "line": 44,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        },
+        {
+          "cells": [
+            "`helm-v3.22.1-darwin-arm64.tar.gz`",
+            "`e73da8a0b0d5193774fdff17ce6319c7436bb22ee229b45fd64f3c40368c753a`"
+          ],
+          "header": [
+            "File",
+            "SHA-256"
+          ],
+          "source": {
+            "line": 45,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        }
+      ],
+      "source": {
+        "line": 39,
+        "line_end": null,
+        "path": "deploy/VERSIONS.md"
+      }
+    },
+    {
+      "header": [
+        "Image",
+        "Pinned",
+        "Source / note"
+      ],
+      "heading": "Testbed images (pinned 2026-11-30)",
+      "rows": [
+        {
+          "cells": [
+            "PostgreSQL",
+            "`docker.io/library/postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71`",
+            "Docker Hub official image; digest from the registry manifest (OCI index, multi-arch). 18.7 = newest patch of the 18 line; 19.0 exists but is a fresh .0 release. No document specifies a PostgreSQL version"
+          ],
+          "header": [
+            "Image",
+            "Pinned",
+            "Source / note"
+          ],
+          "source": {
+            "line": 55,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        },
+        {
+          "cells": [
+            "Toxiproxy",
+            "`ghcr.io/shopify/toxiproxy:2.13.0@sha256:5d3dae09bc185dcc5ff6cf43abf6062a4a720aff0c4306a471e773acdcd107aa`",
+            "Newest release v2.13.0 (14 Oct 2026, GitHub releases API); digest from GHCR (manifest list, multi-arch)"
+          ],
+          "header": [
+            "Image",
+            "Pinned",
+            "Source / note"
+          ],
+          "source": {
+            "line": 56,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        }
+      ],
+      "source": {
+        "line": 53,
+        "line_end": null,
+        "path": "deploy/VERSIONS.md"
+      }
+    },
+    {
+      "header": [
+        "Group",
+        "Pins",
+        "Where"
+      ],
+      "heading": "Python environment (decision D-024, 2026-12-03)",
+      "rows": [
+        {
+          "cells": [
+            "Frozen simulator (D-024)",
+            "numpy 2.5.3, scipy 1.18.1, scikit-learn 1.9.1, pandas 3.0.5, matplotlib 3.11.2, pytest 9.1.1",
+            "`sim/requirements-frozen.txt`"
+          ],
+          "header": [
+            "Group",
+            "Pins",
+            "Where"
+          ],
+          "source": {
+            "line": 81,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        },
+        {
+          "cells": [
+            "Dev (`[project.optional-dependencies] dev`)",
+            "pytest 9.1.1, hypothesis 6.170.27, mypy 2.4.1, ruff 0.17.6, PyYAML 6.0.4, jsonschema 4.26.0",
+            "`pyproject.toml`"
+          ],
+          "header": [
+            "Group",
+            "Pins",
+            "Where"
+          ],
+          "source": {
+            "line": 82,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        },
+        {
+          "cells": [
+            "Build backend",
+            "setuptools 84.2.1",
+            "`pyproject.toml` `[build-system]`"
+          ],
+          "header": [
+            "Group",
+            "Pins",
+            "Where"
+          ],
+          "source": {
+            "line": 83,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        },
+        {
+          "cells": [
+            "Installer",
+            "pip 26.3 (bundled with the venv)",
+            "—"
+          ],
+          "header": [
+            "Group",
+            "Pins",
+            "Where"
+          ],
+          "source": {
+            "line": 84,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        }
+      ],
+      "source": {
+        "line": 79,
+        "line_end": null,
+        "path": "deploy/VERSIONS.md"
+      }
+    },
+    {
+      "header": [
+        "File (linux/amd64)",
+        "SHA-256",
+        "Checksum file (accessed 2026-12-03)"
+      ],
+      "heading": "linux/amd64 tool pins and CI (2026-12-03, R6)",
+      "rows": [
+        {
+          "cells": [
+            "`golangci-lint-2.15.0-linux-amd64.tar.gz`",
+            "`9b7fe6a6bf6334b98decf8d86b11415ea7889afdabdd1959fdce23af2a9ebcea`",
+            "https://github.com/golangci/golangci-lint/releases/download/v2.15.0/golangci-lint-2.15.0-checksums.txt"
+          ],
+          "header": [
+            "File (linux/amd64)",
+            "SHA-256",
+            "Checksum file (accessed 2026-12-03)"
+          ],
+          "source": {
+            "line": 141,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        },
+        {
+          "cells": [
+            "`ruff-x86_64-unknown-linux-gnu.tar.gz` (0.17.6)",
+            "`94b33791f48cd54ab35ad673a443a5c001d3e6d87effeaba9899070b700d45f3`",
+            "https://github.com/astral-sh/ruff/releases/download/0.17.6/ruff-x86_64-unknown-linux-gnu.tar.gz.sha256"
+          ],
+          "header": [
+            "File (linux/amd64)",
+            "SHA-256",
+            "Checksum file (accessed 2026-12-03)"
+          ],
+          "source": {
+            "line": 142,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        },
+        {
+          "cells": [
+            "`kind-linux-amd64` (v0.33.0)",
+            "`aee6151561422756b764a4ae28e7f44cda5af5a9eead3cc9985112b1de8d8e0d`",
+            "https://github.com/kubernetes-sigs/kind/releases/download/v0.33.0/kind-linux-amd64.sha256sum"
+          ],
+          "header": [
+            "File (linux/amd64)",
+            "SHA-256",
+            "Checksum file (accessed 2026-12-03)"
+          ],
+          "source": {
+            "line": 143,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        },
+        {
+          "cells": [
+            "`kubectl` linux/amd64 (v1.36.4)",
+            "`8b8f088da2dab964f853b38464033b1be15ede2839eca751482357c45abdd05a`",
+            "https://dl.k8s.io/release/v1.36.4/bin/linux/amd64/kubectl.sha256"
+          ],
+          "header": [
+            "File (linux/amd64)",
+            "SHA-256",
+            "Checksum file (accessed 2026-12-03)"
+          ],
+          "source": {
+            "line": 144,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        },
+        {
+          "cells": [
+            "`helm-v3.22.1-linux-amd64.tar.gz`",
+            "`896cf63684a42a723d61c980369d6e588330927deb13676ca0d85006dd6da0ea`",
+            "https://get.helm.sh/helm-v3.22.1-linux-amd64.tar.gz.sha256sum"
+          ],
+          "header": [
+            "File (linux/amd64)",
+            "SHA-256",
+            "Checksum file (accessed 2026-12-03)"
+          ],
+          "source": {
+            "line": 145,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        }
+      ],
+      "source": {
+        "line": 139,
+        "line_end": null,
+        "path": "deploy/VERSIONS.md"
+      }
+    },
+    {
+      "header": [
+        "Action",
+        "Version",
+        "Commit SHA"
+      ],
+      "heading": "CI (`.github/workflows/ci.yml`)",
+      "rows": [
+        {
+          "cells": [
+            "`actions/checkout`",
+            "v7.0.1",
+            "`3d3c42e5aac5ba805825da76410c181273ba90b1`"
+          ],
+          "header": [
+            "Action",
+            "Version",
+            "Commit SHA"
+          ],
+          "source": {
+            "line": 158,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        },
+        {
+          "cells": [
+            "`actions/setup-go`",
+            "v7.1.0",
+            "`d8cbb8045d7f43706b9177cceb36c1f91a6644d5`"
+          ],
+          "header": [
+            "Action",
+            "Version",
+            "Commit SHA"
+          ],
+          "source": {
+            "line": 159,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        },
+        {
+          "cells": [
+            "`actions/setup-python`",
+            "v7.1.0",
+            "`6d4fd22b20465ccc0f7354476588e8df7c9ca0e0`"
+          ],
+          "header": [
+            "Action",
+            "Version",
+            "Commit SHA"
+          ],
+          "source": {
+            "line": 160,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        }
+      ],
+      "source": {
+        "line": 156,
+        "line_end": null,
+        "path": "deploy/VERSIONS.md"
+      }
+    },
+    {
+      "header": [
+        "What",
+        "URL",
+        "Used for"
+      ],
+      "heading": "M1.1 (P-M1.1) — 2026-12-03",
+      "rows": [
+        {
+          "cells": [
+            "EG v1.9 API reference",
+            "https://gateway.envoyproxy.io/v1.9/api/extension_types/",
+            "every EnvoyProxy field written in P-M1.1 (`spec.concurrency`; `envoyDeployment.replicas`, `.container.resources`, `.pod.topologySpreadConstraints`, `.patch`) and the doc check"
+          ],
+          "header": [
+            "What",
+            "URL",
+            "Used for"
+          ],
+          "source": {
+            "line": 177,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        },
+        {
+          "cells": [
+            "EG v1.9 task \"Customize EnvoyProxy\"",
+            "https://gateway.envoyproxy.io/v1.9/tasks/operations/customize-envoyproxy/",
+            "replicas, resources, and the StrategicMerge patch of the `shutdown-manager` container"
+          ],
+          "header": [
+            "What",
+            "URL",
+            "Used for"
+          ],
+          "source": {
+            "line": 178,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        },
+        {
+          "cells": [
+            "kind configuration docs (site, unversioned; front page names v0.33.0)",
+            "https://kind.sigs.k8s.io/docs/user/configuration/",
+            "`extraMounts` (`hostPath`, `containerPath`) and the Docker Desktop file-sharing note"
+          ],
+          "header": [
+            "What",
+            "URL",
+            "Used for"
+          ],
+          "source": {
+            "line": 179,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        },
+        {
+          "cells": [
+            "kind v0.33.0 docs source and config types",
+            "https://raw.githubusercontent.com/kubernetes-sigs/kind/v0.33.0/site/content/docs/user/configuration.md , https://raw.githubusercontent.com/kubernetes-sigs/kind/v0.33.0/pkg/apis/config/v1alpha4/types.go",
+            "the same, at the pinned tag (`ExtraMounts []Mount` `yaml:\"extraMounts\"`)"
+          ],
+          "header": [
+            "What",
+            "URL",
+            "Used for"
+          ],
+          "source": {
+            "line": 180,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        }
+      ],
+      "source": {
+        "line": 175,
+        "line_end": null,
+        "path": "deploy/VERSIONS.md"
+      }
+    },
+    {
+      "header": [
+        "Dependency",
+        "Pinned",
+        "Where",
+        "Source (accessed 2026-12-03)"
+      ],
+      "heading": "M1.2 (P-M1.2) — 2026-12-03: class-table dependencies (decision D-034)",
+      "rows": [
+        {
+          "cells": [
+            "go.yaml.in/yaml/v3 (first Go dependency; `go.sum` created, D-030)",
+            "**v3.0.6** — `h1:zcDfvjXEqTQmpjniUBLc91xYJMB2c4QOFxEF/LCEckM=`, go.mod `h1:HVTZu1O7/Vkt2N+BFy8Zza+lnLsABggaTM2ZpNIGuKg=` (checked against sum.golang.org by `go get`)",
+            "`go.mod` `require`, `go.sum`",
+            "https://proxy.golang.org/go.yaml.in/yaml/v3/@v/v3.0.6.info — tag v3.0.6 of https://github.com/yaml/go-yaml, commit `5a62aba63b773192cd10ab954e21e143d7b00c7a`, 2026-10-13; newest version on the proxy (`@latest`). The YAML organisation's maintained successor of `gopkg.in/yaml.v3`"
+          ],
+          "header": [
+            "Dependency",
+            "Pinned",
+            "Where",
+            "Source (accessed 2026-12-03)"
+          ],
+          "source": {
+            "line": 206,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        },
+        {
+          "cells": [
+            "PyYAML",
+            "**6.0.4**",
+            "`pyproject.toml` `[project] dependencies` (runtime; was a dev pin since R6)",
+            "https://pypi.org/project/PyYAML/6.0.4/ (uploaded 2026-11-20)"
+          ],
+          "header": [
+            "Dependency",
+            "Pinned",
+            "Where",
+            "Source (accessed 2026-12-03)"
+          ],
+          "source": {
+            "line": 207,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        },
+        {
+          "cells": [
+            "jsonschema",
+            "**4.26.0**",
+            "`pyproject.toml` `[project] dependencies` (runtime; was a dev pin since R6)",
+            "https://pypi.org/project/jsonschema/4.26.0/ (uploaded 2026-01-07)"
+          ],
+          "header": [
+            "Dependency",
+            "Pinned",
+            "Where",
+            "Source (accessed 2026-12-03)"
+          ],
+          "source": {
+            "line": 208,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        }
+      ],
+      "source": {
+        "line": 204,
+        "line_end": null,
+        "path": "deploy/VERSIONS.md"
+      }
+    },
+    {
+      "header": [
+        "Item",
+        "Pinned",
+        "Where",
+        "Source (accessed 2026-12-03)"
+      ],
+      "heading": "M1.6 (P-M1.6) — 2026-12-04: loadgen dependency and image base",
+      "rows": [
+        {
+          "cells": [
+            "pgregory.net/rapid (test-only Go dependency: schedule property tests; approved by the user 2026-12-03)",
+            "**v1.3.0** — `h1:vBvO0VSqti75J1jjYqpgPNBLKMd1+gxa9fYo7vk/Exc=`, go.mod `h1:dPlE4OBBxgXPqkP79flB6sJL1dx5azpI7HQ9MY9Z7uk=` (checked against sum.golang.org by `go get`)",
+            "`go.mod` `require`, `go.sum`; imported only by `internal/loadgen/*_test.go`",
+            "https://proxy.golang.org/pgregory.net/rapid/@latest — v1.3.0, tag of https://github.com/flyingmutant/rapid, commit `9bafe07343742c860ff53bf66075648f8ebb54a5`, 2026-03-30 (newest on the proxy)"
+          ],
+          "header": [
+            "Item",
+            "Pinned",
+            "Where",
+            "Source (accessed 2026-12-03)"
+          ],
+          "source": {
+            "line": 223,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        },
+        {
+          "cells": [
+            "Image base for GrayBench Go binaries",
+            "`gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5` (OCI index; linux/arm64/v8 manifest `sha256:1bc76f0b74a48a40fc9856f2d412d6dded9c796c5bd36d7a3f4381f24b5f6bd3`, linux/amd64 `sha256:89e00a7e78df216bcbf495e7f43135f03ddbd3e98024a4104731872d6c8cf3c6`)",
+            "`deploy/images/go-static.Dockerfile` `FROM`",
+            "`docker buildx imagetools inspect gcr.io/distroless/static-debian13:nonroot`. Debian 13 = current Debian stable; static-debian12 also exists (index `sha256:afa5c872…`) and is not used"
+          ],
+          "header": [
+            "Item",
+            "Pinned",
+            "Where",
+            "Source (accessed 2026-12-03)"
+          ],
+          "source": {
+            "line": 224,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        }
+      ],
+      "source": {
+        "line": 221,
+        "line_end": null,
+        "path": "deploy/VERSIONS.md"
+      }
+    },
+    {
+      "header": [
+        "Item",
+        "Pinned",
+        "Where",
+        "Source (accessed 2026-12-04)"
+      ],
+      "heading": "M1.3 (P-M1.3) — 2026-12-04: pgx, svc image, Toxiproxy sidecar",
+      "rows": [
+        {
+          "cells": [
+            "github.com/jackc/pgx/v5 (Postgres driver + pool for svc; library P-M1.3 \"pinned pgx/v5\")",
+            "**v5.13.0** (newest; published 2026-11-11) — `h1:Hl08k64maU0nrRyVUEbwCnK6/gT0EhMrtAqBHz9/gA4=`, go.mod `h1:u2Fi6no03HCSBYE+ZVdLxbwdu3xyi2vU+K/YNJioSds=` (equal to https://sum.golang.org/lookup/github.com/jackc/pgx/v5@v5.13.0)",
+            "`go.mod`, `go.sum`",
+            "`go list -m -versions` via proxy.golang.org; `go mod verify`: all modules verified"
+          ],
+          "header": [
+            "Item",
+            "Pinned",
+            "Where",
+            "Source (accessed 2026-12-04)"
+          ],
+          "source": {
+            "line": 242,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        },
+        {
+          "cells": [
+            "pgx indirect dependencies",
+            "github.com/jackc/puddle/v2 **v2.2.3** (`h1:f8HoREISb3l5eO9coPgK7U3hKLhWGokOFVcThl5jrao=`), github.com/jackc/pgpassfile **v1.0.0**, github.com/jackc/pgservicefile **v0.0.0-20240606120523-5a60cdf6a761**, golang.org/x/text **v0.41.0**, golang.org/x/sync **v0.22.0** (versions selected by `go get` / `go mod tidy` for pgx v5.13.0; hashes in `go.sum`)",
+            "`go.mod` (indirect), `go.sum`",
+            "same"
+          ],
+          "header": [
+            "Item",
+            "Pinned",
+            "Where",
+            "Source (accessed 2026-12-04)"
+          ],
+          "source": {
+            "line": 243,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        },
+        {
+          "cells": [
+            "Toxiproxy sidecar (one per svc pod; W9)",
+            "the pinned `ghcr.io/shopify/toxiproxy:2.13.0@sha256:5d3dae09bc185dcc5ff6cf43abf6062a4a720aff0c4306a471e773acdcd107aa` (table \"Testbed images\"; unchanged) — now a native sidecar of every svc pod instead of the shared Deployment; flags `-host`, `-port`, `-config` read from the image's own `-help` (2026-12-04)",
+            "`deploy/helm/graybench/values-testbed.yaml` `images.toxiproxy`",
+            "`kind_up` IT `image_digests` checks the 5 sidecars against this digest"
+          ],
+          "header": [
+            "Item",
+            "Pinned",
+            "Where",
+            "Source (accessed 2026-12-04)"
+          ],
+          "source": {
+            "line": 244,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        },
+        {
+          "cells": [
+            "PostgreSQL (now from the Helm chart; also the migration Job)",
+            "the pinned `docker.io/library/postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71` (unchanged)",
+            "`values-testbed.yaml` `images.postgres`",
+            "—"
+          ],
+          "header": [
+            "Item",
+            "Pinned",
+            "Where",
+            "Source (accessed 2026-12-04)"
+          ],
+          "source": {
+            "line": 245,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        },
+        {
+          "cells": [
+            "Helm chart `deploy/helm/graybench`",
+            "chart version 0.1.0 (own chart; profile testbed only)",
+            "`Chart.yaml`",
+            "—"
+          ],
+          "header": [
+            "Item",
+            "Pinned",
+            "Where",
+            "Source (accessed 2026-12-04)"
+          ],
+          "source": {
+            "line": 246,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        }
+      ],
+      "source": {
+        "line": 240,
+        "line_end": null,
+        "path": "deploy/VERSIONS.md"
+      }
+    },
+    {
+      "header": [
+        "Package",
+        "Pinned",
+        "Uploaded to PyPI (UTC)",
+        "Requires-Python",
+        "Use"
+      ],
+      "heading": "Console API extra `console` (task C1, D-046) — 2026-12-06",
+      "rows": [
+        {
+          "cells": [
+            "fastapi",
+            "**0.165.2**",
+            "2026-12-05T12:53:14Z",
+            ">=3.11",
+            "read-only HTTP API, typed response models, OpenAPI (`console/api/openapi.json`)"
+          ],
+          "header": [
+            "Package",
+            "Pinned",
+            "Uploaded to PyPI (UTC)",
+            "Requires-Python",
+            "Use"
+          ],
+          "source": {
+            "line": 268,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        },
+        {
+          "cells": [
+            "uvicorn",
+            "**0.55.0**",
+            "2026-11-28T13:03:49Z",
+            ">=3.11",
+            "local ASGI server (`make console-api`, 127.0.0.1:8787)"
+          ],
+          "header": [
+            "Package",
+            "Pinned",
+            "Uploaded to PyPI (UTC)",
+            "Requires-Python",
+            "Use"
+          ],
+          "source": {
+            "line": 269,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        },
+        {
+          "cells": [
+            "pydantic",
+            "**2.14.4**",
+            "2026-11-19T12:57:37Z",
+            ">=3.10",
+            "response models; mypy plugin `pydantic.mypy` (`pyproject.toml`)"
+          ],
+          "header": [
+            "Package",
+            "Pinned",
+            "Uploaded to PyPI (UTC)",
+            "Requires-Python",
+            "Use"
+          ],
+          "source": {
+            "line": 270,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        },
+        {
+          "cells": [
+            "httpx",
+            "**0.29.0**",
+            "2026-11-26T15:58:35Z",
+            ">=3.10",
+            "FastAPI's test client only (pytest)"
+          ],
+          "header": [
+            "Package",
+            "Pinned",
+            "Uploaded to PyPI (UTC)",
+            "Requires-Python",
+            "Use"
+          ],
+          "source": {
+            "line": 271,
+            "line_end": null,
+            "path": "deploy/VERSIONS.md"
+          }
+        }
+      ],
+      "source": {
+        "line": 266,
+        "line_end": null,
+        "path": "deploy/VERSIONS.md"
+      }
+    }
+  ]
+}

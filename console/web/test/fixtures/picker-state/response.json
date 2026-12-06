@@ -1,0 +1,516 @@
+{
+  "amendment_additions": [
+    "fail-open counts by reason;",
+    "evidence freshness per cell (`graybench_cell_last_receipt_age_seconds`);",
+    "guard blocks by guard;",
+    "cap releases;",
+    "share estimates per gateway with their age;",
+    "evidence-exchange age per peer;",
+    "class-table hash."
+  ],
+  "amendment_source": {
+    "line": 122,
+    "line_end": null,
+    "path": "ui-context.md"
+  },
+  "availability": "planned",
+  "catalog": [
+    {
+      "freshness": "per request",
+      "line": 474,
+      "metric": "`graybench_decisions_total{class,mode,outcome=override|failopen|shadow}`",
+      "source": "stream handler",
+      "unit_type": "requests, counter",
+      "window": "cumulative"
+    },
+    {
+      "freshness": "per request",
+      "line": 475,
+      "metric": "`graybench_failopen_total{reason=budget|error|no_candidates|unknown_route|allowlist_stale|mode}`",
+      "source": "stream handler",
+      "unit_type": "requests, counter",
+      "window": "cumulative"
+    },
+    {
+      "freshness": "per request",
+      "line": 476,
+      "metric": "`graybench_decision_seconds`",
+      "source": "handler",
+      "unit_type": "s, histogram 25 µs…20 ms",
+      "window": "cumulative"
+    },
+    {
+      "freshness": "per change",
+      "line": 477,
+      "metric": "`graybench_streams{gateway}`",
+      "source": "gRPC server",
+      "unit_type": "streams, gauge",
+      "window": "instant"
+    },
+    {
+      "freshness": "stale if no tick for 1 s",
+      "line": 478,
+      "metric": "`graybench_cell_state{pod,class}`",
+      "source": "state machine",
+      "unit_type": "0/1/2, gauge",
+      "window": "per tick (500 ms)"
+    },
+    {
+      "freshness": "per tick",
+      "line": 479,
+      "metric": "`graybench_cell_lcb{pod,class}`, `graybench_cell_ucb{…}`",
+      "source": "estimator",
+      "unit_type": "log-ratio, gauge",
+      "window": "per tick"
+    },
+    {
+      "freshness": "per tick",
+      "line": 480,
+      "metric": "`graybench_cell_weight{pod,class}`",
+      "source": "estimator",
+      "unit_type": "effective receipts (W), gauge",
+      "window": "τ = 4 s decay"
+    },
+    {
+      "freshness": "per tick",
+      "line": 481,
+      "metric": "`graybench_cell_last_receipt_age_seconds{pod,class}`",
+      "source": "estimator",
+      "unit_type": "s, gauge",
+      "window": "instant"
+    },
+    {
+      "freshness": "per event",
+      "line": 482,
+      "metric": "`graybench_transitions_total{class,from,to,reason}`",
+      "source": "state machine",
+      "unit_type": "count",
+      "window": "cumulative"
+    },
+    {
+      "freshness": "per tick",
+      "line": 483,
+      "metric": "`graybench_guard_blocks_total{class,guard=shared_failure|cap|util_high}`",
+      "source": "state machine",
+      "unit_type": "count",
+      "window": "cumulative"
+    },
+    {
+      "freshness": "per event",
+      "line": 484,
+      "metric": "`graybench_cap_releases_total{class}`",
+      "source": "churn rule",
+      "unit_type": "count",
+      "window": "cumulative"
+    },
+    {
+      "freshness": "per tick",
+      "line": 485,
+      "metric": "`graybench_probe_ratio`",
+      "source": "probe scheduler",
+      "unit_type": "probes/requests, gauge",
+      "window": "10 s sliding"
+    },
+    {
+      "freshness": "per receipt",
+      "line": 486,
+      "metric": "`graybench_receipts_total{result=accepted|parse|pod_mismatch|stale_epoch|implausible|rate_limited|no_nonce}`",
+      "source": "receipt validator",
+      "unit_type": "count",
+      "window": "cumulative"
+    },
+    {
+      "freshness": "per update",
+      "line": 487,
+      "metric": "`graybench_share_estimate{gateway,pod}` + `…_age_seconds`",
+      "source": "share estimator",
+      "unit_type": "ratio / s",
+      "window": "EWMA 0.3"
+    },
+    {
+      "freshness": "per tick",
+      "line": 488,
+      "metric": "`graybench_exchange_last_message_age_seconds{peer}`",
+      "source": "exchange",
+      "unit_type": "s (receiver clock)",
+      "window": "instant"
+    },
+    {
+      "freshness": "per change / tick",
+      "line": 489,
+      "metric": "`graybench_allowlist_pods{class}`, `graybench_allowlist_age_seconds`",
+      "source": "watcher",
+      "unit_type": "pods / s",
+      "window": "instant"
+    },
+    {
+      "freshness": "per tick",
+      "line": 490,
+      "metric": "`graybench_util_estimate`",
+      "source": "model",
+      "unit_type": "ratio",
+      "window": "per tick"
+    },
+    {
+      "freshness": "per change",
+      "line": 491,
+      "metric": "`graybench_class_table_hash_info{hash}`, `graybench_mode_info{mode}`",
+      "source": "config",
+      "unit_type": "info",
+      "window": "—"
+    }
+  ],
+  "catalog_source": {
+    "line": 466,
+    "line_end": null,
+    "path": "docs/refinement/GRAYBENCH_COMPLETE_REFINEMENT_REPORT.md"
+  },
+  "generated_at": {
+    "clock": "api_host_wall",
+    "value": "2026-12-06T13:52:01.857519Z"
+  },
+  "planned": {
+    "availability": "planned",
+    "building_milestone": {
+      "depends_on": [
+        "M7.2"
+      ],
+      "evidence": "",
+      "id": "M7.4",
+      "note": null,
+      "source": {
+        "line": 59,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "Decision log, audit log, `/v1/state`, `/v1/decisions`, Prometheus metrics"
+    },
+    "prerequisite_chain": [
+      {
+        "depends_on": [
+          "M7.1"
+        ],
+        "evidence": "",
+        "id": "M7.2",
+        "note": null,
+        "source": {
+          "line": 57,
+          "line_end": null,
+          "path": "progress-tracker.md"
+        },
+        "status": "todo",
+        "title": "Modes baseline/shadow/canary/enforce; hash-based canary"
+      },
+      {
+        "depends_on": [
+          "M6.5",
+          "M5.1"
+        ],
+        "evidence": "",
+        "id": "M7.1",
+        "note": null,
+        "source": {
+          "line": 56,
+          "line_end": null,
+          "path": "progress-tracker.md"
+        },
+        "status": "todo",
+        "title": "ext_proc server, allow-list from EndpointSlices, 5 ms budget, fail-safe wrapper"
+      },
+      {
+        "depends_on": [
+          "M6.1",
+          "M6.2",
+          "M6.3",
+          "M6.4"
+        ],
+        "evidence": "",
+        "id": "M6.5",
+        "note": null,
+        "source": {
+          "line": 54,
+          "line_end": null,
+          "path": "progress-tracker.md"
+        },
+        "status": "todo",
+        "title": "Full golden parity suite in CI"
+      },
+      {
+        "depends_on": [
+          "M1.1",
+          "M1.2",
+          "M1.3",
+          "M1.4",
+          "M1.5",
+          "M1.6",
+          "M4.1"
+        ],
+        "evidence": "",
+        "id": "M5.1",
+        "note": null,
+        "source": {
+          "line": 46,
+          "line_end": null,
+          "path": "progress-tracker.md"
+        },
+        "status": "todo",
+        "title": "Picker stub (random allow-listed pick) through P1, else P2, else P3"
+      },
+      {
+        "depends_on": [
+          "M0.1"
+        ],
+        "evidence": "",
+        "id": "M6.1",
+        "note": null,
+        "source": {
+          "line": 50,
+          "line_end": null,
+          "path": "progress-tracker.md"
+        },
+        "status": "todo",
+        "title": "`internal/feedback` codec + validation (pure)"
+      },
+      {
+        "depends_on": [
+          "M0.3"
+        ],
+        "evidence": "",
+        "id": "M6.2",
+        "note": null,
+        "source": {
+          "line": 51,
+          "line_end": null,
+          "path": "progress-tracker.md"
+        },
+        "status": "todo",
+        "title": "`internal/c3cg` cells + inference"
+      },
+      {
+        "depends_on": [
+          "M6.2"
+        ],
+        "evidence": "",
+        "id": "M6.3",
+        "note": null,
+        "source": {
+          "line": 52,
+          "line_end": null,
+          "path": "progress-tracker.md"
+        },
+        "status": "todo",
+        "title": "Attribution + state machine + invariants I3–I6"
+      },
+      {
+        "depends_on": [
+          "M6.3"
+        ],
+        "evidence": "",
+        "id": "M6.4",
+        "note": null,
+        "source": {
+          "line": 53,
+          "line_end": null,
+          "path": "progress-tracker.md"
+        },
+        "status": "todo",
+        "title": "Probe budget + scoring + censoring"
+      },
+      {
+        "depends_on": [
+          "M0.1"
+        ],
+        "evidence": "`K8S` (testbed infrastructure only: kind v0.33.0 + EG v1.9.4 + 2 Envoy replicas; no GrayBench component ran): two clean `make kind-up` 106 s and 108 s (< 600 s; node image cached, other images pulled); re-run on the healthy cluster 3 s, nothing changed (helm skipped, every apply \"unchanged\"); `make it TEST=kind_up` \"IT kind_up: PASS 7/7 checks\" after each clean bring-up (Gateway Programmed; 2 Envoy pods Ready on graybench-worker and graybench-worker2; replicas/resources/spread/concurrency read back, QoS Guaranteed; image digests = `deploy/VERSIONS.md`; node image; run-data mount written as UID 0 and 65532 on both workers and read on the host); `deploy/TESTBED.md` (C1 machine met, D-032); `deploy/EG_V1_9_4_DOC_CHECK.md` (`SRC`, 15 rows + 5 items, none DIFFERENT); `make check`, `make verify-frozen` ALL OK",
+        "id": "M1.1",
+        "note": "Status log",
+        "source": {
+          "line": 343,
+          "line_end": null,
+          "path": "progress-tracker.md"
+        },
+        "status": "done",
+        "title": "kind cluster + Envoy Gateway v1.9.x pinned, 2 Envoy replicas; `deploy/VERSIONS.md`"
+      },
+      {
+        "depends_on": [
+          "M0.1"
+        ],
+        "evidence": "`UNIT`: `deploy/classes.yaml` (class table v1, D-034) + `deploy/classes.schema.json`; Go `internal/classes` (`go test ./internal/classes/... -race`: 54 PASS, incl. 29 rule mutations, 11 invalid fixtures rejected with the field named, 50 pairs, JCS cases; fuzz targets also run 20 s + 10 s without failure) and Python `graybench_runner.classes` (`pytest runner/tests/test_classes.py`: 54 passed); cross-language test `runner/tests/test_classes_xlang.py` passed — Go and Python agree on the 50 (method, path) pairs, on the hash or rejection of all 13 tables (12 fixtures + `deploy/classes.yaml`) and on all 58 RFC 8785 edge cases, which also equal the Node.js-computed expectations; table hash `232d0370463661564714986a0d05579678d32ecdc70cf0105cea26d0f75c8f63`; `make check` and `make verify-frozen` ALL OK",
+        "id": "M1.2",
+        "note": "Status log",
+        "source": {
+          "line": 344,
+          "line_end": null,
+          "path": "progress-tracker.md"
+        },
+        "status": "done",
+        "title": "`deploy/classes.yaml` + schema + Go/Python loaders"
+      },
+      {
+        "depends_on": [
+          "M1.1",
+          "M1.2"
+        ],
+        "evidence": "`UNIT` + `K8S`: `go test ./internal/svc/... ./cmd/svc/... -race` PASS (29 + 4 tests: handlers with a DB fake and an httptest dependency/Toxiproxy API, semaphore bound, cache on/off, echo on/off, depstub timer, flags); routes golden + header xlang tests (pytest 64 passed); `make check` exit 0. Clean-tree `make deploy-testbed` (3aa9b71) + `make it TEST=svc_healthy` \"PASS 6/6\" at **80 req/s for 60 s (D-036: 300 req/s not feasible on the 8-CPU Docker VM)**: p99 read 51.40 / list 101.27 / search 244.62 / export 479.02 ms (SLO 100 / 250 / 400 / 1 500), 0 non-2xx of 4 772, 4 772/4 772 with `x-graybench-pod` (5/5 pods); calibration v1 (D-035) means list 30.70 / search 62.88 / export 258.40 ms; `make it TEST=kind_up` \"PASS 7/7\"; class hash `232d0370…` unchanged; `make verify-frozen` ALL OK (`deploy/TESTBED.md` §8)",
+        "id": "M1.3",
+        "note": "Status log",
+        "source": {
+          "line": 346,
+          "line_end": null,
+          "path": "progress-tracker.md"
+        },
+        "status": "done",
+        "title": "`svc`: 4 endpoint families on cache, Postgres pool (8), CPU, dependency via Toxiproxy; admission semaphore C = 8"
+      },
+      {
+        "depends_on": [
+          "M1.3"
+        ],
+        "evidence": "`UNIT` + `K8S`: typed clock/receipt v2 and middleware/logging tests; `AT-U09` Go AST check with forbidden fixture; targeted race tests and `make check` pass. Local testbed `receipts_log` run `it-receipts-20261204t141139z`: 4,884/4,884 2xx joined, 0 duration exceptions, 0 client feedback headers, 0 dropped logs; `svc_healthy` after restoring feedback off PASS 6/6; `kind_up` PASS 7/7; details and per-class overhead table in `deploy/TESTBED.md` §8.7. `make verify-frozen` ALL OK.",
+        "id": "M1.4",
+        "note": "Status log",
+        "source": {
+          "line": 347,
+          "line_end": null,
+          "path": "progress-tracker.md"
+        },
+        "status": "done",
+        "title": "Feedback middleware (`architecture.md` §5)"
+      },
+      {
+        "depends_on": [
+          "M1.3"
+        ],
+        "evidence": "Correction (2026-12-05; appended in P-M1.7 because commit 75e392d had edited the row above in place, which is now restored to its original text): the earlier port-forward TCP 9091 probe did not test NetworkPolicy, because port-forward reaches the pod through the container runtime and bypasses the CNI policy path. Direct in-pod client-to-pod-IP evidence (`K8S`, `tools/it/test_faultd_networkpolicy.sh`): NetworkPolicy enforcement = `enforced` (deny-all-ingress blocked TCP 9091; deleting it restored reachability), superseding `not-enforced` above (AT-X04). Under the chart policy, pod-IP 8080/healthz reached all 5 svc pods; pod-IP 9091 stayed unreachable because the admin listener binds only to 127.0.0.1. Details: `deploy/TESTBED.md` §8.8 (2026-12-05 correction), HANDOFF 2026-12-05.",
+        "id": "M1.5",
+        "note": "Status log",
+        "source": {
+          "line": 349,
+          "line_end": null,
+          "path": "progress-tracker.md"
+        },
+        "status": "done",
+        "title": "`faultd`: F-CPU, F-POOL, F-LOCK, F-DEP, F-CACHE, F-MEM; token-protected admin port"
+      },
+      {
+        "depends_on": [
+          "M1.2"
+        ],
+        "evidence": "`UNIT` + `K8S`: `internal/loadgen` + `cmd/loadgen` (`go test … -race` PASS): same (seed, scenario, spec) ⇒ identical schedule (golden hash `76cffe47…` on darwin/arm64, linux/arm64, linux/amd64); rapid CRN properties; shares and mix within 1 pp over 100 000 draws; exact Zipf (s 1.0) χ² z −0.488, Python reference equal; in-process 1 000 req/s for 10 s: 1 005.0 req/s; 500 ms server does not reduce the send rate (lag bound 100 ms, user decision 2026-12-04). Clean-tree `make it TEST=loadgen_rate` (image `graybench/loadgen:a900c1f96904`) \"PASS 5/5\": **996.00 req/s over 60 s (−0.40 %, Poisson count 59 761), dropped 0, send lag p99 1 327 µs**, 498.45 / 497.57 req/s per Envoy pod, all 404 (no route yet). `make check` exit 0, `make verify-frozen` ALL OK. Details: `deploy/TESTBED.md` §7, HANDOFF",
+        "id": "M1.6",
+        "note": "Status log",
+        "source": {
+          "line": 345,
+          "line_end": null,
+          "path": "progress-tracker.md"
+        },
+        "status": "done",
+        "title": "`loadgen`: open-loop Poisson, class mix, per-gateway shares, sizes, JSONL log, seed-deterministic"
+      },
+      {
+        "depends_on": [
+          "M1.1"
+        ],
+        "evidence": "",
+        "id": "M4.1",
+        "note": null,
+        "source": {
+          "line": 42,
+          "line_end": null,
+          "path": "progress-tracker.md"
+        },
+        "status": "todo",
+        "title": "Per-class HTTPRoutes + LeastRequest and BackendUtilization policies verified against the pinned EG API reference"
+      },
+      {
+        "depends_on": [],
+        "evidence": "`UNIT`: CI run https://github.com/Aditya-Deshwal23/GrayBench/actions/runs/47093077400 conclusion success on 32a5511 (ubuntu-24.04: `make check`, golden SKIPPED until P-M0.3, verify-frozen ALL OK; `make sim-test`); layout criterion per D-030",
+        "id": "M0.1",
+        "note": "Status log",
+        "source": {
+          "line": 340,
+          "line_end": null,
+          "path": "progress-tracker.md"
+        },
+        "status": "done",
+        "title": "Repo skeleton, six docs at root, `AGENTS.md`, `.github/copilot-instructions.md`, path-scoped instructions, Makefile, CI with `make check`"
+      },
+      {
+        "depends_on": [
+          "M0.2"
+        ],
+        "evidence": "`SIM`/`UNIT`: 234 golden vectors from `C3CG2_1` (PG, expo 1) in `sim/golden/vectors/` (18.7 MB gz; 61.9 MB plain), 16 cases incl. 9 epoch-change vectors and the negatives; `pytest sim/golden/tests` 22 passed (determinism, schema, invariants, case properties); `make golden` match (darwin/arm64); linux CI and sim-parity: see HANDOFF",
+        "id": "M0.3",
+        "note": "Status log",
+        "source": {
+          "line": 342,
+          "line_end": null,
+          "path": "progress-tracker.md"
+        },
+        "status": "done",
+        "title": "Golden-vector generator for C3-CG (inputs, estimates, states, decisions)"
+      },
+      {
+        "depends_on": [
+          "M0.1"
+        ],
+        "evidence": "`UNIT`/`SIM`: frozen suites in `.venv` 34 OK / 11 passed / 9 passed + 1 xfailed (A-3); `sim/golden/tests/test_repro_cell.py` cell2/c3caps/50003 np99_aff 0.5957257054950169 (= 0.595726, 6 d.p.); `make sim-parity` 540/540 within 1e-12 rel (539/540 bit-identical; classw2/72004 41 ULP, frozen C3CG2 gives the same value as C3CG2_1 here), `sim/golden/results/parity_540.txt`; `make verify-frozen` ALL OK",
+        "id": "M0.2",
+        "note": "Status log",
+        "source": {
+          "line": 341,
+          "line_end": null,
+          "path": "progress-tracker.md"
+        },
+        "status": "done",
+        "title": "Import `sim/` (gripsim2 + tests) from the research package"
+      }
+    ],
+    "record": {
+      "line": 261,
+      "line_end": null,
+      "path": "progress-tracker.md"
+    },
+    "will_show": "Picker inspector (ui-context §5.5 and Amendment 2026-11-29-R1): mode, state scope and gateway; per cell (pod × class) W, μ, lb, ub, state with time in state and last-receipt age; guards (occupancy, accused vs ⌈R/2⌉, excluded vs ⌊R/2⌋); probe budget; transitions with reason codes; fail-open by reason; receipt rejects by reason; cap releases; share estimates per gateway with age; evidence-exchange age per peer; class-table hash — only the refinement report §8 catalog metrics, with their units."
+  },
+  "sources": [
+    {
+      "commit": null,
+      "evidence": "SRC",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.014222Z"
+      },
+      "path": "progress-tracker.md",
+      "sha256": "a727c4e98d2616588583bc27e10676ef4240acea95f8b49d1e2b1631891c4b21"
+    },
+    {
+      "commit": null,
+      "evidence": "SRC",
+      "kind": "file",
+      "note": "metric catalog (R-021)",
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.020685Z"
+      },
+      "path": "docs/refinement/GRAYBENCH_COMPLETE_REFINEMENT_REPORT.md",
+      "sha256": "585ae21d0173fd4fa55a7109d4f4ea673f80374166e19a35f2f71e3e67bca134"
+    },
+    {
+      "commit": null,
+      "evidence": "SRC",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.023773Z"
+      },
+      "path": "ui-context.md",
+      "sha256": "e2b2f295242b6c3286214bfb3d202c6637e01af32d8dd18a1e93b5458c46e7cd"
+    }
+  ],
+  "what": "Picker inspector: the C3-CG2.1 picker's live state (ui-context §5.5)"
+}

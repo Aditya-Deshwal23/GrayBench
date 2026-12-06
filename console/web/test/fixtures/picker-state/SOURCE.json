@@ -1,0 +1,12 @@
+{
+  "capture_commit": "b2c7d9b911757ad5046c1fb0b1c02f65fd7f28e8",
+  "captured_at": "2026-12-06T13:52:01.879880Z",
+  "captured_by": "tools/console/capture_web_fixtures.py",
+  "dirty": true,
+  "endpoint": "/v1/picker/state",
+  "how": "HTTP GET http://127.0.0.1:8787/v1/picker/state; conditions: live API (make console-api) on the D-042 development host; kind cluster graybench up; raw smoke run data present locally (git-ignored)",
+  "http_status": 200,
+  "note": "Verbatim API response body (real data; not edited).",
+  "query": null,
+  "request_id": "13121ffbe7f84a489302f39b61c47399"
+}

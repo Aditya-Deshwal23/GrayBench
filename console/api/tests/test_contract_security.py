@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import ast
+import json
 import re
 import socket
 from pathlib import Path
@@ -21,6 +22,7 @@ from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
 from pydantic import BaseModel
 
+from console.api.app import create_app
 from console.api.core import ROOT, Settings
 from console.api.openapi_export import document
 from console.api.tests.conftest import BASE_URL, client_for
@@ -276,6 +278,34 @@ def test_scan_stream_and_fixtures() -> None:
         _scan(response.read().decode("utf-8"), "/v1/stream/run")
     for path in sorted((Path(__file__).parent / "fixtures").rglob("*.json")):
         _scan(path.read_text(encoding="utf-8"), str(path.name))
+
+
+def test_scan_web_fixtures() -> None:
+    """The console/web test fixtures (real API responses, task C2) pass the same scan."""
+    folder = ROOT / "console" / "web" / "test" / "fixtures"
+    paths = sorted(folder.rglob("*.json"))
+    assert paths, "console/web/test/fixtures is empty"
+    for path in paths:
+        _scan(path.read_text(encoding="utf-8"), f"web/{path.parent.name}/{path.name}")
+    routes = [
+        r
+        for r in create_app(Settings(root=ROOT)).routes
+        if isinstance(r, APIRoute) and r.response_model
+    ]
+    for source in folder.rglob("SOURCE.json"):
+        meta = json.loads(source.read_text(encoding="utf-8"))
+        assert meta["endpoint"].startswith("/v1/") and meta["capture_commit"], source
+        if meta["http_status"] != 200:
+            continue
+        route = next(
+            r
+            for r in routes
+            if re.fullmatch(re.sub(r"\{[^}]+\}", "[^/]+", r.path), meta["endpoint"])
+        )
+        model = route.response_model
+        assert isinstance(model, type) and issubclass(model, BaseModel)
+        body = json.loads((source.parent / "response.json").read_text(encoding="utf-8"))
+        model.model_validate(body)  # the web tests' typed fixtures match the API contract
 
 
 # ----------------------------------------------------------------------------- CORS and hosts

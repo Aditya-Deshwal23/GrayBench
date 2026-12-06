@@ -1,0 +1,210 @@
+{
+  "building_milestone": {
+    "depends_on": [
+      "M12.2"
+    ],
+    "evidence": "",
+    "id": "M12.3",
+    "note": null,
+    "source": {
+      "line": 80,
+      "line_end": null,
+      "path": "progress-tracker.md"
+    },
+    "status": "todo",
+    "title": "Experiments + Results screens"
+  },
+  "generated_at": {
+    "clock": "api_host_wall",
+    "value": "2026-12-06T13:52:01.942151Z"
+  },
+  "prerequisite_chain": [
+    {
+      "depends_on": [
+        "M12.1"
+      ],
+      "evidence": "",
+      "id": "M12.2",
+      "note": null,
+      "source": {
+        "line": 79,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "Web skeleton, tokens, layout, states"
+    },
+    {
+      "depends_on": [
+        "M7.4",
+        "M2.1"
+      ],
+      "evidence": "`UNIT` + `K8S-dev`: read-only console API `console/api` (14 GET endpoints, 127.0.0.1 only; OpenAPI committed `console/api/openapi.json` with a drift test); every response carries generated_at + sources[]; records served verbatim; run series/share from the two ok smoke runs on the D-042 development host (whole-run p50/p99 equal summary.json exactly); live testbed via `kubectl get -o json` only; SSE run_state/fault/heartbeat with Last-Event-ID resume; picker state planned (M7.4); noise not measured (D-042); 75 console tests (CI without raw data: 71 + 4 skipped). Deferred: loadgen --live-bins and the SSE bin/share events to M12.5 (D-045 (5)); TypeScript client generation moved to M12.2 (D-045 (7))",
+      "id": "M12.1",
+      "note": "Status log",
+      "source": {
+        "line": 359,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "done (adapted by D-045)",
+      "title": "Console API (read-only) + SSE"
+    },
+    {
+      "depends_on": [],
+      "evidence": "",
+      "id": "M7.4",
+      "note": "waived for M12 by D-045 (1) for sources that already exist",
+      "source": {
+        "line": 59,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "Decision log, audit log, `/v1/state`, `/v1/decisions`, Prometheus metrics"
+    },
+    {
+      "depends_on": [
+        "M1.1",
+        "M1.2",
+        "M1.3",
+        "M1.4",
+        "M1.5",
+        "M1.6"
+      ],
+      "evidence": "`UNIT` + `K8S-dev`: runner core; smoke functional on the development host (D-042), not a measured result",
+      "id": "M2.1",
+      "note": "Status log",
+      "source": {
+        "line": 351,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "done",
+      "title": "Runner: spec, freeze, orchestrate, collect (baseline arm only)"
+    },
+    {
+      "depends_on": [
+        "M0.1"
+      ],
+      "evidence": "`K8S` (testbed infrastructure only: kind v0.33.0 + EG v1.9.4 + 2 Envoy replicas; no GrayBench component ran): two clean `make kind-up` 106 s and 108 s (< 600 s; node image cached, other images pulled); re-run on the healthy cluster 3 s, nothing changed (helm skipped, every apply \"unchanged\"); `make it TEST=kind_up` \"IT kind_up: PASS 7/7 checks\" after each clean bring-up (Gateway Programmed; 2 Envoy pods Ready on graybench-worker and graybench-worker2; replicas/resources/spread/concurrency read back, QoS Guaranteed; image digests = `deploy/VERSIONS.md`; node image; run-data mount written as UID 0 and 65532 on both workers and read on the host); `deploy/TESTBED.md` (C1 machine met, D-032); `deploy/EG_V1_9_4_DOC_CHECK.md` (`SRC`, 15 rows + 5 items, none DIFFERENT); `make check`, `make verify-frozen` ALL OK",
+      "id": "M1.1",
+      "note": "Status log",
+      "source": {
+        "line": 343,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "done",
+      "title": "kind cluster + Envoy Gateway v1.9.x pinned, 2 Envoy replicas; `deploy/VERSIONS.md`"
+    },
+    {
+      "depends_on": [
+        "M0.1"
+      ],
+      "evidence": "`UNIT`: `deploy/classes.yaml` (class table v1, D-034) + `deploy/classes.schema.json`; Go `internal/classes` (`go test ./internal/classes/... -race`: 54 PASS, incl. 29 rule mutations, 11 invalid fixtures rejected with the field named, 50 pairs, JCS cases; fuzz targets also run 20 s + 10 s without failure) and Python `graybench_runner.classes` (`pytest runner/tests/test_classes.py`: 54 passed); cross-language test `runner/tests/test_classes_xlang.py` passed — Go and Python agree on the 50 (method, path) pairs, on the hash or rejection of all 13 tables (12 fixtures + `deploy/classes.yaml`) and on all 58 RFC 8785 edge cases, which also equal the Node.js-computed expectations; table hash `232d0370463661564714986a0d05579678d32ecdc70cf0105cea26d0f75c8f63`; `make check` and `make verify-frozen` ALL OK",
+      "id": "M1.2",
+      "note": "Status log",
+      "source": {
+        "line": 344,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "done",
+      "title": "`deploy/classes.yaml` + schema + Go/Python loaders"
+    },
+    {
+      "depends_on": [
+        "M1.1",
+        "M1.2"
+      ],
+      "evidence": "`UNIT` + `K8S`: `go test ./internal/svc/... ./cmd/svc/... -race` PASS (29 + 4 tests: handlers with a DB fake and an httptest dependency/Toxiproxy API, semaphore bound, cache on/off, echo on/off, depstub timer, flags); routes golden + header xlang tests (pytest 64 passed); `make check` exit 0. Clean-tree `make deploy-testbed` (3aa9b71) + `make it TEST=svc_healthy` \"PASS 6/6\" at **80 req/s for 60 s (D-036: 300 req/s not feasible on the 8-CPU Docker VM)**: p99 read 51.40 / list 101.27 / search 244.62 / export 479.02 ms (SLO 100 / 250 / 400 / 1 500), 0 non-2xx of 4 772, 4 772/4 772 with `x-graybench-pod` (5/5 pods); calibration v1 (D-035) means list 30.70 / search 62.88 / export 258.40 ms; `make it TEST=kind_up` \"PASS 7/7\"; class hash `232d0370…` unchanged; `make verify-frozen` ALL OK (`deploy/TESTBED.md` §8)",
+      "id": "M1.3",
+      "note": "Status log",
+      "source": {
+        "line": 346,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "done",
+      "title": "`svc`: 4 endpoint families on cache, Postgres pool (8), CPU, dependency via Toxiproxy; admission semaphore C = 8"
+    },
+    {
+      "depends_on": [
+        "M1.3"
+      ],
+      "evidence": "`UNIT` + `K8S`: typed clock/receipt v2 and middleware/logging tests; `AT-U09` Go AST check with forbidden fixture; targeted race tests and `make check` pass. Local testbed `receipts_log` run `it-receipts-20261204t141139z`: 4,884/4,884 2xx joined, 0 duration exceptions, 0 client feedback headers, 0 dropped logs; `svc_healthy` after restoring feedback off PASS 6/6; `kind_up` PASS 7/7; details and per-class overhead table in `deploy/TESTBED.md` §8.7. `make verify-frozen` ALL OK.",
+      "id": "M1.4",
+      "note": "Status log",
+      "source": {
+        "line": 347,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "done",
+      "title": "Feedback middleware (`architecture.md` §5)"
+    },
+    {
+      "depends_on": [
+        "M1.3"
+      ],
+      "evidence": "Correction (2026-12-05; appended in P-M1.7 because commit 75e392d had edited the row above in place, which is now restored to its original text): the earlier port-forward TCP 9091 probe did not test NetworkPolicy, because port-forward reaches the pod through the container runtime and bypasses the CNI policy path. Direct in-pod client-to-pod-IP evidence (`K8S`, `tools/it/test_faultd_networkpolicy.sh`): NetworkPolicy enforcement = `enforced` (deny-all-ingress blocked TCP 9091; deleting it restored reachability), superseding `not-enforced` above (AT-X04). Under the chart policy, pod-IP 8080/healthz reached all 5 svc pods; pod-IP 9091 stayed unreachable because the admin listener binds only to 127.0.0.1. Details: `deploy/TESTBED.md` §8.8 (2026-12-05 correction), HANDOFF 2026-12-05.",
+      "id": "M1.5",
+      "note": "Status log",
+      "source": {
+        "line": 349,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "done",
+      "title": "`faultd`: F-CPU, F-POOL, F-LOCK, F-DEP, F-CACHE, F-MEM; token-protected admin port"
+    },
+    {
+      "depends_on": [
+        "M1.2"
+      ],
+      "evidence": "`UNIT` + `K8S`: `internal/loadgen` + `cmd/loadgen` (`go test … -race` PASS): same (seed, scenario, spec) ⇒ identical schedule (golden hash `76cffe47…` on darwin/arm64, linux/arm64, linux/amd64); rapid CRN properties; shares and mix within 1 pp over 100 000 draws; exact Zipf (s 1.0) χ² z −0.488, Python reference equal; in-process 1 000 req/s for 10 s: 1 005.0 req/s; 500 ms server does not reduce the send rate (lag bound 100 ms, user decision 2026-12-04). Clean-tree `make it TEST=loadgen_rate` (image `graybench/loadgen:a900c1f96904`) \"PASS 5/5\": **996.00 req/s over 60 s (−0.40 %, Poisson count 59 761), dropped 0, send lag p99 1 327 µs**, 498.45 / 497.57 req/s per Envoy pod, all 404 (no route yet). `make check` exit 0, `make verify-frozen` ALL OK. Details: `deploy/TESTBED.md` §7, HANDOFF",
+      "id": "M1.6",
+      "note": "Status log",
+      "source": {
+        "line": 345,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "done",
+      "title": "`loadgen`: open-loop Poisson, class mix, per-gateway shares, sizes, JSONL log, seed-deterministic"
+    },
+    {
+      "depends_on": [],
+      "evidence": "`UNIT`: CI run https://github.com/Aditya-Deshwal23/GrayBench/actions/runs/47093077400 conclusion success on 32a5511 (ubuntu-24.04: `make check`, golden SKIPPED until P-M0.3, verify-frozen ALL OK; `make sim-test`); layout criterion per D-030",
+      "id": "M0.1",
+      "note": "Status log",
+      "source": {
+        "line": 340,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "done",
+      "title": "Repo skeleton, six docs at root, `AGENTS.md`, `.github/copilot-instructions.md`, path-scoped instructions, Makefile, CI with `make check`"
+    }
+  ],
+  "record": {
+    "line": 80,
+    "line_end": null,
+    "path": "progress-tracker.md"
+  },
+  "sources": [
+    {
+      "commit": null,
+      "evidence": "SRC",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.014222Z"
+      },
+      "path": "progress-tracker.md",
+      "sha256": "a727c4e98d2616588583bc27e10676ef4240acea95f8b49d1e2b1631891c4b21"
+    }
+  ]
+}

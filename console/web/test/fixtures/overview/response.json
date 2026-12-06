@@ -1,0 +1,2498 @@
+{
+  "evidence_counts": [
+    {
+      "experiments": 1,
+      "label": "Record",
+      "level": "SRC",
+      "milestones": 4
+    },
+    {
+      "experiments": 0,
+      "label": "Record",
+      "level": "UNIT",
+      "milestones": 10
+    },
+    {
+      "experiments": 3,
+      "label": "Simulator",
+      "level": "SIM",
+      "milestones": 3
+    },
+    {
+      "experiments": 0,
+      "label": "Real testbed",
+      "level": "K8S",
+      "milestones": 6
+    },
+    {
+      "experiments": 1,
+      "label": "Real testbed · dev host",
+      "level": "K8S-dev",
+      "milestones": 2
+    }
+  ],
+  "gate_a": {
+    "complete_in_persona": 0,
+    "errors": {},
+    "evidence": {
+      "label": "Record",
+      "level": "SRC",
+      "tooltip": "Source or documentation inspected (SRC)"
+    },
+    "note_files": 0,
+    "notes_dir": "experiments/gate-a/notes",
+    "pass_threshold": 5,
+    "passes": 0,
+    "required": 8,
+    "source": {
+      "line": null,
+      "line_end": null,
+      "path": "experiments/gate-a/tally.py"
+    },
+    "verdict": "PENDING"
+  },
+  "gates": [
+    {
+      "blocked_by": [],
+      "consequence": [
+        {
+          "authority": "progress-tracker.md (domain-binding)",
+          "note": null,
+          "quote": "keep the study (benchmark research remains valid); drop product framing in all documents",
+          "record": "tracker §4 'Then'",
+          "role": "consequence",
+          "source": {
+            "line": 112,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          }
+        }
+      ],
+      "fails_when": "< 5 of 8 interviewees recognise the problem",
+      "id": "G-A",
+      "mapping": "tracker §2 row M3 'Gate A: customer validity (months 1–3, parallel)'; §3 months 1–3",
+      "milestones": [
+        {
+          "id": "M3",
+          "source": {
+            "line": 356,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          },
+          "status": "in progress"
+        }
+      ],
+      "pass_rule": [
+        {
+          "authority": "progress-tracker.md (domain-binding)",
+          "note": null,
+          "quote": "§6 protocol; ≥ 5 of 8",
+          "record": "tracker §2 M3 (acceptance)",
+          "role": "pass",
+          "source": {
+            "line": 40,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          }
+        },
+        {
+          "authority": "progress-tracker.md (domain-binding)",
+          "note": "the gate passes when this does not hold",
+          "quote": "< 5 of 8 interviewees recognise the problem",
+          "record": "tracker §4 'Fails when'",
+          "role": "fails_when",
+          "source": {
+            "line": 112,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          }
+        }
+      ],
+      "reason": "0 of 8 interviews coded; pass needs ≥ 5 (tally.py)",
+      "source": {
+        "line": 112,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "in_progress",
+      "status_reason": "a mapped milestone is in progress",
+      "tests": [],
+      "then": "keep the study (benchmark research remains valid); drop product framing in all documents",
+      "timing": [
+        {
+          "authority": "progress-tracker.md (domain-binding)",
+          "note": null,
+          "quote": "Gate A: customer validity (months 1–3, parallel)",
+          "record": "tracker §2 M3",
+          "role": "timing",
+          "source": {
+            "line": 40,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          }
+        }
+      ]
+    },
+    {
+      "blocked_by": [
+        {
+          "quote": "Stability acceptance, B0, A/A, C0 measurements, and G-B2 begin only on a declared measurement host after it passes acceptance (future P-OPS1, with a new D-row).",
+          "record": "D-042",
+          "source": {
+            "line": 258,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          }
+        }
+      ],
+      "consequence": [
+        {
+          "authority": "progress-tracker.md (domain-binding)",
+          "note": null,
+          "quote": "re-scope to a fault-characterisation study (\"when do class-specific gray failures arise on Kubernetes?\")",
+          "record": "tracker §4 'Then'",
+          "role": "consequence",
+          "source": {
+            "line": 113,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          }
+        }
+      ],
+      "fails_when": "< 3 of 5 fault types produce class-specific degradation, or A/A fails",
+      "id": "G-B0",
+      "mapping": "tracker §2 group 'M2 Gate B0: fault realism (month 3)' (M2.1–M2.3); §3 roadmap months 1–3",
+      "milestones": [
+        {
+          "id": "M2.1",
+          "source": {
+            "line": 351,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          },
+          "status": "done"
+        },
+        {
+          "id": "M2.2",
+          "source": {
+            "line": 352,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          },
+          "status": "done"
+        },
+        {
+          "id": "M2.3",
+          "source": {
+            "line": 39,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          },
+          "status": "todo"
+        }
+      ],
+      "pass_rule": [
+        {
+          "authority": "progress-tracker.md (domain-binding)",
+          "note": "the gate passes when this does not hold",
+          "quote": "< 3 of 5 fault types produce class-specific degradation, or A/A fails",
+          "record": "tracker §4 'Fails when'",
+          "role": "fails_when",
+          "source": {
+            "line": 113,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          }
+        }
+      ],
+      "reason": "D-042: no measurement host declared",
+      "source": {
+        "line": 113,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "blocked",
+      "status_reason": "a record blocks the measurements this gate needs (see blocked_by)",
+      "tests": [],
+      "then": "re-scope to a fault-characterisation study (\"when do class-specific gray failures arise on Kubernetes?\")",
+      "timing": [
+        {
+          "authority": "progress-tracker.md (domain-binding)",
+          "note": null,
+          "quote": "Gate B0: fault realism (month 3)",
+          "record": "tracker §2 M2",
+          "role": "timing",
+          "source": {
+            "line": 36,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          }
+        }
+      ]
+    },
+    {
+      "blocked_by": [
+        {
+          "quote": "Stability acceptance, B0, A/A, C0 measurements, and G-B2 begin only on a declared measurement host after it passes acceptance (future P-OPS1, with a new D-row).",
+          "record": "D-042",
+          "source": {
+            "line": 258,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          }
+        }
+      ],
+      "consequence": [
+        {
+          "authority": "progress-tracker.md (domain-binding)",
+          "note": null,
+          "quote": "run the study on P3 (standalone Envoy); remove deployability claims",
+          "record": "tracker §4 'Then'",
+          "role": "consequence",
+          "source": {
+            "line": 114,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          }
+        }
+      ],
+      "fails_when": "no integration path routes to the picked endpoint with fail-open",
+      "id": "G-C0",
+      "mapping": "tracker §2 group 'M5 Gate C0: integration spike (month 5)' (M5.1–M5.3); §3 months 3–5",
+      "milestones": [
+        {
+          "id": "M5.1",
+          "source": {
+            "line": 46,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          },
+          "status": "todo"
+        },
+        {
+          "id": "M5.2",
+          "source": {
+            "line": 47,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          },
+          "status": "todo"
+        },
+        {
+          "id": "M5.3",
+          "source": {
+            "line": 48,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          },
+          "status": "todo"
+        }
+      ],
+      "pass_rule": [
+        {
+          "authority": "progress-tracker.md (domain-binding)",
+          "note": "the gate passes when this does not hold",
+          "quote": "no integration path routes to the picked endpoint with fail-open",
+          "record": "tracker §4 'Fails when'",
+          "role": "fails_when",
+          "source": {
+            "line": 114,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          }
+        }
+      ],
+      "reason": "D-042: no measurement host declared",
+      "source": {
+        "line": 114,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "blocked",
+      "status_reason": "a record blocks the measurements this gate needs (see blocked_by)",
+      "tests": [],
+      "then": "run the study on P3 (standalone Envoy); remove deployability claims",
+      "timing": [
+        {
+          "authority": "progress-tracker.md (domain-binding)",
+          "note": null,
+          "quote": "Gate C0: integration spike (month 5)",
+          "record": "tracker §2 M5",
+          "role": "timing",
+          "source": {
+            "line": 45,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          }
+        }
+      ]
+    },
+    {
+      "blocked_by": [],
+      "consequence": [
+        {
+          "authority": "decision record",
+          "note": null,
+          "quote": "If it fails, no enforce-mode run until a PREREG6 candidate passes; if none passes by G-P (month 12), the existing G-P rule applies",
+          "record": "R-009",
+          "role": "consequence",
+          "source": {
+            "line": 21,
+            "line_end": null,
+            "path": "docs/refinement/GRAYBENCH_REFINEMENT_DECISION_LOG.md"
+          }
+        }
+      ],
+      "fails_when": null,
+      "id": "Enforce",
+      "mapping": "R-009 (noise gate) and R-012 (AT-K01, stamped M8 safety protocol) before the first enforce-mode run; tracker §2 M8.2 'Canary 10 % → enforce'; tests per acceptance matrix §8",
+      "milestones": [
+        {
+          "id": "M8.2",
+          "source": {
+            "line": 62,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          },
+          "status": "todo"
+        }
+      ],
+      "pass_rule": [
+        {
+          "authority": "decision record",
+          "note": null,
+          "quote": "from B0 A/A receipts, slow-noise sd ≤ 0.10 (per class and per pod) and frozen-rule replay ≤ 0.02 false accusations per healthy cell-hour",
+          "record": "R-009",
+          "role": "pass",
+          "source": {
+            "line": 21,
+            "line_end": null,
+            "path": "docs/refinement/GRAYBENCH_REFINEMENT_DECISION_LOG.md"
+          }
+        },
+        {
+          "authority": "decision record",
+          "note": null,
+          "quote": "C5 made measurable: two replicas, spread, PDB and the kill-one gate AT-K01",
+          "record": "R-012",
+          "role": "pass",
+          "source": {
+            "line": 24,
+            "line_end": null,
+            "path": "docs/refinement/GRAYBENCH_REFINEMENT_DECISION_LOG.md"
+          }
+        },
+        {
+          "authority": "supporting document (explains and plans; never overrides a decision)",
+          "note": null,
+          "quote": "AT-R03, AT-R04, AT-K01, AT-K02 pass",
+          "record": "acceptance matrix §8 'Enforce mode (M8.2)'",
+          "role": "pass",
+          "source": {
+            "line": 116,
+            "line_end": null,
+            "path": "docs/refinement/GRAYBENCH_ACCEPTANCE_TEST_MATRIX.md"
+          }
+        }
+      ],
+      "reason": "0 of 4 prerequisite tests passed; 0 of 1 mapped milestones done (M8.2 todo)",
+      "source": {
+        "line": 21,
+        "line_end": null,
+        "path": "docs/refinement/GRAYBENCH_REFINEMENT_DECISION_LOG.md"
+      },
+      "status": "pending",
+      "status_reason": "0 of 1 mapped milestones done",
+      "tests": [
+        {
+          "evidence": "`graybench replay` `slow_noise.csv`; selftest (i) 2026-12-06; D-044; HANDOFF 2026-12-06",
+          "id": "AT-R03",
+          "source": {
+            "line": 313,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          },
+          "status": "NOT RUN on real data; tooling per D-044 (`SIM`): σ 0 clean, median bias −2.5…−3.3 % (within ±10 %), assessed-interval coverage 151/216 = 0.70 < 0.90 (criterion not met; not tuned); v1 = known limitation, AT-R03 v2 required before the PREREG-B0 freeze (P-M2.3b; HANDOFF 2026-12-06 P-M3)"
+        },
+        {
+          "evidence": "`graybench replay --selftest` (ii): EST-2 reproduced, identical counts in 418/418 runs, C0/C2c/C3 inside the stored intervals (2026-12-06; unchanged after D-044); verdict rule (point vs upper bound) open for PREREG-B0 Rev 6",
+          "id": "AT-R04",
+          "source": {
+            "line": 314,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          },
+          "status": "tooling ready (`SIM`); NOT RUN on real data"
+        },
+        {
+          "evidence": "",
+          "id": "AT-K01",
+          "source": {
+            "line": 305,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          },
+          "status": "NOT RUN"
+        },
+        {
+          "evidence": "",
+          "id": "AT-K02",
+          "source": {
+            "line": 306,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          },
+          "status": "NOT RUN"
+        }
+      ],
+      "then": null,
+      "timing": [
+        {
+          "authority": "decision record",
+          "note": null,
+          "quote": "before any enforce-mode run",
+          "record": "R-009",
+          "role": "timing",
+          "source": {
+            "line": 21,
+            "line_end": null,
+            "path": "docs/refinement/GRAYBENCH_REFINEMENT_DECISION_LOG.md"
+          }
+        },
+        {
+          "authority": "decision record",
+          "note": null,
+          "quote": "Thresholds are fixed in a stamped M8 safety protocol before the first enforce run",
+          "record": "R-012",
+          "role": "timing",
+          "source": {
+            "line": 24,
+            "line_end": null,
+            "path": "docs/refinement/GRAYBENCH_REFINEMENT_DECISION_LOG.md"
+          }
+        }
+      ]
+    },
+    {
+      "blocked_by": [],
+      "consequence": [
+        {
+          "authority": "progress-tracker.md (domain-binding)",
+          "note": null,
+          "quote": "stop C3-CG development; study continues with native and Prequal-style arms",
+          "record": "tracker §4 'Then'",
+          "role": "consequence",
+          "source": {
+            "line": 115,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          }
+        }
+      ],
+      "fails_when": "safety violation or < 20 % exploratory benefit vs LeastRequest",
+      "id": "G-P",
+      "mapping": "tracker §2 rows M8.1–M8.6 and 'Gate G-P (month 12)'; §3 roadmap months 10–12",
+      "milestones": [
+        {
+          "id": "M8.1",
+          "source": {
+            "line": 61,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          },
+          "status": "todo"
+        },
+        {
+          "id": "M8.2",
+          "source": {
+            "line": 62,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          },
+          "status": "todo"
+        },
+        {
+          "id": "M8.3",
+          "source": {
+            "line": 63,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          },
+          "status": "todo"
+        },
+        {
+          "id": "M8.4",
+          "source": {
+            "line": 64,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          },
+          "status": "todo"
+        },
+        {
+          "id": "M8.5",
+          "source": {
+            "line": 65,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          },
+          "status": "todo"
+        },
+        {
+          "id": "M8.6",
+          "source": {
+            "line": 66,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          },
+          "status": "todo"
+        },
+        {
+          "id": "G-P",
+          "source": {
+            "line": 67,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          },
+          "status": "todo"
+        }
+      ],
+      "pass_rule": [
+        {
+          "authority": "progress-tracker.md (domain-binding)",
+          "note": null,
+          "quote": "Safety holds in M8.2/M8.5 and validation (exploratory) shows ≥ 20 % affected-class p99/SLO reduction vs LeastRequest",
+          "record": "tracker §2 Gate G-P",
+          "role": "pass",
+          "source": {
+            "line": 67,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          }
+        },
+        {
+          "authority": "progress-tracker.md (domain-binding)",
+          "note": "the gate passes when this does not hold",
+          "quote": "safety violation or < 20 % exploratory benefit vs LeastRequest",
+          "record": "tracker §4 'Fails when'",
+          "role": "fails_when",
+          "source": {
+            "line": 115,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          }
+        }
+      ],
+      "reason": "0 of 7 mapped milestones done (M8.1 todo)",
+      "source": {
+        "line": 115,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "pending",
+      "status_reason": "0 of 7 mapped milestones done",
+      "tests": [],
+      "then": "stop C3-CG development; study continues with native and Prequal-style arms",
+      "timing": [
+        {
+          "authority": "progress-tracker.md (domain-binding)",
+          "note": null,
+          "quote": "Gate G-P (month 12)",
+          "record": "tracker §2 Gate G-P",
+          "role": "timing",
+          "source": {
+            "line": 67,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          }
+        }
+      ]
+    },
+    {
+      "blocked_by": [],
+      "consequence": [
+        {
+          "authority": "final decision (00)",
+          "note": "no record states a separate consequence; this rule means no real confirmatory run starts without PREREG-R",
+          "quote": "write PREREG-R before any real confirmatory run.",
+          "record": "00 §5",
+          "role": "consequence",
+          "source": {
+            "line": 97,
+            "line_end": null,
+            "path": "docs/final-package/00_GRAYBENCH_FINAL_DECISION.md"
+          }
+        }
+      ],
+      "fails_when": null,
+      "id": "PREREG-R",
+      "mapping": "tracker §2 group 'M10 Pre-registration' (M10.1–M10.2); 00 §5; final package 02 §3",
+      "milestones": [
+        {
+          "id": "M10.1",
+          "source": {
+            "line": 70,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          },
+          "status": "todo"
+        },
+        {
+          "id": "M10.2",
+          "source": {
+            "line": 71,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          },
+          "status": "todo"
+        }
+      ],
+      "pass_rule": [
+        {
+          "authority": "final decision (00)",
+          "note": null,
+          "quote": "write PREREG-R before any real confirmatory run.",
+          "record": "00 §5",
+          "role": "pass",
+          "source": {
+            "line": 97,
+            "line_end": null,
+            "path": "docs/final-package/00_GRAYBENCH_FINAL_DECISION.md"
+          }
+        },
+        {
+          "authority": "progress-tracker.md (domain-binding)",
+          "note": null,
+          "quote": "prereg hash recorded before any confirmatory run",
+          "record": "tracker §2 M10.2 (acceptance)",
+          "role": "pass",
+          "source": {
+            "line": 71,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          }
+        },
+        {
+          "authority": "supporting document (explains and plans; never overrides a decision)",
+          "note": null,
+          "quote": "hypotheses, families, n (P1-9), arms (P1-8), scenario set (D-020) frozen and hashed before the first confirmatory run",
+          "record": "action plan gate table 'PREREG-R (month 15)'",
+          "role": "pass",
+          "source": {
+            "line": 356,
+            "line_end": null,
+            "path": "docs/refinement/GRAYBENCH_P0_P1_P2_ACTION_PLAN.md"
+          }
+        }
+      ],
+      "reason": "0 of 2 mapped milestones done (M10.1 todo)",
+      "source": {
+        "line": 37,
+        "line_end": null,
+        "path": "docs/final-package/02_RESEARCH_QUESTIONS_AND_HYPOTHESES.md"
+      },
+      "status": "pending",
+      "status_reason": "0 of 2 mapped milestones done",
+      "tests": [],
+      "then": null,
+      "timing": [
+        {
+          "authority": "final package (domain-binding)",
+          "note": null,
+          "quote": "PREREG-R, to be frozen in month 15 with fresh seeds",
+          "record": "final package 02 §3",
+          "role": "timing",
+          "source": {
+            "line": 37,
+            "line_end": null,
+            "path": "docs/final-package/02_RESEARCH_QUESTIONS_AND_HYPOTHESES.md"
+          }
+        },
+        {
+          "authority": "progress-tracker.md (domain-binding)",
+          "note": "the two timing records differ (month 15 vs months 13–14); both quoted, not resolved here",
+          "quote": "Pre-registration (months 13–14)",
+          "record": "tracker §2 M10",
+          "role": "timing",
+          "source": {
+            "line": 69,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          }
+        }
+      ]
+    },
+    {
+      "blocked_by": [
+        {
+          "quote": "Stability acceptance, B0, A/A, C0 measurements, and G-B2 begin only on a declared measurement host after it passes acceptance (future P-OPS1, with a new D-row).",
+          "record": "D-042",
+          "source": {
+            "line": 258,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          }
+        }
+      ],
+      "consequence": [
+        {
+          "authority": "progress-tracker.md (domain-binding)",
+          "note": null,
+          "quote": "negative-result paper + static configuration recommendation; C3-CG stays a research artefact",
+          "record": "tracker §4 'Then'",
+          "role": "consequence",
+          "source": {
+            "line": 116,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          }
+        }
+      ],
+      "fails_when": "H2 or H3 or H5 fails",
+      "id": "G-B2",
+      "mapping": "tracker §2 rows M11.1–M11.3 and 'Gate G-B2 (month 17)'; R-019 (analysis month 18)",
+      "milestones": [
+        {
+          "id": "M11.1",
+          "source": {
+            "line": 73,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          },
+          "status": "todo"
+        },
+        {
+          "id": "M11.2",
+          "source": {
+            "line": 74,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          },
+          "status": "todo"
+        },
+        {
+          "id": "M11.3",
+          "source": {
+            "line": 75,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          },
+          "status": "todo"
+        },
+        {
+          "id": "G-B2",
+          "source": {
+            "line": 76,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          },
+          "status": "todo"
+        }
+      ],
+      "pass_rule": [
+        {
+          "authority": "progress-tracker.md (domain-binding)",
+          "note": null,
+          "quote": "H2, H3, H5 pass → C3-CG becomes a product component; otherwise negative-result paper and static recommendation",
+          "record": "tracker §2 Gate G-B2",
+          "role": "pass",
+          "source": {
+            "line": 76,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          }
+        },
+        {
+          "authority": "progress-tracker.md (domain-binding)",
+          "note": "the gate passes when this does not hold",
+          "quote": "H2 or H3 or H5 fails",
+          "record": "tracker §4 'Fails when'",
+          "role": "fails_when",
+          "source": {
+            "line": 116,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          }
+        }
+      ],
+      "reason": "D-042: no measurement host declared",
+      "source": {
+        "line": 116,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "blocked",
+      "status_reason": "a record blocks the measurements this gate needs (see blocked_by)",
+      "tests": [],
+      "then": "negative-result paper + static configuration recommendation; C3-CG stays a research artefact",
+      "timing": [
+        {
+          "authority": "progress-tracker.md (domain-binding)",
+          "note": null,
+          "quote": "Gate G-B2 (month 17)",
+          "record": "tracker §2 Gate G-B2",
+          "role": "timing",
+          "source": {
+            "line": 76,
+            "line_end": null,
+            "path": "progress-tracker.md"
+          }
+        },
+        {
+          "authority": "decision record",
+          "note": null,
+          "quote": "G-B2: decision at month 17 (tracker), analysis complete at month 18 (00, 15)",
+          "record": "R-019",
+          "role": "timing",
+          "source": {
+            "line": 31,
+            "line_end": null,
+            "path": "docs/refinement/GRAYBENCH_REFINEMENT_DECISION_LOG.md"
+          }
+        }
+      ]
+    }
+  ],
+  "generated_at": {
+    "clock": "api_host_wall",
+    "value": "2026-12-06T13:52:01.469281Z"
+  },
+  "hosts": [
+    {
+      "declared": true,
+      "label": "development host (D-042)",
+      "observed": {
+        "cpu_count": 10,
+        "docker_cpus": 8,
+        "docker_memory_bytes": 10418937856,
+        "label": "development host (D-042)",
+        "os": "Darwin",
+        "run_id": "smoke-f_cpu-baseline-91200-bd69f216-a5"
+      },
+      "reason": null,
+      "record": {
+        "quote": "**Development host vs measurement host.** The MacBook Air M5 (fanless; 4 performance + 6 efficiency cores; Docker VM configured for 8 CPUs) is a development host only. P-M1.7 stability acceptance was not achieved on it (12/20 healthy runs passed; `K8S`, testbed stability), and P-M1.7b's healthy OFF arm passed 6/10; svc CPU per request drifted from 12.0 to 17–22 ms within the series (`K8S`, testbed stability). Mac evidence may establish functional correctness (`UNIT`, `K8S-dev`) but never measured claims. Stability acceptance, B0, A/A, C0 measurements, and G-B2 begin only on a declared measurement host after it passes acceptance (future P-OPS1, with a new D-row). This limits measurement claims; it does not rescind D-032: C1 binds the machine capability, and the Mac's C1 status remains as recorded there.",
+        "record": "D-042",
+        "source": {
+          "line": 258,
+          "line_end": null,
+          "path": "progress-tracker.md"
+        }
+      },
+      "related_records": [],
+      "role": "development"
+    },
+    {
+      "declared": false,
+      "label": null,
+      "observed": null,
+      "reason": "none declared: no D-row after D-042 declares a measurement host",
+      "record": {
+        "quote": "Stability acceptance, B0, A/A, C0 measurements, and G-B2 begin only on a declared measurement host after it passes acceptance (future P-OPS1, with a new D-row).",
+        "record": "D-042",
+        "source": {
+          "line": 258,
+          "line_end": null,
+          "path": "progress-tracker.md"
+        }
+      },
+      "related_records": [],
+      "role": "measurement"
+    }
+  ],
+  "latest_runs": [
+    {
+      "arm": "baseline",
+      "dirty": true,
+      "end": {
+        "clock": "runner_wall",
+        "value": "2026-12-05T15:27:45.940982Z"
+      },
+      "evidence": {
+        "label": "Real testbed · dev host",
+        "level": "K8S-dev",
+        "tooltip": "Real testbed — development host (D-042), not a measured result"
+      },
+      "experiment_id": "smoke",
+      "failure_reason": null,
+      "git_commit": "fa09e91734abbeb2f6ddeaceb33817290f0535c7",
+      "host_label": "development host (D-042) — not a measured result",
+      "run_id": "smoke-f_cpu-baseline-91200-bd69f216-a5",
+      "run_json": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a5/run.json",
+      "run_json_reason": null,
+      "scenario": "f_cpu",
+      "seed": 91200,
+      "start": {
+        "clock": "runner_wall",
+        "value": "2026-12-05T15:26:07.534063Z"
+      },
+      "state_line": {
+        "line": 9,
+        "line_end": null,
+        "path": "experiments/smoke/raw/state.jsonl"
+      },
+      "status": "ok"
+    },
+    {
+      "arm": "baseline",
+      "dirty": true,
+      "end": {
+        "clock": "runner_wall",
+        "value": "2026-12-05T15:24:22.577090Z"
+      },
+      "evidence": {
+        "label": "Real testbed · dev host",
+        "level": "K8S-dev",
+        "tooltip": "Real testbed — development host (D-042), not a measured result"
+      },
+      "experiment_id": "smoke",
+      "failure_reason": "baseline failed after 2 attempts: could not create loadgen Job loadgen-idle-smoke-f_cpu-baseline-91200-bd69f216-a4-4bbdc272: ./.tools/bin/kubectl --context kind-graybench -n graybench create configmap loadgen-idle-smoke-f_cpu-baseline-91200-bd69f216-a4-4bbdc272 --from-file=spec.json=<local-path> --from-file=classes.yaml=./deploy/classes.yaml: exit 1: error: failed to create configmap: ConfigMap \"loadgen-idle-smoke-f_cpu-baseline-91200-bd69f216-a4-4bbdc272\" is invalid: metadata.name: Invalid value: \"loadgen-idle-smoke-f_cpu-baseline-91200-bd69f216-a4-4bbdc272\": a lowercase RFC 1123 subdomain must consist of lower case alphanumeric characters, '-' or '.', and must start and end with an alphanumeric character (e.g. 'example.com', regex used for validation is '[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*')",
+      "git_commit": "4958489f17db227f41e505dee23f5389a92d2d1d",
+      "host_label": "development host (D-042) — not a measured result",
+      "run_id": "smoke-f_cpu-baseline-91200-bd69f216-a4",
+      "run_json": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a4/run.json",
+      "run_json_reason": null,
+      "scenario": "f_cpu",
+      "seed": 91200,
+      "start": {
+        "clock": "runner_wall",
+        "value": "2026-12-05T15:23:50.754692Z"
+      },
+      "state_line": {
+        "line": 8,
+        "line_end": null,
+        "path": "experiments/smoke/raw/state.jsonl"
+      },
+      "status": "rejected_baseline"
+    },
+    {
+      "arm": "baseline",
+      "dirty": true,
+      "end": {
+        "clock": "runner_wall",
+        "value": "2026-12-05T15:23:50.752050Z"
+      },
+      "evidence": {
+        "label": "Real testbed · dev host",
+        "level": "K8S-dev",
+        "tooltip": "Real testbed — development host (D-042), not a measured result"
+      },
+      "experiment_id": "smoke",
+      "failure_reason": null,
+      "git_commit": "4958489f17db227f41e505dee23f5389a92d2d1d",
+      "host_label": "development host (D-042) — not a measured result",
+      "run_id": "smoke-healthy-baseline-91200-647d4149-a4",
+      "run_json": "experiments/smoke/raw/smoke-healthy-baseline-91200-647d4149-a4/run.json",
+      "run_json_reason": null,
+      "scenario": "healthy",
+      "seed": 91200,
+      "start": {
+        "clock": "runner_wall",
+        "value": "2026-12-05T15:22:11.559820Z"
+      },
+      "state_line": {
+        "line": 7,
+        "line_end": null,
+        "path": "experiments/smoke/raw/state.jsonl"
+      },
+      "status": "ok"
+    },
+    {
+      "arm": "baseline",
+      "dirty": true,
+      "end": {
+        "clock": "runner_wall",
+        "value": "2026-12-05T15:16:54.367066Z"
+      },
+      "evidence": {
+        "label": "Real testbed · dev host",
+        "level": "K8S-dev",
+        "tooltip": "Real testbed — development host (D-042), not a measured result"
+      },
+      "experiment_id": "smoke",
+      "failure_reason": "baseline failed after 2 attempts: loadgen Job template contains an unfilled placeholder",
+      "git_commit": "edb7a7c48d41ce90443d1fae855917a44ad9b587",
+      "host_label": "development host (D-042) — not a measured result",
+      "run_id": "smoke-f_cpu-baseline-91200-bd69f216-a3",
+      "run_json": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a3/run.json",
+      "run_json_reason": null,
+      "scenario": "f_cpu",
+      "seed": 91200,
+      "start": {
+        "clock": "runner_wall",
+        "value": "2026-12-05T15:16:22.614999Z"
+      },
+      "state_line": {
+        "line": 6,
+        "line_end": null,
+        "path": "experiments/smoke/raw/state.jsonl"
+      },
+      "status": "rejected_baseline"
+    },
+    {
+      "arm": "baseline",
+      "dirty": true,
+      "end": {
+        "clock": "runner_wall",
+        "value": "2026-12-05T15:16:22.613563Z"
+      },
+      "evidence": {
+        "label": "Real testbed · dev host",
+        "level": "K8S-dev",
+        "tooltip": "Real testbed — development host (D-042), not a measured result"
+      },
+      "experiment_id": "smoke",
+      "failure_reason": "baseline failed after 2 attempts: loadgen Job template contains an unfilled placeholder",
+      "git_commit": "edb7a7c48d41ce90443d1fae855917a44ad9b587",
+      "host_label": "development host (D-042) — not a measured result",
+      "run_id": "smoke-healthy-baseline-91200-647d4149-a3",
+      "run_json": "experiments/smoke/raw/smoke-healthy-baseline-91200-647d4149-a3/run.json",
+      "run_json_reason": null,
+      "scenario": "healthy",
+      "seed": 91200,
+      "start": {
+        "clock": "runner_wall",
+        "value": "2026-12-05T15:15:50.839647Z"
+      },
+      "state_line": {
+        "line": 5,
+        "line_end": null,
+        "path": "experiments/smoke/raw/state.jsonl"
+      },
+      "status": "rejected_baseline"
+    }
+  ],
+  "latest_runs_reason": null,
+  "milestones": [
+    {
+      "commit": "32a5511",
+      "date": "2026-12-03",
+      "evidence": "`UNIT`: CI run https://github.com/Aditya-Deshwal23/GrayBench/actions/runs/47093077400 conclusion success on 32a5511 (ubuntu-24.04: `make check`, golden SKIPPED until P-M0.3, verify-frozen ALL OK; `make sim-test`); layout criterion per D-030",
+      "evidence_levels": [
+        "UNIT"
+      ],
+      "id": "M0.1",
+      "label": "M0.1",
+      "origin": "status_log",
+      "source": {
+        "line": 340,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "done",
+      "title": "Repo skeleton, six docs at root, `AGENTS.md`, `.github/copilot-instructions.md`, path-scoped instructions, Makefile, CI with `make check`"
+    },
+    {
+      "commit": "commit \"sim: frozen suites, repro cell, 540-row C3-CG2.1 parity (P-M0.2)\" (SHA in HANDOFF)",
+      "date": "2026-12-03",
+      "evidence": "`UNIT`/`SIM`: frozen suites in `.venv` 34 OK / 11 passed / 9 passed + 1 xfailed (A-3); `sim/golden/tests/test_repro_cell.py` cell2/c3caps/50003 np99_aff 0.5957257054950169 (= 0.595726, 6 d.p.); `make sim-parity` 540/540 within 1e-12 rel (539/540 bit-identical; classw2/72004 41 ULP, frozen C3CG2 gives the same value as C3CG2_1 here), `sim/golden/results/parity_540.txt`; `make verify-frozen` ALL OK",
+      "evidence_levels": [
+        "UNIT",
+        "SIM"
+      ],
+      "id": "M0.2",
+      "label": "M0.2",
+      "origin": "status_log",
+      "source": {
+        "line": 341,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "done",
+      "title": "Import `sim/` (gripsim2 + tests) from the research package"
+    },
+    {
+      "commit": "commit \"sim: C3-CG2.1 golden-vector generator and vectors (P-M0.3)\"",
+      "date": "2026-12-03",
+      "evidence": "`SIM`/`UNIT`: 234 golden vectors from `C3CG2_1` (PG, expo 1) in `sim/golden/vectors/` (18.7 MB gz; 61.9 MB plain), 16 cases incl. 9 epoch-change vectors and the negatives; `pytest sim/golden/tests` 22 passed (determinism, schema, invariants, case properties); `make golden` match (darwin/arm64); linux CI and sim-parity: see HANDOFF",
+      "evidence_levels": [
+        "SIM",
+        "UNIT"
+      ],
+      "id": "M0.3",
+      "label": "M0.3",
+      "origin": "status_log",
+      "source": {
+        "line": 342,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "done",
+      "title": "Golden-vector generator for C3-CG (inputs, estimates, states, decisions)"
+    },
+    {
+      "commit": "commit \"deploy: 2 Envoy replicas, run-data mount, EG v1.9.4 doc check, kind_up IT (P-M1.1)\" (SHA in HANDOFF)",
+      "date": "2026-12-03",
+      "evidence": "`K8S` (testbed infrastructure only: kind v0.33.0 + EG v1.9.4 + 2 Envoy replicas; no GrayBench component ran): two clean `make kind-up` 106 s and 108 s (< 600 s; node image cached, other images pulled); re-run on the healthy cluster 3 s, nothing changed (helm skipped, every apply \"unchanged\"); `make it TEST=kind_up` \"IT kind_up: PASS 7/7 checks\" after each clean bring-up (Gateway Programmed; 2 Envoy pods Ready on graybench-worker and graybench-worker2; replicas/resources/spread/concurrency read back, QoS Guaranteed; image digests = `deploy/VERSIONS.md`; node image; run-data mount written as UID 0 and 65532 on both workers and read on the host); `deploy/TESTBED.md` (C1 machine met, D-032); `deploy/EG_V1_9_4_DOC_CHECK.md` (`SRC`, 15 rows + 5 items, none DIFFERENT); `make check`, `make verify-frozen` ALL OK",
+      "evidence_levels": [
+        "K8S",
+        "SRC"
+      ],
+      "id": "M1.1",
+      "label": "M1.1",
+      "origin": "status_log",
+      "source": {
+        "line": 343,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "done",
+      "title": "kind cluster + Envoy Gateway v1.9.x pinned, 2 Envoy replicas; `deploy/VERSIONS.md`"
+    },
+    {
+      "commit": "commit \"core: class table, schema, Go/Python loaders (P-M1.2)\" (SHA in HANDOFF)",
+      "date": "2026-12-03",
+      "evidence": "`UNIT`: `deploy/classes.yaml` (class table v1, D-034) + `deploy/classes.schema.json`; Go `internal/classes` (`go test ./internal/classes/... -race`: 54 PASS, incl. 29 rule mutations, 11 invalid fixtures rejected with the field named, 50 pairs, JCS cases; fuzz targets also run 20 s + 10 s without failure) and Python `graybench_runner.classes` (`pytest runner/tests/test_classes.py`: 54 passed); cross-language test `runner/tests/test_classes_xlang.py` passed — Go and Python agree on the 50 (method, path) pairs, on the hash or rejection of all 13 tables (12 fixtures + `deploy/classes.yaml`) and on all 58 RFC 8785 edge cases, which also equal the Node.js-computed expectations; table hash `232d0370463661564714986a0d05579678d32ecdc70cf0105cea26d0f75c8f63`; `make check` and `make verify-frozen` ALL OK",
+      "evidence_levels": [
+        "UNIT"
+      ],
+      "id": "M1.2",
+      "label": "M1.2",
+      "origin": "status_log",
+      "source": {
+        "line": 344,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "done",
+      "title": "`deploy/classes.yaml` + schema + Go/Python loaders"
+    },
+    {
+      "commit": "3aa9b71",
+      "date": "2026-12-04",
+      "evidence": "`UNIT` + `K8S`: `go test ./internal/svc/... ./cmd/svc/... -race` PASS (29 + 4 tests: handlers with a DB fake and an httptest dependency/Toxiproxy API, semaphore bound, cache on/off, echo on/off, depstub timer, flags); routes golden + header xlang tests (pytest 64 passed); `make check` exit 0. Clean-tree `make deploy-testbed` (3aa9b71) + `make it TEST=svc_healthy` \"PASS 6/6\" at **80 req/s for 60 s (D-036: 300 req/s not feasible on the 8-CPU Docker VM)**: p99 read 51.40 / list 101.27 / search 244.62 / export 479.02 ms (SLO 100 / 250 / 400 / 1 500), 0 non-2xx of 4 772, 4 772/4 772 with `x-graybench-pod` (5/5 pods); calibration v1 (D-035) means list 30.70 / search 62.88 / export 258.40 ms; `make it TEST=kind_up` \"PASS 7/7\"; class hash `232d0370…` unchanged; `make verify-frozen` ALL OK (`deploy/TESTBED.md` §8)",
+      "evidence_levels": [
+        "UNIT",
+        "K8S"
+      ],
+      "id": "M1.3",
+      "label": "M1.3",
+      "origin": "status_log",
+      "source": {
+        "line": 346,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "done",
+      "title": "`svc`: 4 endpoint families on cache, Postgres pool (8), CPU, dependency via Toxiproxy; admission semaphore C = 8"
+    },
+    {
+      "commit": "svc/feedback: typed clocks, receipt v2, middleware boundaries, receipt log (P-M1.4)",
+      "date": "2026-12-04",
+      "evidence": "`UNIT` + `K8S`: typed clock/receipt v2 and middleware/logging tests; `AT-U09` Go AST check with forbidden fixture; targeted race tests and `make check` pass. Local testbed `receipts_log` run `it-receipts-20261204t141139z`: 4,884/4,884 2xx joined, 0 duration exceptions, 0 client feedback headers, 0 dropped logs; `svc_healthy` after restoring feedback off PASS 6/6; `kind_up` PASS 7/7; details and per-class overhead table in `deploy/TESTBED.md` §8.7. `make verify-frozen` ALL OK.",
+      "evidence_levels": [
+        "UNIT",
+        "K8S"
+      ],
+      "id": "M1.4",
+      "label": "M1.4",
+      "origin": "status_log",
+      "source": {
+        "line": 347,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "done",
+      "title": "Feedback middleware (`architecture.md` §5)"
+    },
+    {
+      "commit": "75e392d",
+      "date": "2026-12-05",
+      "evidence": "Correction (2026-12-05; appended in P-M1.7 because commit 75e392d had edited the row above in place, which is now restored to its original text): the earlier port-forward TCP 9091 probe did not test NetworkPolicy, because port-forward reaches the pod through the container runtime and bypasses the CNI policy path. Direct in-pod client-to-pod-IP evidence (`K8S`, `tools/it/test_faultd_networkpolicy.sh`): NetworkPolicy enforcement = `enforced` (deny-all-ingress blocked TCP 9091; deleting it restored reachability), superseding `not-enforced` above (AT-X04). Under the chart policy, pod-IP 8080/healthz reached all 5 svc pods; pod-IP 9091 stayed unreachable because the admin listener binds only to 127.0.0.1. Details: `deploy/TESTBED.md` §8.8 (2026-12-05 correction), HANDOFF 2026-12-05.",
+      "evidence_levels": [
+        "K8S"
+      ],
+      "id": "M1.5",
+      "label": "M1.5",
+      "origin": "status_log",
+      "source": {
+        "line": 349,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "done",
+      "title": "`faultd`: F-CPU, F-POOL, F-LOCK, F-DEP, F-CACHE, F-MEM; token-protected admin port"
+    },
+    {
+      "commit": "a900c1f",
+      "date": "2026-12-04",
+      "evidence": "`UNIT` + `K8S`: `internal/loadgen` + `cmd/loadgen` (`go test … -race` PASS): same (seed, scenario, spec) ⇒ identical schedule (golden hash `76cffe47…` on darwin/arm64, linux/arm64, linux/amd64); rapid CRN properties; shares and mix within 1 pp over 100 000 draws; exact Zipf (s 1.0) χ² z −0.488, Python reference equal; in-process 1 000 req/s for 10 s: 1 005.0 req/s; 500 ms server does not reduce the send rate (lag bound 100 ms, user decision 2026-12-04). Clean-tree `make it TEST=loadgen_rate` (image `graybench/loadgen:a900c1f96904`) \"PASS 5/5\": **996.00 req/s over 60 s (−0.40 %, Poisson count 59 761), dropped 0, send lag p99 1 327 µs**, 498.45 / 497.57 req/s per Envoy pod, all 404 (no route yet). `make check` exit 0, `make verify-frozen` ALL OK. Details: `deploy/TESTBED.md` §7, HANDOFF",
+      "evidence_levels": [
+        "UNIT",
+        "K8S"
+      ],
+      "id": "M1.6",
+      "label": "M1.6",
+      "origin": "status_log",
+      "source": {
+        "line": 345,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "done",
+      "title": "`loadgen`: open-loop Poisson, class mix, per-gateway shares, sizes, JSONL log, seed-deterministic"
+    },
+    {
+      "commit": "docs: D-042 development vs measurement host",
+      "date": "2026-12-05",
+      "evidence": "`K8S` | Host unsuitable for measurement; see D-042.",
+      "evidence_levels": [
+        "K8S"
+      ],
+      "id": "M1.7",
+      "label": "M1.7 (Mac)",
+      "origin": "status_log",
+      "source": {
+        "line": 350,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "not accepted",
+      "title": null
+    },
+    {
+      "commit": "docs: P-M2.1 record (P-M2.1)",
+      "date": "2026-12-05",
+      "evidence": "`UNIT` + `K8S-dev`: runner core; smoke functional on the development host (D-042), not a measured result",
+      "evidence_levels": [
+        "UNIT",
+        "K8S-dev"
+      ],
+      "id": "M2.1",
+      "label": "M2.1",
+      "origin": "status_log",
+      "source": {
+        "line": 351,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "done",
+      "title": "Runner: spec, freeze, orchestrate, collect (baseline arm only)"
+    },
+    {
+      "commit": "510fa51",
+      "date": "2026-12-05",
+      "evidence": "`UNIT`: pure statistics and per-run analysis ported to `runner/graybench_runner`; 156 runner tests, 7 IT tests, 22 B0 tests and 234 golden vectors pass; Gate 4 matches stored values within 1e-9; Gate 5 c3cg2_pg worst-case regret 1.096347134438934 with interval [1.065309150876652, 1.201890556245271], Peak-EWMA 2.451187676497112 and LeastRequest 3.927637460778915; t-interval coverage 936/1000 (93.6%); Pylance diagnostics clean; `make verify-frozen` ALL OK",
+      "evidence_levels": [
+        "UNIT"
+      ],
+      "id": "M2.2",
+      "label": "M2.2",
+      "origin": "status_log",
+      "source": {
+        "line": 352,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "done",
+      "title": "Analysis port (paired log-ratio t-CI, bootstrap regret) with golden tests on stored simulator CSVs"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "evidence": "",
+      "evidence_levels": [],
+      "id": "M2.3",
+      "label": "M2.3",
+      "origin": "tracker_section_2",
+      "source": {
+        "line": 39,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "Fault-realism experiment (H1) + A/A test"
+    },
+    {
+      "commit": "docs: P-M3 records (P-M3)",
+      "date": "2026-12-06",
+      "evidence": "`SIM`: AT-R03 v1 per D-044 is biased low ≈ −3 % in SIM; coverage 0.70 < 0.90 because intervals are ≈ ±1 %; AT-R04 replay reproduces EST-2 exactly (418/418); AT-R03 v2 required before the PREREG-B0 freeze (P-M2.3b)",
+      "evidence_levels": [
+        "SIM"
+      ],
+      "id": "M2.3a",
+      "label": "M2.3a",
+      "origin": "status_log",
+      "source": {
+        "line": 355,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "done (known limitation)",
+      "title": null
+    },
+    {
+      "commit": "7c04bd4",
+      "date": "2026-12-06",
+      "evidence": "`SRC`: interview kit ready; 0 of 8 interviews",
+      "evidence_levels": [
+        "SRC"
+      ],
+      "id": "M3",
+      "label": "M3",
+      "origin": "status_log",
+      "source": {
+        "line": 356,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "in progress",
+      "title": "Gate A: customer validity (months 1–3, parallel)"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "evidence": "",
+      "evidence_levels": [],
+      "id": "M4.1",
+      "label": "M4.1",
+      "origin": "tracker_section_2",
+      "source": {
+        "line": 42,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "Per-class HTTPRoutes + LeastRequest and BackendUtilization policies verified against the pinned EG API reference"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "evidence": "",
+      "evidence_levels": [],
+      "id": "M4.2",
+      "label": "M4.2",
+      "origin": "tracker_section_2",
+      "source": {
+        "line": 43,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "ORCA per-request emitter in `svc` (format verified against pinned Envoy docs)"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "evidence": "",
+      "evidence_levels": [],
+      "id": "M4.3",
+      "label": "M4.3",
+      "origin": "tracker_section_2",
+      "source": {
+        "line": 44,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "Per-class Peak-EWMA via contrib image + patch policy, or documented fallback to P3"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "evidence": "",
+      "evidence_levels": [],
+      "id": "M5.1",
+      "label": "M5.1",
+      "origin": "tracker_section_2",
+      "source": {
+        "line": 46,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "Picker stub (random allow-listed pick) through P1, else P2, else P3"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "evidence": "",
+      "evidence_levels": [],
+      "id": "M5.2",
+      "label": "M5.2",
+      "origin": "tracker_section_2",
+      "source": {
+        "line": 47,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "Feedback transport decision: in-band response header vs out-of-band stream"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "evidence": "",
+      "evidence_levels": [],
+      "id": "M5.3",
+      "label": "M5.3",
+      "origin": "tracker_section_2",
+      "source": {
+        "line": 48,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "Fail-open, spoof and overhead measurement"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "evidence": "",
+      "evidence_levels": [],
+      "id": "M6.1",
+      "label": "M6.1",
+      "origin": "tracker_section_2",
+      "source": {
+        "line": 50,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "`internal/feedback` codec + validation (pure)"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "evidence": "",
+      "evidence_levels": [],
+      "id": "M6.2",
+      "label": "M6.2",
+      "origin": "tracker_section_2",
+      "source": {
+        "line": 51,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "`internal/c3cg` cells + inference"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "evidence": "",
+      "evidence_levels": [],
+      "id": "M6.3",
+      "label": "M6.3",
+      "origin": "tracker_section_2",
+      "source": {
+        "line": 52,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "Attribution + state machine + invariants I3–I6"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "evidence": "",
+      "evidence_levels": [],
+      "id": "M6.4",
+      "label": "M6.4",
+      "origin": "tracker_section_2",
+      "source": {
+        "line": 53,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "Probe budget + scoring + censoring"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "evidence": "",
+      "evidence_levels": [],
+      "id": "M6.5",
+      "label": "M6.5",
+      "origin": "tracker_section_2",
+      "source": {
+        "line": 54,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "Full golden parity suite in CI"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "evidence": "",
+      "evidence_levels": [],
+      "id": "M7.1",
+      "label": "M7.1",
+      "origin": "tracker_section_2",
+      "source": {
+        "line": 56,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "ext_proc server, allow-list from EndpointSlices, 5 ms budget, fail-safe wrapper"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "evidence": "",
+      "evidence_levels": [],
+      "id": "M7.2",
+      "label": "M7.2",
+      "origin": "tracker_section_2",
+      "source": {
+        "line": 57,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "Modes baseline/shadow/canary/enforce; hash-based canary"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "evidence": "",
+      "evidence_levels": [],
+      "id": "M7.3",
+      "label": "M7.3",
+      "origin": "tracker_section_2",
+      "source": {
+        "line": 58,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "State scopes perGateway/shared (gateway id from stream peer)"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "evidence": "",
+      "evidence_levels": [],
+      "id": "M7.4",
+      "label": "M7.4",
+      "origin": "tracker_section_2",
+      "source": {
+        "line": 59,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "Decision log, audit log, `/v1/state`, `/v1/decisions`, Prometheus metrics"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "evidence": "",
+      "evidence_levels": [],
+      "id": "M8.1",
+      "label": "M8.1",
+      "origin": "tracker_section_2",
+      "source": {
+        "line": 61,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "Shadow runs on all scenarios"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "evidence": "",
+      "evidence_levels": [],
+      "id": "M8.2",
+      "label": "M8.2",
+      "origin": "tracker_section_2",
+      "source": {
+        "line": 62,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "Canary 10 % → enforce"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "evidence": "",
+      "evidence_levels": [],
+      "id": "M8.3",
+      "label": "M8.3",
+      "origin": "tracker_section_2",
+      "source": {
+        "line": 63,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "Probe path: mirroring or direct synthetic probes"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "evidence": "",
+      "evidence_levels": [],
+      "id": "M8.4",
+      "label": "M8.4",
+      "origin": "tracker_section_2",
+      "source": {
+        "line": 64,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "Rollback + uninstall"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "evidence": "",
+      "evidence_levels": [],
+      "id": "M8.5",
+      "label": "M8.5",
+      "origin": "tracker_section_2",
+      "source": {
+        "line": 65,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "Spoof/chaos suite (kill, slow, malformed feedback, unknown class, pod restart)"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "evidence": "",
+      "evidence_levels": [],
+      "id": "M8.6",
+      "label": "M8.6",
+      "origin": "tracker_section_2",
+      "source": {
+        "line": 66,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "Censoring effect (timeouts as evidence) on vs off"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "evidence": "",
+      "evidence_levels": [],
+      "id": "G-P",
+      "label": "Gate G-P (month 12)",
+      "origin": "tracker_section_2",
+      "source": {
+        "line": 67,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "Safety holds in M8.2/M8.5 and validation (exploratory) shows ≥ 20 % affected-class p99/SLO reduction vs LeastRequest"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "evidence": "",
+      "evidence_levels": [],
+      "id": "M9",
+      "label": "M9",
+      "origin": "tracker_section_2",
+      "source": {
+        "line": 68,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "Prequal-style comparator (months 12–13)"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "evidence": "",
+      "evidence_levels": [],
+      "id": "M10.1",
+      "label": "M10.1",
+      "origin": "tracker_section_2",
+      "source": {
+        "line": 70,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "Validation tuning (validation seeds only) of all arms"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "evidence": "",
+      "evidence_levels": [],
+      "id": "M10.2",
+      "label": "M10.2",
+      "origin": "tracker_section_2",
+      "source": {
+        "line": 71,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "Confirmatory prereg + FREEZE"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "evidence": "",
+      "evidence_levels": [],
+      "id": "M11.1",
+      "label": "M11.1",
+      "origin": "tracker_section_2",
+      "source": {
+        "line": 73,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "Runs (≥ 10 paired seeds × all scenarios × all arms)"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "evidence": "",
+      "evidence_levels": [],
+      "id": "M11.2",
+      "label": "M11.2",
+      "origin": "tracker_section_2",
+      "source": {
+        "line": 74,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "Analysis + report (H2, H3, H4, H5)"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "evidence": "",
+      "evidence_levels": [],
+      "id": "M11.3",
+      "label": "M11.3",
+      "origin": "tracker_section_2",
+      "source": {
+        "line": 75,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "Simulator validity (H6)"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "evidence": "",
+      "evidence_levels": [],
+      "id": "G-B2",
+      "label": "Gate G-B2 (month 17)",
+      "origin": "tracker_section_2",
+      "source": {
+        "line": 76,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "H2, H3, H5 pass → C3-CG becomes a product component; otherwise negative-result paper and static recommendation"
+    },
+    {
+      "commit": "docs: D-045 console re-sequencing, D-046 design language, Amendment UI-A1 (C1)",
+      "date": "2026-12-06",
+      "evidence": "`SRC`: decision record (D-045; design language D-046, Amendment 2026-12-06-UI-A1); nothing built by this row",
+      "evidence_levels": [
+        "SRC"
+      ],
+      "id": "M12",
+      "label": "M12",
+      "origin": "status_log",
+      "source": {
+        "line": 357,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "re-sequenced: next, ahead of M4–M11 (D-045)",
+      "title": null
+    },
+    {
+      "commit": "docs: console design language FINAL, tokens, contrast check (P-M12.0, C1)",
+      "date": "2026-12-06",
+      "evidence": "`SRC`: `docs/design/CONSOLE_DESIGN_LANGUAGE.md` FINAL (approved, D-046; Amendment 2026-12-06-UI-A1), `docs/design/tokens.json`, `docs/design/brand/`; `make design-check` (`tools/design/contrast.py`): 60 gated WCAG 2.2 pairs, 0 failures; nothing of the web is built (task C2)",
+      "evidence_levels": [
+        "SRC"
+      ],
+      "id": "M12.0",
+      "label": "M12.0",
+      "origin": "status_log",
+      "source": {
+        "line": 358,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "done",
+      "title": null
+    },
+    {
+      "commit": "console/api: OpenAPI, contract and security tests, make targets, records (P-M12.1, C1)",
+      "date": "2026-12-06",
+      "evidence": "`UNIT` + `K8S-dev`: read-only console API `console/api` (14 GET endpoints, 127.0.0.1 only; OpenAPI committed `console/api/openapi.json` with a drift test); every response carries generated_at + sources[]; records served verbatim; run series/share from the two ok smoke runs on the D-042 development host (whole-run p50/p99 equal summary.json exactly); live testbed via `kubectl get -o json` only; SSE run_state/fault/heartbeat with Last-Event-ID resume; picker state planned (M7.4); noise not measured (D-042); 75 console tests (CI without raw data: 71 + 4 skipped). Deferred: loadgen --live-bins and the SSE bin/share events to M12.5 (D-045 (5)); TypeScript client generation moved to M12.2 (D-045 (7))",
+      "evidence_levels": [
+        "UNIT",
+        "K8S-dev"
+      ],
+      "id": "M12.1",
+      "label": "M12.1",
+      "origin": "status_log",
+      "source": {
+        "line": 359,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "done (adapted by D-045)",
+      "title": "Console API (read-only) + SSE"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "evidence": "",
+      "evidence_levels": [],
+      "id": "M12.2",
+      "label": "M12.2",
+      "origin": "tracker_section_2",
+      "source": {
+        "line": 79,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "Web skeleton, tokens, layout, states"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "evidence": "",
+      "evidence_levels": [],
+      "id": "M12.3",
+      "label": "M12.3",
+      "origin": "tracker_section_2",
+      "source": {
+        "line": 80,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "Experiments + Results screens"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "evidence": "",
+      "evidence_levels": [],
+      "id": "M12.4",
+      "label": "M12.4",
+      "origin": "tracker_section_2",
+      "source": {
+        "line": 81,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "Run monitor + Picker inspector"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "evidence": "",
+      "evidence_levels": [],
+      "id": "M12.5",
+      "label": "M12.5",
+      "origin": "tracker_section_2",
+      "source": {
+        "line": 82,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "Polish: keyboard, responsive, performance"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "evidence": "",
+      "evidence_levels": [],
+      "id": "M13.1",
+      "label": "M13.1",
+      "origin": "tracker_section_2",
+      "source": {
+        "line": 84,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "4 gateways, unequal shares; perGateway vs shared scope"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "evidence": "",
+      "evidence_levels": [],
+      "id": "M13.2",
+      "label": "M13.2",
+      "origin": "tracker_section_2",
+      "source": {
+        "line": 85,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "Bypass traffic and capacity change"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "evidence": "",
+      "evidence_levels": [],
+      "id": "M13.3",
+      "label": "M13.3",
+      "origin": "tracker_section_2",
+      "source": {
+        "line": 86,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "Scale: R = 30 (synthetic pods), K = 20 classes; picker CPU per 1 000 req/s"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "evidence": "",
+      "evidence_levels": [],
+      "id": "M14.1",
+      "label": "M14.1",
+      "origin": "tracker_section_2",
+      "source": {
+        "line": 88,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "Fresh-clone reproduction of smoke + one confirmatory cell"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "evidence": "",
+      "evidence_levels": [],
+      "id": "M14.2",
+      "label": "M14.2",
+      "origin": "tracker_section_2",
+      "source": {
+        "line": 89,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "Paper draft (empirical study framing; honest novelty limits)"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "evidence": "",
+      "evidence_levels": [],
+      "id": "M14.3",
+      "label": "M14.3",
+      "origin": "tracker_section_2",
+      "source": {
+        "line": 90,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "Demo script (live class fault, steering, rollback, fail-open)"
+    },
+    {
+      "commit": null,
+      "date": null,
+      "evidence": "",
+      "evidence_levels": [],
+      "id": "M14.4",
+      "label": "M14.4",
+      "origin": "tracker_section_2",
+      "source": {
+        "line": 91,
+        "line_end": null,
+        "path": "progress-tracker.md"
+      },
+      "status": "todo",
+      "title": "Thesis / IPD report"
+    }
+  ],
+  "repo": {
+    "branch": "main",
+    "dirty": true,
+    "dirty_paths": 14,
+    "head": {
+      "committed_at": {
+        "clock": "git_committer",
+        "value": "2026-12-06T15:21:08+05:30"
+      },
+      "sha": "b2c7d9b911757ad5046c1fb0b1c02f65fd7f28e8",
+      "sha_short": "b2c7d9b",
+      "subject": "console/api: H8/H9, seven gates with verbatim records, GET / index, OTel fence (C2 Phase 1)"
+    },
+    "origin_main": {
+      "ahead": 0,
+      "as_of": "the last fetch (the API never contacts the remote)",
+      "behind": 0,
+      "fetched_at": {
+        "clock": "file_mtime",
+        "value": "2026-12-06T09:43:07.197006Z"
+      },
+      "sha": "b2c7d9b911757ad5046c1fb0b1c02f65fd7f28e8",
+      "sha_short": "b2c7d9b"
+    },
+    "reason": null
+  },
+  "sources": [
+    {
+      "commit": null,
+      "evidence": "SRC",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.014222Z"
+      },
+      "path": "progress-tracker.md",
+      "sha256": "a727c4e98d2616588583bc27e10676ef4240acea95f8b49d1e2b1631891c4b21"
+    },
+    {
+      "commit": null,
+      "evidence": "SRC",
+      "kind": "file",
+      "note": "Gate A tally over notes/P*.md (never private/)",
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.780080Z"
+      },
+      "path": "experiments/gate-a/tally.py",
+      "sha256": "dab351ea059e9d8ef223cb2e1623436a11cea40a1d54c5f45524eb2854d8abe8"
+    },
+    {
+      "commit": null,
+      "evidence": "SRC",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.794846Z"
+      },
+      "path": "docs/refinement/GRAYBENCH_REFINEMENT_DECISION_LOG.md",
+      "sha256": "5f848f1b7033377d076c39b99fdfd47b939bf0dc35958a4d2358802578324534"
+    },
+    {
+      "commit": null,
+      "evidence": "SRC",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.796649Z"
+      },
+      "path": "docs/refinement/GRAYBENCH_ACCEPTANCE_TEST_MATRIX.md",
+      "sha256": "54b3c47aea02ce849096e758b4d3f9ce7e1e506efa6387e4aaa06bd9cec0c88f"
+    },
+    {
+      "commit": null,
+      "evidence": "SRC",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.802505Z"
+      },
+      "path": "docs/final-package/02_RESEARCH_QUESTIONS_AND_HYPOTHESES.md",
+      "sha256": "8caae93a703c7196b5ea0c06a34bb11efe6c6b175a02d77f4854f324d30f5776"
+    },
+    {
+      "commit": null,
+      "evidence": "SRC",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.804296Z"
+      },
+      "path": "docs/final-package/00_GRAYBENCH_FINAL_DECISION.md",
+      "sha256": "eb8f51c7607285a0e21ec856df72ed27dd2706e5d15365dc7639e580689a5afc"
+    },
+    {
+      "commit": null,
+      "evidence": "SRC",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.806863Z"
+      },
+      "path": "docs/refinement/GRAYBENCH_P0_P1_P2_ACTION_PLAN.md",
+      "sha256": "dbcb15898fbda0e4e45df1407f9b4fe7fa608f62f2df827cc5ab5123623aed29"
+    },
+    {
+      "commit": null,
+      "evidence": "SRC",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.780649Z"
+      },
+      "path": "experiments/b0-realism/prereg.md",
+      "sha256": "15993b00a87c9fda25d8e561992ded044bb01b6e7b35a671beefbcaebe8a1c3d"
+    },
+    {
+      "commit": null,
+      "evidence": "SRC",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.795419Z"
+      },
+      "path": "experiments/b0-realism/B0-CONFIG.json",
+      "sha256": "a53edc23debd932343fe2f213f7889f07f2878d2b756d84dc67960ad3d897117"
+    },
+    {
+      "commit": null,
+      "evidence": "SRC",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.804672Z"
+      },
+      "path": "experiments/smoke/experiment.yaml",
+      "sha256": "dc2befd05b9d62007fd5f9129aa7366cbe5e00847fb700b512113e183294fe85"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": "runner attempt log (append-only)",
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.808623Z"
+      },
+      "path": "experiments/smoke/raw/state.jsonl",
+      "sha256": "5b95022b1cca4d978e19fa514f3aec050a750340dbb859d88f45dc42537e26bd"
+    },
+    {
+      "commit": null,
+      "evidence": "SRC",
+      "kind": "file",
+      "note": "tracked manifest of raw files (bytes, SHA-256)",
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.809109Z"
+      },
+      "path": "experiments/smoke/raw/manifest.json",
+      "sha256": "d3ad3e1b3dbf18245c0a69d7c045bdb07168aa505bfb4e773c8b15ce0d84fbcc"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.807843Z"
+      },
+      "path": "experiments/smoke/raw/smoke-healthy-baseline-91200-647d4149-a1/run.json",
+      "sha256": "dc29bf6fae86c97357953860b46ba5d50ccf7452cce30b85e48666fc05e8323e"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.795860Z"
+      },
+      "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a1/run.json",
+      "sha256": "574cdb903c46e6f9cb3aec6e27520b9b5259dd18b334998fee3ec21c517f8842"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.808728Z"
+      },
+      "path": "experiments/smoke/raw/smoke-healthy-baseline-91200-647d4149-a2/run.json",
+      "sha256": "844a18abf821b888cda8b4796dd2701a7449c28cd0f348faebe90a7292ddf609"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.797826Z"
+      },
+      "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a2/run.json",
+      "sha256": "0faba47d81b5e0e921065df7fe3bbea6273105b57a649d90ad5a35f589e8ccbd"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.809694Z"
+      },
+      "path": "experiments/smoke/raw/smoke-healthy-baseline-91200-647d4149-a3/run.json",
+      "sha256": "f2eeeab818b37b8268998edb37b35e85c3b9eb0491e390c386e0bdf674b7dbf0"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.802653Z"
+      },
+      "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a3/run.json",
+      "sha256": "1cb55b1f412b8a83c65140ca614c93385446a4d6d861910860ab8be152c39a16"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.815807Z"
+      },
+      "path": "experiments/smoke/raw/smoke-healthy-baseline-91200-647d4149-a4/run.json",
+      "sha256": "fc887e3c53daaab207efb4aec21dc5fef15cd5c53f86cdb10bda5d20d838a618"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.804394Z"
+      },
+      "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a4/run.json",
+      "sha256": "ef2f5cb75939d487357a43a0fe492dbe625653c2dd945f938a31c371f3269419"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.806615Z"
+      },
+      "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a5/run.json",
+      "sha256": "b371d7d670fc95c79d86d0dc4ed6c2dc63a0645f66e1a9a4aa54ae3abece0004"
+    },
+    {
+      "commit": null,
+      "evidence": "SRC",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.798129Z"
+      },
+      "path": "PROJECT_FILE_INDEX.md",
+      "sha256": "d48469391b08ab55d7e4cfbc69ffcbaefc29365b640c1bedaa74478b29608874"
+    },
+    {
+      "commit": null,
+      "evidence": "SRC",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.802574Z"
+      },
+      "path": "experiments/b0-realism/FREEZE-B0-DRAFT.json",
+      "sha256": "8ecb4cee3cf4929ca2041157c11ffe2c3972f5dec598e3f09f9f075a1091b4bd"
+    },
+    {
+      "commit": null,
+      "evidence": "SIM",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.827385Z"
+      },
+      "path": "sim/gb5/PREREG5.md",
+      "sha256": "41fceab9a668e7e6359e231c131c5a36373fcd7df69c9189f44ef6747103b2e8"
+    },
+    {
+      "commit": null,
+      "evidence": "SIM",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.828142Z"
+      },
+      "path": "sim/gb5/results/gate5_eval.json",
+      "sha256": "a21719022c2ce98c4424de2bf76138e3c636b19e7e06f6bd0cc3d583c81ede20"
+    },
+    {
+      "commit": null,
+      "evidence": "SIM",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.839152Z"
+      },
+      "path": "sim/gb5/results/conf.csv",
+      "sha256": "1fadf0a328d5a65902a55b2e1282a9c6f645abe6366e454c12af1714add04666"
+    },
+    {
+      "commit": null,
+      "evidence": "SIM",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.931404Z"
+      },
+      "path": "sim/gb5/FREEZE5_MANIFEST.json",
+      "sha256": "48572ac5216452dddaebf129619f5236f55f73f0390d295a6bef2db4f57bca1e"
+    },
+    {
+      "commit": null,
+      "evidence": "SIM",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.946815Z"
+      },
+      "path": "sim/frozen/PREREG4.md",
+      "sha256": "4f37e56dcf5fa393d01d01871916a9dcba479df0e1929c7cc42890e334a46364"
+    },
+    {
+      "commit": null,
+      "evidence": "SIM",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.952475Z"
+      },
+      "path": "sim/frozen/results4/gate4_eval.json",
+      "sha256": "d25bbbcd3c9b9a5cad7e8ec36d9501cf72d4f86e61d350cab8efdaed54b385e7"
+    },
+    {
+      "commit": null,
+      "evidence": "SIM",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.961323Z"
+      },
+      "path": "sim/frozen/results4/test4_by_seed.csv",
+      "sha256": "2d854a1285a6c43bc8f469eb84ca86a5e2ef47871b4d5307f321414df48d9eaf"
+    },
+    {
+      "commit": null,
+      "evidence": "SIM",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:48.988704Z"
+      },
+      "path": "sim/frozen/PREREG4_STAMP.json",
+      "sha256": "b76b543893aa760375d8454b4459f98c08be2f6ba354430c8ace090eb2249025"
+    },
+    {
+      "commit": null,
+      "evidence": "SIM",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:49.006256Z"
+      },
+      "path": "sim/frozen/PREREG3.md",
+      "sha256": "3ef9416c124e182b317527b5058e8eae84740e7d5eef871f99c83e266b2d81f0"
+    },
+    {
+      "commit": null,
+      "evidence": "SIM",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:49.007704Z"
+      },
+      "path": "sim/frozen/results3/gate3_eval.json",
+      "sha256": "6377b1854ea919241312f8bff868f92e84123e0d4b2efdc8000b20483da3a52e"
+    },
+    {
+      "commit": null,
+      "evidence": "SIM",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:49.034292Z"
+      },
+      "path": "sim/frozen/results3/test3_by_seed.csv",
+      "sha256": "243991e0386df747e5470f7c4682f94866438838507fa9b181566f6664f45d1e"
+    },
+    {
+      "commit": null,
+      "evidence": "SIM",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T10:09:49.077479Z"
+      },
+      "path": "sim/frozen/FREEZE3_MANIFEST.json",
+      "sha256": "9788fcb211aed14c6e9b3ad0644c56700edce8103997426504fec0fc5053d5ec"
+    },
+    {
+      "commit": "b2c7d9b911757ad5046c1fb0b1c02f65fd7f28e8",
+      "evidence": "SRC",
+      "kind": "git",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T13:52:01.468199Z"
+      },
+      "path": "git log -1 (HEAD)",
+      "sha256": null
+    }
+  ]
+}
