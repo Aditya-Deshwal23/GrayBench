@@ -23,6 +23,7 @@
 `v1.20 · 2026-12-06 · P-M2.3a (stopped at Phase 6 (i)): §E9 replay/slow-noise tooling and outputs; AT-R03 quantity pending a decision`
 `v1.21 · 2026-12-06 · D-044: AT-R03 operational definition and density rule; calibration without the 0.5 ms floor (§E9)`
 `v1.22 · 2026-12-06 · P-M3: §E9 calibration on the frozen 0.5 ms floored transform (corrects v1.21); §G1 Gate A kit and tally (0 of 8 interviews)`
+`v1.23 · 2026-12-06 · C1 (P-M12.0): §U1 dated note (D-045 console now, planned state; D-046 fonts and icons); §U2 approved (UI-A1)`
 
 **What this is.** A dense digest so that any coding agent, in any account or tool, can work on GrayBench without chat
 history. It is **not an authority**: if it disagrees with a source document (§A1), the source wins. Report the
@@ -1650,7 +1651,20 @@ Playwright with axe.
 **Timing.** The console is built after the APIs exist (M12; the console API from month 10). Before that, the only UI is
 the runner's Markdown report.
 
+**Amendment 2026-12-06 (D-045, D-046; task C1).** The console is built now, ahead of M4–M11 (D-045): the M7.4
+prerequisite and the timing above are waived for sources that already exist; anything without a source yet is shown
+in the new state `planned` (building milestone, prerequisite chain, what will appear), never as sample data. Fonts are
+IBM Plex Sans / Plex Mono and icons Octicons (D-046), superseding the Inter / JetBrains Mono line above. Contract:
+`ui-context.md` Amendment 2026-12-06-UI-A1; panel-by-panel sources: `docs/design/CONSOLE_DESIGN_LANGUAGE.md` §10.
+
 ### U2 Design language "Instrument" — PROPOSED amendment UI-A1 (needs user approval in P-M12.0)
+
+**Status 2026-12-06 (task C1, D-046): approved.** UI-A1 is recorded as `ui-context.md` "Amendment 2026-12-06-UI-A1";
+the final design language is `docs/design/CONSOLE_DESIGN_LANGUAGE.md` (FINAL), tokens in `docs/design/tokens.json`
+(re-verified by `tools/design/contrast.py`, `make design-check`: 60 gated pairs, 0 failures). Choices: typography option A
+(IBM Plex Sans + IBM Plex Mono via @fontsource), icons `@primer/octicons-react` (not Phosphor), the dependencies listed
+below plus eslint (typescript-eslint, react-hooks, jsx-a11y), prettier, @vitejs/plugin-react, jsdom and the Node.js
+Active LTS (pinned in P-M12.2). The "PROPOSED" wording of this heading is kept as history.
 
 **Goal.** A console that looks like a precise professional instrument, not an AI-generated dashboard. It borrows
 interaction **patterns** from mature developer tools; it never copies their branding, logos, colours or trade dress.

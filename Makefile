@@ -40,7 +40,8 @@ GO_FMT_PKGS := $(foreach d,$(GO_OWN_DIRS),./$(d)/...)
 # The frozen suites must not leave bytecode or caches inside sim/.
 SIM_ENV     := PYTHONDONTWRITEBYTECODE=1
 
-.PHONY: help tools tool-versions build test lint fmt fmt-check golden verify-frozen sim-test sim-parity check \
+.PHONY: help tools tool-versions build test lint fmt fmt-check golden verify-frozen design-check sim-test sim-parity \
+	check \
 	kind-up kind-down up down it images deploy-testbed clean venv-check
 
 help:
@@ -53,7 +54,8 @@ help:
 	@echo "golden         - regenerate the C3-CG2.1 golden vectors in a temp dir, compare with sim/golden/vectors; Go parity"
 	@echo "verify-frozen  - check every frozen file (sim/PROVENANCE.json, PREREG5, FREEZE5, FREEZE3, PREREG4, AUDIT6)"
 	@echo "sim-test       - frozen suites in .venv: sim/frozen (unittest), sim/gb5 and sim/audit6 (pytest); sim/golden tests"
-	@echo "check          - fmt-check lint test golden verify-frozen"
+	@echo "design-check   - WCAG 2.2 contrast of docs/design/tokens.json (tools/design/contrast.py; D-046)"
+	@echo "check          - fmt-check lint test golden verify-frozen design-check"
 	@echo "kind-up / kind-down (aliases up / down) - idempotent testbed bring-up / tear-down (need Docker)"
 	@echo "it TEST=<name> - run tools/it/test_<name>.sh on kind"
 	@echo "images         - build the images ($(IMAGES)) on distroless/static and load them into kind $(KIND_CLUSTER)"
@@ -87,6 +89,7 @@ test: venv-check
 	$(GO) test ./... -race -count=1
 	$(PY) -m pytest -q -p no:cacheprovider runner/tests
 	$(PY) -m pytest -q -p no:cacheprovider tools/it/tests
+	$(PY) -m pytest -q -p no:cacheprovider tools/design/tests
 	cd $(B0_DIR) && $(PY) -m pytest -q -p no:cacheprovider tests
 	cd $(GATE_A_DIR) && $(PY) -m pytest -q -p no:cacheprovider tests
 
@@ -130,6 +133,12 @@ golden: venv-check
 verify-frozen:
 	python3 -I tools/verify_frozen.py
 
+# Console design tokens (D-046): every text pair >= 4.5:1 and every UI boundary >= 3:1 on the backgrounds it is used
+# on; chart colours are reported, not gated. Standard library only; reads docs/design/tokens.json.
+design-check:
+	python3 -I tools/design/contrast.py > /dev/null
+	@echo "design-check: WCAG 2.2 AA contrast OK (docs/design/tokens.json)"
+
 # The frozen suites, run in place from their own folders (their imports are relative: ../frozen, ../gb5).
 sim-test: venv-check
 	cd sim/frozen && $(SIM_ENV) $(PY) -m unittest discover -s tests
@@ -141,7 +150,7 @@ sim-test: venv-check
 sim-parity: venv-check
 	$(SIM_ENV) $(PY) tools/sim/parity_c3cg2_1.py --jobs $(or $(JOBS),8)
 
-check: fmt-check lint test golden verify-frozen
+check: fmt-check lint test golden verify-frozen design-check
 
 # Testbed lifecycle. Both scripts are idempotent; versions are pinned inside them and in
 # deploy/VERSIONS.md (EG $(EG_VERSION), cluster config template $(KIND_CONFIG), which tools/kind-up.sh renders with

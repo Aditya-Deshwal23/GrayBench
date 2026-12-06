@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="20" viewBox="0 0 112 20" role="img" aria-label="GrayBench">
+  <title>GrayBench</title>
+  <!-- Original GrayBench wordmark (D-046): the glyph plus "GrayBench" in IBM Plex Mono 500, no letter-spacing. -->
+  <g transform="translate(0 2)">
+    <rect x="1" y="1" width="6" height="6" rx="1" fill="currentColor"/>
+    <rect x="9" y="1" width="6" height="6" rx="1" fill="#8A8F97"/>
+    <rect x="1" y="9" width="6" height="6" rx="1" fill="currentColor"/>
+    <rect x="9" y="9" width="6" height="6" rx="1" fill="currentColor"/>
+  </g>
+  <text x="24" y="15" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="16" font-weight="500" fill="currentColor">GrayBench</text>
+</svg>
