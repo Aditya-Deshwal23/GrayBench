@@ -80,7 +80,9 @@ describe("AppShell", () => {
     await screen.findByRole("heading", { level: 1, name: "Overview" });
     key("g");
     key("p");
-    expect(await screen.findByRole("heading", { level: 1, name: "Picker" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Picker inspector" }),
+    ).toBeInTheDocument();
     const tabs = screen.getByRole("tablist", { name: "Open tabs" });
     expect(
       within(tabs)
@@ -90,7 +92,9 @@ describe("AppShell", () => {
     key("[");
     expect(await screen.findByRole("heading", { level: 1, name: "Overview" })).toBeInTheDocument();
     key("]");
-    expect(await screen.findByRole("heading", { level: 1, name: "Picker" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Picker inspector" }),
+    ).toBeInTheDocument();
     key("?");
     expect(await screen.findByRole("dialog", { name: "Keyboard shortcuts" })).toBeInTheDocument();
   });
@@ -111,7 +115,9 @@ describe("AppShell", () => {
     const listbox = screen.getByRole("listbox", { name: "Results" });
     expect(within(listbox).getAllByRole("option")[0]).toHaveTextContent("Picker");
     fireEvent.keyDown(input, { key: "Enter" });
-    expect(await screen.findByRole("heading", { level: 1, name: "Picker" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Picker inspector" }),
+    ).toBeInTheDocument();
   });
 
   it("the palette copies run ids and commands; it never mutates", async () => {

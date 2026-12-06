@@ -22,19 +22,7 @@ export interface Section {
 }
 
 export const SECTIONS: readonly Section[] = [
-  {
-    id: "overview",
-    path: "/overview",
-    label: "Overview",
-    key: "o",
-    icon: HomeIcon,
-    screen: {
-      milestone: "M12.4",
-      task: "C2",
-      willShow:
-        "The gate rail (the seven gates of brief §G1 with timing, pass rule and consequence quoted from the records), milestones, Gate A, repository, hosts, live testbed health, the current run with the last run's per-class p99, the last 5 runs and the evidence summary.",
-    },
-  },
+  { id: "overview", path: "/overview", label: "Overview", key: "o", icon: HomeIcon, screen: null },
   {
     id: "experiments",
     path: "/experiments",
@@ -74,19 +62,7 @@ export const SECTIONS: readonly Section[] = [
         "Per experiment: paired effects with 95 % intervals and verdicts, a forest plot with a table view, worst-case regret with bootstrap intervals, secondary metrics, and the sealed state while a pre-registered set is incomplete.",
     },
   },
-  {
-    id: "picker",
-    path: "/picker",
-    label: "Picker",
-    key: "p",
-    icon: CpuIcon,
-    screen: {
-      milestone: "M12.4",
-      task: "C2",
-      willShow:
-        "The Picker inspector layout in the planned state until M7.4: mode, scope and gateway; cell matrix; guards; probe budget; transitions; fail-open; receipt rejects; cap releases; share estimates; exchange ages; class-table hash.",
-    },
-  },
+  { id: "picker", path: "/picker", label: "Picker", key: "p", icon: CpuIcon, screen: null },
   {
     id: "testbed",
     path: "/testbed",

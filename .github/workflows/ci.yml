@@ -50,7 +50,7 @@ jobs:
         run: make sim-test
 
   # Console web (task C2): the pinned Node.js from tools/install.sh (same version and SHA-256 as on
-  # the Mac), npm ci without lifecycle scripts, the web checks and the build.
+  # the Mac), npm ci without lifecycle scripts, the web checks, and the build with its bundle budget.
   web:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -86,8 +86,9 @@ jobs:
           npm run check:api
           npm run check:tokens
 
-      - name: build
+      - name: build and bundle-size check (initial JS ≤ 300 KB gzipped)
         working-directory: console/web
         run: |
           export PATH="$GITHUB_WORKSPACE/.tools/node/bin:$PATH"
           npm run build
+          npm run check:bundle

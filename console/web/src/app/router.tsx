@@ -9,21 +9,11 @@ import {
 import { AppShell } from "../components/AppShell";
 import { AuditScreen } from "../features/audit/AuditScreen";
 import { ExperimentsScreen } from "../features/experiments/ExperimentsScreen";
-import { PlannedSection } from "../components/PlannedSection";
+import { OverviewScreen } from "../features/overview/OverviewScreen";
+import { PickerScreen } from "../features/picker/PickerScreen";
 import { ResultsScreen } from "../features/results/ResultsScreen";
 import { RunMonitorScreen } from "../features/run-monitor/RunMonitorScreen";
 import { TestbedScreen } from "../features/testbed/TestbedScreen";
-import { SECTIONS } from "./sections";
-
-/** Overview and Picker screens are built by the next commit of task C2; planned until then. */
-function plannedScreen(id: string) {
-  return function PlannedScreen() {
-    const section = SECTIONS.find((s) => s.id === id);
-    return section ? <PlannedSection section={section} /> : null;
-  };
-}
-const OverviewScreen = plannedScreen("overview");
-const PickerScreen = plannedScreen("picker");
 
 const rootRoute = createRootRoute({ component: AppShell });
 
