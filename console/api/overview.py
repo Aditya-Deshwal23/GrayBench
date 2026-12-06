@@ -21,7 +21,11 @@ from console.api.experiments import (
 )
 from console.api.milestones import (
     GATE_SPECS,
+    GateSpec,
+    ResolvedMilestone,
     blocking_quote,
+    find_quote,
+    first_open,
     gate_state,
     measurement_host_records,
     resolve_milestones,
@@ -32,8 +36,11 @@ from console.api.models import (
     Gate,
     GateA,
     GateMilestone,
+    GateQuote,
+    GateTest,
     Host,
     HostObserved,
+    IndexLink,
     LineRef,
     Milestone,
     OriginMain,
@@ -41,11 +48,12 @@ from console.api.models import (
     RecordQuote,
     RepoHead,
     RepoState,
+    RootIndex,
     RunAttempt,
     Source,
     TimeStamp,
 )
-from console.api.records import TRACKER
+from console.api.records import TRACKER, GateRow, Tracker
 from console.api.repo import Repo, SourceLog
 
 GATE_A_DIR = "experiments/gate-a"
@@ -161,6 +169,31 @@ def repo_state(repo: Repo, log: SourceLog) -> RepoState:
     )
 
 
+def root_index(repo: Repo, api_version: str, description: str) -> RootIndex:
+    """GET /: name, HEAD commit and links (the API, its documents and the web console)."""
+    log = SourceLog()
+    state = repo_state(repo, log)
+    settings = repo.settings
+    return RootIndex(
+        generated_at=repo.now(),
+        sources=log.list(),
+        name="GrayBench Console API",
+        description=description,
+        api_version=api_version,
+        head=state.head,
+        head_reason=None if state.head else state.reason or "git HEAD not readable",
+        links=[
+            IndexLink(rel="docs", href="/docs", title="Interactive API documentation (local)"),
+            IndexLink(rel="openapi", href="/openapi.json", title="OpenAPI document"),
+            IndexLink(rel="overview", href="/v1/overview", title="Overview: gates, milestones"),
+        ],
+        web_console=[
+            IndexLink(rel="web-dev", href=settings.web_dev_url, title="make console-web"),
+            IndexLink(rel="web-preview", href=settings.web_preview_url, title="make console"),
+        ],
+    )
+
+
 def hosts_view(repo: Repo, log: SourceLog, runs: list[RunAttempt]) -> list[Host]:
     loaded = repo.tracker()
     d042 = loaded[0].decision("D-042") if loaded else None
@@ -219,6 +252,157 @@ def hosts_view(repo: Repo, log: SourceLog, runs: list[RunAttempt]) -> list[Host]
     ]
 
 
+def _quotes(repo: Repo, log: SourceLog, spec: GateSpec) -> list[GateQuote]:
+    out: list[GateQuote] = []
+    for q in spec.quotes:
+        loaded = repo.text(q.path)
+        line = None
+        if loaded is not None:
+            log.file(loaded[1], "SRC")
+            line = find_quote(loaded[0], q)
+        note = q.note
+        if line is None:
+            missing = f"not found in {q.path} (the record no longer contains this text)"
+            note = f"{missing}; {note}" if note else missing
+        out.append(
+            GateQuote(
+                role=q.role,
+                record=q.record,
+                authority=q.authority,
+                quote=q.needle if line is not None else None,
+                source=LineRef(path=q.path, line=line),
+                note=note,
+            )
+        )
+    return out
+
+
+def _section4(row: GateRow | None) -> list[GateQuote]:
+    if row is None:
+        return []
+    source = LineRef(path=TRACKER, line=row.line)
+    return [
+        GateQuote(
+            role="fails_when",
+            record="tracker §4 'Fails when'",
+            authority="progress-tracker.md (domain-binding)",
+            quote=row.fails_when,
+            source=source,
+            note="the gate passes when this does not hold",
+        ),
+        GateQuote(
+            role="consequence",
+            record="tracker §4 'Then'",
+            authority="progress-tracker.md (domain-binding)",
+            quote=row.then,
+            source=source,
+            note=None,
+        ),
+    ]
+
+
+def build_gate(
+    repo: Repo,
+    log: SourceLog,
+    tracker: Tracker,
+    resolved: list[ResolvedMilestone],
+    spec: GateSpec,
+    row: GateRow | None,
+    state_gate_a: GateA,
+) -> Gate | None:
+    """One gate from its records; status from milestone rows and quoted blocking records only."""
+    if spec.tracker_row and row is None:
+        return None
+    by_id = {m.id: m for m in resolved}
+    blocks: list[RecordQuote] = []
+    for record_id in spec.blocked_by:
+        decision = tracker.decision(record_id)
+        quote = blocking_quote(decision) if record_id == "D-042" else None
+        if decision is not None and quote is not None:
+            blocks.append(
+                RecordQuote(
+                    record=record_id,
+                    quote=quote,
+                    source=LineRef(path=TRACKER, line=decision.line),
+                )
+            )
+    state = gate_state(spec, resolved, bool(blocks))
+    quotes = _quotes(repo, log, spec) + _section4(row)
+    at = {a.id: a for a in tracker.acceptance}
+    tests = [
+        GateTest(
+            id=test_id,
+            status=at[test_id].status if test_id in at else None,
+            evidence=at[test_id].evidence if test_id in at else None,
+            source=LineRef(path=TRACKER, line=at[test_id].line) if test_id in at else None,
+        )
+        for test_id in spec.tests
+    ]
+    reason = _short_reason(spec, state.status, resolved, blocks, tests, state_gate_a, tracker)
+    first = next((q for q in quotes if q.quote is not None), None)
+    return Gate(
+        id=spec.id,
+        fails_when=row.fails_when if row else None,
+        then=row.then if row else None,
+        source=LineRef(path=TRACKER, line=row.line)
+        if row
+        else first.source
+        if first
+        else LineRef(path=TRACKER),
+        status=state.status,
+        status_reason=state.reason,
+        reason=reason,
+        timing=[q for q in quotes if q.role == "timing"],
+        pass_rule=[q for q in quotes if q.role in ("pass", "fails_when")],
+        consequence=[q for q in quotes if q.role == "consequence"],
+        tests=tests,
+        milestones=[
+            GateMilestone(
+                id=m,
+                status=by_id[m].status if m in by_id else None,
+                source=LineRef(path=TRACKER, line=by_id[m].line) if m in by_id else None,
+            )
+            for m in spec.milestones
+        ],
+        mapping=spec.mapping,
+        blocked_by=blocks if state.status == "blocked" else [],
+    )
+
+
+def _short_reason(
+    spec: GateSpec,
+    status: str,
+    resolved: list[ResolvedMilestone],
+    blocks: list[RecordQuote],
+    tests: list[GateTest],
+    state_gate_a: GateA,
+    tracker: Tracker,
+) -> str:
+    """The short reason shown next to the status; every part comes from a record."""
+    if status == "blocked" and blocks:
+        hosts = measurement_host_records(tracker)
+        why = "no measurement host declared" if not hosts else f"see {', '.join(hosts)}"
+        return f"{blocks[0].record}: {why}"
+    if status == "decided":
+        return "every mapped milestone is done; outcome in a D-row"
+    parts: list[str] = []
+    if spec.id == "G-A":
+        parts.append(
+            f"{state_gate_a.complete_in_persona} of {state_gate_a.required} interviews "
+            f"coded; pass needs ≥ {state_gate_a.pass_threshold} (tally.py)"
+        )
+    if tests:
+        passed = sum(1 for t in tests if (t.status or "").upper().startswith("PASS"))
+        parts.append(f"{passed} of {len(tests)} prerequisite tests passed")
+    by_id = {m.id: m for m in resolved}
+    done = sum(1 for m in spec.milestones if m in by_id and by_id[m].status.startswith("done"))
+    opened = first_open(spec, resolved)
+    if spec.id != "G-A":
+        text = f"{done} of {len(spec.milestones)} mapped milestones done"
+        parts.append(f"{text} ({opened})" if opened else text)
+    return "; ".join(parts)
+
+
 def overview(repo: Repo) -> Overview:
     log = SourceLog()
     loaded = repo.tracker()
@@ -243,47 +427,14 @@ def overview(repo: Repo) -> Overview:
             )
             for m in resolved
         ]
-        by_id = {m.id: m for m in resolved}
+        state_gate_a = gate_a(repo, log)
         rows = {g.id: g for g in tracker.gates}
         for spec in GATE_SPECS:
-            row = rows.get(spec.id)
-            if row is None:
-                continue
-            blocks: list[RecordQuote] = []
-            for record_id in spec.blocked_by:
-                decision = tracker.decision(record_id)
-                quote = blocking_quote(decision) if record_id == "D-042" else None
-                if decision is not None and quote is not None:
-                    blocks.append(
-                        RecordQuote(
-                            record=record_id,
-                            quote=quote,
-                            source=LineRef(path=TRACKER, line=decision.line),
-                        )
-                    )
-            state = gate_state(spec, resolved, bool(blocks))
-            gates.append(
-                Gate(
-                    id=spec.id,
-                    fails_when=row.fails_when,
-                    then=row.then,
-                    source=LineRef(path=TRACKER, line=row.line),
-                    status=state.status,
-                    status_reason=state.reason,
-                    milestones=[
-                        GateMilestone(
-                            id=m,
-                            status=by_id[m].status if m in by_id else None,
-                            source=LineRef(path=TRACKER, line=by_id[m].line)
-                            if m in by_id
-                            else None,
-                        )
-                        for m in spec.milestones
-                    ],
-                    mapping=spec.mapping,
-                    blocked_by=blocks if state.status == "blocked" else [],
-                )
-            )
+            built = build_gate(repo, log, tracker, resolved, spec, rows.get(spec.id), state_gate_a)
+            if built is not None:
+                gates.append(built)
+    else:
+        state_gate_a = gate_a(repo, log)
     runs: list[RunAttempt] = []
     for exp_id in runner_ids(repo):
         runs += attempts(repo, load_runner(repo, log, exp_id))
@@ -313,7 +464,6 @@ def overview(repo: Repo) -> Overview:
         if ms_levels.get(level, 0) or exp_levels.get(level, 0)
     ]
     state_repo = repo_state(repo, log)
-    state_gate_a = gate_a(repo, log)
     hosts = hosts_view(repo, log, dated)
     return Overview(
         generated_at=repo.now(),

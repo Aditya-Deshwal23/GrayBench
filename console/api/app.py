@@ -29,6 +29,7 @@ from console.api.models import (
     Overview,
     PickerState,
     Results,
+    RootIndex,
     Seeds,
     Series,
     Share,
@@ -120,6 +121,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             },
             status_code=422,
         )
+
+    @app.get("/", response_model=RootIndex, tags=["index"])
+    def get_index() -> RootIndex:
+        """What this server is: name, HEAD commit, links to /docs, /openapi.json, /v1/overview
+        and the web console URLs."""
+        return overview.root_index(repo, API_VERSION, DESCRIPTION)
 
     @app.get("/v1/overview", response_model=Overview, tags=["records"])
     def get_overview() -> Overview:

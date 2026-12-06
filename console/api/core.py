@@ -71,6 +71,10 @@ class Settings:
     # Tests only: end a stream after this many events (None = never; production value).
     sse_max_events: int | None = None
     cors_origins: tuple[str, ...] = ("http://127.0.0.1:5173", "http://localhost:5173")
+    # The web console (console/web): Vite dev server and vite preview, both bound to 127.0.0.1;
+    # both proxy /v1 to this API, so the browser stays same-origin.
+    web_dev_url: str = "http://127.0.0.1:5173/"
+    web_preview_url: str = "http://127.0.0.1:4173/"
 
     @property
     def kubectl(self) -> Path:

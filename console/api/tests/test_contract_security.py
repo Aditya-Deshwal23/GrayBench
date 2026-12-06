@@ -42,10 +42,27 @@ def test_only_get_head_options_routes(client: TestClient) -> None:
     assert methods <= {"GET", "HEAD", "OPTIONS"}
     v1 = [r for r in app.routes if isinstance(r, APIRoute) and r.path.startswith("/v1/")]
     assert len(v1) == 14 and all(r.methods == {"GET"} for r in v1)
+    root = [r for r in app.routes if isinstance(r, APIRoute) and r.path == "/"]
+    assert len(root) == 1 and root[0].methods == {"GET"}
+
+
+def test_root_index_links(client: TestClient) -> None:
+    body = client.get("/").json()
+    assert body["name"] == "GrayBench Console API"
+    assert {link["href"] for link in body["links"]} == {"/docs", "/openapi.json", "/v1/overview"}
+    assert [link["href"] for link in body["web_console"]] == [
+        "http://127.0.0.1:5173/",
+        "http://127.0.0.1:4173/",
+    ]
+    assert body["head"] is None or re.fullmatch(r"[0-9a-f]{40}", body["head"]["sha"])
+    for href in ("/docs", "/openapi.json", "/v1/overview"):
+        assert client.get(href).status_code == 200
+    assert client.post("/").status_code == 405
 
 
 def _urls() -> list[str]:
     urls = [
+        "/",
         "/v1/overview",
         "/v1/experiments",
         "/v1/acceptance",

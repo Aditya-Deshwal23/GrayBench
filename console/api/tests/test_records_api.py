@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -63,21 +64,51 @@ def test_every_response_has_generated_at_and_sources(client: TestClient) -> None
             assert source["sha256"] or source["commit"] or source["kind"] != "file", path
 
 
+GATE_ORDER = ["G-A", "G-B0", "G-C0", "Enforce", "G-P", "PREREG-R", "G-B2"]  # brief §G1
+
+
 def test_overview_gates_milestones_and_gate_a(client: TestClient) -> None:
     body = Overview.model_validate(client.get("/v1/overview").json())
     gates = {g.id: g for g in body.gates}
-    assert list(gates) == ["G-A", "G-B0", "G-C0", "G-P", "G-B2"]
-    for gate_id in gates:
+    assert list(gates) == GATE_ORDER
+    for gate_id in ("G-A", "G-B0", "G-C0", "G-P", "G-B2"):
         line, cells = _raw_row(f"| {gate_id} |")
         assert gates[gate_id].source.line == line
         assert (gates[gate_id].fails_when, gates[gate_id].then) == (cells[1], cells[2])
+        quote_roles = {q.role for q in gates[gate_id].pass_rule + gates[gate_id].consequence}
+        assert {"fails_when", "consequence"} <= quote_roles
+    for gate_id in ("Enforce", "PREREG-R"):
+        assert gates[gate_id].fails_when is None and gates[gate_id].then is None
+    # Every quote is verbatim on the line it cites (or null with a note).
+    for gate in body.gates:
+        assert gate.timing and gate.pass_rule and gate.consequence, gate.id
+        assert gate.reason, gate.id
+        for quote in gate.timing + gate.pass_rule + gate.consequence:
+            assert quote.quote is not None, (gate.id, quote.record, quote.note)
+            assert quote.source.line is not None
+            lines = (ROOT / quote.source.path).read_text(encoding="utf-8").splitlines()
+            assert quote.quote in lines[quote.source.line - 1], (gate.id, quote.record)
+    enforce = gates["Enforce"]
+    assert {q.record for q in enforce.pass_rule} >= {"R-009", "R-012"}
+    assert [t.id for t in enforce.tests] == ["AT-R03", "AT-R04", "AT-K01", "AT-K02"]
+    for test in enforce.tests:
+        line, cells = _raw_row(f"| {test.id} |")
+        assert test.source is not None and test.source.line == line and test.status == cells[4]
+    assert any(
+        q.source.path.endswith("00_GRAYBENCH_FINAL_DECISION.md")
+        for q in gates["PREREG-R"].pass_rule
+    )
     d042_line, _ = _raw_row("| D-042 |")
     for gate_id in ("G-B0", "G-C0", "G-B2"):
         assert gates[gate_id].status == "blocked"
+        assert gates[gate_id].reason.startswith("D-042: ")
         assert [b.record for b in gates[gate_id].blocked_by] == ["D-042"]
         assert gates[gate_id].blocked_by[0].source.line == d042_line
         assert gates[gate_id].blocked_by[0].quote in TRACKER.read_text(encoding="utf-8")
-    assert gates["G-P"].status == "pending" and not gates["G-P"].blocked_by
+    for gate_id in ("Enforce", "G-P", "PREREG-R"):
+        assert gates[gate_id].status == "pending" and not gates[gate_id].blocked_by
+    assert gates["G-A"].status == "in_progress"
+    assert gates["G-A"].reason.startswith(f"{body.gate_a.complete_in_persona} of 8 interviews")
     # Newest Status-log row wins (D-029), verbatim.
     line, cells = _newest_status_row()
     task = cells[0].split(" ")[0]
@@ -173,6 +204,45 @@ def test_sim_gb5_results_equal_stored_values(client: TestClient) -> None:
         assert h.source.line is not None
         assert prereg[h.source.line - 1].startswith(f"{h.id} ({h.name}): ")
     assert {f.id: f.value for f in body.decision_flags} == stored["decision"]
+
+
+def test_sim_gb5_serves_every_preregistered_hypothesis(client: TestClient) -> None:
+    """H1…H9 of PREREG5 §6, none omitted; H8 rows and H9 retention exactly as stored."""
+    body = Results.model_validate(client.get("/v1/experiments/sim-gb5/results").json())
+    stored = json.loads((ROOT / "sim/gb5/results/gate5_eval.json").read_text(encoding="utf-8"))
+    prereg = (ROOT / "sim/gb5/PREREG5.md").read_text(encoding="utf-8").splitlines()
+    labelled = [ln.split(" ", 1)[0] for ln in prereg if re.match(r"^H\d+ \([^)]*\): ", ln)]
+    assert labelled == [f"H{n}" for n in range(1, 10)]
+    assert [h.id for h in body.hypotheses] == labelled
+    by_id = {h.id: h for h in body.hypotheses}
+    assert (by_id["H8"].name, by_id["H9"].name) == ("reported", "component retention")
+    assert all(h.reason is None for h in body.hypotheses)
+    assert {c.key: c.value for c in by_id["H8"].counts} == {
+        "sh_better": stored["H8"]["sh_better"],
+        "sh_worse": stored["H8"]["sh_worse"],
+    }
+    keys = ("scenario", "a", "b", "pct", "lo", "hi", "wins", "n", "p", "p_holm")
+    for hid in ("H7", "H8"):
+        rows = [e for e in body.effects if e.hypothesis == hid]
+        assert [
+            (e.scenario, e.arm, e.comparator, e.pct, e.lo, e.hi, e.wins, e.n, e.p, e.p_holm)
+            for e in rows
+        ] == [tuple(r[k] for k in keys) for r in stored[hid]["results"]]
+        assert all(e.hypothesis_kind == "reported" for e in rows)
+        assert all(e.hypothesis_source and e.hypothesis_source.line for e in rows)
+    h9_rows = [e for e in body.effects if e.hypothesis == "H9"]
+    expected = [r for ab in stored["H9"].values() for r in ab["results"]]
+    assert [(e.scenario, e.arm, e.comparator, e.pct, e.p_holm) for e in h9_rows] == [
+        (r["scenario"], r["a"], r["b"], r["pct"], r["p_holm"]) for r in expected
+    ]
+    assert [r.ablation for r in body.retention] == list(stored["H9"])
+    for item in body.retention:
+        record = stored["H9"][item.ablation]
+        assert item.sig_worse_without == record["sig_worse_without"]
+        assert item.sig_better_without == record["sig_better_without"]
+        assert item.retained_with_evidence == record["retained_with_evidence"]
+        assert item.worst_case_regret == record["worst_case_regret"]
+        assert item.rows == len(record["results"]) and item.comparator == "c3cg2_pg"
 
 
 def test_b0_results_sealed_without_effects(client: TestClient) -> None:

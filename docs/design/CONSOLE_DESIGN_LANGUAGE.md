@@ -363,6 +363,20 @@ fresh clone the run panels answer "unavailable" with the reason instead.
 | Audit | Acceptance tests | tracker Appendix AT (verbatim) | Record (`SRC`) | `GET /v1/acceptance` | real | — |
 | Audit | Picker events: exclusion, recovery, cap_release, mode_change | picker audit log (not built) | — | `GET /v1/audit` (types listed as planned) | planned | M7.4 (mode changes M7.2) |
 
+**Addendum 2026-12-06 (task C2, Phase 1; supervisor's C1 review; this document stays FINAL).** Notes to rows of the
+table above; the rows themselves stay as written.
+- Row "Results | sim-gb5": the endpoint also serves **H8** ("reported": `c3cg2_sh` vs `c3cg2_pg` per scenario, Holm)
+  and **H9** ("component retention": each ablation arm vs `c3cg2_pg`), which `sim/gb5/PREREG5.md` §6 pre-registers
+  (lines 83–86). Every `H<n> (kind):` line of the prereg is served with its label, kind and line reference; H8 effect
+  rows carry the same fields as H1–H7; H9 adds `retention[]` (per ablation: significantly worse / better without,
+  retained with evidence, worst-case regret) exactly as stored in `gate5_eval.json`. Nothing pre-registered is omitted.
+- Row "Overview | Gate rail": the rail serves the **seven** gates of brief §G1 in its order — G-A, G-B0, G-C0,
+  Enforce, G-P, PREREG-R, G-B2 — each with timing, pass rule and consequence quoted verbatim with line references
+  (tracker §2/§4 for the five; R-009, R-012 and acceptance matrix §8 for Enforce; 00 §5, final package 02 §3, tracker
+  M10 and the action plan for PREREG-R), a short `reason` beside the status, and prerequisite test rows (Enforce).
+- New: `GET /` returns a JSON index (name, HEAD commit, links to `/docs`, `/openapi.json`, `/v1/overview`, and the web
+  console URLs) instead of 404.
+
 ## Appendix A — contrast table (WCAG 2.2; `python3 -I tools/design/contrast.py`, 2026-12-06)
 
 | Theme | Foreground | Background | Ratio | Role | Required | Result |

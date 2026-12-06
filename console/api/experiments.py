@@ -52,6 +52,7 @@ from console.api.models import (
     RegretRow,
     RegretSeparation,
     Results,
+    Retention,
     RunAttempt,
     RunCounts,
     RunSummary,
@@ -59,6 +60,7 @@ from console.api.models import (
     ScenarioValue,
     SecondaryRow,
     SeedSet,
+    StoredCount,
     StoredDecision,
     TimeStamp,
 )
@@ -1021,6 +1023,7 @@ class Parts:
     effects: list[Effect] = field(default_factory=list)
     regret_separation: list[RegretSeparation] = field(default_factory=list)
     safety: list[SafetyResult] = field(default_factory=list)
+    retention: list[Retention] = field(default_factory=list)
     regret: list[RegretRow] = field(default_factory=list)
     r2: list[ArmFlag] = field(default_factory=list)
     r2_rule: Flag | None = None
@@ -1061,6 +1064,7 @@ def build_results(
         effects=parts.effects,
         regret_separation=parts.regret_separation,
         safety=parts.safety,
+        retention=parts.retention,
         regret=parts.regret,
         r2=parts.r2,
         r2_rule=parts.r2_rule,
@@ -1073,7 +1077,12 @@ def build_results(
     )
 
 
-def effect(hypothesis: str, row: dict[str, object]) -> Effect | None:
+def effect(
+    hypothesis: str,
+    row: dict[str, object],
+    kind: str | None = None,
+    source: LineRef | None = None,
+) -> Effect | None:
     pct, lo, hi = as_float(row.get("pct")), as_float(row.get("lo")), as_float(row.get("hi"))
     wins, n = as_int(row.get("wins")), as_int(row.get("n"))
     a, b, scenario = as_str(row.get("a")), as_str(row.get("b")), as_str(row.get("scenario"))
@@ -1083,6 +1092,8 @@ def effect(hypothesis: str, row: dict[str, object]) -> Effect | None:
         return None
     return Effect(
         hypothesis=hypothesis,
+        hypothesis_kind=kind,
+        hypothesis_source=source,
         scenario=scenario,
         arm=a,
         comparator=b,
@@ -1130,43 +1141,93 @@ def secondary_rows(repo: Repo, log: SourceLog, rel: str) -> list[SecondaryRow]:
 def _family(hid: str) -> HypothesisFamily:
     if hid in ("H3", "H4"):
         return "regret_separation"
+    if hid == "H9":
+        return "component_retention"
     return "safety" if hid == "H6" else "effects"
 
 
+def _hid_key(hid: str) -> int:
+    return int(hid[1:]) if hid[1:].isdigit() else 999
+
+
+# Stored integer counts per hypothesis block (gate5_eval.json), served verbatim under their keys.
+_COUNT_KEYS = ("n_pass", "needed", "wins", "losses", "sh_better", "sh_worse")
+
+
 def gb5_parts(repo: Repo, log: SourceLog, ev: dict[str, object], d: SimDef) -> Parts:
+    """PREREG5 §6 hypotheses H1…H9 (every 'H<n> (kind):' line of the prereg; none omitted)."""
     parts = Parts()
     pre = repo.prereg5()
     hyps = {h.id: h for h in pre[0]} if pre else {}
     flags = {f.id: f for f in pre[1]} if pre else {}
     if pre:
         log.file(pre[2], "SIM")
-    for hid in ("H1", "H2", "H3", "H4", "H5", "H6", "H7"):
+    stored_ids = [k for k in ev if re.fullmatch(r"H\d+", k)]
+    for hid in sorted(set(hyps) | set(stored_ids), key=_hid_key):
         block = as_dict(ev.get(hid))
         record = hyps.get(hid)
         family = _family(hid)
+        source = LineRef(
+            path=d.prereg[0],
+            line=record.line if record else None,
+            line_end=record.line_end if record else None,
+        )
+        kind = record.name if record else None
+        reason = None
+        if not block:
+            reason = f"no stored result for {hid} in {d.eval_json}"
+        elif record is None:
+            reason = f"{hid} is stored but has no 'H<n> (kind):' line in {d.prereg[0]}"
         parts.hypotheses.append(
             Hypothesis(
                 id=hid,
-                name=record.name if record else hid,
+                name=kind or hid,
                 statement=record.statement if record else "",
-                source=LineRef(
-                    path=d.prereg[0],
-                    line=record.line if record else None,
-                    line_end=record.line_end if record else None,
-                ),
+                source=source,
                 family=family,
                 passed=as_bool(block.get("passed")),
                 n_pass=as_int(block.get("n_pass")),
                 needed=as_int(block.get("needed")),
                 wins=as_int(block.get("wins")),
                 losses=as_int(block.get("losses")),
+                counts=[
+                    StoredCount(key=key, value=count)
+                    for key in _COUNT_KEYS
+                    if (count := as_int(block.get(key))) is not None
+                ],
+                reason=reason,
             )
         )
         if family == "effects":
             for row in as_list(block.get("results")):
-                found = effect(hid, as_dict(row))
+                found = effect(hid, as_dict(row), kind, source)
                 if found is not None:
                     parts.effects.append(found)
+        elif family == "component_retention":
+            for ablation, value in block.items():
+                item = as_dict(value)
+                rows = as_list(item.get("results"))
+                comparators = sorted(
+                    {str(as_dict(r).get("b")) for r in rows if as_dict(r).get("b")}
+                )
+                for row in rows:
+                    found = effect(hid, as_dict(row), kind, source)
+                    if found is not None:
+                        parts.effects.append(found)
+                parts.retention.append(
+                    Retention(
+                        hypothesis=hid,
+                        ablation=ablation,
+                        comparator=", ".join(comparators),
+                        sig_worse_without=[str(x) for x in as_list(item.get("sig_worse_without"))],
+                        sig_better_without=[
+                            str(x) for x in as_list(item.get("sig_better_without"))
+                        ],
+                        retained_with_evidence=bool(item.get("retained_with_evidence")),
+                        worst_case_regret=as_float(item.get("worst_case_regret")),
+                        rows=len(rows),
+                    )
+                )
         elif family == "regret_separation":
             for comparator, value in as_dict(block.get("per")).items():
                 v = as_dict(value)

@@ -19,7 +19,9 @@ passage now lives: `docs/history/GRAYBENCH_RECOVERY_CHECKPOINT.md`, addendum "Ph
 - Status: Phase R complete (2026-12-03); M0.1–M0.3 done (2026-12-03); M1.1–M1.6 done (2026-12-05); P-M1.7 testbed
   stabilisation (workspace task, 2026-12-05) **not accepted**: CPU budget v2 + calibration v2 (D-039–D-041) gave 12/20
   healthy runs PASS at 80 req/s (20/20 needed); P-M2.1 runner core done with a functional-only smoke on the D-042
-  development host (`K8S-dev`, not a measured result); next prompt P-M2.2 (HANDOFF). Details:
+  development host (`K8S-dev`, not a measured result); M2.2 done; M2.3a done with a known limitation (AT-R03 v1, `SIM`);
+  M3 in progress (Gate A: 0 of 8 interviews); M12.0 and M12.1 done (console design language, read-only console API;
+  D-045, D-046); next task C2 = P-M12.2 (console web); measured work waits for a measurement host (D-042). Details:
   `progress-tracker.md` §2 + Status log (D-029) and HANDOFF.
 - Evidence so far: `SRC`, `UNIT` and `SIM`; `K8S` for the testbed infrastructure (kind + EG v1.9.4 + 2 Envoy
   replicas, M1.1), for loadgen at 1 000 req/s against the two Envoy pods (no backend, all 404; M1.6) and for svc behind

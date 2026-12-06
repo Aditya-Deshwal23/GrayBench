@@ -127,6 +127,12 @@ same transform as the frozen rule's residual, log(max(svc_us/1000, 0.5)) (archit
 residuals alike); `calibrate.FROZEN_FLOOR_MS` / `calibrate.log_service_ms` are the single definition used by both. The
 frozen `cal.pkl` is still reproduced within 1e-9 (its calibration sample never goes below 0.5 ms).
 
+Addendum 2026-12-06 (task C2; quantile scopes): the per-class latency quantiles in a run's `summary.json`
+(`p50_latency_us_2xx`, `p99_latency_us_2xx`, written by `collect.py`) cover **every** record of `requests.jsonl.gz`,
+all phases including the warm-up. Analyses use the loadgen **measured window** only (`analyze_b0.py` does). The console
+API serves both scopes and labels each one (`/v1/runs/{run_id}/series` `totals[].scope`: `run` = all phases, equal to
+`summary.json`; `measured_window` = the loadgen measured window).
+
 ## Rules (`CLAUDE.md`)
 
 Never invent results. Label every result `SIM`, `UNIT` or real-testbed (`SEP`/`PROXY`/`K8S`/`RFAULT`). Timestamps from

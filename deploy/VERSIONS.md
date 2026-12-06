@@ -284,3 +284,9 @@ silence that notice (`console/api/tests/conftest.py`).
 The web dependencies approved by D-046 (React, Vite, TanStack, Observable Plot, Radix, Octicons, IBM Plex via
 @fontsource, openapi-typescript/openapi-fetch, test tooling) and the Node.js Active LTS are pinned when `console/web` is
 created (P-M12.2, task C2).
+
+Fence (task C2 Phase 1, 2026-12-06; supervisor answer to C1): `console/api/tests/test_dependency_fence.py` fails if any
+OpenTelemetry SDK, exporter, instrumentation or distro distribution is installed or importable, and checks that
+`opentelemetry-api` is present only because fastapi requires it as a core dependency (verified on PyPI: fastapi 0.165.2
+requires `opentelemetry-api>=1.44.0`; the SDK and the OTLP exporter sit behind fastapi's optional extras, which are not
+installed).

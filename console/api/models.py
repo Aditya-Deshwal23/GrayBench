@@ -18,7 +18,7 @@ WallClock = Literal["api_host_wall", "runner_wall", "git_committer", "file_mtime
 MonoClock = Literal["runner_mono", "loadgen_mono_us", "pod_mono_us"]
 Availability = Literal["available", "partial", "unavailable", "planned", "not_measured", "sealed"]
 ExperimentStatus = Literal["draft", "frozen", "running", "complete", "incomplete", "unknown"]
-HypothesisFamily = Literal["effects", "regret_separation", "safety"]
+HypothesisFamily = Literal["effects", "regret_separation", "safety", "component_retention"]
 
 
 class Model(BaseModel):
@@ -168,13 +168,43 @@ class GateMilestone(Model):
     source: LineRef | None
 
 
-class Gate(Model):
+class GateQuote(Model):
+    """A verbatim quote from the record that defines a gate's timing, rule or consequence.
+    ``quote`` is null (with ``note``) when the record no longer contains the text."""
+
+    role: Literal["timing", "pass", "fails_when", "consequence"]
+    record: str
+    authority: str
+    quote: str | None
+    source: LineRef
+    note: str | None
+
+
+class GateTest(Model):
+    """A prerequisite acceptance test (tracker Appendix AT row, verbatim status and evidence)."""
+
     id: str
-    fails_when: str
-    then: str
+    status: str | None
+    evidence: str | None
+    source: LineRef | None
+
+
+class Gate(Model):
+    """One of the seven gates of brief §G1. ``reason`` is the short text shown next to the status;
+    ``status_reason`` states the derivation rule. ``fails_when``/``then`` are the tracker §4 cells
+    (null for Enforce and PREREG-R, which have no §4 row)."""
+
+    id: str
+    fails_when: str | None
+    then: str | None
     source: LineRef
     status: Literal["pending", "in_progress", "blocked", "decided"]
     status_reason: str
+    reason: str
+    timing: list[GateQuote]
+    pass_rule: list[GateQuote]
+    consequence: list[GateQuote]
+    tests: list[GateTest]
     milestones: list[GateMilestone]
     mapping: str
     blocked_by: list[RecordQuote]
@@ -228,6 +258,24 @@ class Overview(Envelope):
     latest_runs: list[RunAttempt]
     latest_runs_reason: str | None
     evidence_counts: list[EvidenceCount]
+
+
+class IndexLink(Model):
+    rel: str
+    href: str
+    title: str
+
+
+class RootIndex(Envelope):
+    """GET /: what this server is and where to go (no data beyond the HEAD commit)."""
+
+    name: str
+    description: str
+    api_version: str
+    head: RepoHead | None
+    head_reason: str | None
+    links: list[IndexLink]
+    web_console: list[IndexLink]
 
 
 # ----------------------------------------------------------------------------------- experiments
@@ -358,7 +406,18 @@ class ExperimentDetail(Envelope):
 # --------------------------------------------------------------------------------------- results
 
 
+class StoredCount(Model):
+    """A count stored in the result file under ``key``, verbatim (e.g. H8 ``sh_better``)."""
+
+    key: str
+    value: int
+
+
 class Hypothesis(Model):
+    """A pre-registered hypothesis: ``id`` is its label and ``name`` its kind, both verbatim
+    from the prereg line ``source`` ('H8 (reported): …'). ``reason`` says why stored values are
+    absent."""
+
     id: str
     name: str
     statement: str
@@ -369,10 +428,14 @@ class Hypothesis(Model):
     needed: int | None
     wins: int | None
     losses: int | None
+    counts: list[StoredCount]
+    reason: str | None
 
 
 class Effect(Model):
     hypothesis: str
+    hypothesis_kind: str | None
+    hypothesis_source: LineRef | None
     scenario: str
     arm: str
     comparator: str
@@ -419,6 +482,20 @@ class SafetyResult(Model):
     b_passed: bool
     c_passed: bool
     passed: bool
+
+
+class Retention(Model):
+    """H9 component retention for one ablation arm, exactly as stored (``gate5_eval.json`` H9);
+    its paired rows (ablation vs the full arm) are in ``effects`` with hypothesis H9."""
+
+    hypothesis: str
+    ablation: str
+    comparator: str
+    sig_worse_without: list[str]
+    sig_better_without: list[str]
+    retained_with_evidence: bool
+    worst_case_regret: float | None
+    rows: int
 
 
 class RegretRow(Model):
@@ -511,6 +588,7 @@ class Results(Envelope):
     effects: list[Effect]
     regret_separation: list[RegretSeparation]
     safety: list[SafetyResult]
+    retention: list[Retention]
     regret: list[RegretRow]
     r2: list[ArmFlag]
     r2_rule: Flag | None

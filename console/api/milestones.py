@@ -169,47 +169,304 @@ def prerequisite_chain(
     return head, chain
 
 
+QuoteRole = Literal["timing", "pass", "fails_when", "consequence"]
+
+REFINEMENT_LOG = "docs/refinement/GRAYBENCH_REFINEMENT_DECISION_LOG.md"
+MATRIX = "docs/refinement/GRAYBENCH_ACCEPTANCE_TEST_MATRIX.md"
+ACTION_PLAN = "docs/refinement/GRAYBENCH_P0_P1_P2_ACTION_PLAN.md"
+DOC00 = "docs/final-package/00_GRAYBENCH_FINAL_DECISION.md"
+DOC02 = "docs/final-package/02_RESEARCH_QUESTIONS_AND_HYPOTHESES.md"
+
+# R-001 levels, as shown next to each quote (brief §A1; CLAUDE.md §4).
+AUTH_00 = "final decision (00)"
+AUTH_DECISION = "decision record"
+AUTH_TRACKER = "progress-tracker.md (domain-binding)"
+AUTH_PACKAGE = "final package (domain-binding)"
+AUTH_SUPPORTING = "supporting document (explains and plans; never overrides a decision)"
+
+
+@dataclass(frozen=True)
+class QuoteSpec:
+    """A verbatim quote: the first line of ``path`` that starts with ``line_prefix`` (if given)
+    and contains ``needle``; the quote is ``needle`` itself, so it is verbatim by construction."""
+
+    role: QuoteRole
+    record: str
+    authority: str
+    path: str
+    needle: str
+    line_prefix: str | None = None
+    note: str | None = None
+
+
 @dataclass(frozen=True)
 class GateSpec:
     id: str
     milestones: tuple[str, ...]
     mapping: str
     blocked_by: tuple[str, ...]
+    quotes: tuple[QuoteSpec, ...]
+    tests: tuple[str, ...] = ()
+    tracker_row: bool = True  # the gate has a tracker §4 row (fails_when / then)
 
 
-# Mapping of tracker §4 gates to tracker §2 milestones, with the records that say so.
+def _q(
+    role: QuoteRole,
+    record: str,
+    authority: str,
+    path: str,
+    needle: str,
+    prefix: str | None = None,
+    note: str | None = None,
+) -> QuoteSpec:
+    return QuoteSpec(role, record, authority, path, needle, prefix, note)
+
+
+# The seven gates of brief §G1, in its order. The five tracker §4 gates also serve their §4 row
+# (fails_when → pass rule, then → consequence); timing comes from the tracker §2 heading rows.
+# Enforce and PREREG-R have no §4 row: their quotes come from the records brief §E7/§E8 rest on.
 GATE_SPECS: tuple[GateSpec, ...] = (
     GateSpec(
         "G-A",
         ("M3",),
         "tracker §2 row M3 'Gate A: customer validity (months 1–3, parallel)'; §3 months 1–3",
         (),
+        (
+            _q(
+                "timing",
+                "tracker §2 M3",
+                AUTH_TRACKER,
+                TRACKER,
+                "Gate A: customer validity (months 1–3, parallel)",
+                "| **M3** |",
+            ),
+            _q(
+                "pass",
+                "tracker §2 M3 (acceptance)",
+                AUTH_TRACKER,
+                TRACKER,
+                "§6 protocol; ≥ 5 of 8",
+                "| **M3** |",
+            ),
+        ),
     ),
     GateSpec(
         "G-B0",
         ("M2.1", "M2.2", "M2.3"),
         "tracker §2 group 'M2 Gate B0: fault realism (month 3)' (M2.1–M2.3); §3 roadmap months 1–3",
         ("D-042",),
+        (
+            _q(
+                "timing",
+                "tracker §2 M2",
+                AUTH_TRACKER,
+                TRACKER,
+                "Gate B0: fault realism (month 3)",
+                "| **M2** |",
+            ),
+        ),
     ),
     GateSpec(
         "G-C0",
         ("M5.1", "M5.2", "M5.3"),
         "tracker §2 group 'M5 Gate C0: integration spike (month 5)' (M5.1–M5.3); §3 months 3–5",
         ("D-042",),
+        (
+            _q(
+                "timing",
+                "tracker §2 M5",
+                AUTH_TRACKER,
+                TRACKER,
+                "Gate C0: integration spike (month 5)",
+                "| **M5** |",
+            ),
+        ),
+    ),
+    GateSpec(
+        "Enforce",
+        ("M8.2",),
+        "R-009 (noise gate) and R-012 (AT-K01, stamped M8 safety protocol) before the first "
+        "enforce-mode run; tracker §2 M8.2 'Canary 10 % → enforce'; tests per acceptance matrix §8",
+        (),
+        (
+            _q(
+                "timing",
+                "R-009",
+                AUTH_DECISION,
+                REFINEMENT_LOG,
+                "before any enforce-mode run",
+                "| R-009 |",
+            ),
+            _q(
+                "timing",
+                "R-012",
+                AUTH_DECISION,
+                REFINEMENT_LOG,
+                "Thresholds are fixed in a stamped M8 safety protocol before the first enforce run",
+                "| R-012 |",
+            ),
+            _q(
+                "pass",
+                "R-009",
+                AUTH_DECISION,
+                REFINEMENT_LOG,
+                "from B0 A/A receipts, slow-noise sd ≤ 0.10 (per class and per pod) and "
+                "frozen-rule replay ≤ 0.02 false accusations per healthy cell-hour",
+                "| R-009 |",
+            ),
+            _q(
+                "pass",
+                "R-012",
+                AUTH_DECISION,
+                REFINEMENT_LOG,
+                "C5 made measurable: two replicas, spread, PDB and the kill-one gate AT-K01",
+                "| R-012 |",
+            ),
+            _q(
+                "pass",
+                "acceptance matrix §8 'Enforce mode (M8.2)'",
+                AUTH_SUPPORTING,
+                MATRIX,
+                "AT-R03, AT-R04, AT-K01, AT-K02 pass",
+                "| Enforce mode (M8.2) |",
+            ),
+            _q(
+                "consequence",
+                "R-009",
+                AUTH_DECISION,
+                REFINEMENT_LOG,
+                "If it fails, no enforce-mode run until a PREREG6 candidate passes; if none passes "
+                "by G-P (month 12), the existing G-P rule applies",
+                "| R-009 |",
+            ),
+        ),
+        tests=("AT-R03", "AT-R04", "AT-K01", "AT-K02"),
+        tracker_row=False,
     ),
     GateSpec(
         "G-P",
         ("M8.1", "M8.2", "M8.3", "M8.4", "M8.5", "M8.6", "G-P"),
         "tracker §2 rows M8.1–M8.6 and 'Gate G-P (month 12)'; §3 roadmap months 10–12",
         (),
+        (
+            _q(
+                "timing",
+                "tracker §2 Gate G-P",
+                AUTH_TRACKER,
+                TRACKER,
+                "Gate G-P (month 12)",
+                "| **Gate G-P (month 12)** |",
+            ),
+            _q(
+                "pass",
+                "tracker §2 Gate G-P",
+                AUTH_TRACKER,
+                TRACKER,
+                "Safety holds in M8.2/M8.5 and validation (exploratory) shows ≥ 20 % "
+                "affected-class p99/SLO reduction vs LeastRequest",
+                "| **Gate G-P (month 12)** |",
+            ),
+        ),
+    ),
+    GateSpec(
+        "PREREG-R",
+        ("M10.1", "M10.2"),
+        "tracker §2 group 'M10 Pre-registration' (M10.1–M10.2); 00 §5; final package 02 §3",
+        (),
+        (
+            _q(
+                "timing",
+                "final package 02 §3",
+                AUTH_PACKAGE,
+                DOC02,
+                "PREREG-R, to be frozen in month 15 with fresh seeds",
+            ),
+            _q(
+                "timing",
+                "tracker §2 M10",
+                AUTH_TRACKER,
+                TRACKER,
+                "Pre-registration (months 13–14)",
+                "| **M10** |",
+                "the two timing records differ (month 15 vs months 13–14); both quoted, not "
+                "resolved here",
+            ),
+            _q("pass", "00 §5", AUTH_00, DOC00, "write PREREG-R before any real confirmatory run."),
+            _q(
+                "pass",
+                "tracker §2 M10.2 (acceptance)",
+                AUTH_TRACKER,
+                TRACKER,
+                "prereg hash recorded before any confirmatory run",
+                "| M10.2 |",
+            ),
+            _q(
+                "pass",
+                "action plan gate table 'PREREG-R (month 15)'",
+                AUTH_SUPPORTING,
+                ACTION_PLAN,
+                "hypotheses, families, n (P1-9), arms (P1-8), scenario set (D-020) frozen and "
+                "hashed before the first confirmatory run",
+                "| PREREG-R (month 15) |",
+            ),
+            _q(
+                "consequence",
+                "00 §5",
+                AUTH_00,
+                DOC00,
+                "write PREREG-R before any real confirmatory run.",
+                None,
+                "no record states a separate consequence; this rule means no real confirmatory "
+                "run starts without PREREG-R",
+            ),
+        ),
+        tracker_row=False,
     ),
     GateSpec(
         "G-B2",
         ("M11.1", "M11.2", "M11.3", "G-B2"),
         "tracker §2 rows M11.1–M11.3 and 'Gate G-B2 (month 17)'; R-019 (analysis month 18)",
         ("D-042",),
+        (
+            _q(
+                "timing",
+                "tracker §2 Gate G-B2",
+                AUTH_TRACKER,
+                TRACKER,
+                "Gate G-B2 (month 17)",
+                "| **Gate G-B2 (month 17)** |",
+            ),
+            _q(
+                "timing",
+                "R-019",
+                AUTH_DECISION,
+                REFINEMENT_LOG,
+                "G-B2: decision at month 17 (tracker), analysis complete at month 18 (00, 15)",
+                "| R-019 |",
+            ),
+            _q(
+                "pass",
+                "tracker §2 Gate G-B2",
+                AUTH_TRACKER,
+                TRACKER,
+                "H2, H3, H5 pass → C3-CG becomes a product component; otherwise negative-result "
+                "paper and static recommendation",
+                "| **Gate G-B2 (month 17)** |",
+            ),
+        ),
     ),
 )
+
+
+def find_quote(text: str, spec: QuoteSpec) -> int | None:
+    """1-based line of the first line matching the spec (prefix and needle), else None."""
+    for number, line in enumerate(text.splitlines(), start=1):
+        if spec.line_prefix is not None and not line.startswith(spec.line_prefix):
+            continue
+        if spec.needle in line:
+            return number
+    return None
+
 
 # D-042's sentence that blocks measurements until a measurement host is declared.
 D042_BLOCK = (
@@ -252,6 +509,16 @@ def gate_state(
         return GateState("in_progress", "a mapped milestone is in progress")
     done = sum(s.startswith("done") for s in statuses)
     return GateState("pending", f"{done} of {len(spec.milestones)} mapped milestones done")
+
+
+def first_open(spec: GateSpec, resolved: list[ResolvedMilestone]) -> str | None:
+    """'M8.1 todo': the first mapped milestone that is not done, with its status."""
+    by_id = {m.id: m for m in resolved}
+    for task_id in spec.milestones:
+        current = by_id.get(task_id)
+        if current is None or not current.status.startswith("done"):
+            return f"{task_id} {current.status if current else 'unknown'}"
+    return None
 
 
 def measurement_host_records(tracker: Tracker) -> list[str]:

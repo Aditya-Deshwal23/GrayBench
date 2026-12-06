@@ -987,6 +987,27 @@
             "title": "Hypothesis",
             "type": "string"
           },
+          "hypothesis_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hypothesis Kind"
+          },
+          "hypothesis_source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LineRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "lo": {
             "title": "Lo",
             "type": "number"
@@ -1084,6 +1105,8 @@
         },
         "required": [
           "hypothesis",
+          "hypothesis_kind",
+          "hypothesis_source",
           "scenario",
           "arm",
           "comparator",
@@ -2057,6 +2080,7 @@
       },
       "Gate": {
         "additionalProperties": false,
+        "description": "One of the seven gates of brief §G1. ``reason`` is the short text shown next to the status;\n``status_reason`` states the derivation rule. ``fails_when``/``then`` are the tracker §4 cells\n(null for Enforce and PREREG-R, which have no §4 row).",
         "properties": {
           "blocked_by": {
             "items": {
@@ -2065,9 +2089,23 @@
             "title": "Blocked By",
             "type": "array"
           },
+          "consequence": {
+            "items": {
+              "$ref": "#/components/schemas/GateQuote"
+            },
+            "title": "Consequence",
+            "type": "array"
+          },
           "fails_when": {
-            "title": "Fails When",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fails When"
           },
           "id": {
             "title": "Id",
@@ -2083,6 +2121,17 @@
             },
             "title": "Milestones",
             "type": "array"
+          },
+          "pass_rule": {
+            "items": {
+              "$ref": "#/components/schemas/GateQuote"
+            },
+            "title": "Pass Rule",
+            "type": "array"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
           },
           "source": {
             "$ref": "#/components/schemas/LineRef"
@@ -2101,9 +2150,30 @@
             "title": "Status Reason",
             "type": "string"
           },
+          "tests": {
+            "items": {
+              "$ref": "#/components/schemas/GateTest"
+            },
+            "title": "Tests",
+            "type": "array"
+          },
           "then": {
-            "title": "Then",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Then"
+          },
+          "timing": {
+            "items": {
+              "$ref": "#/components/schemas/GateQuote"
+            },
+            "title": "Timing",
+            "type": "array"
           }
         },
         "required": [
@@ -2113,6 +2183,11 @@
           "source",
           "status",
           "status_reason",
+          "reason",
+          "timing",
+          "pass_rule",
+          "consequence",
+          "tests",
           "milestones",
           "mapping",
           "blocked_by"
@@ -2215,6 +2290,115 @@
           "source"
         ],
         "title": "GateMilestone",
+        "type": "object"
+      },
+      "GateQuote": {
+        "additionalProperties": false,
+        "description": "A verbatim quote from the record that defines a gate's timing, rule or consequence.\n``quote`` is null (with ``note``) when the record no longer contains the text.",
+        "properties": {
+          "authority": {
+            "title": "Authority",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote"
+          },
+          "record": {
+            "title": "Record",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "timing",
+              "pass",
+              "fails_when",
+              "consequence"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/LineRef"
+          }
+        },
+        "required": [
+          "role",
+          "record",
+          "authority",
+          "quote",
+          "source",
+          "note"
+        ],
+        "title": "GateQuote",
+        "type": "object"
+      },
+      "GateTest": {
+        "additionalProperties": false,
+        "description": "A prerequisite acceptance test (tracker Appendix AT row, verbatim status and evidence).",
+        "properties": {
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LineRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "evidence",
+          "source"
+        ],
+        "title": "GateTest",
         "type": "object"
       },
       "GatewayClassInfo": {
@@ -2555,12 +2739,21 @@
       },
       "Hypothesis": {
         "additionalProperties": false,
+        "description": "A pre-registered hypothesis: ``id`` is its label and ``name`` its kind, both verbatim\nfrom the prereg line ``source`` ('H8 (reported): …'). ``reason`` says why stored values are\nabsent.",
         "properties": {
+          "counts": {
+            "items": {
+              "$ref": "#/components/schemas/StoredCount"
+            },
+            "title": "Counts",
+            "type": "array"
+          },
           "family": {
             "enum": [
               "effects",
               "regret_separation",
-              "safety"
+              "safety",
+              "component_retention"
             ],
             "title": "Family",
             "type": "string"
@@ -2617,6 +2810,17 @@
             ],
             "title": "Passed"
           },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
           "source": {
             "$ref": "#/components/schemas/LineRef"
           },
@@ -2646,9 +2850,35 @@
           "n_pass",
           "needed",
           "wins",
-          "losses"
+          "losses",
+          "counts",
+          "reason"
         ],
         "title": "Hypothesis",
+        "type": "object"
+      },
+      "IndexLink": {
+        "additionalProperties": false,
+        "properties": {
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "rel": {
+            "title": "Rel",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rel",
+          "href",
+          "title"
+        ],
+        "title": "IndexLink",
         "type": "object"
       },
       "JsonValue": {},
@@ -4115,6 +4345,13 @@
             "title": "Regret Separation",
             "type": "array"
           },
+          "retention": {
+            "items": {
+              "$ref": "#/components/schemas/Retention"
+            },
+            "title": "Retention",
+            "type": "array"
+          },
           "run_summaries": {
             "items": {
               "$ref": "#/components/schemas/RunSummary"
@@ -4220,6 +4457,7 @@
           "effects",
           "regret_separation",
           "safety",
+          "retention",
           "regret",
           "r2",
           "r2_rule",
@@ -4231,6 +4469,145 @@
           "planned"
         ],
         "title": "Results",
+        "type": "object"
+      },
+      "Retention": {
+        "additionalProperties": false,
+        "description": "H9 component retention for one ablation arm, exactly as stored (``gate5_eval.json`` H9);\nits paired rows (ablation vs the full arm) are in ``effects`` with hypothesis H9.",
+        "properties": {
+          "ablation": {
+            "title": "Ablation",
+            "type": "string"
+          },
+          "comparator": {
+            "title": "Comparator",
+            "type": "string"
+          },
+          "hypothesis": {
+            "title": "Hypothesis",
+            "type": "string"
+          },
+          "retained_with_evidence": {
+            "title": "Retained With Evidence",
+            "type": "boolean"
+          },
+          "rows": {
+            "title": "Rows",
+            "type": "integer"
+          },
+          "sig_better_without": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sig Better Without",
+            "type": "array"
+          },
+          "sig_worse_without": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sig Worse Without",
+            "type": "array"
+          },
+          "worst_case_regret": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Worst Case Regret"
+          }
+        },
+        "required": [
+          "hypothesis",
+          "ablation",
+          "comparator",
+          "sig_worse_without",
+          "sig_better_without",
+          "retained_with_evidence",
+          "worst_case_regret",
+          "rows"
+        ],
+        "title": "Retention",
+        "type": "object"
+      },
+      "RootIndex": {
+        "additionalProperties": false,
+        "description": "GET /: what this server is and where to go (no data beyond the HEAD commit).",
+        "properties": {
+          "api_version": {
+            "title": "Api Version",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "generated_at": {
+            "$ref": "#/components/schemas/TimeStamp"
+          },
+          "head": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RepoHead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "head_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Head Reason"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/IndexLink"
+            },
+            "title": "Links",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "web_console": {
+            "items": {
+              "$ref": "#/components/schemas/IndexLink"
+            },
+            "title": "Web Console",
+            "type": "array"
+          }
+        },
+        "required": [
+          "generated_at",
+          "sources",
+          "name",
+          "description",
+          "api_version",
+          "head",
+          "head_reason",
+          "links",
+          "web_console"
+        ],
+        "title": "RootIndex",
         "type": "object"
       },
       "RouteClass": {
@@ -5803,6 +6180,26 @@
         "title": "StatusRowModel",
         "type": "object"
       },
+      "StoredCount": {
+        "additionalProperties": false,
+        "description": "A count stored in the result file under ``key``, verbatim (e.g. H8 ``sh_better``).",
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "value"
+        ],
+        "title": "StoredCount",
+        "type": "object"
+      },
       "StoredDecision": {
         "additionalProperties": false,
         "properties": {
@@ -6132,6 +6529,28 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/": {
+      "get": {
+        "description": "What this server is: name, HEAD commit, links to /docs, /openapi.json, /v1/overview\nand the web console URLs.",
+        "operationId": "get_index__get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RootIndex"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Index",
+        "tags": [
+          "index"
+        ]
+      }
+    },
     "/v1/acceptance": {
       "get": {
         "description": "progress-tracker.md Appendix AT rows, verbatim.",
