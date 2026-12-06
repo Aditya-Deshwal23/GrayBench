@@ -24,6 +24,7 @@
 `v1.21 · 2026-12-06 · D-044: AT-R03 operational definition and density rule; calibration without the 0.5 ms floor (§E9)`
 `v1.22 · 2026-12-06 · P-M3: §E9 calibration on the frozen 0.5 ms floored transform (corrects v1.21); §G1 Gate A kit and tally (0 of 8 interviews)`
 `v1.23 · 2026-12-06 · C1 (P-M12.0): §U1 dated note (D-045 console now, planned state; D-046 fonts and icons); §U2 approved (UI-A1)`
+`v1.24 · 2026-12-06 · C1 (P-M12.1 adapted by D-045): §U1 console API as built (endpoints, sources[], planned/sealed/not_measured, SSE heartbeat; live bins deferred; TS client → P-M12.2)`
 
 **What this is.** A dense digest so that any coding agent, in any account or tool, can work on GrayBench without chat
 history. It is **not an authority**: if it disagrees with a source document (§A1), the source wins. Report the
@@ -1623,6 +1624,19 @@ Every number shows its source, time window, freshness and evidence level.
 - `GET /v1/picker/state`
 - `GET /v1/audit`
 - `SSE /v1/stream/run`, with events `bin`, `share`, `picker_transition`, `fault`, `run_state`.
+
+**Amendment 2026-12-06 (task C1: P-M12.1 adapted by D-045; contract `ui-context.md` Amendment 2026-12-06-UI-A1).**
+Built in `console/api` (FastAPI; `make console-api` → 127.0.0.1:8787; GET only; OpenAPI committed as
+`console/api/openapi.json`, drift fails `make check`). Every response carries `generated_at` (API host wall clock) and
+`sources[]` (repo-relative path, SHA-256 or commit, evidence, observed_at); unknown = null + reason. Added to the list
+above: `GET /v1/overview`, `GET /v1/acceptance`, `GET /v1/seeds`, `GET /v1/testbed/noise` (not measured, D-042).
+`GET /v1/picker/state` answers `planned` (M7.4) with the report §8 catalog. Results are sealed while a pre-registered or
+confirmatory/realism set is incomplete (B0 now). Run series/share come from `requests.jsonl.gz` verified against
+`raw/manifest.json`, on the loadgen clock, nearest rank as `collect.py` (whole-run values equal `summary.json` exactly);
+fault windows are "scheduled" (scenario seconds) plus `run.json` alignment on the runner clock. The SSE stream carries
+`run_state`, `fault` and a `heartbeat` every 2 s (monotonic ids, Last-Event-ID resume); `bin`, `share`,
+`picker_transition` are planned (loadgen `--live-bins` deferred to M12.5, D-045 (5)). TypeScript client generation
+moved to P-M12.2 (D-045 (7)). Fixtures: `console/api/tests/fixtures/` (real, derived; each with `SOURCE.json`).
 
 **Charts.** Only: lines over time, forest plots and table-heatmaps.
 - Lines 2 px; markers ≥ 8 px; one y-axis; log scale only when labelled.

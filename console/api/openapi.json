@@ -1,0 +1,6662 @@
+{
+  "components": {
+    "schemas": {
+      "Acceptance": {
+        "additionalProperties": false,
+        "properties": {
+          "generated_at": {
+            "$ref": "#/components/schemas/TimeStamp"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/AcceptanceRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "generated_at",
+          "sources",
+          "rows",
+          "total"
+        ],
+        "title": "Acceptance",
+        "type": "object"
+      },
+      "AcceptanceRow": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence": {
+            "title": "Evidence",
+            "type": "string"
+          },
+          "gate": {
+            "title": "Gate",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "pass_criterion": {
+            "title": "Pass Criterion",
+            "type": "string"
+          },
+          "requirement": {
+            "title": "Requirement",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/LineRef"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "requirement",
+          "pass_criterion",
+          "gate",
+          "status",
+          "evidence",
+          "source"
+        ],
+        "title": "AcceptanceRow",
+        "type": "object"
+      },
+      "ArmFlag": {
+        "additionalProperties": false,
+        "properties": {
+          "arm": {
+            "title": "Arm",
+            "type": "string"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "arm",
+          "passed"
+        ],
+        "title": "ArmFlag",
+        "type": "object"
+      },
+      "Audit": {
+        "additionalProperties": false,
+        "properties": {
+          "coverage_notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Coverage Notes",
+            "type": "array"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/AuditEvent"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "filters": {
+            "$ref": "#/components/schemas/AuditFilters"
+          },
+          "generated_at": {
+            "$ref": "#/components/schemas/TimeStamp"
+          },
+          "planned_types": {
+            "items": {
+              "$ref": "#/components/schemas/PlannedType"
+            },
+            "title": "Planned Types",
+            "type": "array"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "types_available": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Types Available",
+            "type": "array"
+          }
+        },
+        "required": [
+          "generated_at",
+          "sources",
+          "events",
+          "total",
+          "filters",
+          "types_available",
+          "planned_types",
+          "coverage_notes"
+        ],
+        "title": "Audit",
+        "type": "object"
+      },
+      "AuditEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "actor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor"
+          },
+          "details": {
+            "title": "Details",
+            "type": "string"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/EvidenceInfo"
+          },
+          "source_ref": {
+            "$ref": "#/components/schemas/LineRef"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          },
+          "time": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TimeStamp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "time",
+          "type",
+          "subject",
+          "details",
+          "actor",
+          "evidence",
+          "source_ref"
+        ],
+        "title": "AuditEvent",
+        "type": "object"
+      },
+      "AuditFilters": {
+        "additionalProperties": false,
+        "properties": {
+          "run": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run"
+          },
+          "since": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Since"
+          },
+          "type": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Type",
+            "type": "array"
+          }
+        },
+        "required": [
+          "type",
+          "since",
+          "run"
+        ],
+        "title": "AuditFilters",
+        "type": "object"
+      },
+      "CatalogMetric": {
+        "additionalProperties": false,
+        "properties": {
+          "freshness": {
+            "title": "Freshness",
+            "type": "string"
+          },
+          "line": {
+            "title": "Line",
+            "type": "integer"
+          },
+          "metric": {
+            "title": "Metric",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "unit_type": {
+            "title": "Unit Type",
+            "type": "string"
+          },
+          "window": {
+            "title": "Window",
+            "type": "string"
+          }
+        },
+        "required": [
+          "metric",
+          "unit_type",
+          "window",
+          "source",
+          "freshness",
+          "line"
+        ],
+        "title": "CatalogMetric",
+        "type": "object"
+      },
+      "ChainItem": {
+        "additionalProperties": false,
+        "properties": {
+          "depends_on": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Depends On",
+            "type": "array"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LineRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "status",
+          "evidence",
+          "depends_on",
+          "source"
+        ],
+        "title": "ChainItem",
+        "type": "object"
+      },
+      "ClassQuantiles": {
+        "additionalProperties": false,
+        "properties": {
+          "class_name": {
+            "title": "Class Name",
+            "type": "string"
+          },
+          "n_2xx": {
+            "title": "N 2Xx",
+            "type": "integer"
+          },
+          "n_non2xx": {
+            "title": "N Non2Xx",
+            "type": "integer"
+          },
+          "p50_latency_us_2xx": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P50 Latency Us 2Xx"
+          },
+          "p99_latency_us_2xx": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P99 Latency Us 2Xx"
+          },
+          "scope": {
+            "enum": [
+              "run",
+              "measured_window"
+            ],
+            "title": "Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "class_name",
+          "scope",
+          "n_2xx",
+          "n_non2xx",
+          "p50_latency_us_2xx",
+          "p99_latency_us_2xx"
+        ],
+        "title": "ClassQuantiles",
+        "type": "object"
+      },
+      "ClassSeries": {
+        "additionalProperties": false,
+        "properties": {
+          "class_name": {
+            "title": "Class Name",
+            "type": "string"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/SeriesPoint"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "slo_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slo Ms"
+          }
+        },
+        "required": [
+          "class_name",
+          "slo_ms",
+          "points"
+        ],
+        "title": "ClassSeries",
+        "type": "object"
+      },
+      "ClassSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "class_name": {
+            "title": "Class Name",
+            "type": "string"
+          },
+          "dropped": {
+            "title": "Dropped",
+            "type": "integer"
+          },
+          "non_2xx": {
+            "title": "Non 2Xx",
+            "type": "integer"
+          },
+          "p50_latency_us_2xx": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P50 Latency Us 2Xx"
+          },
+          "p99_latency_us_2xx": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P99 Latency Us 2Xx"
+          },
+          "records": {
+            "title": "Records",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "class_name",
+          "records",
+          "non_2xx",
+          "dropped",
+          "p50_latency_us_2xx",
+          "p99_latency_us_2xx"
+        ],
+        "title": "ClassSummary",
+        "type": "object"
+      },
+      "Condition": {
+        "additionalProperties": false,
+        "properties": {
+          "last_transition_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Transition Time"
+          },
+          "observed_generation": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed Generation"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "status",
+          "reason",
+          "observed_generation",
+          "last_transition_time"
+        ],
+        "title": "Condition",
+        "type": "object"
+      },
+      "ContainerInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "image": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image"
+          },
+          "image_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Id"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "ready": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ready"
+          },
+          "restart_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Restart Count"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State"
+          }
+        },
+        "required": [
+          "name",
+          "image",
+          "image_id",
+          "ready",
+          "restart_count",
+          "state"
+        ],
+        "title": "ContainerInfo",
+        "type": "object"
+      },
+      "CurrentRun": {
+        "additionalProperties": false,
+        "properties": {
+          "faults": {
+            "items": {
+              "$ref": "#/components/schemas/ScheduledFault"
+            },
+            "title": "Faults",
+            "type": "array"
+          },
+          "generated_at": {
+            "$ref": "#/components/schemas/TimeStamp"
+          },
+          "last_run": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunMeta"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "run": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunMeta"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "state": {
+            "enum": [
+              "running",
+              "idle"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "t_elapsed_note": {
+            "title": "T Elapsed Note",
+            "type": "string"
+          },
+          "t_elapsed_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "T Elapsed Reason"
+          },
+          "t_elapsed_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "T Elapsed S"
+          },
+          "t_planned_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "T Planned S"
+          }
+        },
+        "required": [
+          "generated_at",
+          "sources",
+          "state",
+          "run",
+          "last_run",
+          "t_elapsed_s",
+          "t_elapsed_note",
+          "t_elapsed_reason",
+          "t_planned_s",
+          "faults",
+          "reason"
+        ],
+        "title": "CurrentRun",
+        "type": "object"
+      },
+      "DeploymentInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "app_labels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "App Labels",
+            "type": "object"
+          },
+          "available_replicas": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Available Replicas"
+          },
+          "generation": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Generation"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "namespace": {
+            "title": "Namespace",
+            "type": "string"
+          },
+          "observed_generation": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed Generation"
+          },
+          "ready_replicas": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ready Replicas"
+          },
+          "replicas": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replicas"
+          },
+          "updated_replicas": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated Replicas"
+          }
+        },
+        "required": [
+          "namespace",
+          "name",
+          "replicas",
+          "ready_replicas",
+          "updated_replicas",
+          "available_replicas",
+          "generation",
+          "observed_generation",
+          "app_labels"
+        ],
+        "title": "DeploymentInfo",
+        "type": "object"
+      },
+      "Deviation": {
+        "additionalProperties": false,
+        "properties": {
+          "effect": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effect"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "source": {
+            "$ref": "#/components/schemas/LineRef"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "effect",
+          "source"
+        ],
+        "title": "Deviation",
+        "type": "object"
+      },
+      "EGVersion": {
+        "additionalProperties": false,
+        "properties": {
+          "live_controller_image": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Live Controller Image"
+          },
+          "live_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Live Reason"
+          },
+          "pinned": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pinned"
+          },
+          "pinned_source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LineRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "pinned",
+          "pinned_source",
+          "live_controller_image",
+          "live_reason"
+        ],
+        "title": "EGVersion",
+        "type": "object"
+      },
+      "Effect": {
+        "additionalProperties": false,
+        "properties": {
+          "arm": {
+            "title": "Arm",
+            "type": "string"
+          },
+          "comparator": {
+            "title": "Comparator",
+            "type": "string"
+          },
+          "dz": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dz"
+          },
+          "hi": {
+            "title": "Hi",
+            "type": "number"
+          },
+          "hypothesis": {
+            "title": "Hypothesis",
+            "type": "string"
+          },
+          "lo": {
+            "title": "Lo",
+            "type": "number"
+          },
+          "mean_log": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mean Log"
+          },
+          "metric": {
+            "title": "Metric",
+            "type": "string"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "p": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P"
+          },
+          "p_holm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Holm"
+          },
+          "p_noninf": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Noninf"
+          },
+          "p_noninf_holm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Noninf Holm"
+          },
+          "pct": {
+            "title": "Pct",
+            "type": "number"
+          },
+          "scenario": {
+            "title": "Scenario",
+            "type": "string"
+          },
+          "sd_log": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sd Log"
+          },
+          "verdict": {
+            "title": "Verdict",
+            "type": "string"
+          },
+          "wins": {
+            "title": "Wins",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "hypothesis",
+          "scenario",
+          "arm",
+          "comparator",
+          "metric",
+          "pct",
+          "lo",
+          "hi",
+          "wins",
+          "n",
+          "p",
+          "p_holm",
+          "p_noninf",
+          "p_noninf_holm",
+          "mean_log",
+          "sd_log",
+          "dz",
+          "verdict"
+        ],
+        "title": "Effect",
+        "type": "object"
+      },
+      "EndpointSliceInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "endpoints": {
+            "title": "Endpoints",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "namespace": {
+            "title": "Namespace",
+            "type": "string"
+          },
+          "ready_endpoints": {
+            "title": "Ready Endpoints",
+            "type": "integer"
+          },
+          "service": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service"
+          }
+        },
+        "required": [
+          "namespace",
+          "name",
+          "service",
+          "endpoints",
+          "ready_endpoints"
+        ],
+        "title": "EndpointSliceInfo",
+        "type": "object"
+      },
+      "EvidenceCount": {
+        "additionalProperties": false,
+        "properties": {
+          "experiments": {
+            "title": "Experiments",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "level": {
+            "enum": [
+              "SRC",
+              "UNIT",
+              "SIM",
+              "SEP",
+              "PROXY",
+              "K8S",
+              "K8S-dev",
+              "RFAULT",
+              "CUST",
+              "PROD"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "milestones": {
+            "title": "Milestones",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "level",
+          "label",
+          "milestones",
+          "experiments"
+        ],
+        "title": "EvidenceCount",
+        "type": "object"
+      },
+      "EvidenceInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "level": {
+            "enum": [
+              "SRC",
+              "UNIT",
+              "SIM",
+              "SEP",
+              "PROXY",
+              "K8S",
+              "K8S-dev",
+              "RFAULT",
+              "CUST",
+              "PROD"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "tooltip": {
+            "title": "Tooltip",
+            "type": "string"
+          }
+        },
+        "required": [
+          "level",
+          "label",
+          "tooltip"
+        ],
+        "title": "EvidenceInfo",
+        "type": "object"
+      },
+      "ExperimentDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "deviations": {
+            "items": {
+              "$ref": "#/components/schemas/Deviation"
+            },
+            "title": "Deviations",
+            "type": "array"
+          },
+          "deviations_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deviations Reason"
+          },
+          "experiment": {
+            "$ref": "#/components/schemas/ExperimentSummary"
+          },
+          "freeze": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FreezeTable"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "freeze_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Freeze Reason"
+          },
+          "generated_at": {
+            "$ref": "#/components/schemas/TimeStamp"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/PlanGrid"
+          },
+          "prereg": {
+            "items": {
+              "$ref": "#/components/schemas/PreregDoc"
+            },
+            "title": "Prereg",
+            "type": "array"
+          },
+          "prereg_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prereg Reason"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/RunAttempt"
+            },
+            "title": "Runs",
+            "type": "array"
+          },
+          "runs_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Runs Reason"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            },
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "generated_at",
+          "sources",
+          "experiment",
+          "prereg",
+          "prereg_reason",
+          "freeze",
+          "freeze_reason",
+          "plan",
+          "runs",
+          "runs_reason",
+          "deviations",
+          "deviations_reason"
+        ],
+        "title": "ExperimentDetail",
+        "type": "object"
+      },
+      "ExperimentList": {
+        "additionalProperties": false,
+        "properties": {
+          "experiments": {
+            "items": {
+              "$ref": "#/components/schemas/ExperimentSummary"
+            },
+            "title": "Experiments",
+            "type": "array"
+          },
+          "generated_at": {
+            "$ref": "#/components/schemas/TimeStamp"
+          },
+          "planned": {
+            "items": {
+              "$ref": "#/components/schemas/PlannedExperiment"
+            },
+            "title": "Planned",
+            "type": "array"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            },
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "generated_at",
+          "sources",
+          "experiments",
+          "planned"
+        ],
+        "title": "ExperimentList",
+        "type": "object"
+      },
+      "ExperimentSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "arms": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arms"
+          },
+          "arms_scenarios_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arms Scenarios Reason"
+          },
+          "blocked_by": {
+            "items": {
+              "$ref": "#/components/schemas/RecordQuote"
+            },
+            "title": "Blocked By",
+            "type": "array"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "description_source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LineRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/EvidenceInfo"
+          },
+          "format": {
+            "enum": [
+              "runner",
+              "sim_evidence"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "freeze": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FreezeRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "freeze_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Freeze Reason"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "kind_source": {
+            "title": "Kind Source",
+            "type": "string"
+          },
+          "runs": {
+            "$ref": "#/components/schemas/RunCounts"
+          },
+          "scenarios": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenarios"
+          },
+          "sealed": {
+            "title": "Sealed",
+            "type": "boolean"
+          },
+          "sealed_reason": {
+            "title": "Sealed Reason",
+            "type": "string"
+          },
+          "seeds": {
+            "items": {
+              "$ref": "#/components/schemas/SeedSet"
+            },
+            "title": "Seeds",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "frozen",
+              "running",
+              "complete",
+              "incomplete",
+              "unknown"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "status_reason": {
+            "title": "Status Reason",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "title_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title Reason"
+          }
+        },
+        "required": [
+          "id",
+          "format",
+          "title",
+          "title_reason",
+          "description",
+          "description_source",
+          "kind",
+          "kind_source",
+          "status",
+          "status_reason",
+          "evidence",
+          "seeds",
+          "arms",
+          "scenarios",
+          "arms_scenarios_reason",
+          "runs",
+          "freeze",
+          "freeze_reason",
+          "sealed",
+          "sealed_reason",
+          "blocked_by"
+        ],
+        "title": "ExperimentSummary",
+        "type": "object"
+      },
+      "FaultAlignment": {
+        "additionalProperties": false,
+        "properties": {
+          "ack_start": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MonoReading"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ack_stop": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MonoReading"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "actual_start_wall": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TimeStamp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "actual_stop_wall": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TimeStamp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fault": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault"
+          },
+          "lag_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lag S"
+          },
+          "lead_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lead S"
+          },
+          "scheduled_start": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MonoReading"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scheduled_stop": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MonoReading"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "start_alignment_error_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Alignment Error Ms"
+          },
+          "stop_alignment_error_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stop Alignment Error Ms"
+          }
+        },
+        "required": [
+          "fault",
+          "scheduled_start",
+          "ack_start",
+          "scheduled_stop",
+          "ack_stop",
+          "start_alignment_error_ms",
+          "stop_alignment_error_ms",
+          "actual_start_wall",
+          "actual_stop_wall",
+          "lead_s",
+          "lag_s"
+        ],
+        "title": "FaultAlignment",
+        "type": "object"
+      },
+      "FaultdEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "effective": {
+            "$ref": "#/components/schemas/JsonValue"
+          },
+          "fault": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fault"
+          },
+          "params": {
+            "$ref": "#/components/schemas/JsonValue"
+          },
+          "phase": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phase"
+          },
+          "pod_uid": {
+            "title": "Pod Uid",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/LineRef"
+          },
+          "t_pod_us_opaque": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "T Pod Us Opaque"
+          },
+          "wall_opaque": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wall Opaque"
+          }
+        },
+        "required": [
+          "pod_uid",
+          "fault",
+          "phase",
+          "params",
+          "effective",
+          "t_pod_us_opaque",
+          "wall_opaque",
+          "source"
+        ],
+        "title": "FaultdEvent",
+        "type": "object"
+      },
+      "FaultsInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "alignment": {
+            "items": {
+              "$ref": "#/components/schemas/FaultAlignment"
+            },
+            "title": "Alignment",
+            "type": "array"
+          },
+          "clock_note": {
+            "title": "Clock Note",
+            "type": "string"
+          },
+          "faultd_events": {
+            "items": {
+              "$ref": "#/components/schemas/FaultdEvent"
+            },
+            "title": "Faultd Events",
+            "type": "array"
+          },
+          "scheduled": {
+            "items": {
+              "$ref": "#/components/schemas/ScheduledFault"
+            },
+            "title": "Scheduled",
+            "type": "array"
+          },
+          "scheduled_source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LineRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spec_at_run_commit": {
+            "enum": [
+              "equal",
+              "different",
+              "unknown"
+            ],
+            "title": "Spec At Run Commit",
+            "type": "string"
+          },
+          "spec_at_run_commit_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spec At Run Commit Reason"
+          }
+        },
+        "required": [
+          "scheduled",
+          "scheduled_source",
+          "spec_at_run_commit",
+          "spec_at_run_commit_reason",
+          "alignment",
+          "faultd_events",
+          "clock_note"
+        ],
+        "title": "FaultsInfo",
+        "type": "object"
+      },
+      "Flag": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LineRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "value": {
+            "title": "Value",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "value",
+          "text",
+          "source"
+        ],
+        "title": "Flag",
+        "type": "object"
+      },
+      "FreezeEntry": {
+        "additionalProperties": false,
+        "properties": {
+          "artefact": {
+            "title": "Artefact",
+            "type": "string"
+          },
+          "matches": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matches"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Path"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "sha256_now": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sha256 Now"
+          },
+          "sha256_recorded": {
+            "title": "Sha256 Recorded",
+            "type": "string"
+          }
+        },
+        "required": [
+          "artefact",
+          "path",
+          "sha256_recorded",
+          "sha256_now",
+          "matches",
+          "reason"
+        ],
+        "title": "FreezeEntry",
+        "type": "object"
+      },
+      "FreezeRef": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "sha256",
+          "kind"
+        ],
+        "title": "FreezeRef",
+        "type": "object"
+      },
+      "FreezeTable": {
+        "additionalProperties": false,
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/FreezeEntry"
+            },
+            "title": "Entries",
+            "type": "array"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "matched": {
+            "title": "Matched",
+            "type": "integer"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "written": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Written"
+          }
+        },
+        "required": [
+          "path",
+          "sha256",
+          "kind",
+          "written",
+          "note",
+          "entries",
+          "matched",
+          "total"
+        ],
+        "title": "FreezeTable",
+        "type": "object"
+      },
+      "Gate": {
+        "additionalProperties": false,
+        "properties": {
+          "blocked_by": {
+            "items": {
+              "$ref": "#/components/schemas/RecordQuote"
+            },
+            "title": "Blocked By",
+            "type": "array"
+          },
+          "fails_when": {
+            "title": "Fails When",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "mapping": {
+            "title": "Mapping",
+            "type": "string"
+          },
+          "milestones": {
+            "items": {
+              "$ref": "#/components/schemas/GateMilestone"
+            },
+            "title": "Milestones",
+            "type": "array"
+          },
+          "source": {
+            "$ref": "#/components/schemas/LineRef"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "in_progress",
+              "blocked",
+              "decided"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "status_reason": {
+            "title": "Status Reason",
+            "type": "string"
+          },
+          "then": {
+            "title": "Then",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "fails_when",
+          "then",
+          "source",
+          "status",
+          "status_reason",
+          "milestones",
+          "mapping",
+          "blocked_by"
+        ],
+        "title": "Gate",
+        "type": "object"
+      },
+      "GateA": {
+        "additionalProperties": false,
+        "properties": {
+          "complete_in_persona": {
+            "title": "Complete In Persona",
+            "type": "integer"
+          },
+          "errors": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Errors",
+            "type": "object"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/EvidenceInfo"
+          },
+          "note_files": {
+            "title": "Note Files",
+            "type": "integer"
+          },
+          "notes_dir": {
+            "title": "Notes Dir",
+            "type": "string"
+          },
+          "pass_threshold": {
+            "title": "Pass Threshold",
+            "type": "integer"
+          },
+          "passes": {
+            "title": "Passes",
+            "type": "integer"
+          },
+          "required": {
+            "title": "Required",
+            "type": "integer"
+          },
+          "source": {
+            "$ref": "#/components/schemas/LineRef"
+          },
+          "verdict": {
+            "title": "Verdict",
+            "type": "string"
+          }
+        },
+        "required": [
+          "notes_dir",
+          "note_files",
+          "complete_in_persona",
+          "required",
+          "pass_threshold",
+          "passes",
+          "verdict",
+          "errors",
+          "evidence",
+          "source"
+        ],
+        "title": "GateA",
+        "type": "object"
+      },
+      "GateMilestone": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LineRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "source"
+        ],
+        "title": "GateMilestone",
+        "type": "object"
+      },
+      "GatewayClassInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "conditions": {
+            "items": {
+              "$ref": "#/components/schemas/Condition"
+            },
+            "title": "Conditions",
+            "type": "array"
+          },
+          "controller": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Controller"
+          },
+          "generation": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Generation"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "controller",
+          "generation",
+          "conditions"
+        ],
+        "title": "GatewayClassInfo",
+        "type": "object"
+      },
+      "GatewayInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "addresses": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Addresses",
+            "type": "array"
+          },
+          "class_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Class Name"
+          },
+          "conditions": {
+            "items": {
+              "$ref": "#/components/schemas/Condition"
+            },
+            "title": "Conditions",
+            "type": "array"
+          },
+          "generation": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Generation"
+          },
+          "listeners": {
+            "items": {
+              "$ref": "#/components/schemas/ListenerInfo"
+            },
+            "title": "Listeners",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "namespace": {
+            "title": "Namespace",
+            "type": "string"
+          }
+        },
+        "required": [
+          "namespace",
+          "name",
+          "class_name",
+          "generation",
+          "addresses",
+          "listeners",
+          "conditions"
+        ],
+        "title": "GatewayInfo",
+        "type": "object"
+      },
+      "HTTPRouteInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "class_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Class Name"
+          },
+          "generation": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Generation"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "namespace": {
+            "title": "Namespace",
+            "type": "string"
+          },
+          "parents": {
+            "items": {
+              "$ref": "#/components/schemas/RouteParent"
+            },
+            "title": "Parents",
+            "type": "array"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/RouteRule"
+            },
+            "title": "Rules",
+            "type": "array"
+          }
+        },
+        "required": [
+          "namespace",
+          "name",
+          "generation",
+          "class_name",
+          "parents",
+          "rules"
+        ],
+        "title": "HTTPRouteInfo",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "Host": {
+        "additionalProperties": false,
+        "properties": {
+          "declared": {
+            "title": "Declared",
+            "type": "boolean"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "observed": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HostObserved"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "record": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecordQuote"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "related_records": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Related Records",
+            "type": "array"
+          },
+          "role": {
+            "enum": [
+              "development",
+              "measurement"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "declared",
+          "label",
+          "record",
+          "observed",
+          "reason",
+          "related_records"
+        ],
+        "title": "Host",
+        "type": "object"
+      },
+      "HostObserved": {
+        "additionalProperties": false,
+        "properties": {
+          "cpu_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cpu Count"
+          },
+          "docker_cpus": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Docker Cpus"
+          },
+          "docker_memory_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Docker Memory Bytes"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "os": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Os"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "label",
+          "os",
+          "cpu_count",
+          "docker_cpus",
+          "docker_memory_bytes"
+        ],
+        "title": "HostObserved",
+        "type": "object"
+      },
+      "Hypothesis": {
+        "additionalProperties": false,
+        "properties": {
+          "family": {
+            "enum": [
+              "effects",
+              "regret_separation",
+              "safety"
+            ],
+            "title": "Family",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "losses": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Losses"
+          },
+          "n_pass": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Pass"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "needed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Needed"
+          },
+          "passed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passed"
+          },
+          "source": {
+            "$ref": "#/components/schemas/LineRef"
+          },
+          "statement": {
+            "title": "Statement",
+            "type": "string"
+          },
+          "wins": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wins"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "statement",
+          "source",
+          "family",
+          "passed",
+          "n_pass",
+          "needed",
+          "wins",
+          "losses"
+        ],
+        "title": "Hypothesis",
+        "type": "object"
+      },
+      "JsonValue": {},
+      "LineRef": {
+        "additionalProperties": false,
+        "properties": {
+          "line": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line"
+          },
+          "line_end": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line End"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "title": "LineRef",
+        "type": "object"
+      },
+      "ListenerInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "port": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Port"
+          },
+          "protocol": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Protocol"
+          }
+        },
+        "required": [
+          "name",
+          "port",
+          "protocol"
+        ],
+        "title": "ListenerInfo",
+        "type": "object"
+      },
+      "LiveTopology": {
+        "additionalProperties": false,
+        "properties": {
+          "availability": {
+            "enum": [
+              "available",
+              "partial",
+              "unavailable",
+              "planned",
+              "not_measured",
+              "sealed"
+            ],
+            "title": "Availability",
+            "type": "string"
+          },
+          "context": {
+            "title": "Context",
+            "type": "string"
+          },
+          "deployments": {
+            "items": {
+              "$ref": "#/components/schemas/DeploymentInfo"
+            },
+            "title": "Deployments",
+            "type": "array"
+          },
+          "endpointslices": {
+            "items": {
+              "$ref": "#/components/schemas/EndpointSliceInfo"
+            },
+            "title": "Endpointslices",
+            "type": "array"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/EvidenceInfo"
+          },
+          "gateway_classes": {
+            "items": {
+              "$ref": "#/components/schemas/GatewayClassInfo"
+            },
+            "title": "Gateway Classes",
+            "type": "array"
+          },
+          "gateways": {
+            "items": {
+              "$ref": "#/components/schemas/GatewayInfo"
+            },
+            "title": "Gateways",
+            "type": "array"
+          },
+          "httproutes": {
+            "items": {
+              "$ref": "#/components/schemas/HTTPRouteInfo"
+            },
+            "title": "Httproutes",
+            "type": "array"
+          },
+          "namespaces": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Namespaces",
+            "type": "array"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/NodeInfo"
+            },
+            "title": "Nodes",
+            "type": "array"
+          },
+          "observed_at": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TimeStamp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pods": {
+            "items": {
+              "$ref": "#/components/schemas/PodInfo"
+            },
+            "title": "Pods",
+            "type": "array"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "services": {
+            "items": {
+              "$ref": "#/components/schemas/ServiceInfo"
+            },
+            "title": "Services",
+            "type": "array"
+          }
+        },
+        "required": [
+          "availability",
+          "reason",
+          "context",
+          "namespaces",
+          "evidence",
+          "observed_at",
+          "nodes",
+          "gateway_classes",
+          "gateways",
+          "httproutes",
+          "pods",
+          "deployments",
+          "services",
+          "endpointslices"
+        ],
+        "title": "LiveTopology",
+        "type": "object"
+      },
+      "MetricValue": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "name",
+          "value"
+        ],
+        "title": "MetricValue",
+        "type": "object"
+      },
+      "Milestone": {
+        "additionalProperties": false,
+        "properties": {
+          "commit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commit"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "evidence": {
+            "title": "Evidence",
+            "type": "string"
+          },
+          "evidence_levels": {
+            "items": {
+              "enum": [
+                "SRC",
+                "UNIT",
+                "SIM",
+                "SEP",
+                "PROXY",
+                "K8S",
+                "K8S-dev",
+                "RFAULT",
+                "CUST",
+                "PROD"
+              ],
+              "type": "string"
+            },
+            "title": "Evidence Levels",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "origin": {
+            "enum": [
+              "status_log",
+              "tracker_section_2"
+            ],
+            "title": "Origin",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/LineRef"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "title",
+          "status",
+          "evidence",
+          "evidence_levels",
+          "date",
+          "commit",
+          "origin",
+          "source"
+        ],
+        "title": "Milestone",
+        "type": "object"
+      },
+      "MonoReading": {
+        "additionalProperties": false,
+        "description": "A monotonic-clock reading; comparable only with readings of the same clock and process.",
+        "properties": {
+          "clock": {
+            "enum": [
+              "runner_mono",
+              "loadgen_mono_us",
+              "pod_mono_us"
+            ],
+            "title": "Clock",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "value",
+          "clock"
+        ],
+        "title": "MonoReading",
+        "type": "object"
+      },
+      "NodeInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "kubelet_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kubelet Version"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "ready": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ready"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Roles",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "ready",
+          "kubelet_version",
+          "roles"
+        ],
+        "title": "NodeInfo",
+        "type": "object"
+      },
+      "OriginMain": {
+        "additionalProperties": false,
+        "properties": {
+          "ahead": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ahead"
+          },
+          "as_of": {
+            "title": "As Of",
+            "type": "string"
+          },
+          "behind": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Behind"
+          },
+          "fetched_at": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TimeStamp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sha": {
+            "title": "Sha",
+            "type": "string"
+          },
+          "sha_short": {
+            "title": "Sha Short",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sha",
+          "sha_short",
+          "as_of",
+          "fetched_at",
+          "ahead",
+          "behind"
+        ],
+        "title": "OriginMain",
+        "type": "object"
+      },
+      "Overview": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence_counts": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceCount"
+            },
+            "title": "Evidence Counts",
+            "type": "array"
+          },
+          "gate_a": {
+            "$ref": "#/components/schemas/GateA"
+          },
+          "gates": {
+            "items": {
+              "$ref": "#/components/schemas/Gate"
+            },
+            "title": "Gates",
+            "type": "array"
+          },
+          "generated_at": {
+            "$ref": "#/components/schemas/TimeStamp"
+          },
+          "hosts": {
+            "items": {
+              "$ref": "#/components/schemas/Host"
+            },
+            "title": "Hosts",
+            "type": "array"
+          },
+          "latest_runs": {
+            "items": {
+              "$ref": "#/components/schemas/RunAttempt"
+            },
+            "title": "Latest Runs",
+            "type": "array"
+          },
+          "latest_runs_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Runs Reason"
+          },
+          "milestones": {
+            "items": {
+              "$ref": "#/components/schemas/Milestone"
+            },
+            "title": "Milestones",
+            "type": "array"
+          },
+          "repo": {
+            "$ref": "#/components/schemas/RepoState"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            },
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "generated_at",
+          "sources",
+          "repo",
+          "milestones",
+          "gates",
+          "gate_a",
+          "hosts",
+          "latest_runs",
+          "latest_runs_reason",
+          "evidence_counts"
+        ],
+        "title": "Overview",
+        "type": "object"
+      },
+      "Phase": {
+        "additionalProperties": false,
+        "properties": {
+          "achieved_rate_per_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Achieved Rate Per S"
+          },
+          "end_s": {
+            "title": "End S",
+            "type": "number"
+          },
+          "scheduled": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scheduled"
+          },
+          "sent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent"
+          },
+          "start_s": {
+            "title": "Start S",
+            "type": "number"
+          },
+          "target_rate_per_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Rate Per S"
+          }
+        },
+        "required": [
+          "start_s",
+          "end_s",
+          "target_rate_per_s",
+          "scheduled",
+          "sent",
+          "achieved_rate_per_s"
+        ],
+        "title": "Phase",
+        "type": "object"
+      },
+      "PickerState": {
+        "additionalProperties": false,
+        "properties": {
+          "amendment_additions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Amendment Additions",
+            "type": "array"
+          },
+          "amendment_source": {
+            "$ref": "#/components/schemas/LineRef"
+          },
+          "availability": {
+            "const": "planned",
+            "title": "Availability",
+            "type": "string"
+          },
+          "catalog": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogMetric"
+            },
+            "title": "Catalog",
+            "type": "array"
+          },
+          "catalog_source": {
+            "$ref": "#/components/schemas/LineRef"
+          },
+          "generated_at": {
+            "$ref": "#/components/schemas/TimeStamp"
+          },
+          "planned": {
+            "$ref": "#/components/schemas/Planned"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "what": {
+            "title": "What",
+            "type": "string"
+          }
+        },
+        "required": [
+          "generated_at",
+          "sources",
+          "availability",
+          "what",
+          "planned",
+          "catalog",
+          "catalog_source",
+          "amendment_additions",
+          "amendment_source"
+        ],
+        "title": "PickerState",
+        "type": "object"
+      },
+      "PlanCell": {
+        "additionalProperties": false,
+        "properties": {
+          "arm": {
+            "title": "Arm",
+            "type": "string"
+          },
+          "done": {
+            "title": "Done",
+            "type": "integer"
+          },
+          "failed_attempts": {
+            "title": "Failed Attempts",
+            "type": "integer"
+          },
+          "latest_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Status"
+          },
+          "planned": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned"
+          },
+          "scenario": {
+            "title": "Scenario",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scenario",
+          "arm",
+          "planned",
+          "done",
+          "failed_attempts",
+          "latest_status"
+        ],
+        "title": "PlanCell",
+        "type": "object"
+      },
+      "PlanGrid": {
+        "additionalProperties": false,
+        "properties": {
+          "arms": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Arms",
+            "type": "array"
+          },
+          "availability": {
+            "enum": [
+              "available",
+              "partial",
+              "unavailable",
+              "planned",
+              "not_measured",
+              "sealed"
+            ],
+            "title": "Availability",
+            "type": "string"
+          },
+          "cells": {
+            "items": {
+              "$ref": "#/components/schemas/PlanCell"
+            },
+            "title": "Cells",
+            "type": "array"
+          },
+          "planned": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Planned"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "scenarios": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Scenarios",
+            "type": "array"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LineRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "availability",
+          "reason",
+          "scenarios",
+          "arms",
+          "cells",
+          "source",
+          "planned"
+        ],
+        "title": "PlanGrid",
+        "type": "object"
+      },
+      "Planned": {
+        "additionalProperties": false,
+        "description": "The `planned` state (D-045 (2)): what will appear, who builds it, and what it waits for.",
+        "properties": {
+          "availability": {
+            "const": "planned",
+            "default": "planned",
+            "title": "Availability",
+            "type": "string"
+          },
+          "building_milestone": {
+            "$ref": "#/components/schemas/ChainItem"
+          },
+          "prerequisite_chain": {
+            "items": {
+              "$ref": "#/components/schemas/ChainItem"
+            },
+            "title": "Prerequisite Chain",
+            "type": "array"
+          },
+          "record": {
+            "$ref": "#/components/schemas/LineRef"
+          },
+          "will_show": {
+            "title": "Will Show",
+            "type": "string"
+          }
+        },
+        "required": [
+          "will_show",
+          "building_milestone",
+          "prerequisite_chain",
+          "record"
+        ],
+        "title": "Planned",
+        "type": "object"
+      },
+      "PlannedExperiment": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "planned": {
+            "$ref": "#/components/schemas/Planned"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "planned"
+        ],
+        "title": "PlannedExperiment",
+        "type": "object"
+      },
+      "PlannedType": {
+        "additionalProperties": false,
+        "properties": {
+          "planned": {
+            "$ref": "#/components/schemas/Planned"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "planned"
+        ],
+        "title": "PlannedType",
+        "type": "object"
+      },
+      "PodInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "app_labels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "App Labels",
+            "type": "object"
+          },
+          "containers": {
+            "items": {
+              "$ref": "#/components/schemas/ContainerInfo"
+            },
+            "title": "Containers",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "namespace": {
+            "title": "Namespace",
+            "type": "string"
+          },
+          "node": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Node"
+          },
+          "phase": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phase"
+          },
+          "ready": {
+            "title": "Ready",
+            "type": "string"
+          },
+          "restarts": {
+            "title": "Restarts",
+            "type": "integer"
+          },
+          "uid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uid"
+          }
+        },
+        "required": [
+          "namespace",
+          "name",
+          "uid",
+          "phase",
+          "ready",
+          "restarts",
+          "node",
+          "containers",
+          "app_labels"
+        ],
+        "title": "PodInfo",
+        "type": "object"
+      },
+      "PreregDoc": {
+        "additionalProperties": false,
+        "properties": {
+          "markdown": {
+            "title": "Markdown",
+            "type": "string"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "path",
+          "sha256",
+          "title",
+          "markdown"
+        ],
+        "title": "PreregDoc",
+        "type": "object"
+      },
+      "RawCheck": {
+        "additionalProperties": false,
+        "properties": {
+          "bytes_now": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bytes Now"
+          },
+          "bytes_recorded": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bytes Recorded"
+          },
+          "manifest_path": {
+            "title": "Manifest Path",
+            "type": "string"
+          },
+          "matches": {
+            "title": "Matches",
+            "type": "boolean"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "sha256_now": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sha256 Now"
+          },
+          "sha256_recorded": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sha256 Recorded"
+          }
+        },
+        "required": [
+          "path",
+          "manifest_path",
+          "sha256_recorded",
+          "sha256_now",
+          "bytes_recorded",
+          "bytes_now",
+          "matches",
+          "reason"
+        ],
+        "title": "RawCheck",
+        "type": "object"
+      },
+      "RecordQuote": {
+        "additionalProperties": false,
+        "properties": {
+          "quote": {
+            "title": "Quote",
+            "type": "string"
+          },
+          "record": {
+            "title": "Record",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/LineRef"
+          }
+        },
+        "required": [
+          "record",
+          "quote",
+          "source"
+        ],
+        "title": "RecordQuote",
+        "type": "object"
+      },
+      "RecordSection": {
+        "additionalProperties": false,
+        "properties": {
+          "level": {
+            "title": "Level",
+            "type": "integer"
+          },
+          "markdown": {
+            "title": "Markdown",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/LineRef"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "level",
+          "markdown",
+          "source"
+        ],
+        "title": "RecordSection",
+        "type": "object"
+      },
+      "RegretRow": {
+        "additionalProperties": false,
+        "properties": {
+          "arm": {
+            "title": "Arm",
+            "type": "string"
+          },
+          "hi": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hi"
+          },
+          "lo": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lo"
+          },
+          "metric": {
+            "title": "Metric",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          },
+          "worst_scenario": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Worst Scenario"
+          }
+        },
+        "required": [
+          "arm",
+          "metric",
+          "value",
+          "lo",
+          "hi",
+          "worst_scenario"
+        ],
+        "title": "RegretRow",
+        "type": "object"
+      },
+      "RegretSeparation": {
+        "additionalProperties": false,
+        "properties": {
+          "arm": {
+            "title": "Arm",
+            "type": "string"
+          },
+          "arm_hi": {
+            "title": "Arm Hi",
+            "type": "number"
+          },
+          "arm_lo": {
+            "title": "Arm Lo",
+            "type": "number"
+          },
+          "arm_value": {
+            "title": "Arm Value",
+            "type": "number"
+          },
+          "comparator": {
+            "title": "Comparator",
+            "type": "string"
+          },
+          "comparator_hi": {
+            "title": "Comparator Hi",
+            "type": "number"
+          },
+          "comparator_lo": {
+            "title": "Comparator Lo",
+            "type": "number"
+          },
+          "comparator_value": {
+            "title": "Comparator Value",
+            "type": "number"
+          },
+          "hypothesis": {
+            "title": "Hypothesis",
+            "type": "string"
+          },
+          "separated": {
+            "title": "Separated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "hypothesis",
+          "arm",
+          "comparator",
+          "arm_value",
+          "arm_lo",
+          "arm_hi",
+          "comparator_value",
+          "comparator_lo",
+          "comparator_hi",
+          "separated"
+        ],
+        "title": "RegretSeparation",
+        "type": "object"
+      },
+      "RepoHead": {
+        "additionalProperties": false,
+        "properties": {
+          "committed_at": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TimeStamp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sha": {
+            "title": "Sha",
+            "type": "string"
+          },
+          "sha_short": {
+            "title": "Sha Short",
+            "type": "string"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sha",
+          "sha_short",
+          "subject",
+          "committed_at"
+        ],
+        "title": "RepoHead",
+        "type": "object"
+      },
+      "RepoState": {
+        "additionalProperties": false,
+        "properties": {
+          "branch": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Branch"
+          },
+          "dirty": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dirty"
+          },
+          "dirty_paths": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dirty Paths"
+          },
+          "head": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RepoHead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "origin_main": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OriginMain"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "branch",
+          "head",
+          "dirty",
+          "dirty_paths",
+          "origin_main",
+          "reason"
+        ],
+        "title": "RepoState",
+        "type": "object"
+      },
+      "Results": {
+        "additionalProperties": false,
+        "properties": {
+          "availability": {
+            "enum": [
+              "available",
+              "partial",
+              "unavailable",
+              "planned",
+              "not_measured",
+              "sealed"
+            ],
+            "title": "Availability",
+            "type": "string"
+          },
+          "decision_flags": {
+            "items": {
+              "$ref": "#/components/schemas/Flag"
+            },
+            "title": "Decision Flags",
+            "type": "array"
+          },
+          "effects": {
+            "items": {
+              "$ref": "#/components/schemas/Effect"
+            },
+            "title": "Effects",
+            "type": "array"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/EvidenceInfo"
+          },
+          "experiment_id": {
+            "title": "Experiment Id",
+            "type": "string"
+          },
+          "generated_at": {
+            "$ref": "#/components/schemas/TimeStamp"
+          },
+          "hypotheses": {
+            "items": {
+              "$ref": "#/components/schemas/Hypothesis"
+            },
+            "title": "Hypotheses",
+            "type": "array"
+          },
+          "planned": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Planned"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "r2": {
+            "items": {
+              "$ref": "#/components/schemas/ArmFlag"
+            },
+            "title": "R2",
+            "type": "array"
+          },
+          "r2_rule": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Flag"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "regret": {
+            "items": {
+              "$ref": "#/components/schemas/RegretRow"
+            },
+            "title": "Regret",
+            "type": "array"
+          },
+          "regret_separation": {
+            "items": {
+              "$ref": "#/components/schemas/RegretSeparation"
+            },
+            "title": "Regret Separation",
+            "type": "array"
+          },
+          "run_summaries": {
+            "items": {
+              "$ref": "#/components/schemas/RunSummary"
+            },
+            "title": "Run Summaries",
+            "type": "array"
+          },
+          "runs_remaining": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Runs Remaining"
+          },
+          "runs_total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Runs Total"
+          },
+          "safety": {
+            "items": {
+              "$ref": "#/components/schemas/SafetyResult"
+            },
+            "title": "Safety",
+            "type": "array"
+          },
+          "sealed": {
+            "title": "Sealed",
+            "type": "boolean"
+          },
+          "sealed_reason": {
+            "title": "Sealed Reason",
+            "type": "string"
+          },
+          "secondary": {
+            "items": {
+              "$ref": "#/components/schemas/SecondaryRow"
+            },
+            "title": "Secondary",
+            "type": "array"
+          },
+          "secondary_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secondary Source"
+          },
+          "seeds": {
+            "items": {
+              "$ref": "#/components/schemas/SeedSet"
+            },
+            "title": "Seeds",
+            "type": "array"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "stored_decisions": {
+            "items": {
+              "$ref": "#/components/schemas/StoredDecision"
+            },
+            "title": "Stored Decisions",
+            "type": "array"
+          },
+          "verdict_rule": {
+            "title": "Verdict Rule",
+            "type": "string"
+          }
+        },
+        "required": [
+          "generated_at",
+          "sources",
+          "experiment_id",
+          "evidence",
+          "availability",
+          "reason",
+          "sealed",
+          "runs_total",
+          "runs_remaining",
+          "sealed_reason",
+          "seeds",
+          "verdict_rule",
+          "hypotheses",
+          "effects",
+          "regret_separation",
+          "safety",
+          "regret",
+          "r2",
+          "r2_rule",
+          "decision_flags",
+          "stored_decisions",
+          "secondary",
+          "secondary_source",
+          "run_summaries",
+          "planned"
+        ],
+        "title": "Results",
+        "type": "object"
+      },
+      "RouteClass": {
+        "additionalProperties": false,
+        "properties": {
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "route_timeout_ms": {
+            "title": "Route Timeout Ms",
+            "type": "integer"
+          },
+          "slo_ms": {
+            "title": "Slo Ms",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "method",
+          "path",
+          "slo_ms",
+          "route_timeout_ms"
+        ],
+        "title": "RouteClass",
+        "type": "object"
+      },
+      "RouteParent": {
+        "additionalProperties": false,
+        "properties": {
+          "conditions": {
+            "items": {
+              "$ref": "#/components/schemas/Condition"
+            },
+            "title": "Conditions",
+            "type": "array"
+          },
+          "controller": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Controller"
+          },
+          "parent": {
+            "title": "Parent",
+            "type": "string"
+          }
+        },
+        "required": [
+          "parent",
+          "controller",
+          "conditions"
+        ],
+        "title": "RouteParent",
+        "type": "object"
+      },
+      "RouteRule": {
+        "additionalProperties": false,
+        "properties": {
+          "backends": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Backends",
+            "type": "array"
+          },
+          "matches": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Matches",
+            "type": "array"
+          },
+          "timeout_request": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timeout Request"
+          }
+        },
+        "required": [
+          "matches",
+          "backends",
+          "timeout_request"
+        ],
+        "title": "RouteRule",
+        "type": "object"
+      },
+      "RunAttempt": {
+        "additionalProperties": false,
+        "properties": {
+          "arm": {
+            "title": "Arm",
+            "type": "string"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TimeStamp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/EvidenceInfo"
+          },
+          "experiment_id": {
+            "title": "Experiment Id",
+            "type": "string"
+          },
+          "failure_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure Reason"
+          },
+          "host_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Host Label"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "run_json": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Json"
+          },
+          "run_json_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Json Reason"
+          },
+          "scenario": {
+            "title": "Scenario",
+            "type": "string"
+          },
+          "seed": {
+            "title": "Seed",
+            "type": "integer"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TimeStamp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state_line": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LineRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "experiment_id",
+          "run_id",
+          "scenario",
+          "arm",
+          "seed",
+          "status",
+          "failure_reason",
+          "start",
+          "end",
+          "host_label",
+          "evidence",
+          "state_line",
+          "run_json"
+        ],
+        "title": "RunAttempt",
+        "type": "object"
+      },
+      "RunCounts": {
+        "additionalProperties": false,
+        "properties": {
+          "attempts": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attempts"
+          },
+          "done": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done"
+          },
+          "failed_attempts": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failed Attempts"
+          },
+          "planned": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "planned",
+          "done",
+          "attempts",
+          "failed_attempts",
+          "reason"
+        ],
+        "title": "RunCounts",
+        "type": "object"
+      },
+      "RunMeta": {
+        "additionalProperties": false,
+        "properties": {
+          "arm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arm"
+          },
+          "dirty": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dirty"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TimeStamp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/EvidenceInfo"
+          },
+          "experiment_id": {
+            "title": "Experiment Id",
+            "type": "string"
+          },
+          "git_commit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Git Commit"
+          },
+          "host_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Host Label"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "scenario": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario"
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TimeStamp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "required": [
+          "experiment_id",
+          "run_id",
+          "scenario",
+          "arm",
+          "seed",
+          "status",
+          "evidence",
+          "start",
+          "end",
+          "git_commit",
+          "dirty",
+          "host_label"
+        ],
+        "title": "RunMeta",
+        "type": "object"
+      },
+      "RunSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "arm": {
+            "title": "Arm",
+            "type": "string"
+          },
+          "availability": {
+            "enum": [
+              "available",
+              "partial",
+              "unavailable",
+              "planned",
+              "not_measured",
+              "sealed"
+            ],
+            "title": "Availability",
+            "type": "string"
+          },
+          "complete": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Complete"
+          },
+          "dropped_client_overload": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dropped Client Overload"
+          },
+          "non_2xx": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Non 2Xx"
+          },
+          "per_class": {
+            "items": {
+              "$ref": "#/components/schemas/ClassSummary"
+            },
+            "title": "Per Class",
+            "type": "array"
+          },
+          "raw": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RawCheck"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "records": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Records"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "scenario": {
+            "title": "Scenario",
+            "type": "string"
+          },
+          "scope": {
+            "title": "Scope",
+            "type": "string"
+          },
+          "seed": {
+            "title": "Seed",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "scenario",
+          "arm",
+          "seed",
+          "status",
+          "availability",
+          "reason",
+          "scope",
+          "complete",
+          "records",
+          "non_2xx",
+          "dropped_client_overload",
+          "per_class",
+          "raw"
+        ],
+        "title": "RunSummary",
+        "type": "object"
+      },
+      "SafetyResult": {
+        "additionalProperties": false,
+        "properties": {
+          "a_passed": {
+            "title": "A Passed",
+            "type": "boolean"
+          },
+          "b_passed": {
+            "title": "B Passed",
+            "type": "boolean"
+          },
+          "c_passed": {
+            "title": "C Passed",
+            "type": "boolean"
+          },
+          "false_excl_per_run_controls": {
+            "items": {
+              "$ref": "#/components/schemas/ScenarioValue"
+            },
+            "title": "False Excl Per Run Controls",
+            "type": "array"
+          },
+          "hypothesis": {
+            "title": "Hypothesis",
+            "type": "string"
+          },
+          "max_excluded_frac": {
+            "title": "Max Excluded Frac",
+            "type": "number"
+          },
+          "max_probe_load_frac": {
+            "title": "Max Probe Load Frac",
+            "type": "number"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "hypothesis",
+          "false_excl_per_run_controls",
+          "max_excluded_frac",
+          "max_probe_load_frac",
+          "a_passed",
+          "b_passed",
+          "c_passed",
+          "passed"
+        ],
+        "title": "SafetyResult",
+        "type": "object"
+      },
+      "ScenarioValue": {
+        "additionalProperties": false,
+        "properties": {
+          "scenario": {
+            "title": "Scenario",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "scenario",
+          "value"
+        ],
+        "title": "ScenarioValue",
+        "type": "object"
+      },
+      "ScheduledFault": {
+        "additionalProperties": false,
+        "properties": {
+          "duration_s": {
+            "title": "Duration S",
+            "type": "number"
+          },
+          "fault": {
+            "title": "Fault",
+            "type": "string"
+          },
+          "label": {
+            "const": "scheduled",
+            "title": "Label",
+            "type": "string"
+          },
+          "lag_s": {
+            "title": "Lag S",
+            "type": "number"
+          },
+          "lead_s": {
+            "title": "Lead S",
+            "type": "number"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "params_ref": {
+            "title": "Params Ref",
+            "type": "string"
+          },
+          "pod_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pod Index"
+          },
+          "pod_index_seed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pod Index Seed"
+          },
+          "ramp_ms": {
+            "title": "Ramp Ms",
+            "type": "integer"
+          },
+          "start_s": {
+            "title": "Start S",
+            "type": "number"
+          },
+          "window_end_s": {
+            "title": "Window End S",
+            "type": "number"
+          },
+          "window_start_s": {
+            "title": "Window Start S",
+            "type": "number"
+          }
+        },
+        "required": [
+          "fault",
+          "label",
+          "pod_index",
+          "pod_index_seed",
+          "start_s",
+          "duration_s",
+          "lead_s",
+          "lag_s",
+          "window_start_s",
+          "window_end_s",
+          "ramp_ms",
+          "params_ref",
+          "note"
+        ],
+        "title": "ScheduledFault",
+        "type": "object"
+      },
+      "SecondaryRow": {
+        "additionalProperties": false,
+        "properties": {
+          "arm": {
+            "title": "Arm",
+            "type": "string"
+          },
+          "scenario": {
+            "title": "Scenario",
+            "type": "string"
+          },
+          "values": {
+            "items": {
+              "$ref": "#/components/schemas/MetricValue"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "scenario",
+          "arm",
+          "values"
+        ],
+        "title": "SecondaryRow",
+        "type": "object"
+      },
+      "SeedBlockModel": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "title": "End",
+            "type": "integer"
+          },
+          "start": {
+            "title": "Start",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ],
+        "title": "SeedBlockModel",
+        "type": "object"
+      },
+      "SeedRow": {
+        "additionalProperties": false,
+        "properties": {
+          "blocks": {
+            "items": {
+              "$ref": "#/components/schemas/SeedBlockModel"
+            },
+            "title": "Blocks",
+            "type": "array"
+          },
+          "context": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Context"
+          },
+          "range": {
+            "title": "Range",
+            "type": "string"
+          },
+          "registered": {
+            "title": "Registered",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/LineRef"
+          },
+          "source_text": {
+            "title": "Source Text",
+            "type": "string"
+          },
+          "use": {
+            "title": "Use",
+            "type": "string"
+          }
+        },
+        "required": [
+          "range",
+          "use",
+          "source_text",
+          "registered",
+          "blocks",
+          "context",
+          "source"
+        ],
+        "title": "SeedRow",
+        "type": "object"
+      },
+      "SeedSet": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "ranges": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Ranges",
+            "type": "array"
+          },
+          "source": {
+            "$ref": "#/components/schemas/LineRef"
+          }
+        },
+        "required": [
+          "label",
+          "ranges",
+          "count",
+          "source"
+        ],
+        "title": "SeedSet",
+        "type": "object"
+      },
+      "Seeds": {
+        "additionalProperties": false,
+        "properties": {
+          "generated_at": {
+            "$ref": "#/components/schemas/TimeStamp"
+          },
+          "next_free_block": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SeedBlockModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "next_free_rule": {
+            "title": "Next Free Rule",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/SeedRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "usage_notes": {
+            "items": {
+              "$ref": "#/components/schemas/UsageNote"
+            },
+            "title": "Usage Notes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "generated_at",
+          "sources",
+          "rows",
+          "usage_notes",
+          "next_free_block",
+          "next_free_rule"
+        ],
+        "title": "Seeds",
+        "type": "object"
+      },
+      "Series": {
+        "additionalProperties": false,
+        "properties": {
+          "availability": {
+            "enum": [
+              "available",
+              "partial",
+              "unavailable",
+              "planned",
+              "not_measured",
+              "sealed"
+            ],
+            "title": "Availability",
+            "type": "string"
+          },
+          "bin_s": {
+            "title": "Bin S",
+            "type": "integer"
+          },
+          "classes": {
+            "items": {
+              "$ref": "#/components/schemas/ClassSeries"
+            },
+            "title": "Classes",
+            "type": "array"
+          },
+          "clock": {
+            "title": "Clock",
+            "type": "string"
+          },
+          "faults": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FaultsInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "generated_at": {
+            "$ref": "#/components/schemas/TimeStamp"
+          },
+          "measured_window": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Phase"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "metric": {
+            "enum": [
+              "p99",
+              "p50"
+            ],
+            "title": "Metric",
+            "type": "string"
+          },
+          "phases": {
+            "items": {
+              "$ref": "#/components/schemas/Phase"
+            },
+            "title": "Phases",
+            "type": "array"
+          },
+          "raw": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RawCheck"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "run": {
+            "$ref": "#/components/schemas/RunMeta"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "t0_us": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "T0 Us"
+          },
+          "totals": {
+            "items": {
+              "$ref": "#/components/schemas/ClassQuantiles"
+            },
+            "title": "Totals",
+            "type": "array"
+          }
+        },
+        "required": [
+          "generated_at",
+          "sources",
+          "run",
+          "availability",
+          "reason",
+          "metric",
+          "bin_s",
+          "method",
+          "clock",
+          "t0_us",
+          "phases",
+          "measured_window",
+          "classes",
+          "totals",
+          "faults",
+          "raw"
+        ],
+        "title": "Series",
+        "type": "object"
+      },
+      "SeriesPoint": {
+        "additionalProperties": false,
+        "properties": {
+          "n_2xx": {
+            "title": "N 2Xx",
+            "type": "integer"
+          },
+          "n_non2xx": {
+            "title": "N Non2Xx",
+            "type": "integer"
+          },
+          "p99_equals_max": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P99 Equals Max"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "t_end_s": {
+            "title": "T End S",
+            "type": "number"
+          },
+          "t_start_s": {
+            "title": "T Start S",
+            "type": "number"
+          },
+          "value_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value Ms"
+          },
+          "value_us": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value Us"
+          }
+        },
+        "required": [
+          "t_start_s",
+          "t_end_s",
+          "value_us",
+          "value_ms",
+          "n_2xx",
+          "n_non2xx",
+          "p99_equals_max",
+          "reason"
+        ],
+        "title": "SeriesPoint",
+        "type": "object"
+      },
+      "ServiceInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "app_labels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "App Labels",
+            "type": "object"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "namespace": {
+            "title": "Namespace",
+            "type": "string"
+          },
+          "ports": {
+            "items": {
+              "$ref": "#/components/schemas/ServicePort"
+            },
+            "title": "Ports",
+            "type": "array"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Type"
+          }
+        },
+        "required": [
+          "namespace",
+          "name",
+          "type",
+          "ports",
+          "app_labels"
+        ],
+        "title": "ServiceInfo",
+        "type": "object"
+      },
+      "ServicePort": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "port": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Port"
+          },
+          "protocol": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Protocol"
+          },
+          "target_port": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Port"
+          }
+        },
+        "required": [
+          "name",
+          "port",
+          "target_port",
+          "protocol"
+        ],
+        "title": "ServicePort",
+        "type": "object"
+      },
+      "Share": {
+        "additionalProperties": false,
+        "properties": {
+          "availability": {
+            "enum": [
+              "available",
+              "partial",
+              "unavailable",
+              "planned",
+              "not_measured",
+              "sealed"
+            ],
+            "title": "Availability",
+            "type": "string"
+          },
+          "fair_share_frac": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fair Share Frac"
+          },
+          "generated_at": {
+            "$ref": "#/components/schemas/TimeStamp"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "n_pods": {
+            "title": "N Pods",
+            "type": "integer"
+          },
+          "pods": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Pods",
+            "type": "array"
+          },
+          "raw": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RawCheck"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "run": {
+            "$ref": "#/components/schemas/RunMeta"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "whole_run": {
+            "items": {
+              "$ref": "#/components/schemas/ShareClass"
+            },
+            "title": "Whole Run",
+            "type": "array"
+          },
+          "window_s": {
+            "title": "Window S",
+            "type": "integer"
+          },
+          "windows": {
+            "items": {
+              "$ref": "#/components/schemas/ShareWindow"
+            },
+            "title": "Windows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "generated_at",
+          "sources",
+          "run",
+          "availability",
+          "reason",
+          "window_s",
+          "method",
+          "pods",
+          "n_pods",
+          "fair_share_frac",
+          "windows",
+          "whole_run",
+          "raw"
+        ],
+        "title": "Share",
+        "type": "object"
+      },
+      "ShareCell": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "deviates_gt_50pct": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deviates Gt 50Pct"
+          },
+          "frac": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frac"
+          },
+          "pod": {
+            "title": "Pod",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pod",
+          "count",
+          "frac",
+          "deviates_gt_50pct"
+        ],
+        "title": "ShareCell",
+        "type": "object"
+      },
+      "ShareClass": {
+        "additionalProperties": false,
+        "properties": {
+          "cells": {
+            "items": {
+              "$ref": "#/components/schemas/ShareCell"
+            },
+            "title": "Cells",
+            "type": "array"
+          },
+          "class_name": {
+            "title": "Class Name",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "class_name",
+          "total",
+          "cells"
+        ],
+        "title": "ShareClass",
+        "type": "object"
+      },
+      "ShareWindow": {
+        "additionalProperties": false,
+        "properties": {
+          "classes": {
+            "items": {
+              "$ref": "#/components/schemas/ShareClass"
+            },
+            "title": "Classes",
+            "type": "array"
+          },
+          "t_end_s": {
+            "title": "T End S",
+            "type": "number"
+          },
+          "t_start_s": {
+            "title": "T Start S",
+            "type": "number"
+          }
+        },
+        "required": [
+          "t_start_s",
+          "t_end_s",
+          "classes"
+        ],
+        "title": "ShareWindow",
+        "type": "object"
+      },
+      "Source": {
+        "additionalProperties": false,
+        "properties": {
+          "commit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commit"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "enum": [
+                  "SRC",
+                  "UNIT",
+                  "SIM",
+                  "SEP",
+                  "PROXY",
+                  "K8S",
+                  "K8S-dev",
+                  "RFAULT",
+                  "CUST",
+                  "PROD"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence"
+          },
+          "kind": {
+            "enum": [
+              "file",
+              "git",
+              "kubectl",
+              "derived"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "observed_at": {
+            "$ref": "#/components/schemas/TimeStamp"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sha256"
+          }
+        },
+        "required": [
+          "kind",
+          "path",
+          "observed_at"
+        ],
+        "title": "Source",
+        "type": "object"
+      },
+      "StatusRowModel": {
+        "additionalProperties": false,
+        "properties": {
+          "commit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commit"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "evidence": {
+            "title": "Evidence",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/LineRef"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "task": {
+            "title": "Task",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task",
+          "status",
+          "evidence",
+          "date",
+          "commit",
+          "source"
+        ],
+        "title": "StatusRowModel",
+        "type": "object"
+      },
+      "StoredDecision": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/LineRef"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "value",
+          "source"
+        ],
+        "title": "StoredDecision",
+        "type": "object"
+      },
+      "Testbed": {
+        "additionalProperties": false,
+        "properties": {
+          "arms": {
+            "$ref": "#/components/schemas/Planned"
+          },
+          "classes": {
+            "items": {
+              "$ref": "#/components/schemas/RouteClass"
+            },
+            "title": "Classes",
+            "type": "array"
+          },
+          "classes_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Classes Hash"
+          },
+          "eg_version": {
+            "$ref": "#/components/schemas/EGVersion"
+          },
+          "generated_at": {
+            "$ref": "#/components/schemas/TimeStamp"
+          },
+          "hosts": {
+            "items": {
+              "$ref": "#/components/schemas/Host"
+            },
+            "title": "Hosts",
+            "type": "array"
+          },
+          "live": {
+            "$ref": "#/components/schemas/LiveTopology"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/RecordSection"
+            },
+            "title": "Records",
+            "type": "array"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/VersionTable"
+            },
+            "title": "Versions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "generated_at",
+          "sources",
+          "live",
+          "eg_version",
+          "classes",
+          "classes_hash",
+          "versions",
+          "records",
+          "hosts",
+          "arms"
+        ],
+        "title": "Testbed",
+        "type": "object"
+      },
+      "TestbedNoise": {
+        "additionalProperties": false,
+        "properties": {
+          "acceptance_rows": {
+            "items": {
+              "$ref": "#/components/schemas/AcceptanceRow"
+            },
+            "title": "Acceptance Rows",
+            "type": "array"
+          },
+          "availability": {
+            "const": "not_measured",
+            "title": "Availability",
+            "type": "string"
+          },
+          "evidence_note": {
+            "title": "Evidence Note",
+            "type": "string"
+          },
+          "generated_at": {
+            "$ref": "#/components/schemas/TimeStamp"
+          },
+          "planned": {
+            "$ref": "#/components/schemas/Planned"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "reason_records": {
+            "items": {
+              "$ref": "#/components/schemas/RecordQuote"
+            },
+            "title": "Reason Records",
+            "type": "array"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "status_rows": {
+            "items": {
+              "$ref": "#/components/schemas/StatusRowModel"
+            },
+            "title": "Status Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "generated_at",
+          "sources",
+          "availability",
+          "reason",
+          "reason_records",
+          "evidence_note",
+          "acceptance_rows",
+          "status_rows",
+          "planned"
+        ],
+        "title": "TestbedNoise",
+        "type": "object"
+      },
+      "TimeStamp": {
+        "additionalProperties": false,
+        "description": "An ISO 8601 / date value with the clock that produced it.",
+        "properties": {
+          "clock": {
+            "enum": [
+              "api_host_wall",
+              "runner_wall",
+              "git_committer",
+              "file_mtime",
+              "record_date"
+            ],
+            "title": "Clock",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "clock"
+        ],
+        "title": "TimeStamp",
+        "type": "object"
+      },
+      "UsageNote": {
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/LineRef"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "source"
+        ],
+        "title": "UsageNote",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "VerbatimRow": {
+        "additionalProperties": false,
+        "properties": {
+          "cells": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Cells",
+            "type": "array"
+          },
+          "header": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Header",
+            "type": "array"
+          },
+          "source": {
+            "$ref": "#/components/schemas/LineRef"
+          }
+        },
+        "required": [
+          "header",
+          "cells",
+          "source"
+        ],
+        "title": "VerbatimRow",
+        "type": "object"
+      },
+      "VersionTable": {
+        "additionalProperties": false,
+        "properties": {
+          "header": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Header",
+            "type": "array"
+          },
+          "heading": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heading"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/VerbatimRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "source": {
+            "$ref": "#/components/schemas/LineRef"
+          }
+        },
+        "required": [
+          "heading",
+          "header",
+          "rows",
+          "source"
+        ],
+        "title": "VersionTable",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "Read-only console API of the GrayBench research testbed (ui-context.md §7 and Amendment 2026-12-06-UI-A1; D-045). Every response carries generated_at (API host wall clock) and sources[] (repo-relative path, SHA-256 or commit, evidence level, observed_at). Unknown values are null with a reason, never 0. Sources that do not exist yet answer with availability 'planned'. Evidence levels follow brief §F5; development-host runs are K8S-dev (D-042).",
+    "title": "GrayBench Console API",
+    "version": "1.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/v1/acceptance": {
+      "get": {
+        "description": "progress-tracker.md Appendix AT rows, verbatim.",
+        "operationId": "get_acceptance_v1_acceptance_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Acceptance"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Acceptance",
+        "tags": [
+          "records"
+        ]
+      }
+    },
+    "/v1/audit": {
+      "get": {
+        "description": "Decisions, Status log, run attempts, faults, freezes; picker event types planned.",
+        "operationId": "get_audit_v1_audit_get",
+        "parameters": [
+          {
+            "description": "comma-separated event types",
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "comma-separated event types",
+              "title": "Type"
+            }
+          },
+          {
+            "description": "ISO 8601 date or date-time",
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "ISO 8601 date or date-time",
+              "title": "Since"
+            }
+          },
+          {
+            "description": "run_id (run attempts and faults)",
+            "in": "query",
+            "name": "run",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "run_id (run attempts and faults)",
+              "title": "Run"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Audit"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Audit",
+        "tags": [
+          "records"
+        ]
+      }
+    },
+    "/v1/experiments": {
+      "get": {
+        "description": "Runner-format experiments, the frozen simulator evidence and planned experiments.",
+        "operationId": "get_experiments_v1_experiments_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExperimentList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Experiments",
+        "tags": [
+          "experiments"
+        ]
+      }
+    },
+    "/v1/experiments/{experiment_id}": {
+      "get": {
+        "description": "Prereg (Markdown + SHA-256), FREEZE table re-checked now, plan grid, runs, deviations.",
+        "operationId": "get_experiment_v1_experiments__experiment_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "experiment_id",
+            "required": true,
+            "schema": {
+              "title": "Experiment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExperimentDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Experiment",
+        "tags": [
+          "experiments"
+        ]
+      }
+    },
+    "/v1/experiments/{experiment_id}/results": {
+      "get": {
+        "description": "Effects, regret and flags; sealed (no effects) while a pre-registered set is open.",
+        "operationId": "get_results_v1_experiments__experiment_id__results_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "experiment_id",
+            "required": true,
+            "schema": {
+              "title": "Experiment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Results"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Results",
+        "tags": [
+          "experiments"
+        ]
+      }
+    },
+    "/v1/overview": {
+      "get": {
+        "description": "Repository state, milestones, gates G-A…G-B2, Gate A count, hosts, latest runs.",
+        "operationId": "get_overview_v1_overview_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Overview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Overview",
+        "tags": [
+          "records"
+        ]
+      }
+    },
+    "/v1/picker/state": {
+      "get": {
+        "description": "Planned until M7.4: building milestone, prerequisite chain and the report §8 catalog.",
+        "operationId": "get_picker_state_v1_picker_state_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PickerState"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Picker State",
+        "tags": [
+          "planned"
+        ]
+      }
+    },
+    "/v1/runs/current": {
+      "get": {
+        "description": "The newest run.json with status running, else idle with the last run (TTL 1 s).",
+        "operationId": "get_current_run_v1_runs_current_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentRun"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Current Run",
+        "tags": [
+          "runs"
+        ]
+      }
+    },
+    "/v1/runs/{run_id}/series": {
+      "get": {
+        "description": "Per-class latency percentile per bin on the loadgen clock; scheduled fault windows.",
+        "operationId": "get_series_v1_runs__run_id__series_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "metric",
+            "required": false,
+            "schema": {
+              "default": "p99",
+              "enum": [
+                "p99",
+                "p50"
+              ],
+              "title": "Metric",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "bin",
+            "required": false,
+            "schema": {
+              "default": "1s",
+              "enum": [
+                "1s",
+                "5s",
+                "10s"
+              ],
+              "title": "Bin",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Series"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Series",
+        "tags": [
+          "runs"
+        ]
+      }
+    },
+    "/v1/runs/{run_id}/share": {
+      "get": {
+        "description": "Pod × class request counts and fractions per window; fair share = 1 / n_pods.",
+        "operationId": "get_share_v1_runs__run_id__share_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "window",
+            "required": false,
+            "schema": {
+              "default": "5s",
+              "enum": [
+                "1s",
+                "5s",
+                "10s"
+              ],
+              "title": "Window",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Share"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Share",
+        "tags": [
+          "runs"
+        ]
+      }
+    },
+    "/v1/seeds": {
+      "get": {
+        "description": "Seed registry rows and usage notes; the next free block (never allocated).",
+        "operationId": "get_seeds_v1_seeds_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Seeds"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Seeds",
+        "tags": [
+          "records"
+        ]
+      }
+    },
+    "/v1/stream/run": {
+      "get": {
+        "description": "Server-sent events for the run monitor (read-only).",
+        "operationId": "stream_run_v1_stream_run_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "last-event-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Last-Event-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/event-stream": {}
+            },
+            "description": "text/event-stream. Events: run_state (RunStateEvent), fault (FaultEvent), heartbeat (HeartbeatEvent, every 2 s, no id). Ids are monotonic; send Last-Event-ID to resume from the bounded buffer. Planned (D-045 (5)): bin, share, picker_transition."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stream Run",
+        "tags": [
+          "runs"
+        ]
+      }
+    },
+    "/v1/testbed": {
+      "get": {
+        "description": "Live kind topology (kubectl get only, TTL 5 s) plus versions, records, hosts, classes.",
+        "operationId": "get_testbed_v1_testbed_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Testbed"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Testbed",
+        "tags": [
+          "testbed"
+        ]
+      }
+    },
+    "/v1/testbed/noise": {
+      "get": {
+        "description": "Not measured (D-042; AT-R03 v2 first); AT-R03/AT-R04 rows and M2.3a SIM records.",
+        "operationId": "get_testbed_noise_v1_testbed_noise_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestbedNoise"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Testbed Noise",
+        "tags": [
+          "testbed"
+        ]
+      }
+    }
+  }
+}

@@ -41,7 +41,7 @@ GO_FMT_PKGS := $(foreach d,$(GO_OWN_DIRS),./$(d)/...)
 SIM_ENV     := PYTHONDONTWRITEBYTECODE=1
 
 .PHONY: help tools tool-versions build test lint fmt fmt-check golden verify-frozen design-check sim-test sim-parity \
-	check \
+	check console-api console-openapi \
 	kind-up kind-down up down it images deploy-testbed clean venv-check
 
 help:
@@ -56,6 +56,8 @@ help:
 	@echo "sim-test       - frozen suites in .venv: sim/frozen (unittest), sim/gb5 and sim/audit6 (pytest); sim/golden tests"
 	@echo "design-check   - WCAG 2.2 contrast of docs/design/tokens.json (tools/design/contrast.py; D-046)"
 	@echo "check          - fmt-check lint test golden verify-frozen design-check"
+	@echo "console-api    - read-only console API on http://127.0.0.1:8787 (uvicorn console.api.app:app; docs at /docs)"
+	@echo "console-openapi - export console/api/openapi.json (sorted keys) and check it matches the app"
 	@echo "kind-up / kind-down (aliases up / down) - idempotent testbed bring-up / tear-down (need Docker)"
 	@echo "it TEST=<name> - run tools/it/test_<name>.sh on kind"
 	@echo "images         - build the images ($(IMAGES)) on distroless/static and load them into kind $(KIND_CLUSTER)"
@@ -152,6 +154,16 @@ sim-parity: venv-check
 	$(SIM_ENV) $(PY) tools/sim/parity_c3cg2_1.py --jobs $(or $(JOBS),8)
 
 check: fmt-check lint test golden verify-frozen design-check
+
+# Console API (task C1, D-045): read-only, GET only, bound to 127.0.0.1 only. Interactive docs at /docs.
+console-api: venv-check
+	$(PY) -m uvicorn console.api.app:app --host 127.0.0.1 --port 8787
+
+# The OpenAPI contract of the console API (committed; a pytest test fails on drift, so make check catches it).
+console-openapi: venv-check
+	$(PY) -m console.api.openapi_export > console/api/openapi.json.tmp
+	mv console/api/openapi.json.tmp console/api/openapi.json
+	$(PY) -m console.api.openapi_export --check console/api/openapi.json
 
 # Testbed lifecycle. Both scripts are idempotent; versions are pinned inside them and in
 # deploy/VERSIONS.md (EG $(EG_VERSION), cluster config template $(KIND_CONFIG), which tools/kind-up.sh renders with

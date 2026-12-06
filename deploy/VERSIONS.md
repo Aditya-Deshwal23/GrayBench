@@ -255,3 +255,32 @@ the node repo digest instead of VERSIONS.md. This supersedes "Container image di
 
 `pyproject.toml` directly pins NumPy 2.5.3 and SciPy 1.18.1 for the pure runner statistics and analysis modules. These
 reuse the exact frozen-simulator pins from D-024 and `sim/requirements-frozen.txt`; no simulator dependency changed.
+
+## Console API extra `console` (task C1, D-046) — 2026-12-06
+
+Approved by D-046 ("newest stable on PyPI today; exact pins in pyproject.toml and VERSIONS.md with source and date").
+Installed by `.venv/bin/pip install -e '.[dev,console]' -r sim/requirements-frozen.txt` (Makefile hint, CI). Source:
+the PyPI JSON API (`https://pypi.org/pypi/<name>/<version>/json`) and `pip index versions <name>` (newest
+non-pre-release), accessed 2026-12-06; none of the four files is yanked.
+
+| Package | Pinned | Uploaded to PyPI (UTC) | Requires-Python | Use |
+|---|---|---|---|---|
+| fastapi | **0.165.2** | 2026-12-05T12:53:14Z | >=3.11 | read-only HTTP API, typed response models, OpenAPI (`console/api/openapi.json`) |
+| uvicorn | **0.55.0** | 2026-11-28T13:03:49Z | >=3.11 | local ASGI server (`make console-api`, 127.0.0.1:8787) |
+| pydantic | **2.14.4** | 2026-11-19T12:57:37Z | >=3.10 | response models; mypy plugin `pydantic.mypy` (`pyproject.toml`) |
+| httpx | **0.29.0** | 2026-11-26T15:58:35Z | >=3.10 | FastAPI's test client only (pytest) |
+
+Transitive packages resolved by pip on 2026-12-06 (new in `.venv` compared with the D-024 list above):
+annotated-doc 0.0.7, annotated-types 0.8.0, anyio 4.16.0, certifi 2026.11.20, click 8.5.1, h11 0.16.0, httpcore 1.0.9,
+idna 3.21, opentelemetry-api 1.46.1, pydantic_core 2.50.5, starlette 1.10.0, typing-inspection 0.4.5 (typing_extensions
+4.16.0 was already installed). Nothing was removed or changed.
+
+Observation (recorded in D-046): fastapi 0.165.2 requires `opentelemetry-api` (required only by fastapi; itself
+requiring only typing-extensions). It is the API package alone: no OpenTelemetry SDK, exporter or collector is installed
+or configured, so it is not the rejected "OpenTelemetry collector stack" (refinement report §12; brief §F2). Starlette
+1.10.0 prints a notice that its test client will move from httpx to `httpx2`; httpx stays the approved pin and the tests
+silence that notice (`console/api/tests/conftest.py`).
+
+The web dependencies approved by D-046 (React, Vite, TanStack, Observable Plot, Radix, Octicons, IBM Plex via
+@fontsource, openapi-typescript/openapi-fetch, test tooling) and the Node.js Active LTS are pinned when `console/web` is
+created (P-M12.2, task C2).

@@ -2,6 +2,86 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-06 — Task C1: console moved ahead (D-045), design language FINAL (D-046), read-only console API (P-M12.0, P-M12.1 adapted) — Claude Code / Opus 5.5 (`claude-opus-5-5`)
+
+State before: `c62fbcc` (P-M3 records), clean tree, `make verify-frozen` ALL OK, newest D-row D-044, CI green. State
+after: newest D-rows **D-045** (console built now; `planned` state) and **D-046** (design language "Instrument"; fonts
+IBM Plex, Octicons; web and console-extra dependencies); Status log M12 re-sequenced, **M12.0 done**, **M12.1 done
+(adapted by D-045)**. Nothing under `sim/` or the read-only docs trees changed (`git status --porcelain sim/` empty).
+
+Opening checks (2026-12-06): HEAD = origin/main = `c62fbcc`; `make verify-frozen` ALL OK. Raw data of the two ok smoke
+runs: `smoke-healthy-baseline-91200-647d4149-a4` and `smoke-f_cpu-baseline-91200-bd69f216-a5` each 9/9 files present
+and equal to `experiments/smoke/raw/manifest.json` (bytes + SHA-256). Testbed: Docker up (NCPU 8); kind `graybench`
+up (3 nodes Ready; Gateway Programmed; 4 HTTPRoutes; 5 svc pods 2/2) — nothing restarted or redeployed by this task.
+
+Commits (each pushed with `git push origin main`; CI on ubuntu-24.04):
+1. `bb97b15` docs: D-045, D-046, `ui-context.md` Amendment 2026-12-06-UI-A1, Status log M12 — CI 47607883728 success.
+2. `0257a2a` docs/design FINAL (`CONSOLE_DESIGN_LANGUAGE.md` incl. §10 "Real now vs planned", `tokens.json`,
+   `brand/`), `tools/design/contrast.py` + `make design-check` (in `make check`; 60 gated WCAG 2.2 pairs, 0 failures),
+   brief v1.23, Status log M12.0 — CI 47608570862 success.
+3. `1e099eb` console/api foundation + record endpoints; console extra pinned (fastapi 0.165.2, uvicorn 0.55.0,
+   pydantic 2.14.4, httpx 0.29.0) in `pyproject.toml`, Makefile hint and CI — CI 47610550384 success.
+4. `095f863` runs series/share/current, testbed, SSE, fixtures from real sources — CI 47611416722 success (console
+   tests in CI: 43 passed, 4 skipped without raw data).
+5. this commit: OpenAPI export + drift test, contract/security tests, `make console-api` / `console-openapi`,
+   `deploy/VERSIONS.md`, README, index, brief v1.24, Status log M12.1, this entry (CI run in the task's final reply).
+
+Endpoints (all GET, `/v1`, 127.0.0.1:8787; every response has `generated_at` + `sources[]`):
+| Endpoint | Now | Evidence |
+|---|---|---|
+| `/overview` | real: git state, milestones (newest Status-log row else §2), gates G-A…G-B2 (§4 text; G-B0/G-C0/G-B2 blocked by D-042, G-A in progress, G-P pending), Gate A 0 of 8 (`tally.py`), hosts, latest runs | SRC (+K8S-dev runs) |
+| `/experiments`, `/{id}`, `/{id}/results` | real: smoke, b0-realism (DRAFT; results **sealed**, k unknown + reason), sim-gb5/gate4/gate3 (H1–H7, regret with CI, R2/decision flags, secondary CSVs; freeze tables re-checked 23/23, 15/15, 17/17, B0 draft 10/10); C0, M8, M10, M11 **planned** | K8S-dev / SRC / SIM |
+| `/acceptance`, `/seeds`, `/audit` | real, verbatim (audit: D/R rows incl. D-006…D-011 from doc 16 §1, Status log, run attempts, fault acks, freezes; picker event types **planned**) | SRC (+K8S-dev) |
+| `/runs/{id}/series`, `/share`, `/runs/current` | real on this Mac (raw data local, SHA-checked); **unavailable + reason** on a fresh clone | K8S-dev |
+| `/testbed` | live: real (kubectl get only; TTL 5 s); static versions, TESTBED.md sections, hosts, classes; arms **planned** (M4.1) | K8S-dev / SRC |
+| `/testbed/noise` | **not measured** (D-042; AT-R03 v2 first) with AT-R03/AT-R04 rows and M2.3a rows (SIM validation) | SIM records |
+| `/picker/state` | **planned** (M7.4; chain M7.2 → M7.1 → …) with the report §8 catalog (18 metrics) | SRC |
+| `SSE /stream/run` | real mechanism: run_state, fault, heartbeat 2 s, ids + resume; bin/share/picker_transition **planned** (M12.5) | K8S-dev |
+
+Manual smoke on this Mac (`make console-api`, 2026-12-06 ~08:54 UTC; trimmed):
+```
+/v1/overview: repo main 095f863 dirty=True origin 095f863; G-A in_progress; G-B0/G-C0/G-B2 blocked [D-042]; G-P pending;
+  gate_a 0 of 8 PENDING; hosts development (D-042) declared, measurement not declared; 31 sources
+/v1/experiments: b0-realism realism draft Record 0/None sealed; smoke smoke complete "Real testbed · dev host" 2/2
+  failed attempts 7; sim-gb5 9720/9720 failed 0; sim-gate4 1440/1440; sim-gate3 3168/3168; planned gate-c0 (M5.3),
+  m8-picker-testbed (M8.1), m10-prereg (M10.2), m11-confirmatory (M11.2)
+/v1/experiments/sim-gb5/results: sealed False, Simulator, seeds 72000–72029; H1–H6 passed, H7 reported
+  (sim/gb5/PREREG5.md:73…82); worst-case regret c3cg2_pg 1.096 [1.065, 1.202] (shift4); 55 effect rows, e.g. H1
+  cell4u c3cg2_pg vs c3cg_v1 −48.56 % [−53.14, −43.53], 30/30, "better (interval below 0)"; D1–D3 true, K1/K2 false
+/v1/runs/smoke-f_cpu-baseline-91200-bd69f216-a5/series?metric=p99&bin=1s | json.tool | head -30: generated_at
+  (api_host_wall), sources: experiments/smoke/experiment.yaml (sha256 dc2befd0…, SRC), raw/state.jsonl (5b95022b…,
+  K8S-dev, "runner attempt log (append-only)"), …
+/v1/testbed: live available, Real testbed · dev host, 3 nodes Ready v1.36.4; Gateway Accepted/Programmed @gen1; 4 routes
+  mapped to export/list/read/search, Accepted+ResolvedRefs; 11 pods, svc 2/2 ×5; EG pinned v1.9.4, live controller
+  docker.io/envoyproxy/gateway:v1.9.4; classes read 100, list 250, search 400, export 1500 ms (hash 232d03704636…)
+/v1/picker/state: planned; building M7.4 todo; chain M7.2 todo, M7.1 todo, M6.5 todo, M5.1 todo, … M0.2 done;
+  catalog 18 metrics; record progress-tracker.md:261 (D-045)
+/v1/stream/run (curl -N, 5 s): retry 2000; run_state snapshot (no id); heartbeat at :28.5, :30.5, :32.5
+```
+Server stopped with SIGTERM ("Finished server process"); port 8787 closed afterwards.
+
+Tests: `make check` exit 0 — console/api **75** (incl. whole-run p50/p99 = `summary.json` exactly for both ok smoke
+runs and fixture reproduction from raw data; both skip with a reason in CI), runner 199, tools/it 7, tools/design 5, B0 22,
+Gate A 19; 234 golden vectors; ruff and mypy --strict clean (61 files); verify-frozen ALL OK; design-check OK.
+
+Known limitations and notes:
+- `summary.json` p50/p99 cover **every** record of `requests.jsonl.gz` (warm-up included; `collect.py`), not the
+  measured window: the consistency test compares that scope ("run") exactly; the API also serves "measured_window"
+  totals (loadgen measured window [10, 70) s), which differ slightly. The prompt said "whole-measured-window".
+- Raw run data is git-ignored: on a fresh clone the run, attempt and fault panels answer "unavailable" with the reason;
+  the committed fixtures (`console/api/tests/fixtures/`, each with `SOURCE.json`) carry the contract.
+- The smoke runs were made from a dirty tree (run.json `dirty=true`); their `experiment.yaml` equals the committed file
+  at `fa09e91` (reported as "equal" with the dirty flag).
+- Gate status is derived in code (`console/api/milestones.py` GATE_SPECS, with citations); "decided" needs an outcome
+  D-row (none exist). Measurement host = none declared unless a D-row after D-042 mentions one.
+- fastapi 0.165.2 pulls `opentelemetry-api` (API only; recorded in D-046 and VERSIONS.md). Starlette 1.10 announces a
+  test-client move to `httpx2`; httpx stays the approved pin (notice silenced in tests). `/docs` (Swagger UI) loads its
+  assets from a CDN when opened in a browser — local use only.
+- `CLAUDE.md` §1 still says "next prompt P-M2.2" (stale since P-M2.2; CLAUDE.md is edited only on the user's request).
+
+Next: task C2 — console web (P-M12.2–P-M12.4: scaffold with the D-046 pins and Node.js LTS, TypeScript client generated
+from `console/api/openapi.json`, then the screens exactly per `docs/design/CONSOLE_DESIGN_LANGUAGE.md` §10).
+
 ## 2026-12-06 — P-M3 Phase 0 (P-M2.3a follow-ups) and the Gate A interview kit — Claude Code / Opus 5.5 (`claude-opus-5-5`)
 
 State before: `91704a9`, clean tree, `make verify-frozen` ALL OK. Newest D-row before and after this task: **D-044**

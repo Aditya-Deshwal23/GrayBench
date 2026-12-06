@@ -18,6 +18,10 @@ receipt v2 encoding, with middleware/logging in `internal/svc`; the class table 
 loaders that agree on 50 paths and the table hash (`UNIT`); `sim/golden/` holds 234 C3-CG2.1 golden vectors (`SIM`) for the
 future Go core; the Gate B0 pre-registration is a DRAFT with no B0 data. No picker has run. The P-M2.1 smoke injected
 F-CPU on kind, but is a functional check only (`K8S-dev`, D-042); no measured study data exists.
+**2026-12-06 (task C1):** the console was moved ahead of M4–M11 (D-045); its design language "Instrument" is FINAL
+(D-046, `docs/design/`), and the read-only console API runs over real project records and the two development-host
+smoke runs (`console/api`, `UNIT` + `K8S-dev`); anything without a source yet is shown as `planned`. Next: task C2
+(console web).
 Live status: `progress-tracker.md` Status log (D-029) and `docs/agent/HANDOFF.md`.
 
 ## Starting a session
@@ -37,30 +41,34 @@ Live status: `progress-tracker.md` Status log (D-029) and `docs/agent/HANDOFF.md
 | `internal/loadgen/` | Go | open-loop generator: run spec, CRN schedule, exact Zipf, own HTTP/1.1 client (no retries), JSONL + summary; records client `x-graybench-feedback` presence (P-M1.4) | `UNIT`; `K8S` via loadgen and receipt ITs |
 | `internal/svc/` | Go | test backend plus receipt middleware: `wait_us`/`svc_us`, admission counters, header/log/both modes, non-blocking JSONL writer; log mode is testbed-only | `UNIT`; `K8S` (`receipts_log`, `svc_healthy`) |
 | `internal/{c3cg,prequal,picker,faultd}/` | Go | c3cg/prequal/picker package comments only; faultd implements six real-fault lifecycle controls, an authenticated loopback admin API and run switching inside svc (W10) | faultd `UNIT`; `K8S` smoke |
+| `console/` | Python | `api/`: read-only console API (FastAPI; GET only; bound to 127.0.0.1 by `make console-api`; OpenAPI in `api/openapi.json`; fixtures from real runs in `api/tests/fixtures/`); `web/` follows in task C2 (P-M12.2) | `UNIT` + `K8S-dev` (task C1, D-045) |
 | `runner/` | Python | `graybench_runner/` package, console script `graybench` (≡ `python -m graybench_runner`); `routes render` (P-M1.3: HTTPRoutes + early-header-removal ClientTrafficPolicy from the class table); other subcommands print "not implemented" | routes working; rest skeleton |
 | `sim/` | Python, Go | **read-only** frozen code and evidence: `frozen/`, `gb5/`, `audit6/`, `gobench/`; `PROVENANCE.json`; `requirements-frozen.txt`; editable `golden/` (P-M0.2+); guide `sim/README.md` | frozen (except `golden/`) |
 | `deploy/` | YAML, Markdown | `kind/cluster.yaml` (template; run-data mount), `testbed/` (namespace, EnvoyProxy with 2 Envoy replicas, GatewayClass, Gateway), `helm/graybench/` (profile testbed: svc + Toxiproxy sidecar, depstub, PostgreSQL, migration Job; P-M1.3), `VERSIONS.md`, `TESTBED.md` (machine, C1, settings, timings), `EG_V1_9_4_DOC_CHECK.md` (report §9 vs EG v1.9.4 docs, `SRC`) | svc and generated HTTPRoutes exercised behind Envoy (`K8S`, M1.3–M1.4); no picker yet |
 | `experiments/` | — | `README.md`, `SEED_REGISTRY.md`, `b0-realism/` (Gate B0 DRAFT prereg; analysis tested on SYNTHETIC data) | draft |
-| `tools/` | bash, Python | `install.sh`, kind lifecycle, frozen verification, deploy script, and ITs `kind_up`, `loadgen_rate`, `svc_healthy`, and `receipts_log` (P-M1.4) | working |
-| `docs/` | — | `final-package/`, `refinement/` (+ `refinement/amendments/`), `research/`, `history/` (read-only); `agent/` (brief, prompt library, HANDOFF) | — |
+| `tools/` | bash, Python | `install.sh`, kind lifecycle, frozen verification, deploy script, ITs `kind_up`, `loadgen_rate`, `svc_healthy`, and `receipts_log` (P-M1.4); `design/contrast.py` (`make design-check`); `console/capture_fixtures.py` (console contract fixtures) | working |
+| `docs/` | — | `final-package/`, `refinement/` (+ `refinement/amendments/`), `research/`, `history/` (read-only); `agent/` (brief, prompt library, HANDOFF); `design/` (console design language FINAL, `tokens.json`, `brand/`; D-046) | — |
 | `.github/` | — | `copilot-instructions.md`, `instructions/` (Go, Python, web path-scoped rules), `workflows/ci.yml` (CI: `make check`, `make sim-test` on linux/amd64), `workflows/sim-parity.yml` (540-row parity on demand and on `sim/` changes) | CI live (R6) |
 | root | — | the six source-of-truth files (append-only), `CLAUDE.md`, `AGENTS.md`, `PROJECT_FILE_INDEX.md`, this README | — |
 
-Planned by brief §R1 and not yet in the repo: console/, deploy/arms/.
+Planned by brief §R1 and not yet in the repo: `console/web/` (task C2), deploy/arms/.
 
 ## Make targets (brief §R4)
 
 ```
 make tools / tool-versions   # pinned golangci-lint, ruff, kind, kubectl, helm in .tools/bin (SHA-256 checked; darwin/arm64, linux/amd64)
 make build                   # go build cmd/{svc,picker,loadgen} into bin/; byte-compile the runner
-make test                    # go test ./... -race -count=1; pytest runner/tests; pytest experiments/b0-realism/tests
+make test                    # go test ./... -race -count=1; pytest runner, tools, console/api, B0 and Gate A tests
 make lint                    # golangci-lint, ruff, mypy --strict (graybench_runner), helm lint/template (testbed profile)
 make fmt / fmt-check         # own code only (cmd, internal, ruff include list); never sim/ or docs/
 make golden                  # regenerate the C3-CG2.1 golden vectors in a temp dir; fail on drift (P-M0.3)
 make verify-frozen           # every frozen file against its recorded SHA-256
 make sim-test                # frozen suites in .venv: sim/frozen, sim/gb5, sim/audit6; sim/golden tests
 make sim-parity              # 540-row C3-CG2.1 stored-row parity (slow; JOBS=8; not in check)
-make check                   # fmt-check lint test golden verify-frozen
+make check                   # fmt-check lint test golden verify-frozen design-check
+make design-check            # WCAG 2.2 contrast of docs/design/tokens.json (D-046)
+make console-api             # read-only console API on http://127.0.0.1:8787 (docs at /docs)
+make console-openapi         # export console/api/openapi.json and check it matches the app
 make kind-up / kind-down     # testbed up / down (aliases: make up / make down; need Docker)
 make images                  # build the loadgen and svc images (distroless/static) and load them into kind (P-M1.6, P-M1.3)
 make deploy-testbed          # images + helm upgrade --install (profile testbed) + generated routes (P-M1.3)
@@ -71,7 +79,7 @@ Pre-push guard (once per clone): `git config core.hooksPath tools/git-hooks`. `t
 `make check` (which includes `make verify-frozen`) with `set -euo pipefail`; any failure blocks the push.
 
 Python targets need the project virtualenv (Python 3.13.18, D-024):
-`python3.13 -m venv .venv && .venv/bin/pip install -e '.[dev]' -r sim/requirements-frozen.txt`.
+`python3.13 -m venv .venv && .venv/bin/pip install -e '.[dev,console]' -r sim/requirements-frozen.txt`.
 The testbed targets need Docker. The PostgreSQL password is generated by `tools/kind-up.sh` into a Kubernetes Secret
 and never written to the repository. `make kind-up` also creates the git-ignored run-data folder `.graybench-data/`,
 mounted at `/graybench-data` on both kind workers (`deploy/TESTBED.md` §3.1); `make kind-down` leaves it alone.
