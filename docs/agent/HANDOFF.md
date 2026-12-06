@@ -2,6 +2,87 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-06 — Task C2: API corrections (C1 review), console web foundation (P-M12.2), Overview and Picker screens (P-M12.4 parts) — Claude Code / Opus 5.5 (`claude-opus-5-5`)
+
+State before: `25d50ac` (C1), clean tree, `make verify-frozen` ALL OK, CI green; no `console/web`; Node.js not pinned.
+State after: `console/web` built (shell, every state, core components, Overview, Picker planned until M7.4); Status log
+**M12.2 done (`UNIT`)**, **M12.4 in progress** (Overview and Picker done; Run monitor, Testbed → C3; Audit → C4).
+Nothing under `sim/` or the read-only docs trees changed (`git status --porcelain sim/ docs/final-package docs/refinement
+docs/research docs/history` empty). No D-row added (nothing decided; the dependencies are D-046's).
+
+Supervisor answers to C1's questions (recorded here as asked):
+- `opentelemetry-api` via fastapi 0.165.2: agreed, not the rejected collector stack (fastapi 0.165.2 requires
+  `opentelemetry-api>=1.44.0` as a core dependency, verified on PyPI). Fence added:
+  `console/api/tests/test_dependency_fence.py` (no OTel SDK, exporter, instrumentation or distro installed or
+  importable; the API is there only because fastapi requires it); note in `deploy/VERSIONS.md`.
+- `CLAUDE.md` §1 status line: updated at the user's request (pasting task C2), that line only (Phase 1).
+
+Commits (each: `make check` exit 0 first, then `git push origin main`, then `gh run watch`):
+1. `b2c7d9b` console/api: H8/H9, seven gates with verbatim records, GET / index, OTel fence (Phase 1) — CI 47635361190 success.
+2. `823bd22` console/web: Node.js 26.14.0 LTS, scaffold, generated client, tokens; API additions (Phase 2) — CI 47658850548 success.
+3. `3a0484f` console/web: AppShell, StateView family, core components, real-response fixtures (Phase 3) — CI 47659379630.
+4. `9fb2527` console/web: Overview and Picker inspector screens on real data (Phase 4) — CI in the final report.
+5. this commit: e2e (Playwright + axe), screenshots, records (Phase 5) — CI in the final report.
+
+API (Phase 1 and API-first additions; OpenAPI now 16 GET paths, regenerated; contract tests updated):
+- sim-gb5 results: every `H<n> (kind):` line of PREREG5 §6 (H1–H9) with label, kind and line refs; H8 effect rows (18)
+  and H9 effect rows (6 ablations × 18) with the same fields as H1–H7 plus `hypothesis_kind`/`hypothesis_source`;
+  `retention[]` (H9 as stored: sig worse/better without, retained with evidence, worst-case regret); stored counts
+  (H7 wins 8 / losses 0; H8 sh_better 4 / sh_worse 0). A missing stored block would carry a `reason`, never be dropped.
+- `/v1/overview` gates: G-A, G-B0, G-C0, Enforce, G-P, PREREG-R, G-B2 (brief §G1 order), each with `timing`,
+  `pass_rule`, `consequence` quoted verbatim (needle found on the cited line; `null` + note if a record changes) with
+  the authority level, and a short `reason`. Sources: tracker §2 rows and §4 (five gates); Enforce R-009, R-012 and the
+  acceptance matrix §8 row (supporting; AT-K02 is named only there and in the tracker amendment), with the AT-R03,
+  AT-R04, AT-K01, AT-K02 Appendix AT rows; PREREG-R 00 §5, final package 02 §3, tracker M10/M10.2, action plan.
+  Status from records only: G-A in progress (0 of 8); G-B0, G-C0, G-B2 blocked (quoted D-042 sentence); Enforce, G-P,
+  PREREG-R pending.
+- `GET /` JSON index (name, HEAD, links to /docs, /openapi.json, /v1/overview, web console URLs).
+- Added for the web (library rule "extend the API first"): `GET /v1/milestones/{task_id}/chain` (planned sections);
+  SSE resume `?last_event_id=` (EventSource sets no headers; the header wins); `git_commit`/`dirty` on run attempts
+  (Overview "last 5 runs with the dirty-tree flag").
+- Docs: `experiments/README.md` quantile-scope addendum; design doc §10 dated addendum (doc stays FINAL); VERSIONS fence.
+
+Web (`console/web`; versions in `deploy/VERSIONS.md`): Node.js 26.14.0 (npm 11.21.3) via `tools/install.sh` (SHA-256 from
+SHASUMS256.txt); React 19.3.1, Vite 8.4.1, TypeScript 5.9.3, TanStack Query 5.108.5 / Router 1.171.0 (code-based routes)
+/ Table 9.3.1, Observable Plot 0.6.19 (lazy), Radix, Octicons 19.43.0, IBM Plex 5.3.0, openapi-typescript 7.13.0 /
+openapi-fetch 0.17.0, vitest 5.1.2, Playwright 1.65.2, axe 4.14.1, ESLint 9.39.5, Prettier 3.10.2. Make targets:
+`make console` (build, then API + preview on http://127.0.0.1:4173/; Ctrl+C stops both), `make console-web` (dev,
+5173), `make console-e2e`, `make console-screens`; `make check` runs `web-check`.
+
+Tests: `make check` exit 0 — console/api **83** (runner 199, tools/it 7, tools/design 5, B0 22, Gate A 19); web unit
+**55** (vitest: every StateView state, DataTable, pills, freshness, provenance/inspector, palette, shell keyboard map,
+Overview/Picker/planned sections from real fixtures, SSE mechanics on a SYNTHETIC EventSource, drift of tokens and
+client, numeric-literal ban in `src/features`); e2e **8** (`make console-e2e`: shell, keyboard paths, theme toggle,
+axe on Overview and Picker × light/dark = **0 serious or critical**, no layout shift while live SSE events arrive) — also
+8/8 against an API over a copy of the tree without raw run data, git or kubectl (the CI-like state). Bundle: initial JS
+**168.4 KB gzipped** (budget 300 KB), Observable Plot in its own lazy chunk (127.7 KB gz). Screenshots:
+`docs/design/screens/{overview,picker}-{light,dark}.png` (1440 × 900, real data from this Mac).
+
+Decisions taken inside the task (reported, no D-row needed): TypeScript 5.9.3 instead of 7.0.2 (typescript-eslint and
+openapi-typescript peer ranges); ESLint 9.39.5 instead of 10 (eslint-plugin-jsx-a11y supports ≤ 9; npm marks 9.x
+"no longer supported"); `@types/react`/`@types/react-dom` and `@testing-library/dom` added (type definitions and the
+required peer of a listed package); `@playwright/test` is the Playwright package; three DOM test matchers written
+in-house instead of jest-dom; `go.mod` `ignore ./console/web/node_modules` (an npm package ships Go sources that
+`go test ./...` would otherwise compile). The user's note "(with live graphs)": the Overview "Current run" panel draws the
+last run's per-class p99 per 1 s bin (real `K8S-dev` data, small multiples with SLO lines and a table view) and
+refreshes on every SSE `run_state`; live per-second bins stay planned (M12.5, D-045 (5)) — nothing is simulated.
+
+Known limitations:
+- On this Mac, 127.0.0.1:5173 is held by another (non-GrayBench) Vite project; `make console-web` stops with a clear
+  message — use `WEB_PORT=5175 make console-web` or `make console` (4173).
+- Tabs: the close glyph is mouse-only (a tablist may own only tabs); keyboard users press Delete on the tab (Ctrl+W /
+  Cmd+W is usually taken by the browser).
+- Experiment tree items open the Experiments section (planned until C3); detail tabs arrive with C3.
+- Picker panels map catalog metrics by name in console code (`PickerScreen.tsx`); the metric texts are the API's.
+- `CLAUDE.md` §1 still says "next task C2 = P-M12.2" (changed only on the user's request).
+- Fixtures were captured from a dirty working tree (`SOURCE.json` `dirty: true`, capture commit `b2c7d9b`).
+
+Open / observation: index §3 row 29 — PREREG-R timing: final package 02 §3 "month 15" vs tracker §2 M10 "months 13–14";
+the gate rail quotes both; nothing resolved.
+
+Next: task C3 — Experiments, Experiment detail, Results, Run monitor and Testbed screens (P-M12.3, P-M12.4 parts 1 and
+3) on the same API and components.
+
 ## 2026-12-06 — Task C1: console moved ahead (D-045), design language FINAL (D-046), read-only console API (P-M12.0, P-M12.1 adapted) — Claude Code / Opus 5.5 (`claude-opus-5-5`)
 
 State before: `c62fbcc` (P-M3 records), clean tree, `make verify-frozen` ALL OK, newest D-row D-044, CI green. State

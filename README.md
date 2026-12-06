@@ -20,8 +20,10 @@ future Go core; the Gate B0 pre-registration is a DRAFT with no B0 data. No pick
 F-CPU on kind, but is a functional check only (`K8S-dev`, D-042); no measured study data exists.
 **2026-12-06 (task C1):** the console was moved ahead of M4–M11 (D-045); its design language "Instrument" is FINAL
 (D-046, `docs/design/`), and the read-only console API runs over real project records and the two development-host
-smoke runs (`console/api`, `UNIT` + `K8S-dev`); anything without a source yet is shown as `planned`. Next: task C2
-(console web).
+smoke runs (`console/api`, `UNIT` + `K8S-dev`); anything without a source yet is shown as `planned`.
+**2026-12-06 (task C2):** the web console (`console/web`) is built with the shell, every state and the Overview and Picker
+screens (Picker planned until M7.4); the other sections show the planned state. Next: task C3 (Experiments, Results,
+Run monitor, Testbed).
 Live status: `progress-tracker.md` Status log (D-029) and `docs/agent/HANDOFF.md`.
 
 ## Starting a session
@@ -41,17 +43,17 @@ Live status: `progress-tracker.md` Status log (D-029) and `docs/agent/HANDOFF.md
 | `internal/loadgen/` | Go | open-loop generator: run spec, CRN schedule, exact Zipf, own HTTP/1.1 client (no retries), JSONL + summary; records client `x-graybench-feedback` presence (P-M1.4) | `UNIT`; `K8S` via loadgen and receipt ITs |
 | `internal/svc/` | Go | test backend plus receipt middleware: `wait_us`/`svc_us`, admission counters, header/log/both modes, non-blocking JSONL writer; log mode is testbed-only | `UNIT`; `K8S` (`receipts_log`, `svc_healthy`) |
 | `internal/{c3cg,prequal,picker,faultd}/` | Go | c3cg/prequal/picker package comments only; faultd implements six real-fault lifecycle controls, an authenticated loopback admin API and run switching inside svc (W10) | faultd `UNIT`; `K8S` smoke |
-| `console/` | Python | `api/`: read-only console API (FastAPI; GET only; bound to 127.0.0.1 by `make console-api`; OpenAPI in `api/openapi.json`; fixtures from real runs in `api/tests/fixtures/`); `web/` follows in task C2 (P-M12.2) | `UNIT` + `K8S-dev` (task C1, D-045) |
+| `console/` | Python, TypeScript | `api/`: read-only console API (FastAPI; GET only; bound to 127.0.0.1 by `make console-api`; OpenAPI in `api/openapi.json`; fixtures from real runs in `api/tests/fixtures/`); `web/`: the web console (Vite, React, TypeScript strict; generated API client; `make console`) — Overview and Picker built, other sections planned | `UNIT` + `K8S-dev` (tasks C1, C2; D-045) |
 | `runner/` | Python | `graybench_runner/` package, console script `graybench` (≡ `python -m graybench_runner`); `routes render` (P-M1.3: HTTPRoutes + early-header-removal ClientTrafficPolicy from the class table); other subcommands print "not implemented" | routes working; rest skeleton |
 | `sim/` | Python, Go | **read-only** frozen code and evidence: `frozen/`, `gb5/`, `audit6/`, `gobench/`; `PROVENANCE.json`; `requirements-frozen.txt`; editable `golden/` (P-M0.2+); guide `sim/README.md` | frozen (except `golden/`) |
 | `deploy/` | YAML, Markdown | `kind/cluster.yaml` (template; run-data mount), `testbed/` (namespace, EnvoyProxy with 2 Envoy replicas, GatewayClass, Gateway), `helm/graybench/` (profile testbed: svc + Toxiproxy sidecar, depstub, PostgreSQL, migration Job; P-M1.3), `VERSIONS.md`, `TESTBED.md` (machine, C1, settings, timings), `EG_V1_9_4_DOC_CHECK.md` (report §9 vs EG v1.9.4 docs, `SRC`) | svc and generated HTTPRoutes exercised behind Envoy (`K8S`, M1.3–M1.4); no picker yet |
 | `experiments/` | — | `README.md`, `SEED_REGISTRY.md`, `b0-realism/` (Gate B0 DRAFT prereg; analysis tested on SYNTHETIC data) | draft |
-| `tools/` | bash, Python | `install.sh`, kind lifecycle, frozen verification, deploy script, ITs `kind_up`, `loadgen_rate`, `svc_healthy`, and `receipts_log` (P-M1.4); `design/contrast.py` (`make design-check`); `console/capture_fixtures.py` (console contract fixtures) | working |
+| `tools/` | bash, Python | `install.sh` (incl. Node.js 26.14.0 since task C2), kind lifecycle, frozen verification, deploy script, ITs `kind_up`, `loadgen_rate`, `svc_healthy`, and `receipts_log` (P-M1.4); `design/contrast.py` (`make design-check`); `console/capture_fixtures.py`, `console/capture_web_fixtures.py` (console fixtures from real responses), `console/serve.sh` (`make console`) | working |
 | `docs/` | — | `final-package/`, `refinement/` (+ `refinement/amendments/`), `research/`, `history/` (read-only); `agent/` (brief, prompt library, HANDOFF); `design/` (console design language FINAL, `tokens.json`, `brand/`; D-046) | — |
 | `.github/` | — | `copilot-instructions.md`, `instructions/` (Go, Python, web path-scoped rules), `workflows/ci.yml` (CI: `make check`, `make sim-test` on linux/amd64), `workflows/sim-parity.yml` (540-row parity on demand and on `sim/` changes) | CI live (R6) |
 | root | — | the six source-of-truth files (append-only), `CLAUDE.md`, `AGENTS.md`, `PROJECT_FILE_INDEX.md`, this README | — |
 
-Planned by brief §R1 and not yet in the repo: `console/web/` (task C2), deploy/arms/.
+Planned by brief §R1 and not yet in the repo: deploy/arms/.
 
 ## Make targets (brief §R4)
 
@@ -69,6 +71,10 @@ make check                   # fmt-check lint test golden verify-frozen design-c
 make design-check            # WCAG 2.2 contrast of docs/design/tokens.json (D-046)
 make console-api             # read-only console API on http://127.0.0.1:8787 (docs at /docs)
 make console-openapi         # export console/api/openapi.json and check it matches the app
+make console                 # build console/web, then API + vite preview on http://127.0.0.1:4173 (Ctrl+C stops both)
+make console-web             # API + Vite dev server on http://127.0.0.1:5173 (WEB_PORT=… if the port is taken)
+make console-e2e             # Playwright (chromium) + axe against API + preview
+make console-screens         # screenshots of Overview and Picker into docs/design/screens/
 make kind-up / kind-down     # testbed up / down (aliases: make up / make down; need Docker)
 make images                  # build the loadgen and svc images (distroless/static) and load them into kind (P-M1.6, P-M1.3)
 make deploy-testbed          # images + helm upgrade --install (profile testbed) + generated routes (P-M1.3)

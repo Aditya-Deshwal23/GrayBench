@@ -25,6 +25,7 @@
 `v1.22 · 2026-12-06 · P-M3: §E9 calibration on the frozen 0.5 ms floored transform (corrects v1.21); §G1 Gate A kit and tally (0 of 8 interviews)`
 `v1.23 · 2026-12-06 · C1 (P-M12.0): §U1 dated note (D-045 console now, planned state; D-046 fonts and icons); §U2 approved (UI-A1)`
 `v1.24 · 2026-12-06 · C1 (P-M12.1 adapted by D-045): §U1 console API as built (endpoints, sources[], planned/sealed/not_measured, SSE heartbeat; live bins deferred; TS client → P-M12.2)`
+`v1.25 · 2026-12-06 · C2 (P-M12.2, P-M12.4 Overview + Picker): §U1 dated note — API corrections (H8/H9, seven gates, GET /, chain endpoint, SSE ?last_event_id=, run dirty flag) and console/web as built`
 
 **What this is.** A dense digest so that any coding agent, in any account or tool, can work on GrayBench without chat
 history. It is **not an authority**: if it disagrees with a source document (§A1), the source wins. Report the
@@ -1670,6 +1671,18 @@ prerequisite and the timing above are waived for sources that already exist; any
 in the new state `planned` (building milestone, prerequisite chain, what will appear), never as sample data. Fonts are
 IBM Plex Sans / Plex Mono and icons Octicons (D-046), superseding the Inter / JetBrains Mono line above. Contract:
 `ui-context.md` Amendment 2026-12-06-UI-A1; panel-by-panel sources: `docs/design/CONSOLE_DESIGN_LANGUAGE.md` §10.
+
+**Amendment 2026-12-06 (task C2; P-M12.2 and the Overview and Picker parts of P-M12.4).** API corrections from the
+C1 review: `/v1/experiments/sim-gb5/results` serves every PREREG5 §6 hypothesis H1–H9 (label, kind, line; H8 rows; H9
+`retention[]` as stored); `/v1/overview` serves the seven gates of §G1 in order (G-A, G-B0, G-C0, Enforce, G-P,
+PREREG-R, G-B2) with timing, pass rule and consequence quoted verbatim from their records (tracker §2/§4; R-009, R-012,
+acceptance matrix §8; 00 §5, final package 02 §3, tracker M10, action plan) and a short `reason`; `GET /` is a JSON
+index; added for the web: `GET /v1/milestones/{task_id}/chain` (planned sections), SSE resume via `?last_event_id=`
+(EventSource cannot set headers; the header wins), `dirty`/`git_commit` on run attempts. Web: `console/web` (Node.js
+26.14.0, exact pins in `deploy/VERSIONS.md`; `make console-web`, `make console`, `make console-e2e`,
+`make console-screens`); Overview and Picker are built (Picker planned until M7.4); Experiments, Results, Run monitor
+and Testbed (task C3) and Audit (task C4) show the planned state. Test fixtures are real API responses
+(`console/web/test/fixtures/`, each with `SOURCE.json`).
 
 ### U2 Design language "Instrument" — PROPOSED amendment UI-A1 (needs user approval in P-M12.0)
 

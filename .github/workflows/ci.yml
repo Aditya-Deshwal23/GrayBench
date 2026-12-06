@@ -50,7 +50,9 @@ jobs:
         run: make sim-test
 
   # Console web (task C2): the pinned Node.js from tools/install.sh (same version and SHA-256 as on
-  # the Mac), npm ci without lifecycle scripts, the web checks, and the build with its bundle budget.
+  # the Mac), npm ci without lifecycle scripts, the web checks, the build with its bundle budget,
+  # and Playwright (chromium) + axe against the API from this repository. Here the run and testbed
+  # endpoints answer "unavailable" (no raw run data, no cluster), which is the correct state in CI.
   web:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -92,3 +94,10 @@ jobs:
           export PATH="$GITHUB_WORKSPACE/.tools/node/bin:$PATH"
           npm run build
           npm run check:bundle
+
+      - name: Playwright chromium + axe
+        working-directory: console/web
+        run: |
+          export PATH="$GITHUB_WORKSPACE/.tools/node/bin:$PATH"
+          npx --no-install playwright install --with-deps chromium
+          npm run e2e:smoke
