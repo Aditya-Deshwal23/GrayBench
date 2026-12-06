@@ -1,0 +1,43 @@
+{
+  "capture_commit": "1e099eb8bd34162bac2e683a05e0eb8ca5cce21e",
+  "captured_at": "2026-12-06T05:04:17.997843Z",
+  "classes_hash": "232d0370463661564714986a0d05579678d32ecdc70cf0105cea26d0f75c8f63",
+  "derived_by": "console/api/testbed.py fetch → strip; project with deploy/classes.yaml",
+  "dirty": true,
+  "evidence": "K8S-dev",
+  "inputs": [
+    {
+      "file": "kubectl_cluster.json",
+      "kubectl": "get (cluster) -o json",
+      "sha256_after_strip": "4f4cdd3b6c428dd0175892e8e65cac95cff846ea42561f60db99d30f3691b17f"
+    },
+    {
+      "file": "kubectl_graybench.json",
+      "kubectl": "get (graybench) -o json",
+      "sha256_after_strip": "73160d524146f6082d0b72cacf20040535817f9f57e914b77d7901538592d1ae"
+    },
+    {
+      "file": "kubectl_envoy-gateway-system.json",
+      "kubectl": "get (envoy-gateway-system) -o json",
+      "sha256_after_strip": "4134fc62962821704a38d5cf461a51c8b3ba209ca6be31275be3acc3d392e1b6"
+    }
+  ],
+  "note": "Live development-host testbed (D-042); kubectl get only.",
+  "source": {
+    "kubectl_context": "kind-graybench",
+    "namespaces": [
+      "graybench",
+      "envoy-gateway-system"
+    ]
+  },
+  "stripped_keys": [
+    "annotations",
+    "args",
+    "command",
+    "env",
+    "envFrom",
+    "managedFields",
+    "volumeMounts",
+    "volumes"
+  ]
+}

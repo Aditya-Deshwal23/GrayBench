@@ -56,7 +56,13 @@ quote-style = "double"
 [tool.mypy]
 python_version = "3.13"
 strict = true
-files = ["runner/graybench_runner", "experiments/gate-a/tally.py", "tools/design/contrast.py", "console/api"]
+files = [
+  "runner/graybench_runner",
+  "experiments/gate-a/tally.py",
+  "tools/design/contrast.py",
+  "tools/console/capture_fixtures.py",
+  "console/api",
+]
 plugins = ["pydantic.mypy"]
 
 [tool.pydantic-mypy]

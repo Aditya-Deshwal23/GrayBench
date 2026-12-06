@@ -1,0 +1,972 @@
+{
+  "availability": "available",
+  "bin_s": 5,
+  "classes": [
+    {
+      "class_name": "read",
+      "points": [
+        {
+          "n_2xx": 139,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 5.0,
+          "t_start_s": 0.0,
+          "value_ms": 0.515,
+          "value_us": 515
+        },
+        {
+          "n_2xx": 151,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 10.0,
+          "t_start_s": 5.0,
+          "value_ms": 0.673,
+          "value_us": 673
+        },
+        {
+          "n_2xx": 152,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 15.0,
+          "t_start_s": 10.0,
+          "value_ms": 0.492,
+          "value_us": 492
+        },
+        {
+          "n_2xx": 165,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 20.0,
+          "t_start_s": 15.0,
+          "value_ms": 0.393,
+          "value_us": 393
+        },
+        {
+          "n_2xx": 151,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 25.0,
+          "t_start_s": 20.0,
+          "value_ms": 0.311,
+          "value_us": 311
+        },
+        {
+          "n_2xx": 162,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 30.0,
+          "t_start_s": 25.0,
+          "value_ms": 0.318,
+          "value_us": 318
+        },
+        {
+          "n_2xx": 157,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 35.0,
+          "t_start_s": 30.0,
+          "value_ms": 0.462,
+          "value_us": 462
+        },
+        {
+          "n_2xx": 157,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 40.0,
+          "t_start_s": 35.0,
+          "value_ms": 0.341,
+          "value_us": 341
+        },
+        {
+          "n_2xx": 135,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 45.0,
+          "t_start_s": 40.0,
+          "value_ms": 0.476,
+          "value_us": 476
+        },
+        {
+          "n_2xx": 146,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 50.0,
+          "t_start_s": 45.0,
+          "value_ms": 0.464,
+          "value_us": 464
+        },
+        {
+          "n_2xx": 181,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 55.0,
+          "t_start_s": 50.0,
+          "value_ms": 0.37,
+          "value_us": 370
+        },
+        {
+          "n_2xx": 176,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 60.0,
+          "t_start_s": 55.0,
+          "value_ms": 0.486,
+          "value_us": 486
+        },
+        {
+          "n_2xx": 139,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 65.0,
+          "t_start_s": 60.0,
+          "value_ms": 0.357,
+          "value_us": 357
+        },
+        {
+          "n_2xx": 133,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 70.0,
+          "t_start_s": 65.0,
+          "value_ms": 0.668,
+          "value_us": 668
+        }
+      ],
+      "slo_ms": 100
+    },
+    {
+      "class_name": "list",
+      "points": [
+        {
+          "n_2xx": 159,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 5.0,
+          "t_start_s": 0.0,
+          "value_ms": 29.534,
+          "value_us": 29534
+        },
+        {
+          "n_2xx": 161,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 10.0,
+          "t_start_s": 5.0,
+          "value_ms": 36.713,
+          "value_us": 36713
+        },
+        {
+          "n_2xx": 140,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 15.0,
+          "t_start_s": 10.0,
+          "value_ms": 31.766,
+          "value_us": 31766
+        },
+        {
+          "n_2xx": 155,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 20.0,
+          "t_start_s": 15.0,
+          "value_ms": 30.013,
+          "value_us": 30013
+        },
+        {
+          "n_2xx": 147,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 25.0,
+          "t_start_s": 20.0,
+          "value_ms": 27.424,
+          "value_us": 27424
+        },
+        {
+          "n_2xx": 134,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 30.0,
+          "t_start_s": 25.0,
+          "value_ms": 26.594,
+          "value_us": 26594
+        },
+        {
+          "n_2xx": 186,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 35.0,
+          "t_start_s": 30.0,
+          "value_ms": 31.105,
+          "value_us": 31105
+        },
+        {
+          "n_2xx": 143,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 40.0,
+          "t_start_s": 35.0,
+          "value_ms": 29.487,
+          "value_us": 29487
+        },
+        {
+          "n_2xx": 155,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 45.0,
+          "t_start_s": 40.0,
+          "value_ms": 32.247,
+          "value_us": 32247
+        },
+        {
+          "n_2xx": 154,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 50.0,
+          "t_start_s": 45.0,
+          "value_ms": 30.495,
+          "value_us": 30495
+        },
+        {
+          "n_2xx": 124,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 55.0,
+          "t_start_s": 50.0,
+          "value_ms": 28.947,
+          "value_us": 28947
+        },
+        {
+          "n_2xx": 151,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 60.0,
+          "t_start_s": 55.0,
+          "value_ms": 34.36,
+          "value_us": 34360
+        },
+        {
+          "n_2xx": 138,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 65.0,
+          "t_start_s": 60.0,
+          "value_ms": 28.602,
+          "value_us": 28602
+        },
+        {
+          "n_2xx": 168,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 70.0,
+          "t_start_s": 65.0,
+          "value_ms": 38.84,
+          "value_us": 38840
+        }
+      ],
+      "slo_ms": 250
+    },
+    {
+      "class_name": "search",
+      "points": [
+        {
+          "n_2xx": 79,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 5.0,
+          "t_start_s": 0.0,
+          "value_ms": 51.155,
+          "value_us": 51155
+        },
+        {
+          "n_2xx": 87,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 10.0,
+          "t_start_s": 5.0,
+          "value_ms": 61.132,
+          "value_us": 61132
+        },
+        {
+          "n_2xx": 82,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 15.0,
+          "t_start_s": 10.0,
+          "value_ms": 55.17,
+          "value_us": 55170
+        },
+        {
+          "n_2xx": 91,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 20.0,
+          "t_start_s": 15.0,
+          "value_ms": 52.255,
+          "value_us": 52255
+        },
+        {
+          "n_2xx": 85,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 25.0,
+          "t_start_s": 20.0,
+          "value_ms": 48.76,
+          "value_us": 48760
+        },
+        {
+          "n_2xx": 86,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 30.0,
+          "t_start_s": 25.0,
+          "value_ms": 48.773,
+          "value_us": 48773
+        },
+        {
+          "n_2xx": 72,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 35.0,
+          "t_start_s": 30.0,
+          "value_ms": 52.453,
+          "value_us": 52453
+        },
+        {
+          "n_2xx": 91,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 40.0,
+          "t_start_s": 35.0,
+          "value_ms": 49.285,
+          "value_us": 49285
+        },
+        {
+          "n_2xx": 89,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 45.0,
+          "t_start_s": 40.0,
+          "value_ms": 57.614,
+          "value_us": 57614
+        },
+        {
+          "n_2xx": 85,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 50.0,
+          "t_start_s": 45.0,
+          "value_ms": 54.734,
+          "value_us": 54734
+        },
+        {
+          "n_2xx": 111,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 55.0,
+          "t_start_s": 50.0,
+          "value_ms": 53.022,
+          "value_us": 53022
+        },
+        {
+          "n_2xx": 102,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 60.0,
+          "t_start_s": 55.0,
+          "value_ms": 58.703,
+          "value_us": 58703
+        },
+        {
+          "n_2xx": 85,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 65.0,
+          "t_start_s": 60.0,
+          "value_ms": 47.103,
+          "value_us": 47103
+        },
+        {
+          "n_2xx": 81,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 70.0,
+          "t_start_s": 65.0,
+          "value_ms": 83.149,
+          "value_us": 83149
+        }
+      ],
+      "slo_ms": 400
+    },
+    {
+      "class_name": "export",
+      "points": [
+        {
+          "n_2xx": 10,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 5.0,
+          "t_start_s": 0.0,
+          "value_ms": 277.773,
+          "value_us": 277773
+        },
+        {
+          "n_2xx": 7,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 10.0,
+          "t_start_s": 5.0,
+          "value_ms": 325.017,
+          "value_us": 325017
+        },
+        {
+          "n_2xx": 6,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 15.0,
+          "t_start_s": 10.0,
+          "value_ms": 304.725,
+          "value_us": 304725
+        },
+        {
+          "n_2xx": 5,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 20.0,
+          "t_start_s": 15.0,
+          "value_ms": 317.944,
+          "value_us": 317944
+        },
+        {
+          "n_2xx": 5,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 25.0,
+          "t_start_s": 20.0,
+          "value_ms": 290.418,
+          "value_us": 290418
+        },
+        {
+          "n_2xx": 7,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 30.0,
+          "t_start_s": 25.0,
+          "value_ms": 217.041,
+          "value_us": 217041
+        },
+        {
+          "n_2xx": 7,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 35.0,
+          "t_start_s": 30.0,
+          "value_ms": 278.417,
+          "value_us": 278417
+        },
+        {
+          "n_2xx": 8,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 40.0,
+          "t_start_s": 35.0,
+          "value_ms": 269.257,
+          "value_us": 269257
+        },
+        {
+          "n_2xx": 6,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 45.0,
+          "t_start_s": 40.0,
+          "value_ms": 153.642,
+          "value_us": 153642
+        },
+        {
+          "n_2xx": 6,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 50.0,
+          "t_start_s": 45.0,
+          "value_ms": 230.601,
+          "value_us": 230601
+        },
+        {
+          "n_2xx": 10,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 55.0,
+          "t_start_s": 50.0,
+          "value_ms": 188.424,
+          "value_us": 188424
+        },
+        {
+          "n_2xx": 13,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 60.0,
+          "t_start_s": 55.0,
+          "value_ms": 263.201,
+          "value_us": 263201
+        },
+        {
+          "n_2xx": 12,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 65.0,
+          "t_start_s": 60.0,
+          "value_ms": 218.112,
+          "value_us": 218112
+        },
+        {
+          "n_2xx": 10,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 70.0,
+          "t_start_s": 65.0,
+          "value_ms": 246.326,
+          "value_us": 246326
+        }
+      ],
+      "slo_ms": 1500
+    }
+  ],
+  "clock": "loadgen_mono_us only: t = (t_send_us − t0_us) / 1e6 s, t0_us from loadgen_summary.json of the same run (D-038)",
+  "faults": {
+    "alignment": [],
+    "clock_note": "Scheduled windows: scenario seconds. Alignment: runner monotonic clock (scheduled vs faultd 2xx acknowledgement, as run.json records it). faultd log: pod clock and pod wall time, passed through as opaque values. No value is converted or subtracted across clocks.",
+    "faultd_events": [],
+    "scheduled": [],
+    "scheduled_source": {
+      "line": null,
+      "line_end": null,
+      "path": "experiments/smoke/experiment.yaml"
+    },
+    "spec_at_run_commit": "equal",
+    "spec_at_run_commit_reason": "compared with git show 4958489:experiments/smoke/experiment.yaml; run.json dirty=True"
+  },
+  "generated_at": {
+    "clock": "api_host_wall",
+    "value": "2026-12-06T05:04:18.105546Z"
+  },
+  "measured_window": {
+    "achieved_rate_per_s": 80.06666666666666,
+    "end_s": 70.0,
+    "scheduled": 4803,
+    "sent": 4804,
+    "start_s": 10.0,
+    "target_rate_per_s": 80.0
+  },
+  "method": "Bins by send time on the loadgen clock: bin = floor((t_send_us − t0_us) / bin_us); per bin and class n_2xx, n_non2xx and the nearest-rank percentile of 2xx latency (t_done_us − t_send_us), exactly as runner/graybench_runner/collect.py; p99_equals_max when 0 < n_2xx < 100 (nearest rank p99 is then the maximum).",
+  "metric": "p50",
+  "phases": [
+    {
+      "achieved_rate_per_s": 79.95714285714286,
+      "end_s": 70.0,
+      "scheduled": 5597,
+      "sent": 5597,
+      "start_s": 0.0,
+      "target_rate_per_s": 80.0
+    }
+  ],
+  "raw": {
+    "bytes_now": 109718,
+    "bytes_recorded": 109718,
+    "manifest_path": "experiments/smoke/raw/manifest.json",
+    "matches": true,
+    "path": "experiments/smoke/raw/smoke-healthy-baseline-91200-647d4149-a4/requests.jsonl.gz",
+    "reason": null,
+    "sha256_now": "e464890ed08468a382327bd53d1ab6e7c977b12c5fb976a41fb4d53280133d76",
+    "sha256_recorded": "e464890ed08468a382327bd53d1ab6e7c977b12c5fb976a41fb4d53280133d76"
+  },
+  "reason": null,
+  "run": {
+    "arm": "baseline",
+    "dirty": true,
+    "end": {
+      "clock": "runner_wall",
+      "value": "2026-12-05T15:23:50.752050Z"
+    },
+    "evidence": {
+      "label": "Real testbed · dev host",
+      "level": "K8S-dev",
+      "tooltip": "Real testbed — development host (D-042), not a measured result"
+    },
+    "experiment_id": "smoke",
+    "git_commit": "4958489f17db227f41e505dee23f5389a92d2d1d",
+    "host_label": "development host (D-042) — not a measured result",
+    "run_id": "smoke-healthy-baseline-91200-647d4149-a4",
+    "scenario": "healthy",
+    "seed": 91200,
+    "start": {
+      "clock": "runner_wall",
+      "value": "2026-12-05T15:22:11.559820Z"
+    },
+    "status": "ok"
+  },
+  "sources": [
+    {
+      "commit": null,
+      "evidence": "SRC",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T05:04:18.035877Z"
+      },
+      "path": "experiments/smoke/experiment.yaml",
+      "sha256": "dc2befd05b9d62007fd5f9129aa7366cbe5e00847fb700b512113e183294fe85"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": "runner attempt log (append-only)",
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T05:04:18.037550Z"
+      },
+      "path": "experiments/smoke/raw/state.jsonl",
+      "sha256": "5b95022b1cca4d978e19fa514f3aec050a750340dbb859d88f45dc42537e26bd"
+    },
+    {
+      "commit": null,
+      "evidence": "SRC",
+      "kind": "file",
+      "note": "tracked manifest of raw files (bytes, SHA-256)",
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T05:04:18.037737Z"
+      },
+      "path": "experiments/smoke/raw/manifest.json",
+      "sha256": "d3ad3e1b3dbf18245c0a69d7c045bdb07168aa505bfb4e773c8b15ce0d84fbcc"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T05:04:18.037956Z"
+      },
+      "path": "experiments/smoke/raw/smoke-healthy-baseline-91200-647d4149-a1/run.json",
+      "sha256": "dc29bf6fae86c97357953860b46ba5d50ccf7452cce30b85e48666fc05e8323e"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T05:04:18.038174Z"
+      },
+      "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a1/run.json",
+      "sha256": "574cdb903c46e6f9cb3aec6e27520b9b5259dd18b334998fee3ec21c517f8842"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T05:04:18.038389Z"
+      },
+      "path": "experiments/smoke/raw/smoke-healthy-baseline-91200-647d4149-a2/run.json",
+      "sha256": "844a18abf821b888cda8b4796dd2701a7449c28cd0f348faebe90a7292ddf609"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T05:04:18.038606Z"
+      },
+      "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a2/run.json",
+      "sha256": "0faba47d81b5e0e921065df7fe3bbea6273105b57a649d90ad5a35f589e8ccbd"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T05:04:18.038840Z"
+      },
+      "path": "experiments/smoke/raw/smoke-healthy-baseline-91200-647d4149-a3/run.json",
+      "sha256": "f2eeeab818b37b8268998edb37b35e85c3b9eb0491e390c386e0bdf674b7dbf0"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T05:04:18.039155Z"
+      },
+      "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a3/run.json",
+      "sha256": "1cb55b1f412b8a83c65140ca614c93385446a4d6d861910860ab8be152c39a16"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T05:04:18.039442Z"
+      },
+      "path": "experiments/smoke/raw/smoke-healthy-baseline-91200-647d4149-a4/run.json",
+      "sha256": "fc887e3c53daaab207efb4aec21dc5fef15cd5c53f86cdb10bda5d20d838a618"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T05:04:18.039761Z"
+      },
+      "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a4/run.json",
+      "sha256": "ef2f5cb75939d487357a43a0fe492dbe625653c2dd945f938a31c371f3269419"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T05:04:18.040150Z"
+      },
+      "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a5/run.json",
+      "sha256": "b371d7d670fc95c79d86d0dc4ed6c2dc63a0645f66e1a9a4aa54ae3abece0004"
+    },
+    {
+      "commit": null,
+      "evidence": "SRC",
+      "kind": "file",
+      "note": "class table 232d03704636…",
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T05:04:18.050637Z"
+      },
+      "path": "deploy/classes.yaml",
+      "sha256": "64a412d0ce68a084154c086e25958ff702fda7a78e9e5fe6547a1f95b197f9a7"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": "faultd log (pod clock, opaque)",
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T05:04:18.069558Z"
+      },
+      "path": "experiments/smoke/raw/smoke-healthy-baseline-91200-647d4149-a4/faults-25819875-93cd-41b9-b54f-df3bb36aec76.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": "faultd log (pod clock, opaque)",
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T05:04:18.069706Z"
+      },
+      "path": "experiments/smoke/raw/smoke-healthy-baseline-91200-647d4149-a4/faults-66f2b08c-3673-4757-b905-1b5e5f3c50ea.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": "faultd log (pod clock, opaque)",
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T05:04:18.069798Z"
+      },
+      "path": "experiments/smoke/raw/smoke-healthy-baseline-91200-647d4149-a4/faults-70991a9d-f8f7-4350-af04-5f9f5bdd674c.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": "faultd log (pod clock, opaque)",
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T05:04:18.069889Z"
+      },
+      "path": "experiments/smoke/raw/smoke-healthy-baseline-91200-647d4149-a4/faults-ae4ddf28-622d-4bf2-9e31-a84e0c8115f7.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": "faultd log (pod clock, opaque)",
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T05:04:18.069980Z"
+      },
+      "path": "experiments/smoke/raw/smoke-healthy-baseline-91200-647d4149-a4/faults-d706d6ce-ed13-4a58-8072-3f269bac60a3.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": "loadgen_summary.json (t0_us, phases)",
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T05:04:18.070544Z"
+      },
+      "path": "experiments/smoke/raw/smoke-healthy-baseline-91200-647d4149-a4/loadgen_summary.json",
+      "sha256": "92be37e5ab363700ef1b303d366a6e458e275a39f67e8d204d3ad1ce6d8f4867"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": "loadgen request records (manifest SHA-256 verified)",
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T05:04:18.070347Z"
+      },
+      "path": "experiments/smoke/raw/smoke-healthy-baseline-91200-647d4149-a4/requests.jsonl.gz",
+      "sha256": "e464890ed08468a382327bd53d1ab6e7c977b12c5fb976a41fb4d53280133d76"
+    }
+  ],
+  "t0_us": 11,
+  "totals": [
+    {
+      "class_name": "read",
+      "n_2xx": 2144,
+      "n_non2xx": 0,
+      "p50_latency_us_2xx": 431,
+      "p99_latency_us_2xx": 48297,
+      "scope": "run"
+    },
+    {
+      "class_name": "list",
+      "n_2xx": 2115,
+      "n_non2xx": 0,
+      "p50_latency_us_2xx": 30931,
+      "p99_latency_us_2xx": 183088,
+      "scope": "run"
+    },
+    {
+      "class_name": "search",
+      "n_2xx": 1226,
+      "n_non2xx": 0,
+      "p50_latency_us_2xx": 53347,
+      "p99_latency_us_2xx": 231033,
+      "scope": "run"
+    },
+    {
+      "class_name": "export",
+      "n_2xx": 112,
+      "n_non2xx": 0,
+      "p50_latency_us_2xx": 252496,
+      "p99_latency_us_2xx": 561552,
+      "scope": "run"
+    },
+    {
+      "class_name": "read",
+      "n_2xx": 1854,
+      "n_non2xx": 0,
+      "p50_latency_us_2xx": 413,
+      "p99_latency_us_2xx": 52458,
+      "scope": "measured_window"
+    },
+    {
+      "class_name": "list",
+      "n_2xx": 1795,
+      "n_non2xx": 0,
+      "p50_latency_us_2xx": 30744,
+      "p99_latency_us_2xx": 153310,
+      "scope": "measured_window"
+    },
+    {
+      "class_name": "search",
+      "n_2xx": 1060,
+      "n_non2xx": 0,
+      "p50_latency_us_2xx": 53054,
+      "p99_latency_us_2xx": 229737,
+      "scope": "measured_window"
+    },
+    {
+      "class_name": "export",
+      "n_2xx": 95,
+      "n_non2xx": 0,
+      "p50_latency_us_2xx": 250554,
+      "p99_latency_us_2xx": 552786,
+      "scope": "measured_window"
+    }
+  ]
+}

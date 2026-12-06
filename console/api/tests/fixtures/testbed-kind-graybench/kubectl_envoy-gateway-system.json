@@ -1,0 +1,1844 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "apiVersion": "v1",
+      "kind": "Pod",
+      "metadata": {
+        "creationTimestamp": "2026-12-03T16:29:23Z",
+        "generateName": "envoy-gateway-b8886c99d-",
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/instance": "eg",
+          "app.kubernetes.io/name": "gateway-helm",
+          "control-plane": "envoy-gateway",
+          "pod-template-hash": "b8886c99d"
+        },
+        "name": "envoy-gateway-b8886c99d-29szr",
+        "namespace": "envoy-gateway-system",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "ReplicaSet",
+            "name": "envoy-gateway-b8886c99d",
+            "uid": "69445692-487b-45bf-bba8-b948ad410128"
+          }
+        ],
+        "resourceVersion": "282888",
+        "uid": "a62d6697-a695-4840-bdd0-fed3cd3ae3b3"
+      },
+      "spec": {
+        "automountServiceAccountToken": true,
+        "containers": [
+          {
+            "image": "docker.io/envoyproxy/gateway:v1.9.4",
+            "imagePullPolicy": "IfNotPresent",
+            "livenessProbe": {
+              "failureThreshold": 3,
+              "httpGet": {
+                "path": "/healthz",
+                "port": 8081,
+                "scheme": "HTTP"
+              },
+              "periodSeconds": 20,
+              "successThreshold": 1,
+              "timeoutSeconds": 1
+            },
+            "name": "envoy-gateway",
+            "ports": [
+              {
+                "containerPort": 18000,
+                "name": "grpc",
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 18001,
+                "name": "ratelimit",
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 18002,
+                "name": "wasm",
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 19001,
+                "name": "metrics",
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 9443,
+                "name": "webhook",
+                "protocol": "TCP"
+              }
+            ],
+            "readinessProbe": {
+              "failureThreshold": 3,
+              "httpGet": {
+                "path": "/readyz",
+                "port": 8081,
+                "scheme": "HTTP"
+              },
+              "periodSeconds": 10,
+              "successThreshold": 1,
+              "timeoutSeconds": 1
+            },
+            "resources": {
+              "limits": {
+                "memory": "1Gi"
+              },
+              "requests": {
+                "cpu": "100m",
+                "memory": "256Mi"
+              }
+            },
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              },
+              "privileged": false,
+              "readOnlyRootFilesystem": true,
+              "runAsGroup": 65532,
+              "runAsNonRoot": true,
+              "runAsUser": 65532,
+              "seccompProfile": {
+                "type": "RuntimeDefault"
+              }
+            },
+            "startupProbe": {
+              "failureThreshold": 30,
+              "httpGet": {
+                "path": "/healthz",
+                "port": 8081,
+                "scheme": "HTTP"
+              },
+              "periodSeconds": 1,
+              "successThreshold": 1,
+              "timeoutSeconds": 1
+            },
+            "terminationMessagePath": "/dev/termination-log",
+            "terminationMessagePolicy": "File"
+          }
+        ],
+        "dnsPolicy": "ClusterFirst",
+        "enableServiceLinks": true,
+        "nodeName": "graybench-worker2",
+        "preemptionPolicy": "PreemptLowerPriority",
+        "priority": 0,
+        "restartPolicy": "Always",
+        "schedulerName": "default-scheduler",
+        "securityContext": {
+          "fsGroup": 65532,
+          "runAsGroup": 65532,
+          "runAsNonRoot": true,
+          "runAsUser": 65532,
+          "seccompProfile": {
+            "type": "RuntimeDefault"
+          }
+        },
+        "serviceAccount": "envoy-gateway",
+        "serviceAccountName": "envoy-gateway",
+        "terminationGracePeriodSeconds": 10,
+        "tolerations": [
+          {
+            "effect": "NoExecute",
+            "key": "node.kubernetes.io/not-ready",
+            "operator": "Exists",
+            "tolerationSeconds": 300
+          },
+          {
+            "effect": "NoExecute",
+            "key": "node.kubernetes.io/unreachable",
+            "operator": "Exists",
+            "tolerationSeconds": 300
+          }
+        ]
+      },
+      "status": {
+        "allocatedResources": {
+          "cpu": "100m",
+          "memory": "256Mi"
+        },
+        "conditions": [
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T04:06:48Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodReadyToStartContainers"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-03T16:29:23Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Initialized"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T04:07:20Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Ready"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T04:07:20Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "ContainersReady"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-03T16:29:23Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodScheduled"
+          }
+        ],
+        "containerStatuses": [
+          {
+            "allocatedResources": {
+              "cpu": "100m",
+              "memory": "256Mi"
+            },
+            "containerID": "containerd://73364e2ba9077b85c5d5c3354d6fe25c09778cd8cf7bb3ec7e368502fa64a7a9",
+            "image": "docker.io/envoyproxy/gateway:v1.9.4",
+            "imageID": "docker.io/envoyproxy/gateway@sha256:defcc385af0998a5e879d56c2760825cd6f107b2ddd62002166c3731f8173164",
+            "lastState": {
+              "terminated": {
+                "containerID": "containerd://ea7340e7aac0740096917931719ba4766f6f3d734ce3aaa3515b35584e6cb810",
+                "exitCode": 0,
+                "finishedAt": "2026-12-06T04:07:19Z",
+                "reason": "Completed",
+                "startedAt": "2026-12-06T04:06:48Z"
+              }
+            },
+            "name": "envoy-gateway",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "memory": "1Gi"
+              },
+              "requests": {
+                "cpu": "100m",
+                "memory": "256Mi"
+              }
+            },
+            "restartCount": 8,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-06T04:07:19Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 65532,
+                "supplementalGroups": [
+                  65532
+                ],
+                "uid": 65532
+              }
+            }
+          }
+        ],
+        "hostIP": "172.31.0.4",
+        "hostIPs": [
+          {
+            "ip": "172.31.0.4"
+          }
+        ],
+        "observedGeneration": 1,
+        "phase": "Running",
+        "podIP": "10.244.2.5",
+        "podIPs": [
+          {
+            "ip": "10.244.2.5"
+          }
+        ],
+        "qosClass": "Burstable",
+        "resources": {
+          "limits": {
+            "memory": "1Gi"
+          },
+          "requests": {
+            "cpu": "79m",
+            "memory": "256Mi"
+          }
+        },
+        "startTime": "2026-12-03T16:29:23Z"
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Pod",
+      "metadata": {
+        "creationTimestamp": "2026-12-05T03:51:40Z",
+        "generateName": "envoy-graybench-graybench-78cbb3a0-757768699c-",
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/component": "proxy",
+          "app.kubernetes.io/managed-by": "envoy-gateway",
+          "app.kubernetes.io/name": "envoy",
+          "gateway.envoyproxy.io/owning-gateway-name": "graybench",
+          "gateway.envoyproxy.io/owning-gateway-namespace": "graybench",
+          "pod-template-hash": "757768699c"
+        },
+        "name": "envoy-graybench-graybench-78cbb3a0-757768699c-9578n",
+        "namespace": "envoy-gateway-system",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "ReplicaSet",
+            "name": "envoy-graybench-graybench-78cbb3a0-757768699c",
+            "uid": "403e1c07-601d-4e6a-ae34-0e3a99543623"
+          }
+        ],
+        "resourceVersion": "282962",
+        "uid": "ab0a9234-1f51-452e-aebb-21ae5d9b6418"
+      },
+      "spec": {
+        "automountServiceAccountToken": false,
+        "containers": [
+          {
+            "image": "docker.io/envoyproxy/envoy:distroless-v1.39.6@sha256:1cac8b3a2f72d5a0918f54d7b49e68aae0b0ba325c2d50c8a9a3fff7a4d1f994",
+            "imagePullPolicy": "IfNotPresent",
+            "lifecycle": {
+              "preStop": {
+                "httpGet": {
+                  "path": "/shutdown/ready",
+                  "port": 19002,
+                  "scheme": "HTTP"
+                }
+              }
+            },
+            "livenessProbe": {
+              "failureThreshold": 3,
+              "httpGet": {
+                "path": "/ready",
+                "port": 19003,
+                "scheme": "HTTP"
+              },
+              "periodSeconds": 10,
+              "successThreshold": 1,
+              "timeoutSeconds": 1
+            },
+            "name": "envoy",
+            "ports": [
+              {
+                "containerPort": 19001,
+                "name": "metrics",
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 19003,
+                "name": "readiness",
+                "protocol": "TCP"
+              }
+            ],
+            "readinessProbe": {
+              "failureThreshold": 1,
+              "httpGet": {
+                "path": "/ready",
+                "port": 19003,
+                "scheme": "HTTP"
+              },
+              "periodSeconds": 5,
+              "successThreshold": 1,
+              "timeoutSeconds": 1
+            },
+            "resources": {
+              "limits": {
+                "cpu": "250m",
+                "memory": "512Mi"
+              },
+              "requests": {
+                "cpu": "250m",
+                "memory": "512Mi"
+              }
+            },
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              },
+              "privileged": false,
+              "runAsGroup": 65532,
+              "runAsNonRoot": true,
+              "runAsUser": 65532,
+              "seccompProfile": {
+                "type": "RuntimeDefault"
+              }
+            },
+            "startupProbe": {
+              "failureThreshold": 30,
+              "httpGet": {
+                "path": "/ready",
+                "port": 19003,
+                "scheme": "HTTP"
+              },
+              "periodSeconds": 10,
+              "successThreshold": 1,
+              "timeoutSeconds": 1
+            },
+            "terminationMessagePath": "/dev/termination-log",
+            "terminationMessagePolicy": "File"
+          },
+          {
+            "image": "docker.io/envoyproxy/gateway:v1.9.4",
+            "imagePullPolicy": "IfNotPresent",
+            "lifecycle": {
+              "preStop": {
+                "exec": {}
+              }
+            },
+            "livenessProbe": {
+              "failureThreshold": 3,
+              "httpGet": {
+                "path": "/healthz",
+                "port": 19002,
+                "scheme": "HTTP"
+              },
+              "periodSeconds": 10,
+              "successThreshold": 1,
+              "timeoutSeconds": 1
+            },
+            "name": "shutdown-manager",
+            "readinessProbe": {
+              "failureThreshold": 3,
+              "httpGet": {
+                "path": "/healthz",
+                "port": 19002,
+                "scheme": "HTTP"
+              },
+              "periodSeconds": 10,
+              "successThreshold": 1,
+              "timeoutSeconds": 1
+            },
+            "resources": {
+              "limits": {
+                "cpu": "100m",
+                "memory": "128Mi"
+              },
+              "requests": {
+                "cpu": "100m",
+                "memory": "128Mi"
+              }
+            },
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              },
+              "privileged": false,
+              "runAsGroup": 65532,
+              "runAsNonRoot": true,
+              "runAsUser": 65532,
+              "seccompProfile": {
+                "type": "RuntimeDefault"
+              }
+            },
+            "startupProbe": {
+              "failureThreshold": 30,
+              "httpGet": {
+                "path": "/healthz",
+                "port": 19002,
+                "scheme": "HTTP"
+              },
+              "periodSeconds": 10,
+              "successThreshold": 1,
+              "timeoutSeconds": 1
+            },
+            "terminationMessagePath": "/dev/termination-log",
+            "terminationMessagePolicy": "File"
+          }
+        ],
+        "dnsPolicy": "ClusterFirst",
+        "enableServiceLinks": true,
+        "nodeName": "graybench-worker",
+        "preemptionPolicy": "PreemptLowerPriority",
+        "priority": 0,
+        "restartPolicy": "Always",
+        "schedulerName": "default-scheduler",
+        "securityContext": {},
+        "serviceAccount": "envoy-graybench-graybench-78cbb3a0",
+        "serviceAccountName": "envoy-graybench-graybench-78cbb3a0",
+        "terminationGracePeriodSeconds": 360,
+        "tolerations": [
+          {
+            "effect": "NoExecute",
+            "key": "node.kubernetes.io/not-ready",
+            "operator": "Exists",
+            "tolerationSeconds": 300
+          },
+          {
+            "effect": "NoExecute",
+            "key": "node.kubernetes.io/unreachable",
+            "operator": "Exists",
+            "tolerationSeconds": 300
+          }
+        ],
+        "topologySpreadConstraints": [
+          {
+            "labelSelector": {
+              "matchExpressions": [
+                {
+                  "key": "pod-template-hash",
+                  "operator": "In",
+                  "values": [
+                    "757768699c"
+                  ]
+                }
+              ],
+              "matchLabels": {
+                "app.kubernetes.io/component": "proxy",
+                "app.kubernetes.io/name": "envoy",
+                "gateway.envoyproxy.io/owning-gateway-name": "graybench",
+                "gateway.envoyproxy.io/owning-gateway-namespace": "graybench"
+              }
+            },
+            "matchLabelKeys": [
+              "pod-template-hash"
+            ],
+            "maxSkew": 1,
+            "nodeTaintsPolicy": "Honor",
+            "topologyKey": "kubernetes.io/hostname",
+            "whenUnsatisfiable": "DoNotSchedule"
+          }
+        ]
+      },
+      "status": {
+        "allocatedResources": {
+          "cpu": "350m",
+          "memory": "640Mi"
+        },
+        "conditions": [
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T04:06:48Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodReadyToStartContainers"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-05T03:51:40Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Initialized"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T04:07:31Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Ready"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T04:07:31Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "ContainersReady"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-05T03:51:40Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodScheduled"
+          }
+        ],
+        "containerStatuses": [
+          {
+            "allocatedResources": {
+              "cpu": "250m",
+              "memory": "512Mi"
+            },
+            "containerID": "containerd://c364d68eba061658c62e22bae8509af5a05b31efcf4e113072a0e9185d829162",
+            "image": "sha256:58bf4112431629a589e7fb7ab6b0b7b8d12ab29da9c2bfda3fbe2aa277b1fd73",
+            "imageID": "docker.io/envoyproxy/envoy@sha256:1cac8b3a2f72d5a0918f54d7b49e68aae0b0ba325c2d50c8a9a3fff7a4d1f994",
+            "lastState": {
+              "terminated": {
+                "containerID": "containerd://af438f0b2de611f691fe803fbb525766c49e608b4ed02fb484c0c670df49a531",
+                "exitCode": 255,
+                "finishedAt": "2026-12-06T04:06:43Z",
+                "reason": "Unknown",
+                "startedAt": "2026-12-05T13:13:47Z"
+              }
+            },
+            "name": "envoy",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "250m",
+                "memory": "512Mi"
+              },
+              "requests": {
+                "cpu": "250m",
+                "memory": "512Mi"
+              }
+            },
+            "restartCount": 3,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-06T04:06:48Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 65532,
+                "supplementalGroups": [
+                  65532
+                ],
+                "uid": 65532
+              }
+            }
+          },
+          {
+            "allocatedResources": {
+              "cpu": "100m",
+              "memory": "128Mi"
+            },
+            "containerID": "containerd://9b75a1246adab8fdab60e90dcb23653cee00cff64ed7e877b30b05518529de57",
+            "image": "docker.io/envoyproxy/gateway:v1.9.4",
+            "imageID": "docker.io/envoyproxy/gateway@sha256:defcc385af0998a5e879d56c2760825cd6f107b2ddd62002166c3731f8173164",
+            "lastState": {
+              "terminated": {
+                "containerID": "containerd://0537ab4816e79404787e22a1fcd84a81f9f3ba1d99b7e5c6ed2f3dd2d4ca26cd",
+                "exitCode": 255,
+                "finishedAt": "2026-12-06T04:06:43Z",
+                "reason": "Unknown",
+                "startedAt": "2026-12-05T13:13:48Z"
+              }
+            },
+            "name": "shutdown-manager",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "100m",
+                "memory": "128Mi"
+              },
+              "requests": {
+                "cpu": "100m",
+                "memory": "128Mi"
+              }
+            },
+            "restartCount": 3,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-06T04:06:48Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 65532,
+                "supplementalGroups": [
+                  65532
+                ],
+                "uid": 65532
+              }
+            }
+          }
+        ],
+        "hostIP": "172.31.0.3",
+        "hostIPs": [
+          {
+            "ip": "172.31.0.3"
+          }
+        ],
+        "observedGeneration": 1,
+        "phase": "Running",
+        "podIP": "10.244.1.2",
+        "podIPs": [
+          {
+            "ip": "10.244.1.2"
+          }
+        ],
+        "qosClass": "Guaranteed",
+        "resources": {
+          "limits": {
+            "cpu": "350m",
+            "memory": "640Mi"
+          },
+          "requests": {
+            "cpu": "334m",
+            "memory": "640Mi"
+          }
+        },
+        "startTime": "2026-12-05T03:51:40Z"
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Pod",
+      "metadata": {
+        "creationTimestamp": "2026-12-05T03:51:29Z",
+        "generateName": "envoy-graybench-graybench-78cbb3a0-757768699c-",
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/component": "proxy",
+          "app.kubernetes.io/managed-by": "envoy-gateway",
+          "app.kubernetes.io/name": "envoy",
+          "gateway.envoyproxy.io/owning-gateway-name": "graybench",
+          "gateway.envoyproxy.io/owning-gateway-namespace": "graybench",
+          "pod-template-hash": "757768699c"
+        },
+        "name": "envoy-graybench-graybench-78cbb3a0-757768699c-t6hwv",
+        "namespace": "envoy-gateway-system",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "ReplicaSet",
+            "name": "envoy-graybench-graybench-78cbb3a0-757768699c",
+            "uid": "403e1c07-601d-4e6a-ae34-0e3a99543623"
+          }
+        ],
+        "resourceVersion": "282968",
+        "uid": "bed5dfa1-2653-4dde-bfdb-818a2ff62437"
+      },
+      "spec": {
+        "automountServiceAccountToken": false,
+        "containers": [
+          {
+            "image": "docker.io/envoyproxy/envoy:distroless-v1.39.6@sha256:1cac8b3a2f72d5a0918f54d7b49e68aae0b0ba325c2d50c8a9a3fff7a4d1f994",
+            "imagePullPolicy": "IfNotPresent",
+            "lifecycle": {
+              "preStop": {
+                "httpGet": {
+                  "path": "/shutdown/ready",
+                  "port": 19002,
+                  "scheme": "HTTP"
+                }
+              }
+            },
+            "livenessProbe": {
+              "failureThreshold": 3,
+              "httpGet": {
+                "path": "/ready",
+                "port": 19003,
+                "scheme": "HTTP"
+              },
+              "periodSeconds": 10,
+              "successThreshold": 1,
+              "timeoutSeconds": 1
+            },
+            "name": "envoy",
+            "ports": [
+              {
+                "containerPort": 19001,
+                "name": "metrics",
+                "protocol": "TCP"
+              },
+              {
+                "containerPort": 19003,
+                "name": "readiness",
+                "protocol": "TCP"
+              }
+            ],
+            "readinessProbe": {
+              "failureThreshold": 1,
+              "httpGet": {
+                "path": "/ready",
+                "port": 19003,
+                "scheme": "HTTP"
+              },
+              "periodSeconds": 5,
+              "successThreshold": 1,
+              "timeoutSeconds": 1
+            },
+            "resources": {
+              "limits": {
+                "cpu": "250m",
+                "memory": "512Mi"
+              },
+              "requests": {
+                "cpu": "250m",
+                "memory": "512Mi"
+              }
+            },
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              },
+              "privileged": false,
+              "runAsGroup": 65532,
+              "runAsNonRoot": true,
+              "runAsUser": 65532,
+              "seccompProfile": {
+                "type": "RuntimeDefault"
+              }
+            },
+            "startupProbe": {
+              "failureThreshold": 30,
+              "httpGet": {
+                "path": "/ready",
+                "port": 19003,
+                "scheme": "HTTP"
+              },
+              "periodSeconds": 10,
+              "successThreshold": 1,
+              "timeoutSeconds": 1
+            },
+            "terminationMessagePath": "/dev/termination-log",
+            "terminationMessagePolicy": "File"
+          },
+          {
+            "image": "docker.io/envoyproxy/gateway:v1.9.4",
+            "imagePullPolicy": "IfNotPresent",
+            "lifecycle": {
+              "preStop": {
+                "exec": {}
+              }
+            },
+            "livenessProbe": {
+              "failureThreshold": 3,
+              "httpGet": {
+                "path": "/healthz",
+                "port": 19002,
+                "scheme": "HTTP"
+              },
+              "periodSeconds": 10,
+              "successThreshold": 1,
+              "timeoutSeconds": 1
+            },
+            "name": "shutdown-manager",
+            "readinessProbe": {
+              "failureThreshold": 3,
+              "httpGet": {
+                "path": "/healthz",
+                "port": 19002,
+                "scheme": "HTTP"
+              },
+              "periodSeconds": 10,
+              "successThreshold": 1,
+              "timeoutSeconds": 1
+            },
+            "resources": {
+              "limits": {
+                "cpu": "100m",
+                "memory": "128Mi"
+              },
+              "requests": {
+                "cpu": "100m",
+                "memory": "128Mi"
+              }
+            },
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              },
+              "privileged": false,
+              "runAsGroup": 65532,
+              "runAsNonRoot": true,
+              "runAsUser": 65532,
+              "seccompProfile": {
+                "type": "RuntimeDefault"
+              }
+            },
+            "startupProbe": {
+              "failureThreshold": 30,
+              "httpGet": {
+                "path": "/healthz",
+                "port": 19002,
+                "scheme": "HTTP"
+              },
+              "periodSeconds": 10,
+              "successThreshold": 1,
+              "timeoutSeconds": 1
+            },
+            "terminationMessagePath": "/dev/termination-log",
+            "terminationMessagePolicy": "File"
+          }
+        ],
+        "dnsPolicy": "ClusterFirst",
+        "enableServiceLinks": true,
+        "nodeName": "graybench-worker2",
+        "preemptionPolicy": "PreemptLowerPriority",
+        "priority": 0,
+        "restartPolicy": "Always",
+        "schedulerName": "default-scheduler",
+        "securityContext": {},
+        "serviceAccount": "envoy-graybench-graybench-78cbb3a0",
+        "serviceAccountName": "envoy-graybench-graybench-78cbb3a0",
+        "terminationGracePeriodSeconds": 360,
+        "tolerations": [
+          {
+            "effect": "NoExecute",
+            "key": "node.kubernetes.io/not-ready",
+            "operator": "Exists",
+            "tolerationSeconds": 300
+          },
+          {
+            "effect": "NoExecute",
+            "key": "node.kubernetes.io/unreachable",
+            "operator": "Exists",
+            "tolerationSeconds": 300
+          }
+        ],
+        "topologySpreadConstraints": [
+          {
+            "labelSelector": {
+              "matchExpressions": [
+                {
+                  "key": "pod-template-hash",
+                  "operator": "In",
+                  "values": [
+                    "757768699c"
+                  ]
+                }
+              ],
+              "matchLabels": {
+                "app.kubernetes.io/component": "proxy",
+                "app.kubernetes.io/name": "envoy",
+                "gateway.envoyproxy.io/owning-gateway-name": "graybench",
+                "gateway.envoyproxy.io/owning-gateway-namespace": "graybench"
+              }
+            },
+            "matchLabelKeys": [
+              "pod-template-hash"
+            ],
+            "maxSkew": 1,
+            "nodeTaintsPolicy": "Honor",
+            "topologyKey": "kubernetes.io/hostname",
+            "whenUnsatisfiable": "DoNotSchedule"
+          }
+        ]
+      },
+      "status": {
+        "allocatedResources": {
+          "cpu": "350m",
+          "memory": "640Mi"
+        },
+        "conditions": [
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T04:06:48Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodReadyToStartContainers"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-05T03:51:29Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Initialized"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T04:07:32Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Ready"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T04:07:32Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "ContainersReady"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-05T03:51:29Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodScheduled"
+          }
+        ],
+        "containerStatuses": [
+          {
+            "allocatedResources": {
+              "cpu": "250m",
+              "memory": "512Mi"
+            },
+            "containerID": "containerd://19c71d7ae28bd6145350dadc5440502a9566d1cf0d757a033abb4736cc095c92",
+            "image": "sha256:58bf4112431629a589e7fb7ab6b0b7b8d12ab29da9c2bfda3fbe2aa277b1fd73",
+            "imageID": "docker.io/envoyproxy/envoy@sha256:1cac8b3a2f72d5a0918f54d7b49e68aae0b0ba325c2d50c8a9a3fff7a4d1f994",
+            "lastState": {
+              "terminated": {
+                "containerID": "containerd://9515d49dd65d9cd559a86262c6e20e4343d443ec089e385d5738ca39d235bac9",
+                "exitCode": 255,
+                "finishedAt": "2026-12-06T04:06:43Z",
+                "reason": "Unknown",
+                "startedAt": "2026-12-05T13:13:47Z"
+              }
+            },
+            "name": "envoy",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "250m",
+                "memory": "512Mi"
+              },
+              "requests": {
+                "cpu": "250m",
+                "memory": "512Mi"
+              }
+            },
+            "restartCount": 3,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-06T04:06:48Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 65532,
+                "supplementalGroups": [
+                  65532
+                ],
+                "uid": 65532
+              }
+            }
+          },
+          {
+            "allocatedResources": {
+              "cpu": "100m",
+              "memory": "128Mi"
+            },
+            "containerID": "containerd://ba7dfb636f736ef2736f698ba60ea88fbd5101fd9baf97b52e93c6ebbc6a867b",
+            "image": "docker.io/envoyproxy/gateway:v1.9.4",
+            "imageID": "docker.io/envoyproxy/gateway@sha256:defcc385af0998a5e879d56c2760825cd6f107b2ddd62002166c3731f8173164",
+            "lastState": {
+              "terminated": {
+                "containerID": "containerd://109455a3da16db8cb603bb583c47ddbd2d8053b186bc3938a25d8629f1bd4aca",
+                "exitCode": 255,
+                "finishedAt": "2026-12-06T04:06:43Z",
+                "reason": "Unknown",
+                "startedAt": "2026-12-05T13:13:48Z"
+              }
+            },
+            "name": "shutdown-manager",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "100m",
+                "memory": "128Mi"
+              },
+              "requests": {
+                "cpu": "100m",
+                "memory": "128Mi"
+              }
+            },
+            "restartCount": 3,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-06T04:06:48Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 65532,
+                "supplementalGroups": [
+                  65532
+                ],
+                "uid": 65532
+              }
+            }
+          }
+        ],
+        "hostIP": "172.31.0.4",
+        "hostIPs": [
+          {
+            "ip": "172.31.0.4"
+          }
+        ],
+        "observedGeneration": 1,
+        "phase": "Running",
+        "podIP": "10.244.2.3",
+        "podIPs": [
+          {
+            "ip": "10.244.2.3"
+          }
+        ],
+        "qosClass": "Guaranteed",
+        "resources": {
+          "limits": {
+            "cpu": "350m",
+            "memory": "640Mi"
+          },
+          "requests": {
+            "cpu": "334m",
+            "memory": "640Mi"
+          }
+        },
+        "startTime": "2026-12-05T03:51:29Z"
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "creationTimestamp": "2026-12-03T16:29:23Z",
+        "labels": {
+          "app.kubernetes.io/instance": "eg",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "gateway-helm",
+          "app.kubernetes.io/version": "v1.9.4",
+          "control-plane": "envoy-gateway",
+          "helm.sh/chart": "gateway-helm-v1.9.4"
+        },
+        "name": "envoy-gateway",
+        "namespace": "envoy-gateway-system",
+        "resourceVersion": "741",
+        "uid": "dc8e2092-97de-4d55-8c94-d67173046314"
+      },
+      "spec": {
+        "clusterIP": "10.96.223.157",
+        "clusterIPs": [
+          "10.96.223.157"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "name": "grpc",
+            "port": 18000,
+            "protocol": "TCP",
+            "targetPort": 18000
+          },
+          {
+            "name": "ratelimit",
+            "port": 18001,
+            "protocol": "TCP",
+            "targetPort": 18001
+          },
+          {
+            "name": "wasm",
+            "port": 18002,
+            "protocol": "TCP",
+            "targetPort": 18002
+          },
+          {
+            "name": "metrics",
+            "port": 19001,
+            "protocol": "TCP",
+            "targetPort": 19001
+          },
+          {
+            "name": "webhook",
+            "port": 9443,
+            "protocol": "TCP",
+            "targetPort": 9443
+          }
+        ],
+        "selector": {
+          "app.kubernetes.io/instance": "eg",
+          "app.kubernetes.io/name": "gateway-helm",
+          "control-plane": "envoy-gateway"
+        },
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "creationTimestamp": "2026-12-03T16:29:27Z",
+        "labels": {
+          "app.kubernetes.io/component": "proxy",
+          "app.kubernetes.io/managed-by": "envoy-gateway",
+          "app.kubernetes.io/name": "envoy",
+          "gateway.envoyproxy.io/owning-gateway-name": "graybench",
+          "gateway.envoyproxy.io/owning-gateway-namespace": "graybench"
+        },
+        "name": "envoy-graybench-graybench-78cbb3a0",
+        "namespace": "envoy-gateway-system",
+        "ownerReferences": [
+          {
+            "apiVersion": "gateway.networking.k8s.io/v1",
+            "kind": "GatewayClass",
+            "name": "graybench",
+            "uid": "f876c01a-2d53-4acc-bd40-5d66f9c84c12"
+          }
+        ],
+        "resourceVersion": "839",
+        "uid": "3a9495ff-5a4a-4091-8aee-bb273709177e"
+      },
+      "spec": {
+        "clusterIP": "10.96.166.2",
+        "clusterIPs": [
+          "10.96.166.2"
+        ],
+        "externalTrafficPolicy": "Local",
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "name": "http-80",
+            "nodePort": 32484,
+            "port": 80,
+            "protocol": "TCP",
+            "targetPort": 10080
+          }
+        ],
+        "selector": {
+          "app.kubernetes.io/component": "proxy",
+          "app.kubernetes.io/managed-by": "envoy-gateway",
+          "app.kubernetes.io/name": "envoy",
+          "gateway.envoyproxy.io/owning-gateway-name": "graybench",
+          "gateway.envoyproxy.io/owning-gateway-namespace": "graybench"
+        },
+        "sessionAffinity": "None",
+        "type": "NodePort"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "creationTimestamp": "2026-12-03T16:29:23Z",
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/instance": "eg",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "gateway-helm",
+          "app.kubernetes.io/version": "v1.9.4",
+          "control-plane": "envoy-gateway",
+          "helm.sh/chart": "gateway-helm-v1.9.4"
+        },
+        "name": "envoy-gateway",
+        "namespace": "envoy-gateway-system",
+        "resourceVersion": "282892",
+        "uid": "7a77b5cc-ce68-4922-84e6-d88e614e7f57"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "revisionHistoryLimit": 10,
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/instance": "eg",
+            "app.kubernetes.io/name": "gateway-helm",
+            "control-plane": "envoy-gateway"
+          }
+        },
+        "strategy": {
+          "rollingUpdate": {
+            "maxSurge": "25%",
+            "maxUnavailable": "25%"
+          },
+          "type": "RollingUpdate"
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/instance": "eg",
+              "app.kubernetes.io/name": "gateway-helm",
+              "control-plane": "envoy-gateway"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": true,
+            "containers": [
+              {
+                "image": "docker.io/envoyproxy/gateway:v1.9.4",
+                "imagePullPolicy": "IfNotPresent",
+                "livenessProbe": {
+                  "failureThreshold": 3,
+                  "httpGet": {
+                    "path": "/healthz",
+                    "port": 8081,
+                    "scheme": "HTTP"
+                  },
+                  "periodSeconds": 20,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 1
+                },
+                "name": "envoy-gateway",
+                "ports": [
+                  {
+                    "containerPort": 18000,
+                    "name": "grpc",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 18001,
+                    "name": "ratelimit",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 18002,
+                    "name": "wasm",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 19001,
+                    "name": "metrics",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 9443,
+                    "name": "webhook",
+                    "protocol": "TCP"
+                  }
+                ],
+                "readinessProbe": {
+                  "failureThreshold": 3,
+                  "httpGet": {
+                    "path": "/readyz",
+                    "port": 8081,
+                    "scheme": "HTTP"
+                  },
+                  "periodSeconds": 10,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 1
+                },
+                "resources": {
+                  "limits": {
+                    "memory": "1Gi"
+                  },
+                  "requests": {
+                    "cpu": "100m",
+                    "memory": "256Mi"
+                  }
+                },
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  },
+                  "privileged": false,
+                  "readOnlyRootFilesystem": true,
+                  "runAsGroup": 65532,
+                  "runAsNonRoot": true,
+                  "runAsUser": 65532,
+                  "seccompProfile": {
+                    "type": "RuntimeDefault"
+                  }
+                },
+                "startupProbe": {
+                  "failureThreshold": 30,
+                  "httpGet": {
+                    "path": "/healthz",
+                    "port": 8081,
+                    "scheme": "HTTP"
+                  },
+                  "periodSeconds": 1,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 1
+                },
+                "terminationMessagePath": "/dev/termination-log",
+                "terminationMessagePolicy": "File"
+              }
+            ],
+            "dnsPolicy": "ClusterFirst",
+            "restartPolicy": "Always",
+            "schedulerName": "default-scheduler",
+            "securityContext": {
+              "fsGroup": 65532,
+              "runAsGroup": 65532,
+              "runAsNonRoot": true,
+              "runAsUser": 65532,
+              "seccompProfile": {
+                "type": "RuntimeDefault"
+              }
+            },
+            "serviceAccount": "envoy-gateway",
+            "serviceAccountName": "envoy-gateway",
+            "terminationGracePeriodSeconds": 10
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-03T16:29:23Z",
+            "lastUpdateTime": "2026-12-03T16:29:25Z",
+            "message": "ReplicaSet \"envoy-gateway-b8886c99d\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          },
+          {
+            "lastTransitionTime": "2026-12-06T04:07:20Z",
+            "lastUpdateTime": "2026-12-06T04:07:20Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          }
+        ],
+        "observedGeneration": 1,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "creationTimestamp": "2026-12-03T16:29:27Z",
+        "generation": 2,
+        "labels": {
+          "app.kubernetes.io/component": "proxy",
+          "app.kubernetes.io/managed-by": "envoy-gateway",
+          "app.kubernetes.io/name": "envoy",
+          "gateway.envoyproxy.io/owning-gateway-name": "graybench",
+          "gateway.envoyproxy.io/owning-gateway-namespace": "graybench"
+        },
+        "name": "envoy-graybench-graybench-78cbb3a0",
+        "namespace": "envoy-gateway-system",
+        "ownerReferences": [
+          {
+            "apiVersion": "gateway.networking.k8s.io/v1",
+            "kind": "GatewayClass",
+            "name": "graybench",
+            "uid": "f876c01a-2d53-4acc-bd40-5d66f9c84c12"
+          }
+        ],
+        "resourceVersion": "282972",
+        "uid": "cdea4efd-e68c-444d-94e3-5c77f453d071"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 2,
+        "revisionHistoryLimit": 10,
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/component": "proxy",
+            "app.kubernetes.io/managed-by": "envoy-gateway",
+            "app.kubernetes.io/name": "envoy",
+            "gateway.envoyproxy.io/owning-gateway-name": "graybench",
+            "gateway.envoyproxy.io/owning-gateway-namespace": "graybench"
+          }
+        },
+        "strategy": {
+          "rollingUpdate": {
+            "maxSurge": "25%",
+            "maxUnavailable": "25%"
+          },
+          "type": "RollingUpdate"
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/component": "proxy",
+              "app.kubernetes.io/managed-by": "envoy-gateway",
+              "app.kubernetes.io/name": "envoy",
+              "gateway.envoyproxy.io/owning-gateway-name": "graybench",
+              "gateway.envoyproxy.io/owning-gateway-namespace": "graybench"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "containers": [
+              {
+                "image": "docker.io/envoyproxy/envoy:distroless-v1.39.6@sha256:1cac8b3a2f72d5a0918f54d7b49e68aae0b0ba325c2d50c8a9a3fff7a4d1f994",
+                "imagePullPolicy": "IfNotPresent",
+                "lifecycle": {
+                  "preStop": {
+                    "httpGet": {
+                      "path": "/shutdown/ready",
+                      "port": 19002,
+                      "scheme": "HTTP"
+                    }
+                  }
+                },
+                "livenessProbe": {
+                  "failureThreshold": 3,
+                  "httpGet": {
+                    "path": "/ready",
+                    "port": 19003,
+                    "scheme": "HTTP"
+                  },
+                  "periodSeconds": 10,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 1
+                },
+                "name": "envoy",
+                "ports": [
+                  {
+                    "containerPort": 19001,
+                    "name": "metrics",
+                    "protocol": "TCP"
+                  },
+                  {
+                    "containerPort": 19003,
+                    "name": "readiness",
+                    "protocol": "TCP"
+                  }
+                ],
+                "readinessProbe": {
+                  "failureThreshold": 1,
+                  "httpGet": {
+                    "path": "/ready",
+                    "port": 19003,
+                    "scheme": "HTTP"
+                  },
+                  "periodSeconds": 5,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 1
+                },
+                "resources": {
+                  "limits": {
+                    "cpu": "250m",
+                    "memory": "512Mi"
+                  },
+                  "requests": {
+                    "cpu": "250m",
+                    "memory": "512Mi"
+                  }
+                },
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  },
+                  "privileged": false,
+                  "runAsGroup": 65532,
+                  "runAsNonRoot": true,
+                  "runAsUser": 65532,
+                  "seccompProfile": {
+                    "type": "RuntimeDefault"
+                  }
+                },
+                "startupProbe": {
+                  "failureThreshold": 30,
+                  "httpGet": {
+                    "path": "/ready",
+                    "port": 19003,
+                    "scheme": "HTTP"
+                  },
+                  "periodSeconds": 10,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 1
+                },
+                "terminationMessagePath": "/dev/termination-log",
+                "terminationMessagePolicy": "File"
+              },
+              {
+                "image": "docker.io/envoyproxy/gateway:v1.9.4",
+                "imagePullPolicy": "IfNotPresent",
+                "lifecycle": {
+                  "preStop": {
+                    "exec": {}
+                  }
+                },
+                "livenessProbe": {
+                  "failureThreshold": 3,
+                  "httpGet": {
+                    "path": "/healthz",
+                    "port": 19002,
+                    "scheme": "HTTP"
+                  },
+                  "periodSeconds": 10,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 1
+                },
+                "name": "shutdown-manager",
+                "readinessProbe": {
+                  "failureThreshold": 3,
+                  "httpGet": {
+                    "path": "/healthz",
+                    "port": 19002,
+                    "scheme": "HTTP"
+                  },
+                  "periodSeconds": 10,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 1
+                },
+                "resources": {
+                  "limits": {
+                    "cpu": "100m",
+                    "memory": "128Mi"
+                  },
+                  "requests": {
+                    "cpu": "100m",
+                    "memory": "128Mi"
+                  }
+                },
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  },
+                  "privileged": false,
+                  "runAsGroup": 65532,
+                  "runAsNonRoot": true,
+                  "runAsUser": 65532,
+                  "seccompProfile": {
+                    "type": "RuntimeDefault"
+                  }
+                },
+                "startupProbe": {
+                  "failureThreshold": 30,
+                  "httpGet": {
+                    "path": "/healthz",
+                    "port": 19002,
+                    "scheme": "HTTP"
+                  },
+                  "periodSeconds": 10,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 1
+                },
+                "terminationMessagePath": "/dev/termination-log",
+                "terminationMessagePolicy": "File"
+              }
+            ],
+            "dnsPolicy": "ClusterFirst",
+            "restartPolicy": "Always",
+            "schedulerName": "default-scheduler",
+            "securityContext": {},
+            "serviceAccount": "envoy-graybench-graybench-78cbb3a0",
+            "serviceAccountName": "envoy-graybench-graybench-78cbb3a0",
+            "terminationGracePeriodSeconds": 360,
+            "topologySpreadConstraints": [
+              {
+                "labelSelector": {
+                  "matchLabels": {
+                    "app.kubernetes.io/component": "proxy",
+                    "app.kubernetes.io/name": "envoy",
+                    "gateway.envoyproxy.io/owning-gateway-name": "graybench",
+                    "gateway.envoyproxy.io/owning-gateway-namespace": "graybench"
+                  }
+                },
+                "matchLabelKeys": [
+                  "pod-template-hash"
+                ],
+                "maxSkew": 1,
+                "nodeTaintsPolicy": "Honor",
+                "topologyKey": "kubernetes.io/hostname",
+                "whenUnsatisfiable": "DoNotSchedule"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 2,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-03T16:29:27Z",
+            "lastUpdateTime": "2026-12-05T03:51:51Z",
+            "message": "ReplicaSet \"envoy-graybench-graybench-78cbb3a0-757768699c\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          },
+          {
+            "lastTransitionTime": "2026-12-06T04:07:32Z",
+            "lastUpdateTime": "2026-12-06T04:07:32Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          }
+        ],
+        "observedGeneration": 2,
+        "readyReplicas": 2,
+        "replicas": 2,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 2
+      }
+    },
+    {
+      "addressType": "IPv4",
+      "apiVersion": "discovery.k8s.io/v1",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.2.5"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "graybench-worker2",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "envoy-gateway-b8886c99d-29szr",
+            "namespace": "envoy-gateway-system",
+            "uid": "a62d6697-a695-4840-bdd0-fed3cd3ae3b3"
+          }
+        }
+      ],
+      "kind": "EndpointSlice",
+      "metadata": {
+        "creationTimestamp": "2026-12-03T16:29:23Z",
+        "generateName": "envoy-gateway-",
+        "generation": 11,
+        "labels": {
+          "app.kubernetes.io/instance": "eg",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "gateway-helm",
+          "app.kubernetes.io/version": "v1.9.4",
+          "control-plane": "envoy-gateway",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "helm.sh/chart": "gateway-helm-v1.9.4",
+          "kubernetes.io/service-name": "envoy-gateway"
+        },
+        "name": "envoy-gateway-7srn7",
+        "namespace": "envoy-gateway-system",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "envoy-gateway",
+            "uid": "dc8e2092-97de-4d55-8c94-d67173046314"
+          }
+        ],
+        "resourceVersion": "282890",
+        "uid": "8fcd1b61-4444-4b07-839e-4208efca6c29"
+      },
+      "ports": [
+        {
+          "name": "ratelimit",
+          "port": 18001,
+          "protocol": "TCP"
+        },
+        {
+          "name": "webhook",
+          "port": 9443,
+          "protocol": "TCP"
+        },
+        {
+          "name": "metrics",
+          "port": 19001,
+          "protocol": "TCP"
+        },
+        {
+          "name": "wasm",
+          "port": 18002,
+          "protocol": "TCP"
+        },
+        {
+          "name": "grpc",
+          "port": 18000,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "apiVersion": "discovery.k8s.io/v1",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.2.3"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "graybench-worker2",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "envoy-graybench-graybench-78cbb3a0-757768699c-t6hwv",
+            "namespace": "envoy-gateway-system",
+            "uid": "bed5dfa1-2653-4dde-bfdb-818a2ff62437"
+          }
+        },
+        {
+          "addresses": [
+            "10.244.1.2"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "graybench-worker",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "envoy-graybench-graybench-78cbb3a0-757768699c-9578n",
+            "namespace": "envoy-gateway-system",
+            "uid": "ab0a9234-1f51-452e-aebb-21ae5d9b6418"
+          }
+        }
+      ],
+      "kind": "EndpointSlice",
+      "metadata": {
+        "creationTimestamp": "2026-12-03T16:29:28Z",
+        "generateName": "envoy-graybench-graybench-78cbb3a0-",
+        "generation": 27,
+        "labels": {
+          "app.kubernetes.io/component": "proxy",
+          "app.kubernetes.io/managed-by": "envoy-gateway",
+          "app.kubernetes.io/name": "envoy",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "gateway.envoyproxy.io/owning-gateway-name": "graybench",
+          "gateway.envoyproxy.io/owning-gateway-namespace": "graybench",
+          "kubernetes.io/service-name": "envoy-graybench-graybench-78cbb3a0"
+        },
+        "name": "envoy-graybench-graybench-78cbb3a0-bsf2z",
+        "namespace": "envoy-gateway-system",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "envoy-graybench-graybench-78cbb3a0",
+            "uid": "3a9495ff-5a4a-4091-8aee-bb273709177e"
+          }
+        ],
+        "resourceVersion": "282970",
+        "uid": "1d2c36cd-5ea8-43ad-b51d-91a580ca0f78"
+      },
+      "ports": [
+        {
+          "name": "http-80",
+          "port": 10080,
+          "protocol": "TCP"
+        }
+      ]
+    }
+  ],
+  "kind": "List",
+  "metadata": {
+    "resourceVersion": ""
+  }
+}

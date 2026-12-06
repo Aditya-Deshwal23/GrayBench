@@ -730,10 +730,10 @@ class FaultsInfo(Model):
 class RunMeta(Model):
     experiment_id: str
     run_id: str
-    scenario: str
-    arm: str
-    seed: int
-    status: str
+    scenario: str | None
+    arm: str | None
+    seed: int | None
+    status: str | None
     evidence: EvidenceInfo
     start: TimeStamp | None
     end: TimeStamp | None

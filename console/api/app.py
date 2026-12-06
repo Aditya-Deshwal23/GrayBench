@@ -8,29 +8,35 @@ experiment, calls faultd or reads Secrets, ConfigMaps or the faultd token.
 from __future__ import annotations
 
 import uuid
+from typing import Literal
 
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import FastAPI, Header, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from console.api import audit as audit_view
-from console.api import experiments, overview, recordviews
+from console.api import experiments, overview, recordviews, runs, stream
 from console.api.core import Settings
 from console.api.models import (
     Acceptance,
     Audit,
+    CurrentRun,
     ExperimentDetail,
     ExperimentList,
     Overview,
     PickerState,
     Results,
     Seeds,
+    Series,
+    Share,
+    Testbed,
     TestbedNoise,
 )
 from console.api.repo import Repo
+from console.api.testbed import TestbedView
 
 API_VERSION = "1.0.0"
 DESCRIPTION = " ".join(
@@ -83,6 +89,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         redoc_url=None,
     )
     app.state.repo = repo
+    app.state.hub = hub = stream.EventHub(settings.sse_buffer_size)
+    app.state.watcher = watcher = stream.RunWatcher(repo)
+    current_view = runs.CurrentRunView(repo)
+    testbed_view = TestbedView(repo)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(settings.cors_origins),
@@ -174,6 +184,69 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def get_testbed_noise() -> TestbedNoise:
         """Not measured (D-042; AT-R03 v2 first); AT-R03/AT-R04 rows and M2.3a SIM records."""
         return recordviews.testbed_noise(repo)
+
+    @app.get("/v1/runs/current", response_model=CurrentRun, tags=["runs"])
+    def get_current_run() -> CurrentRun:
+        """The newest run.json with status running, else idle with the last run (TTL 1 s)."""
+        return current_view.get()
+
+    @app.get("/v1/runs/{run_id}/series", response_model=Series, tags=["runs"])
+    def get_series(
+        run_id: str,
+        metric: Literal["p99", "p50"] = "p99",
+        bin: Literal["1s", "5s", "10s"] = "1s",
+    ) -> Series:
+        """Per-class latency percentile per bin on the loadgen clock; scheduled fault windows."""
+        try:
+            return runs.series(repo, run_id, metric, runs.BIN_CHOICES[bin])
+        except runs.RunNotFound:
+            raise HTTPException(status_code=404, detail=f"unknown run {run_id!r}") from None
+
+    @app.get("/v1/runs/{run_id}/share", response_model=Share, tags=["runs"])
+    def get_share(run_id: str, window: Literal["1s", "5s", "10s"] = "5s") -> Share:
+        """Pod × class request counts and fractions per window; fair share = 1 / n_pods."""
+        try:
+            return runs.share_view(repo, run_id, runs.BIN_CHOICES[window])
+        except runs.RunNotFound:
+            raise HTTPException(status_code=404, detail=f"unknown run {run_id!r}") from None
+
+    @app.get("/v1/testbed", response_model=Testbed, tags=["testbed"])
+    def get_testbed() -> Testbed:
+        """Live kind topology (kubectl get only, TTL 5 s) plus versions, records, hosts, classes."""
+        return testbed_view.get()
+
+    @app.get(
+        "/v1/stream/run",
+        tags=["runs"],
+        response_class=StreamingResponse,
+        responses={
+            200: {
+                "description": (
+                    "text/event-stream. Events: run_state (RunStateEvent), fault (FaultEvent), "
+                    "heartbeat (HeartbeatEvent, every 2 s, no id). Ids are monotonic; send "
+                    "Last-Event-ID to resume from the bounded buffer. Planned (D-045 (5)): bin, "
+                    "share, picker_transition."
+                ),
+                "content": {"text/event-stream": {}},
+            }
+        },
+    )
+    async def stream_run(
+        request: Request, last_event_id: str | None = Header(default=None)
+    ) -> StreamingResponse:
+        """Server-sent events for the run monitor (read-only)."""
+        generator = stream.event_stream(
+            hub,
+            watcher,
+            repo,
+            stream.parse_last_event_id(last_event_id),
+            request.is_disconnected,
+        )
+        return StreamingResponse(
+            generator,
+            media_type="text/event-stream",
+            headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+        )
 
     return app
 

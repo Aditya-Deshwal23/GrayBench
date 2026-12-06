@@ -1,0 +1,3602 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "apiVersion": "v1",
+      "kind": "Pod",
+      "metadata": {
+        "creationTimestamp": "2026-12-05T13:14:06Z",
+        "generateName": "depstub-c65887486-",
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/managed-by": "graybench",
+          "app.kubernetes.io/name": "depstub",
+          "app.kubernetes.io/part-of": "graybench",
+          "pod-template-hash": "c65887486"
+        },
+        "name": "depstub-c65887486-78j8p",
+        "namespace": "graybench",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "ReplicaSet",
+            "name": "depstub-c65887486",
+            "uid": "0ee88cf3-ead2-4ff6-86b0-516555b34aa2"
+          }
+        ],
+        "resourceVersion": "282601",
+        "uid": "c7a154e6-a7b5-49a6-9376-935c04f2e200"
+      },
+      "spec": {
+        "automountServiceAccountToken": false,
+        "containers": [
+          {
+            "image": "graybench/svc:ce827b925d94",
+            "imagePullPolicy": "Never",
+            "livenessProbe": {
+              "failureThreshold": 3,
+              "httpGet": {
+                "path": "/healthz",
+                "port": "http",
+                "scheme": "HTTP"
+              },
+              "periodSeconds": 10,
+              "successThreshold": 1,
+              "timeoutSeconds": 1
+            },
+            "name": "depstub",
+            "ports": [
+              {
+                "containerPort": 8080,
+                "name": "http",
+                "protocol": "TCP"
+              }
+            ],
+            "readinessProbe": {
+              "failureThreshold": 3,
+              "httpGet": {
+                "path": "/readyz",
+                "port": "http",
+                "scheme": "HTTP"
+              },
+              "periodSeconds": 5,
+              "successThreshold": 1,
+              "timeoutSeconds": 1
+            },
+            "resources": {
+              "limits": {
+                "cpu": "100m",
+                "memory": "64Mi"
+              },
+              "requests": {
+                "cpu": "100m",
+                "memory": "64Mi"
+              }
+            },
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              },
+              "readOnlyRootFilesystem": true
+            },
+            "terminationMessagePath": "/dev/termination-log",
+            "terminationMessagePolicy": "File"
+          }
+        ],
+        "dnsPolicy": "ClusterFirst",
+        "enableServiceLinks": false,
+        "nodeName": "graybench-worker2",
+        "preemptionPolicy": "PreemptLowerPriority",
+        "priority": 0,
+        "restartPolicy": "Always",
+        "schedulerName": "default-scheduler",
+        "securityContext": {
+          "runAsGroup": 65532,
+          "runAsNonRoot": true,
+          "runAsUser": 65532,
+          "seccompProfile": {
+            "type": "RuntimeDefault"
+          }
+        },
+        "serviceAccount": "default",
+        "serviceAccountName": "default",
+        "terminationGracePeriodSeconds": 15,
+        "tolerations": [
+          {
+            "effect": "NoExecute",
+            "key": "node.kubernetes.io/not-ready",
+            "operator": "Exists",
+            "tolerationSeconds": 300
+          },
+          {
+            "effect": "NoExecute",
+            "key": "node.kubernetes.io/unreachable",
+            "operator": "Exists",
+            "tolerationSeconds": 300
+          }
+        ]
+      },
+      "status": {
+        "allocatedResources": {
+          "cpu": "100m",
+          "memory": "64Mi"
+        },
+        "conditions": [
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T04:06:47Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodReadyToStartContainers"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-05T13:14:06Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Initialized"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T04:06:52Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Ready"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T04:06:52Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "ContainersReady"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-05T13:14:06Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodScheduled"
+          }
+        ],
+        "containerStatuses": [
+          {
+            "allocatedResources": {
+              "cpu": "100m",
+              "memory": "64Mi"
+            },
+            "containerID": "containerd://077226d8d848782831e06eeba653615fab8edbf892364634c6d3570dbcd9ad8e",
+            "image": "docker.io/graybench/svc:ce827b925d94",
+            "imageID": "docker.io/library/import-2026-12-05@sha256:cd3ef4ea6a3be20375abe0d47a00461286bca187b3c4761475d85cc4d5602158",
+            "lastState": {
+              "terminated": {
+                "containerID": "containerd://51a3ba6b4904d0b60494021571942e4ae566efa53c3acbed2299d6b77295fbb6",
+                "exitCode": 255,
+                "finishedAt": "2026-12-06T04:06:43Z",
+                "reason": "Unknown",
+                "startedAt": "2026-12-05T13:14:07Z"
+              }
+            },
+            "name": "depstub",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "100m",
+                "memory": "64Mi"
+              },
+              "requests": {
+                "cpu": "100m",
+                "memory": "64Mi"
+              }
+            },
+            "restartCount": 1,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-06T04:06:47Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 65532,
+                "supplementalGroups": [
+                  65532
+                ],
+                "uid": 65532
+              }
+            }
+          }
+        ],
+        "hostIP": "172.31.0.4",
+        "hostIPs": [
+          {
+            "ip": "172.31.0.4"
+          }
+        ],
+        "observedGeneration": 1,
+        "phase": "Running",
+        "podIP": "10.244.2.2",
+        "podIPs": [
+          {
+            "ip": "10.244.2.2"
+          }
+        ],
+        "qosClass": "Guaranteed",
+        "resources": {
+          "limits": {
+            "cpu": "100m",
+            "memory": "64Mi"
+          },
+          "requests": {
+            "cpu": "79m",
+            "memory": "64Mi"
+          }
+        },
+        "startTime": "2026-12-05T13:14:06Z"
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Pod",
+      "metadata": {
+        "creationTimestamp": "2026-12-05T03:52:06Z",
+        "generateName": "postgres-779fd4f774-",
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/managed-by": "graybench",
+          "app.kubernetes.io/name": "postgres",
+          "app.kubernetes.io/part-of": "graybench",
+          "pod-template-hash": "779fd4f774"
+        },
+        "name": "postgres-779fd4f774-8b6fm",
+        "namespace": "graybench",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "ReplicaSet",
+            "name": "postgres-779fd4f774",
+            "uid": "294350e5-5f62-4ae8-9e7f-c2b377ceb75d"
+          }
+        ],
+        "resourceVersion": "282597",
+        "uid": "dc3dcc67-b2fb-4791-af2a-f168cd77ee98"
+      },
+      "spec": {
+        "automountServiceAccountToken": false,
+        "containers": [
+          {
+            "image": "docker.io/library/postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+            "imagePullPolicy": "IfNotPresent",
+            "name": "postgres",
+            "ports": [
+              {
+                "containerPort": 5432,
+                "name": "postgres",
+                "protocol": "TCP"
+              }
+            ],
+            "readinessProbe": {
+              "exec": {},
+              "failureThreshold": 3,
+              "periodSeconds": 5,
+              "successThreshold": 1,
+              "timeoutSeconds": 1
+            },
+            "resources": {
+              "limits": {
+                "cpu": "2650m",
+                "memory": "1Gi"
+              },
+              "requests": {
+                "cpu": "2650m",
+                "memory": "1Gi"
+              }
+            },
+            "securityContext": {
+              "allowPrivilegeEscalation": false
+            },
+            "terminationMessagePath": "/dev/termination-log",
+            "terminationMessagePolicy": "File"
+          }
+        ],
+        "dnsPolicy": "ClusterFirst",
+        "enableServiceLinks": false,
+        "nodeName": "graybench-worker",
+        "preemptionPolicy": "PreemptLowerPriority",
+        "priority": 0,
+        "restartPolicy": "Always",
+        "schedulerName": "default-scheduler",
+        "securityContext": {},
+        "serviceAccount": "default",
+        "serviceAccountName": "default",
+        "terminationGracePeriodSeconds": 30,
+        "tolerations": [
+          {
+            "effect": "NoExecute",
+            "key": "node.kubernetes.io/not-ready",
+            "operator": "Exists",
+            "tolerationSeconds": 300
+          },
+          {
+            "effect": "NoExecute",
+            "key": "node.kubernetes.io/unreachable",
+            "operator": "Exists",
+            "tolerationSeconds": 300
+          }
+        ]
+      },
+      "status": {
+        "allocatedResources": {
+          "cpu": "2650m",
+          "memory": "1Gi"
+        },
+        "conditions": [
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T04:06:48Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodReadyToStartContainers"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-05T03:52:06Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Initialized"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T04:06:50Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Ready"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T04:06:50Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "ContainersReady"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-05T03:52:06Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodScheduled"
+          }
+        ],
+        "containerStatuses": [
+          {
+            "allocatedResources": {
+              "cpu": "2650m",
+              "memory": "1Gi"
+            },
+            "containerID": "containerd://497897480d5b4b070619610d3e765b570e2cc8df7df454ae1c04160f2de45d85",
+            "image": "sha256:d4e55489302f9c75af116f3b3147f613e712f07e5eb8dabec82d9147dd0a00e5",
+            "imageID": "docker.io/library/postgres@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+            "lastState": {
+              "terminated": {
+                "containerID": "containerd://088a18a72262d22286cdb948100aeaab144bbb8aba5db5b5420e0d31b0270e49",
+                "exitCode": 255,
+                "finishedAt": "2026-12-06T04:06:43Z",
+                "reason": "Unknown",
+                "startedAt": "2026-12-05T13:13:47Z"
+              }
+            },
+            "name": "postgres",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "2650m",
+                "memory": "1Gi"
+              },
+              "requests": {
+                "cpu": "2650m",
+                "memory": "1Gi"
+              }
+            },
+            "restartCount": 3,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-06T04:06:48Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 0,
+                "supplementalGroups": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  6,
+                  10,
+                  11,
+                  20,
+                  26,
+                  27
+                ],
+                "uid": 0
+              }
+            }
+          }
+        ],
+        "hostIP": "172.31.0.3",
+        "hostIPs": [
+          {
+            "ip": "172.31.0.3"
+          }
+        ],
+        "observedGeneration": 1,
+        "phase": "Running",
+        "podIP": "10.244.1.3",
+        "podIPs": [
+          {
+            "ip": "10.244.1.3"
+          }
+        ],
+        "qosClass": "Guaranteed",
+        "resources": {
+          "limits": {
+            "cpu": "2650m",
+            "memory": "1Gi"
+          },
+          "requests": {
+            "cpu": "2639m",
+            "memory": "1Gi"
+          }
+        },
+        "startTime": "2026-12-05T03:52:06Z"
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Pod",
+      "metadata": {
+        "creationTimestamp": "2026-12-05T13:14:25Z",
+        "generateName": "postgres-migrate-",
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/managed-by": "graybench",
+          "app.kubernetes.io/name": "postgres-migrate",
+          "app.kubernetes.io/part-of": "graybench",
+          "batch.kubernetes.io/controller-uid": "fb0da974-df8f-48f3-8556-b32d08e1a2bc",
+          "batch.kubernetes.io/job-name": "postgres-migrate",
+          "controller-uid": "fb0da974-df8f-48f3-8556-b32d08e1a2bc",
+          "job-name": "postgres-migrate"
+        },
+        "name": "postgres-migrate-n2p4x",
+        "namespace": "graybench",
+        "ownerReferences": [
+          {
+            "apiVersion": "batch/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Job",
+            "name": "postgres-migrate",
+            "uid": "fb0da974-df8f-48f3-8556-b32d08e1a2bc"
+          }
+        ],
+        "resourceVersion": "282491",
+        "uid": "9253bf41-0ed5-447f-bb6c-b326993a9b46"
+      },
+      "spec": {
+        "automountServiceAccountToken": false,
+        "containers": [
+          {
+            "image": "docker.io/library/postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+            "imagePullPolicy": "IfNotPresent",
+            "name": "migrate",
+            "resources": {
+              "limits": {
+                "cpu": "200m",
+                "memory": "128Mi"
+              },
+              "requests": {
+                "cpu": "200m",
+                "memory": "128Mi"
+              }
+            },
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              },
+              "readOnlyRootFilesystem": true
+            },
+            "terminationMessagePath": "/dev/termination-log",
+            "terminationMessagePolicy": "File"
+          }
+        ],
+        "dnsPolicy": "ClusterFirst",
+        "enableServiceLinks": false,
+        "nodeName": "graybench-worker2",
+        "preemptionPolicy": "PreemptLowerPriority",
+        "priority": 0,
+        "restartPolicy": "Never",
+        "schedulerName": "default-scheduler",
+        "securityContext": {
+          "runAsGroup": 65532,
+          "runAsNonRoot": true,
+          "runAsUser": 65532,
+          "seccompProfile": {
+            "type": "RuntimeDefault"
+          }
+        },
+        "serviceAccount": "default",
+        "serviceAccountName": "default",
+        "terminationGracePeriodSeconds": 30,
+        "tolerations": [
+          {
+            "effect": "NoExecute",
+            "key": "node.kubernetes.io/not-ready",
+            "operator": "Exists",
+            "tolerationSeconds": 300
+          },
+          {
+            "effect": "NoExecute",
+            "key": "node.kubernetes.io/unreachable",
+            "operator": "Exists",
+            "tolerationSeconds": 300
+          }
+        ]
+      },
+      "status": {
+        "allocatedResources": {
+          "cpu": "200m",
+          "memory": "128Mi"
+        },
+        "conditions": [
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-05T13:14:29Z",
+            "observedGeneration": 1,
+            "status": "False",
+            "type": "PodReadyToStartContainers"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-05T13:14:25Z",
+            "observedGeneration": 1,
+            "reason": "PodCompleted",
+            "status": "True",
+            "type": "Initialized"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-05T13:14:28Z",
+            "observedGeneration": 1,
+            "reason": "PodCompleted",
+            "status": "False",
+            "type": "Ready"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-05T13:14:28Z",
+            "observedGeneration": 1,
+            "reason": "PodCompleted",
+            "status": "False",
+            "type": "ContainersReady"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-05T13:14:25Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodScheduled"
+          }
+        ],
+        "containerStatuses": [
+          {
+            "allocatedResources": {
+              "cpu": "200m",
+              "memory": "128Mi"
+            },
+            "containerID": "containerd://831104af7dc37434bf8ec380f5d982017d24d1a265d8c8c51ea12753bc1f26e9",
+            "image": "sha256:d4e55489302f9c75af116f3b3147f613e712f07e5eb8dabec82d9147dd0a00e5",
+            "imageID": "docker.io/library/postgres@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+            "lastState": {},
+            "name": "migrate",
+            "ready": false,
+            "resources": {
+              "limits": {
+                "cpu": "200m",
+                "memory": "128Mi"
+              },
+              "requests": {
+                "cpu": "200m",
+                "memory": "128Mi"
+              }
+            },
+            "restartCount": 0,
+            "started": false,
+            "state": {
+              "terminated": {
+                "containerID": "containerd://831104af7dc37434bf8ec380f5d982017d24d1a265d8c8c51ea12753bc1f26e9",
+                "exitCode": 0,
+                "finishedAt": "2026-12-05T13:14:27Z",
+                "reason": "Completed",
+                "startedAt": "2026-12-05T13:14:25Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 65532,
+                "supplementalGroups": [
+                  65532
+                ],
+                "uid": 65532
+              }
+            }
+          }
+        ],
+        "hostIP": "172.31.0.4",
+        "hostIPs": [
+          {
+            "ip": "172.31.0.4"
+          }
+        ],
+        "observedGeneration": 1,
+        "phase": "Succeeded",
+        "qosClass": "Guaranteed",
+        "resources": {
+          "limits": {
+            "cpu": "200m",
+            "memory": "128Mi"
+          },
+          "requests": {
+            "cpu": "200m",
+            "memory": "128Mi"
+          }
+        },
+        "startTime": "2026-12-05T13:14:25Z"
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Pod",
+      "metadata": {
+        "creationTimestamp": "2026-12-05T13:14:22Z",
+        "generateName": "svc-59bf9f8bd5-",
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/managed-by": "graybench",
+          "app.kubernetes.io/name": "svc",
+          "app.kubernetes.io/part-of": "graybench",
+          "pod-template-hash": "59bf9f8bd5"
+        },
+        "name": "svc-59bf9f8bd5-95h76",
+        "namespace": "graybench",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "ReplicaSet",
+            "name": "svc-59bf9f8bd5",
+            "uid": "03a992e6-d837-47c0-b6f4-09ca84d3e256"
+          }
+        ],
+        "resourceVersion": "282915",
+        "uid": "d706d6ce-ed13-4a58-8072-3f269bac60a3"
+      },
+      "spec": {
+        "automountServiceAccountToken": false,
+        "containers": [
+          {
+            "image": "graybench/svc:ce827b925d94",
+            "imagePullPolicy": "Never",
+            "livenessProbe": {
+              "failureThreshold": 3,
+              "httpGet": {
+                "path": "/healthz",
+                "port": "http",
+                "scheme": "HTTP"
+              },
+              "periodSeconds": 10,
+              "successThreshold": 1,
+              "timeoutSeconds": 2
+            },
+            "name": "svc",
+            "ports": [
+              {
+                "containerPort": 8080,
+                "name": "http",
+                "protocol": "TCP"
+              }
+            ],
+            "readinessProbe": {
+              "failureThreshold": 3,
+              "httpGet": {
+                "path": "/readyz",
+                "port": "http",
+                "scheme": "HTTP"
+              },
+              "periodSeconds": 5,
+              "successThreshold": 1,
+              "timeoutSeconds": 2
+            },
+            "resources": {
+              "limits": {
+                "cpu": "670m",
+                "memory": "256Mi"
+              },
+              "requests": {
+                "cpu": "670m",
+                "memory": "256Mi"
+              }
+            },
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              },
+              "readOnlyRootFilesystem": true
+            },
+            "terminationMessagePath": "/dev/termination-log",
+            "terminationMessagePolicy": "File"
+          }
+        ],
+        "dnsPolicy": "ClusterFirst",
+        "enableServiceLinks": false,
+        "initContainers": [
+          {
+            "image": "ghcr.io/shopify/toxiproxy:2.13.0@sha256:5d3dae09bc185dcc5ff6cf43abf6062a4a720aff0c4306a471e773acdcd107aa",
+            "imagePullPolicy": "IfNotPresent",
+            "name": "toxiproxy",
+            "resources": {
+              "limits": {
+                "cpu": "50m",
+                "memory": "64Mi"
+              },
+              "requests": {
+                "cpu": "50m",
+                "memory": "64Mi"
+              }
+            },
+            "restartPolicy": "Always",
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              },
+              "readOnlyRootFilesystem": true
+            },
+            "terminationMessagePath": "/dev/termination-log",
+            "terminationMessagePolicy": "File"
+          }
+        ],
+        "nodeName": "graybench-worker",
+        "preemptionPolicy": "PreemptLowerPriority",
+        "priority": 0,
+        "restartPolicy": "Always",
+        "schedulerName": "default-scheduler",
+        "securityContext": {
+          "runAsGroup": 65532,
+          "runAsNonRoot": true,
+          "runAsUser": 65532,
+          "seccompProfile": {
+            "type": "RuntimeDefault"
+          }
+        },
+        "serviceAccount": "default",
+        "serviceAccountName": "default",
+        "terminationGracePeriodSeconds": 15,
+        "tolerations": [
+          {
+            "effect": "NoExecute",
+            "key": "node.kubernetes.io/not-ready",
+            "operator": "Exists",
+            "tolerationSeconds": 300
+          },
+          {
+            "effect": "NoExecute",
+            "key": "node.kubernetes.io/unreachable",
+            "operator": "Exists",
+            "tolerationSeconds": 300
+          }
+        ],
+        "topologySpreadConstraints": [
+          {
+            "labelSelector": {
+              "matchExpressions": [
+                {
+                  "key": "pod-template-hash",
+                  "operator": "In",
+                  "values": [
+                    "59bf9f8bd5"
+                  ]
+                }
+              ],
+              "matchLabels": {
+                "app.kubernetes.io/name": "svc"
+              }
+            },
+            "matchLabelKeys": [
+              "pod-template-hash"
+            ],
+            "maxSkew": 1,
+            "nodeTaintsPolicy": "Honor",
+            "topologyKey": "kubernetes.io/hostname",
+            "whenUnsatisfiable": "DoNotSchedule"
+          }
+        ]
+      },
+      "status": {
+        "allocatedResources": {
+          "cpu": "720m",
+          "memory": "320Mi"
+        },
+        "conditions": [
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T04:06:48Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodReadyToStartContainers"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-05T13:14:23Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Initialized"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T04:07:24Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Ready"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T04:07:24Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "ContainersReady"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-05T13:14:22Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodScheduled"
+          }
+        ],
+        "containerStatuses": [
+          {
+            "allocatedResources": {
+              "cpu": "670m",
+              "memory": "256Mi"
+            },
+            "containerID": "containerd://4d0ccadb631a9127599751a5e83f14f151564dec80374537290839022e9fd924",
+            "image": "docker.io/graybench/svc:ce827b925d94",
+            "imageID": "docker.io/library/import-2026-12-05@sha256:cd3ef4ea6a3be20375abe0d47a00461286bca187b3c4761475d85cc4d5602158",
+            "lastState": {
+              "terminated": {
+                "containerID": "containerd://35c1f1c28b3ef47827c408b9d3618a508ec9cbb22cea199dd516f4653d7596dd",
+                "exitCode": 255,
+                "finishedAt": "2026-12-06T04:06:43Z",
+                "reason": "Unknown",
+                "startedAt": "2026-12-05T13:14:23Z"
+              }
+            },
+            "name": "svc",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "670m",
+                "memory": "256Mi"
+              },
+              "requests": {
+                "cpu": "670m",
+                "memory": "256Mi"
+              }
+            },
+            "restartCount": 1,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-06T04:06:48Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 65532,
+                "supplementalGroups": [
+                  65532
+                ],
+                "uid": 65532
+              }
+            }
+          }
+        ],
+        "hostIP": "172.31.0.3",
+        "hostIPs": [
+          {
+            "ip": "172.31.0.3"
+          }
+        ],
+        "initContainerStatuses": [
+          {
+            "allocatedResources": {
+              "cpu": "50m",
+              "memory": "64Mi"
+            },
+            "containerID": "containerd://4404ccd233588a495dc1b4909bf55eec45ed0dcf881b83b272f37923df28f474",
+            "image": "sha256:2e9386ec31955c8d479972bf2425d8701d3c75cba98e60fdc7ec7908216695de",
+            "imageID": "ghcr.io/shopify/toxiproxy@sha256:5d3dae09bc185dcc5ff6cf43abf6062a4a720aff0c4306a471e773acdcd107aa",
+            "lastState": {
+              "terminated": {
+                "containerID": "containerd://554fd7e91406455658b3c6982de594e1cb16c09f66dddd13736c4f8843e02345",
+                "exitCode": 255,
+                "finishedAt": "2026-12-06T04:06:43Z",
+                "reason": "Unknown",
+                "startedAt": "2026-12-05T13:14:23Z"
+              }
+            },
+            "name": "toxiproxy",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "50m",
+                "memory": "64Mi"
+              },
+              "requests": {
+                "cpu": "50m",
+                "memory": "64Mi"
+              }
+            },
+            "restartCount": 1,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-06T04:06:48Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 65532,
+                "supplementalGroups": [
+                  65532
+                ],
+                "uid": 65532
+              }
+            }
+          }
+        ],
+        "observedGeneration": 1,
+        "phase": "Running",
+        "podIP": "10.244.1.4",
+        "podIPs": [
+          {
+            "ip": "10.244.1.4"
+          }
+        ],
+        "qosClass": "Guaranteed",
+        "resources": {
+          "limits": {
+            "cpu": "720m",
+            "memory": "320Mi"
+          },
+          "requests": {
+            "cpu": "719m",
+            "memory": "320Mi"
+          }
+        },
+        "startTime": "2026-12-05T13:14:22Z"
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Pod",
+      "metadata": {
+        "creationTimestamp": "2026-12-05T13:14:06Z",
+        "generateName": "svc-59bf9f8bd5-",
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/managed-by": "graybench",
+          "app.kubernetes.io/name": "svc",
+          "app.kubernetes.io/part-of": "graybench",
+          "pod-template-hash": "59bf9f8bd5"
+        },
+        "name": "svc-59bf9f8bd5-bz7m5",
+        "namespace": "graybench",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "ReplicaSet",
+            "name": "svc-59bf9f8bd5",
+            "uid": "03a992e6-d837-47c0-b6f4-09ca84d3e256"
+          }
+        ],
+        "resourceVersion": "282903",
+        "uid": "70991a9d-f8f7-4350-af04-5f9f5bdd674c"
+      },
+      "spec": {
+        "automountServiceAccountToken": false,
+        "containers": [
+          {
+            "image": "graybench/svc:ce827b925d94",
+            "imagePullPolicy": "Never",
+            "livenessProbe": {
+              "failureThreshold": 3,
+              "httpGet": {
+                "path": "/healthz",
+                "port": "http",
+                "scheme": "HTTP"
+              },
+              "periodSeconds": 10,
+              "successThreshold": 1,
+              "timeoutSeconds": 2
+            },
+            "name": "svc",
+            "ports": [
+              {
+                "containerPort": 8080,
+                "name": "http",
+                "protocol": "TCP"
+              }
+            ],
+            "readinessProbe": {
+              "failureThreshold": 3,
+              "httpGet": {
+                "path": "/readyz",
+                "port": "http",
+                "scheme": "HTTP"
+              },
+              "periodSeconds": 5,
+              "successThreshold": 1,
+              "timeoutSeconds": 2
+            },
+            "resources": {
+              "limits": {
+                "cpu": "670m",
+                "memory": "256Mi"
+              },
+              "requests": {
+                "cpu": "670m",
+                "memory": "256Mi"
+              }
+            },
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              },
+              "readOnlyRootFilesystem": true
+            },
+            "terminationMessagePath": "/dev/termination-log",
+            "terminationMessagePolicy": "File"
+          }
+        ],
+        "dnsPolicy": "ClusterFirst",
+        "enableServiceLinks": false,
+        "initContainers": [
+          {
+            "image": "ghcr.io/shopify/toxiproxy:2.13.0@sha256:5d3dae09bc185dcc5ff6cf43abf6062a4a720aff0c4306a471e773acdcd107aa",
+            "imagePullPolicy": "IfNotPresent",
+            "name": "toxiproxy",
+            "resources": {
+              "limits": {
+                "cpu": "50m",
+                "memory": "64Mi"
+              },
+              "requests": {
+                "cpu": "50m",
+                "memory": "64Mi"
+              }
+            },
+            "restartPolicy": "Always",
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              },
+              "readOnlyRootFilesystem": true
+            },
+            "terminationMessagePath": "/dev/termination-log",
+            "terminationMessagePolicy": "File"
+          }
+        ],
+        "nodeName": "graybench-worker",
+        "preemptionPolicy": "PreemptLowerPriority",
+        "priority": 0,
+        "restartPolicy": "Always",
+        "schedulerName": "default-scheduler",
+        "securityContext": {
+          "runAsGroup": 65532,
+          "runAsNonRoot": true,
+          "runAsUser": 65532,
+          "seccompProfile": {
+            "type": "RuntimeDefault"
+          }
+        },
+        "serviceAccount": "default",
+        "serviceAccountName": "default",
+        "terminationGracePeriodSeconds": 15,
+        "tolerations": [
+          {
+            "effect": "NoExecute",
+            "key": "node.kubernetes.io/not-ready",
+            "operator": "Exists",
+            "tolerationSeconds": 300
+          },
+          {
+            "effect": "NoExecute",
+            "key": "node.kubernetes.io/unreachable",
+            "operator": "Exists",
+            "tolerationSeconds": 300
+          }
+        ],
+        "topologySpreadConstraints": [
+          {
+            "labelSelector": {
+              "matchExpressions": [
+                {
+                  "key": "pod-template-hash",
+                  "operator": "In",
+                  "values": [
+                    "59bf9f8bd5"
+                  ]
+                }
+              ],
+              "matchLabels": {
+                "app.kubernetes.io/name": "svc"
+              }
+            },
+            "matchLabelKeys": [
+              "pod-template-hash"
+            ],
+            "maxSkew": 1,
+            "nodeTaintsPolicy": "Honor",
+            "topologyKey": "kubernetes.io/hostname",
+            "whenUnsatisfiable": "DoNotSchedule"
+          }
+        ]
+      },
+      "status": {
+        "allocatedResources": {
+          "cpu": "720m",
+          "memory": "320Mi"
+        },
+        "conditions": [
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T04:06:48Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodReadyToStartContainers"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-05T13:14:07Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Initialized"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T04:07:21Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Ready"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T04:07:21Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "ContainersReady"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-05T13:14:06Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodScheduled"
+          }
+        ],
+        "containerStatuses": [
+          {
+            "allocatedResources": {
+              "cpu": "670m",
+              "memory": "256Mi"
+            },
+            "containerID": "containerd://9fcd055339342b4355edcc191934354bdde8e9db73f4debf771bb03fa3112718",
+            "image": "docker.io/graybench/svc:ce827b925d94",
+            "imageID": "docker.io/library/import-2026-12-05@sha256:cd3ef4ea6a3be20375abe0d47a00461286bca187b3c4761475d85cc4d5602158",
+            "lastState": {
+              "terminated": {
+                "containerID": "containerd://90aa48d63e8005d119c046a8ec37f6b9bc1bb0caa66605ada609cb2bee0ccd58",
+                "exitCode": 255,
+                "finishedAt": "2026-12-06T04:06:43Z",
+                "reason": "Unknown",
+                "startedAt": "2026-12-05T13:14:07Z"
+              }
+            },
+            "name": "svc",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "670m",
+                "memory": "256Mi"
+              },
+              "requests": {
+                "cpu": "670m",
+                "memory": "256Mi"
+              }
+            },
+            "restartCount": 1,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-06T04:06:48Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 65532,
+                "supplementalGroups": [
+                  65532
+                ],
+                "uid": 65532
+              }
+            }
+          }
+        ],
+        "hostIP": "172.31.0.3",
+        "hostIPs": [
+          {
+            "ip": "172.31.0.3"
+          }
+        ],
+        "initContainerStatuses": [
+          {
+            "allocatedResources": {
+              "cpu": "50m",
+              "memory": "64Mi"
+            },
+            "containerID": "containerd://aa05cdc578e10d959211fe04fabdb64b662e2211cbe0eaa2e212f13a36e808ee",
+            "image": "sha256:2e9386ec31955c8d479972bf2425d8701d3c75cba98e60fdc7ec7908216695de",
+            "imageID": "ghcr.io/shopify/toxiproxy@sha256:5d3dae09bc185dcc5ff6cf43abf6062a4a720aff0c4306a471e773acdcd107aa",
+            "lastState": {
+              "terminated": {
+                "containerID": "containerd://316a2799817f329f7188335a68ea870b89051e5d830e050cfc19fd77edbb731f",
+                "exitCode": 255,
+                "finishedAt": "2026-12-06T04:06:43Z",
+                "reason": "Unknown",
+                "startedAt": "2026-12-05T13:14:07Z"
+              }
+            },
+            "name": "toxiproxy",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "50m",
+                "memory": "64Mi"
+              },
+              "requests": {
+                "cpu": "50m",
+                "memory": "64Mi"
+              }
+            },
+            "restartCount": 1,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-06T04:06:48Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 65532,
+                "supplementalGroups": [
+                  65532
+                ],
+                "uid": 65532
+              }
+            }
+          }
+        ],
+        "observedGeneration": 1,
+        "phase": "Running",
+        "podIP": "10.244.1.5",
+        "podIPs": [
+          {
+            "ip": "10.244.1.5"
+          }
+        ],
+        "qosClass": "Guaranteed",
+        "resources": {
+          "limits": {
+            "cpu": "720m",
+            "memory": "320Mi"
+          },
+          "requests": {
+            "cpu": "719m",
+            "memory": "320Mi"
+          }
+        },
+        "startTime": "2026-12-05T13:14:06Z"
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Pod",
+      "metadata": {
+        "creationTimestamp": "2026-12-05T13:14:06Z",
+        "generateName": "svc-59bf9f8bd5-",
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/managed-by": "graybench",
+          "app.kubernetes.io/name": "svc",
+          "app.kubernetes.io/part-of": "graybench",
+          "pod-template-hash": "59bf9f8bd5"
+        },
+        "name": "svc-59bf9f8bd5-rgbl9",
+        "namespace": "graybench",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "ReplicaSet",
+            "name": "svc-59bf9f8bd5",
+            "uid": "03a992e6-d837-47c0-b6f4-09ca84d3e256"
+          }
+        ],
+        "resourceVersion": "282947",
+        "uid": "66f2b08c-3673-4757-b905-1b5e5f3c50ea"
+      },
+      "spec": {
+        "automountServiceAccountToken": false,
+        "containers": [
+          {
+            "image": "graybench/svc:ce827b925d94",
+            "imagePullPolicy": "Never",
+            "livenessProbe": {
+              "failureThreshold": 3,
+              "httpGet": {
+                "path": "/healthz",
+                "port": "http",
+                "scheme": "HTTP"
+              },
+              "periodSeconds": 10,
+              "successThreshold": 1,
+              "timeoutSeconds": 2
+            },
+            "name": "svc",
+            "ports": [
+              {
+                "containerPort": 8080,
+                "name": "http",
+                "protocol": "TCP"
+              }
+            ],
+            "readinessProbe": {
+              "failureThreshold": 3,
+              "httpGet": {
+                "path": "/readyz",
+                "port": "http",
+                "scheme": "HTTP"
+              },
+              "periodSeconds": 5,
+              "successThreshold": 1,
+              "timeoutSeconds": 2
+            },
+            "resources": {
+              "limits": {
+                "cpu": "670m",
+                "memory": "256Mi"
+              },
+              "requests": {
+                "cpu": "670m",
+                "memory": "256Mi"
+              }
+            },
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              },
+              "readOnlyRootFilesystem": true
+            },
+            "terminationMessagePath": "/dev/termination-log",
+            "terminationMessagePolicy": "File"
+          }
+        ],
+        "dnsPolicy": "ClusterFirst",
+        "enableServiceLinks": false,
+        "initContainers": [
+          {
+            "image": "ghcr.io/shopify/toxiproxy:2.13.0@sha256:5d3dae09bc185dcc5ff6cf43abf6062a4a720aff0c4306a471e773acdcd107aa",
+            "imagePullPolicy": "IfNotPresent",
+            "name": "toxiproxy",
+            "resources": {
+              "limits": {
+                "cpu": "50m",
+                "memory": "64Mi"
+              },
+              "requests": {
+                "cpu": "50m",
+                "memory": "64Mi"
+              }
+            },
+            "restartPolicy": "Always",
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              },
+              "readOnlyRootFilesystem": true
+            },
+            "terminationMessagePath": "/dev/termination-log",
+            "terminationMessagePolicy": "File"
+          }
+        ],
+        "nodeName": "graybench-worker2",
+        "preemptionPolicy": "PreemptLowerPriority",
+        "priority": 0,
+        "restartPolicy": "Always",
+        "schedulerName": "default-scheduler",
+        "securityContext": {
+          "runAsGroup": 65532,
+          "runAsNonRoot": true,
+          "runAsUser": 65532,
+          "seccompProfile": {
+            "type": "RuntimeDefault"
+          }
+        },
+        "serviceAccount": "default",
+        "serviceAccountName": "default",
+        "terminationGracePeriodSeconds": 15,
+        "tolerations": [
+          {
+            "effect": "NoExecute",
+            "key": "node.kubernetes.io/not-ready",
+            "operator": "Exists",
+            "tolerationSeconds": 300
+          },
+          {
+            "effect": "NoExecute",
+            "key": "node.kubernetes.io/unreachable",
+            "operator": "Exists",
+            "tolerationSeconds": 300
+          }
+        ],
+        "topologySpreadConstraints": [
+          {
+            "labelSelector": {
+              "matchExpressions": [
+                {
+                  "key": "pod-template-hash",
+                  "operator": "In",
+                  "values": [
+                    "59bf9f8bd5"
+                  ]
+                }
+              ],
+              "matchLabels": {
+                "app.kubernetes.io/name": "svc"
+              }
+            },
+            "matchLabelKeys": [
+              "pod-template-hash"
+            ],
+            "maxSkew": 1,
+            "nodeTaintsPolicy": "Honor",
+            "topologyKey": "kubernetes.io/hostname",
+            "whenUnsatisfiable": "DoNotSchedule"
+          }
+        ]
+      },
+      "status": {
+        "allocatedResources": {
+          "cpu": "720m",
+          "memory": "320Mi"
+        },
+        "conditions": [
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T04:06:48Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodReadyToStartContainers"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-05T13:14:07Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Initialized"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T04:07:30Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Ready"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T04:07:30Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "ContainersReady"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-05T13:14:06Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodScheduled"
+          }
+        ],
+        "containerStatuses": [
+          {
+            "allocatedResources": {
+              "cpu": "670m",
+              "memory": "256Mi"
+            },
+            "containerID": "containerd://f02925d009a49b1ce479242dacf6fcf0ad08675428b339301d49dcc7c5101c75",
+            "image": "docker.io/graybench/svc:ce827b925d94",
+            "imageID": "docker.io/library/import-2026-12-05@sha256:cd3ef4ea6a3be20375abe0d47a00461286bca187b3c4761475d85cc4d5602158",
+            "lastState": {
+              "terminated": {
+                "containerID": "containerd://22387f6997fe011a6819871c1cde84db08bbf45e37797a1d32eace4668a33b0b",
+                "exitCode": 255,
+                "finishedAt": "2026-12-06T04:06:43Z",
+                "reason": "Unknown",
+                "startedAt": "2026-12-05T13:14:07Z"
+              }
+            },
+            "name": "svc",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "670m",
+                "memory": "256Mi"
+              },
+              "requests": {
+                "cpu": "670m",
+                "memory": "256Mi"
+              }
+            },
+            "restartCount": 1,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-06T04:06:48Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 65532,
+                "supplementalGroups": [
+                  65532
+                ],
+                "uid": 65532
+              }
+            }
+          }
+        ],
+        "hostIP": "172.31.0.4",
+        "hostIPs": [
+          {
+            "ip": "172.31.0.4"
+          }
+        ],
+        "initContainerStatuses": [
+          {
+            "allocatedResources": {
+              "cpu": "50m",
+              "memory": "64Mi"
+            },
+            "containerID": "containerd://7e9589571c236acc5a64e26666c67a7faedebe1da5986373d7f808d93e7bf888",
+            "image": "sha256:2e9386ec31955c8d479972bf2425d8701d3c75cba98e60fdc7ec7908216695de",
+            "imageID": "ghcr.io/shopify/toxiproxy@sha256:5d3dae09bc185dcc5ff6cf43abf6062a4a720aff0c4306a471e773acdcd107aa",
+            "lastState": {
+              "terminated": {
+                "containerID": "containerd://497d19dc97ca42fc70b3963ba0d3c7eb950a2b0a8c9278cccdf9cb191d060de4",
+                "exitCode": 255,
+                "finishedAt": "2026-12-06T04:06:43Z",
+                "reason": "Unknown",
+                "startedAt": "2026-12-05T13:14:07Z"
+              }
+            },
+            "name": "toxiproxy",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "50m",
+                "memory": "64Mi"
+              },
+              "requests": {
+                "cpu": "50m",
+                "memory": "64Mi"
+              }
+            },
+            "restartCount": 1,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-06T04:06:48Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 65532,
+                "supplementalGroups": [
+                  65532
+                ],
+                "uid": 65532
+              }
+            }
+          }
+        ],
+        "observedGeneration": 1,
+        "phase": "Running",
+        "podIP": "10.244.2.6",
+        "podIPs": [
+          {
+            "ip": "10.244.2.6"
+          }
+        ],
+        "qosClass": "Guaranteed",
+        "resources": {
+          "limits": {
+            "cpu": "720m",
+            "memory": "320Mi"
+          },
+          "requests": {
+            "cpu": "719m",
+            "memory": "320Mi"
+          }
+        },
+        "startTime": "2026-12-05T13:14:06Z"
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Pod",
+      "metadata": {
+        "creationTimestamp": "2026-12-05T13:14:23Z",
+        "generateName": "svc-59bf9f8bd5-",
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/managed-by": "graybench",
+          "app.kubernetes.io/name": "svc",
+          "app.kubernetes.io/part-of": "graybench",
+          "pod-template-hash": "59bf9f8bd5"
+        },
+        "name": "svc-59bf9f8bd5-xd9tv",
+        "namespace": "graybench",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "ReplicaSet",
+            "name": "svc-59bf9f8bd5",
+            "uid": "03a992e6-d837-47c0-b6f4-09ca84d3e256"
+          }
+        ],
+        "resourceVersion": "282924",
+        "uid": "25819875-93cd-41b9-b54f-df3bb36aec76"
+      },
+      "spec": {
+        "automountServiceAccountToken": false,
+        "containers": [
+          {
+            "image": "graybench/svc:ce827b925d94",
+            "imagePullPolicy": "Never",
+            "livenessProbe": {
+              "failureThreshold": 3,
+              "httpGet": {
+                "path": "/healthz",
+                "port": "http",
+                "scheme": "HTTP"
+              },
+              "periodSeconds": 10,
+              "successThreshold": 1,
+              "timeoutSeconds": 2
+            },
+            "name": "svc",
+            "ports": [
+              {
+                "containerPort": 8080,
+                "name": "http",
+                "protocol": "TCP"
+              }
+            ],
+            "readinessProbe": {
+              "failureThreshold": 3,
+              "httpGet": {
+                "path": "/readyz",
+                "port": "http",
+                "scheme": "HTTP"
+              },
+              "periodSeconds": 5,
+              "successThreshold": 1,
+              "timeoutSeconds": 2
+            },
+            "resources": {
+              "limits": {
+                "cpu": "670m",
+                "memory": "256Mi"
+              },
+              "requests": {
+                "cpu": "670m",
+                "memory": "256Mi"
+              }
+            },
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              },
+              "readOnlyRootFilesystem": true
+            },
+            "terminationMessagePath": "/dev/termination-log",
+            "terminationMessagePolicy": "File"
+          }
+        ],
+        "dnsPolicy": "ClusterFirst",
+        "enableServiceLinks": false,
+        "initContainers": [
+          {
+            "image": "ghcr.io/shopify/toxiproxy:2.13.0@sha256:5d3dae09bc185dcc5ff6cf43abf6062a4a720aff0c4306a471e773acdcd107aa",
+            "imagePullPolicy": "IfNotPresent",
+            "name": "toxiproxy",
+            "resources": {
+              "limits": {
+                "cpu": "50m",
+                "memory": "64Mi"
+              },
+              "requests": {
+                "cpu": "50m",
+                "memory": "64Mi"
+              }
+            },
+            "restartPolicy": "Always",
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              },
+              "readOnlyRootFilesystem": true
+            },
+            "terminationMessagePath": "/dev/termination-log",
+            "terminationMessagePolicy": "File"
+          }
+        ],
+        "nodeName": "graybench-worker2",
+        "preemptionPolicy": "PreemptLowerPriority",
+        "priority": 0,
+        "restartPolicy": "Always",
+        "schedulerName": "default-scheduler",
+        "securityContext": {
+          "runAsGroup": 65532,
+          "runAsNonRoot": true,
+          "runAsUser": 65532,
+          "seccompProfile": {
+            "type": "RuntimeDefault"
+          }
+        },
+        "serviceAccount": "default",
+        "serviceAccountName": "default",
+        "terminationGracePeriodSeconds": 15,
+        "tolerations": [
+          {
+            "effect": "NoExecute",
+            "key": "node.kubernetes.io/not-ready",
+            "operator": "Exists",
+            "tolerationSeconds": 300
+          },
+          {
+            "effect": "NoExecute",
+            "key": "node.kubernetes.io/unreachable",
+            "operator": "Exists",
+            "tolerationSeconds": 300
+          }
+        ],
+        "topologySpreadConstraints": [
+          {
+            "labelSelector": {
+              "matchExpressions": [
+                {
+                  "key": "pod-template-hash",
+                  "operator": "In",
+                  "values": [
+                    "59bf9f8bd5"
+                  ]
+                }
+              ],
+              "matchLabels": {
+                "app.kubernetes.io/name": "svc"
+              }
+            },
+            "matchLabelKeys": [
+              "pod-template-hash"
+            ],
+            "maxSkew": 1,
+            "nodeTaintsPolicy": "Honor",
+            "topologyKey": "kubernetes.io/hostname",
+            "whenUnsatisfiable": "DoNotSchedule"
+          }
+        ]
+      },
+      "status": {
+        "allocatedResources": {
+          "cpu": "720m",
+          "memory": "320Mi"
+        },
+        "conditions": [
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T04:06:48Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodReadyToStartContainers"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-05T13:14:24Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Initialized"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T04:07:25Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Ready"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T04:07:25Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "ContainersReady"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-05T13:14:23Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodScheduled"
+          }
+        ],
+        "containerStatuses": [
+          {
+            "allocatedResources": {
+              "cpu": "670m",
+              "memory": "256Mi"
+            },
+            "containerID": "containerd://c96e03ded4e5be8023f54c93c931d0a613ce10f4a03655a7e6c992fdd952016a",
+            "image": "docker.io/graybench/svc:ce827b925d94",
+            "imageID": "docker.io/library/import-2026-12-05@sha256:cd3ef4ea6a3be20375abe0d47a00461286bca187b3c4761475d85cc4d5602158",
+            "lastState": {
+              "terminated": {
+                "containerID": "containerd://5634214cabecdff2629e3b89c82213a7dca20d7e3142e157a3eeaffea47be082",
+                "exitCode": 255,
+                "finishedAt": "2026-12-06T04:06:43Z",
+                "reason": "Unknown",
+                "startedAt": "2026-12-05T13:14:24Z"
+              }
+            },
+            "name": "svc",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "670m",
+                "memory": "256Mi"
+              },
+              "requests": {
+                "cpu": "670m",
+                "memory": "256Mi"
+              }
+            },
+            "restartCount": 1,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-06T04:06:48Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 65532,
+                "supplementalGroups": [
+                  65532
+                ],
+                "uid": 65532
+              }
+            }
+          }
+        ],
+        "hostIP": "172.31.0.4",
+        "hostIPs": [
+          {
+            "ip": "172.31.0.4"
+          }
+        ],
+        "initContainerStatuses": [
+          {
+            "allocatedResources": {
+              "cpu": "50m",
+              "memory": "64Mi"
+            },
+            "containerID": "containerd://91a534f152dfdbe3b82b4d669f300aec7391088f9fb696294dcde5a2237a8f43",
+            "image": "sha256:2e9386ec31955c8d479972bf2425d8701d3c75cba98e60fdc7ec7908216695de",
+            "imageID": "ghcr.io/shopify/toxiproxy@sha256:5d3dae09bc185dcc5ff6cf43abf6062a4a720aff0c4306a471e773acdcd107aa",
+            "lastState": {
+              "terminated": {
+                "containerID": "containerd://1bc2bbb91f48f0159e30a283dfbf1c48dd7314bd69da7aef7dfb486bbb6013f3",
+                "exitCode": 255,
+                "finishedAt": "2026-12-06T04:06:43Z",
+                "reason": "Unknown",
+                "startedAt": "2026-12-05T13:14:24Z"
+              }
+            },
+            "name": "toxiproxy",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "50m",
+                "memory": "64Mi"
+              },
+              "requests": {
+                "cpu": "50m",
+                "memory": "64Mi"
+              }
+            },
+            "restartCount": 1,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-06T04:06:48Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 65532,
+                "supplementalGroups": [
+                  65532
+                ],
+                "uid": 65532
+              }
+            }
+          }
+        ],
+        "observedGeneration": 1,
+        "phase": "Running",
+        "podIP": "10.244.2.4",
+        "podIPs": [
+          {
+            "ip": "10.244.2.4"
+          }
+        ],
+        "qosClass": "Guaranteed",
+        "resources": {
+          "limits": {
+            "cpu": "720m",
+            "memory": "320Mi"
+          },
+          "requests": {
+            "cpu": "719m",
+            "memory": "320Mi"
+          }
+        },
+        "startTime": "2026-12-05T13:14:23Z"
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Pod",
+      "metadata": {
+        "creationTimestamp": "2026-12-05T13:14:06Z",
+        "generateName": "svc-59bf9f8bd5-",
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/managed-by": "graybench",
+          "app.kubernetes.io/name": "svc",
+          "app.kubernetes.io/part-of": "graybench",
+          "pod-template-hash": "59bf9f8bd5"
+        },
+        "name": "svc-59bf9f8bd5-xttx4",
+        "namespace": "graybench",
+        "ownerReferences": [
+          {
+            "apiVersion": "apps/v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "ReplicaSet",
+            "name": "svc-59bf9f8bd5",
+            "uid": "03a992e6-d837-47c0-b6f4-09ca84d3e256"
+          }
+        ],
+        "resourceVersion": "282926",
+        "uid": "ae4ddf28-622d-4bf2-9e31-a84e0c8115f7"
+      },
+      "spec": {
+        "automountServiceAccountToken": false,
+        "containers": [
+          {
+            "image": "graybench/svc:ce827b925d94",
+            "imagePullPolicy": "Never",
+            "livenessProbe": {
+              "failureThreshold": 3,
+              "httpGet": {
+                "path": "/healthz",
+                "port": "http",
+                "scheme": "HTTP"
+              },
+              "periodSeconds": 10,
+              "successThreshold": 1,
+              "timeoutSeconds": 2
+            },
+            "name": "svc",
+            "ports": [
+              {
+                "containerPort": 8080,
+                "name": "http",
+                "protocol": "TCP"
+              }
+            ],
+            "readinessProbe": {
+              "failureThreshold": 3,
+              "httpGet": {
+                "path": "/readyz",
+                "port": "http",
+                "scheme": "HTTP"
+              },
+              "periodSeconds": 5,
+              "successThreshold": 1,
+              "timeoutSeconds": 2
+            },
+            "resources": {
+              "limits": {
+                "cpu": "670m",
+                "memory": "256Mi"
+              },
+              "requests": {
+                "cpu": "670m",
+                "memory": "256Mi"
+              }
+            },
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              },
+              "readOnlyRootFilesystem": true
+            },
+            "terminationMessagePath": "/dev/termination-log",
+            "terminationMessagePolicy": "File"
+          }
+        ],
+        "dnsPolicy": "ClusterFirst",
+        "enableServiceLinks": false,
+        "initContainers": [
+          {
+            "image": "ghcr.io/shopify/toxiproxy:2.13.0@sha256:5d3dae09bc185dcc5ff6cf43abf6062a4a720aff0c4306a471e773acdcd107aa",
+            "imagePullPolicy": "IfNotPresent",
+            "name": "toxiproxy",
+            "resources": {
+              "limits": {
+                "cpu": "50m",
+                "memory": "64Mi"
+              },
+              "requests": {
+                "cpu": "50m",
+                "memory": "64Mi"
+              }
+            },
+            "restartPolicy": "Always",
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              },
+              "readOnlyRootFilesystem": true
+            },
+            "terminationMessagePath": "/dev/termination-log",
+            "terminationMessagePolicy": "File"
+          }
+        ],
+        "nodeName": "graybench-worker2",
+        "preemptionPolicy": "PreemptLowerPriority",
+        "priority": 0,
+        "restartPolicy": "Always",
+        "schedulerName": "default-scheduler",
+        "securityContext": {
+          "runAsGroup": 65532,
+          "runAsNonRoot": true,
+          "runAsUser": 65532,
+          "seccompProfile": {
+            "type": "RuntimeDefault"
+          }
+        },
+        "serviceAccount": "default",
+        "serviceAccountName": "default",
+        "terminationGracePeriodSeconds": 15,
+        "tolerations": [
+          {
+            "effect": "NoExecute",
+            "key": "node.kubernetes.io/not-ready",
+            "operator": "Exists",
+            "tolerationSeconds": 300
+          },
+          {
+            "effect": "NoExecute",
+            "key": "node.kubernetes.io/unreachable",
+            "operator": "Exists",
+            "tolerationSeconds": 300
+          }
+        ],
+        "topologySpreadConstraints": [
+          {
+            "labelSelector": {
+              "matchExpressions": [
+                {
+                  "key": "pod-template-hash",
+                  "operator": "In",
+                  "values": [
+                    "59bf9f8bd5"
+                  ]
+                }
+              ],
+              "matchLabels": {
+                "app.kubernetes.io/name": "svc"
+              }
+            },
+            "matchLabelKeys": [
+              "pod-template-hash"
+            ],
+            "maxSkew": 1,
+            "nodeTaintsPolicy": "Honor",
+            "topologyKey": "kubernetes.io/hostname",
+            "whenUnsatisfiable": "DoNotSchedule"
+          }
+        ]
+      },
+      "status": {
+        "allocatedResources": {
+          "cpu": "720m",
+          "memory": "320Mi"
+        },
+        "conditions": [
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T04:06:48Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodReadyToStartContainers"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-05T13:14:07Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Initialized"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T04:07:26Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "Ready"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-06T04:07:26Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "ContainersReady"
+          },
+          {
+            "lastProbeTime": null,
+            "lastTransitionTime": "2026-12-05T13:14:06Z",
+            "observedGeneration": 1,
+            "status": "True",
+            "type": "PodScheduled"
+          }
+        ],
+        "containerStatuses": [
+          {
+            "allocatedResources": {
+              "cpu": "670m",
+              "memory": "256Mi"
+            },
+            "containerID": "containerd://4265d1f9f8d5c43d8f6a7d144fa8894d3efc675d014b554a86a1eb4cff4b29be",
+            "image": "docker.io/graybench/svc:ce827b925d94",
+            "imageID": "docker.io/library/import-2026-12-05@sha256:cd3ef4ea6a3be20375abe0d47a00461286bca187b3c4761475d85cc4d5602158",
+            "lastState": {
+              "terminated": {
+                "containerID": "containerd://8f1b2c85213e6bc96fdc713b7b35a10281147f44c47d22f7bbaea4d542188d4c",
+                "exitCode": 255,
+                "finishedAt": "2026-12-06T04:06:43Z",
+                "reason": "Unknown",
+                "startedAt": "2026-12-05T13:14:07Z"
+              }
+            },
+            "name": "svc",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "670m",
+                "memory": "256Mi"
+              },
+              "requests": {
+                "cpu": "670m",
+                "memory": "256Mi"
+              }
+            },
+            "restartCount": 1,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-06T04:06:48Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 65532,
+                "supplementalGroups": [
+                  65532
+                ],
+                "uid": 65532
+              }
+            }
+          }
+        ],
+        "hostIP": "172.31.0.4",
+        "hostIPs": [
+          {
+            "ip": "172.31.0.4"
+          }
+        ],
+        "initContainerStatuses": [
+          {
+            "allocatedResources": {
+              "cpu": "50m",
+              "memory": "64Mi"
+            },
+            "containerID": "containerd://89023548d4297a1d10c040e1412dbf98d6d4087dd808770eeb1a64c1a36fc592",
+            "image": "sha256:2e9386ec31955c8d479972bf2425d8701d3c75cba98e60fdc7ec7908216695de",
+            "imageID": "ghcr.io/shopify/toxiproxy@sha256:5d3dae09bc185dcc5ff6cf43abf6062a4a720aff0c4306a471e773acdcd107aa",
+            "lastState": {
+              "terminated": {
+                "containerID": "containerd://eebe1dbc54e70bab2c5930a87b4c2063cf14e264d396c514d68519f7b9be0651",
+                "exitCode": 255,
+                "finishedAt": "2026-12-06T04:06:43Z",
+                "reason": "Unknown",
+                "startedAt": "2026-12-05T13:14:07Z"
+              }
+            },
+            "name": "toxiproxy",
+            "ready": true,
+            "resources": {
+              "limits": {
+                "cpu": "50m",
+                "memory": "64Mi"
+              },
+              "requests": {
+                "cpu": "50m",
+                "memory": "64Mi"
+              }
+            },
+            "restartCount": 1,
+            "started": true,
+            "state": {
+              "running": {
+                "startedAt": "2026-12-06T04:06:48Z"
+              }
+            },
+            "user": {
+              "linux": {
+                "gid": 65532,
+                "supplementalGroups": [
+                  65532
+                ],
+                "uid": 65532
+              }
+            }
+          }
+        ],
+        "observedGeneration": 1,
+        "phase": "Running",
+        "podIP": "10.244.2.7",
+        "podIPs": [
+          {
+            "ip": "10.244.2.7"
+          }
+        ],
+        "qosClass": "Guaranteed",
+        "resources": {
+          "limits": {
+            "cpu": "720m",
+            "memory": "320Mi"
+          },
+          "requests": {
+            "cpu": "719m",
+            "memory": "320Mi"
+          }
+        },
+        "startTime": "2026-12-05T13:14:06Z"
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "creationTimestamp": "2026-12-03T21:08:34Z",
+        "labels": {
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "depstub",
+          "app.kubernetes.io/part-of": "graybench"
+        },
+        "name": "depstub",
+        "namespace": "graybench",
+        "resourceVersion": "171900",
+        "uid": "e50811fb-2dfa-44d3-99ae-070bc50f9fd6"
+      },
+      "spec": {
+        "clusterIP": "10.96.97.56",
+        "clusterIPs": [
+          "10.96.97.56"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "name": "http",
+            "port": 8080,
+            "protocol": "TCP",
+            "targetPort": "http"
+          }
+        ],
+        "selector": {
+          "app.kubernetes.io/name": "depstub"
+        },
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "creationTimestamp": "2026-12-03T21:08:34Z",
+        "labels": {
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "postgres",
+          "app.kubernetes.io/part-of": "graybench"
+        },
+        "name": "postgres",
+        "namespace": "graybench",
+        "resourceVersion": "171902",
+        "uid": "c911cd4a-bcd3-4f40-a97a-404b9096a650"
+      },
+      "spec": {
+        "clusterIP": "10.96.109.28",
+        "clusterIPs": [
+          "10.96.109.28"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "name": "postgres",
+            "port": 5432,
+            "protocol": "TCP",
+            "targetPort": "postgres"
+          }
+        ],
+        "selector": {
+          "app.kubernetes.io/name": "postgres"
+        },
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "creationTimestamp": "2026-12-03T21:08:34Z",
+        "labels": {
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "svc",
+          "app.kubernetes.io/part-of": "graybench"
+        },
+        "name": "svc",
+        "namespace": "graybench",
+        "resourceVersion": "171906",
+        "uid": "c15c3bfc-dded-4bfb-9268-80845d61fe6c"
+      },
+      "spec": {
+        "clusterIP": "10.96.223.12",
+        "clusterIPs": [
+          "10.96.223.12"
+        ],
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "name": "http",
+            "port": 8080,
+            "protocol": "TCP",
+            "targetPort": "http"
+          }
+        ],
+        "selector": {
+          "app.kubernetes.io/name": "svc"
+        },
+        "sessionAffinity": "None",
+        "type": "ClusterIP"
+      },
+      "status": {
+        "loadBalancer": {}
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "creationTimestamp": "2026-12-03T21:08:34Z",
+        "generation": 35,
+        "labels": {
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "depstub",
+          "app.kubernetes.io/part-of": "graybench"
+        },
+        "name": "depstub",
+        "namespace": "graybench",
+        "resourceVersion": "259950",
+        "uid": "22c87801-fe9a-44cd-8be3-9b5f168c1721"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "revisionHistoryLimit": 10,
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "depstub"
+          }
+        },
+        "strategy": {
+          "rollingUpdate": {
+            "maxSurge": "25%",
+            "maxUnavailable": "25%"
+          },
+          "type": "RollingUpdate"
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/managed-by": "graybench",
+              "app.kubernetes.io/name": "depstub",
+              "app.kubernetes.io/part-of": "graybench"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "containers": [
+              {
+                "image": "graybench/svc:ce827b925d94",
+                "imagePullPolicy": "Never",
+                "livenessProbe": {
+                  "failureThreshold": 3,
+                  "httpGet": {
+                    "path": "/healthz",
+                    "port": "http",
+                    "scheme": "HTTP"
+                  },
+                  "periodSeconds": 10,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 1
+                },
+                "name": "depstub",
+                "ports": [
+                  {
+                    "containerPort": 8080,
+                    "name": "http",
+                    "protocol": "TCP"
+                  }
+                ],
+                "readinessProbe": {
+                  "failureThreshold": 3,
+                  "httpGet": {
+                    "path": "/readyz",
+                    "port": "http",
+                    "scheme": "HTTP"
+                  },
+                  "periodSeconds": 5,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 1
+                },
+                "resources": {
+                  "limits": {
+                    "cpu": "100m",
+                    "memory": "64Mi"
+                  },
+                  "requests": {
+                    "cpu": "100m",
+                    "memory": "64Mi"
+                  }
+                },
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  },
+                  "readOnlyRootFilesystem": true
+                },
+                "terminationMessagePath": "/dev/termination-log",
+                "terminationMessagePolicy": "File"
+              }
+            ],
+            "dnsPolicy": "ClusterFirst",
+            "enableServiceLinks": false,
+            "restartPolicy": "Always",
+            "schedulerName": "default-scheduler",
+            "securityContext": {
+              "runAsGroup": 65532,
+              "runAsNonRoot": true,
+              "runAsUser": 65532,
+              "seccompProfile": {
+                "type": "RuntimeDefault"
+              }
+            },
+            "terminationGracePeriodSeconds": 15
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-03T21:08:40Z",
+            "lastUpdateTime": "2026-12-03T21:08:40Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-12-03T21:08:34Z",
+            "lastUpdateTime": "2026-12-05T13:14:07Z",
+            "message": "ReplicaSet \"depstub-c65887486\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 35,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "creationTimestamp": "2026-12-03T21:08:34Z",
+        "generation": 7,
+        "labels": {
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "postgres",
+          "app.kubernetes.io/part-of": "graybench"
+        },
+        "name": "postgres",
+        "namespace": "graybench",
+        "resourceVersion": "232515",
+        "uid": "5bd3f0cd-8553-4db8-a11a-2fadf32f10a6"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "revisionHistoryLimit": 10,
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "postgres"
+          }
+        },
+        "strategy": {
+          "type": "Recreate"
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/managed-by": "graybench",
+              "app.kubernetes.io/name": "postgres",
+              "app.kubernetes.io/part-of": "graybench"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "containers": [
+              {
+                "image": "docker.io/library/postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+                "imagePullPolicy": "IfNotPresent",
+                "name": "postgres",
+                "ports": [
+                  {
+                    "containerPort": 5432,
+                    "name": "postgres",
+                    "protocol": "TCP"
+                  }
+                ],
+                "readinessProbe": {
+                  "exec": {},
+                  "failureThreshold": 3,
+                  "periodSeconds": 5,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 1
+                },
+                "resources": {
+                  "limits": {
+                    "cpu": "2650m",
+                    "memory": "1Gi"
+                  },
+                  "requests": {
+                    "cpu": "2650m",
+                    "memory": "1Gi"
+                  }
+                },
+                "securityContext": {
+                  "allowPrivilegeEscalation": false
+                },
+                "terminationMessagePath": "/dev/termination-log",
+                "terminationMessagePolicy": "File"
+              }
+            ],
+            "dnsPolicy": "ClusterFirst",
+            "enableServiceLinks": false,
+            "restartPolicy": "Always",
+            "schedulerName": "default-scheduler",
+            "securityContext": {},
+            "terminationGracePeriodSeconds": 30
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-05T03:52:11Z",
+            "lastUpdateTime": "2026-12-05T03:52:11Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          },
+          {
+            "lastTransitionTime": "2026-12-03T21:08:34Z",
+            "lastUpdateTime": "2026-12-05T03:52:11Z",
+            "message": "ReplicaSet \"postgres-779fd4f774\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          }
+        ],
+        "observedGeneration": 7,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "creationTimestamp": "2026-12-03T21:08:34Z",
+        "generation": 65,
+        "labels": {
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "svc",
+          "app.kubernetes.io/part-of": "graybench"
+        },
+        "name": "svc",
+        "namespace": "graybench",
+        "resourceVersion": "282951",
+        "uid": "d1a25b86-098a-4a4d-9b66-1358000e2b45"
+      },
+      "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 5,
+        "revisionHistoryLimit": 10,
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "svc"
+          }
+        },
+        "strategy": {
+          "rollingUpdate": {
+            "maxSurge": "25%",
+            "maxUnavailable": "25%"
+          },
+          "type": "RollingUpdate"
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/managed-by": "graybench",
+              "app.kubernetes.io/name": "svc",
+              "app.kubernetes.io/part-of": "graybench"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "containers": [
+              {
+                "image": "graybench/svc:ce827b925d94",
+                "imagePullPolicy": "Never",
+                "livenessProbe": {
+                  "failureThreshold": 3,
+                  "httpGet": {
+                    "path": "/healthz",
+                    "port": "http",
+                    "scheme": "HTTP"
+                  },
+                  "periodSeconds": 10,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 2
+                },
+                "name": "svc",
+                "ports": [
+                  {
+                    "containerPort": 8080,
+                    "name": "http",
+                    "protocol": "TCP"
+                  }
+                ],
+                "readinessProbe": {
+                  "failureThreshold": 3,
+                  "httpGet": {
+                    "path": "/readyz",
+                    "port": "http",
+                    "scheme": "HTTP"
+                  },
+                  "periodSeconds": 5,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 2
+                },
+                "resources": {
+                  "limits": {
+                    "cpu": "670m",
+                    "memory": "256Mi"
+                  },
+                  "requests": {
+                    "cpu": "670m",
+                    "memory": "256Mi"
+                  }
+                },
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  },
+                  "readOnlyRootFilesystem": true
+                },
+                "terminationMessagePath": "/dev/termination-log",
+                "terminationMessagePolicy": "File"
+              }
+            ],
+            "dnsPolicy": "ClusterFirst",
+            "enableServiceLinks": false,
+            "initContainers": [
+              {
+                "image": "ghcr.io/shopify/toxiproxy:2.13.0@sha256:5d3dae09bc185dcc5ff6cf43abf6062a4a720aff0c4306a471e773acdcd107aa",
+                "imagePullPolicy": "IfNotPresent",
+                "name": "toxiproxy",
+                "resources": {
+                  "limits": {
+                    "cpu": "50m",
+                    "memory": "64Mi"
+                  },
+                  "requests": {
+                    "cpu": "50m",
+                    "memory": "64Mi"
+                  }
+                },
+                "restartPolicy": "Always",
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  },
+                  "readOnlyRootFilesystem": true
+                },
+                "terminationMessagePath": "/dev/termination-log",
+                "terminationMessagePolicy": "File"
+              }
+            ],
+            "restartPolicy": "Always",
+            "schedulerName": "default-scheduler",
+            "securityContext": {
+              "runAsGroup": 65532,
+              "runAsNonRoot": true,
+              "runAsUser": 65532,
+              "seccompProfile": {
+                "type": "RuntimeDefault"
+              }
+            },
+            "terminationGracePeriodSeconds": 15,
+            "topologySpreadConstraints": [
+              {
+                "labelSelector": {
+                  "matchLabels": {
+                    "app.kubernetes.io/name": "svc"
+                  }
+                },
+                "matchLabelKeys": [
+                  "pod-template-hash"
+                ],
+                "maxSkew": 1,
+                "nodeTaintsPolicy": "Honor",
+                "topologyKey": "kubernetes.io/hostname",
+                "whenUnsatisfiable": "DoNotSchedule"
+              }
+            ]
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 5,
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-03T21:08:34Z",
+            "lastUpdateTime": "2026-12-05T13:14:25Z",
+            "message": "ReplicaSet \"svc-59bf9f8bd5\" has successfully progressed.",
+            "reason": "NewReplicaSetAvailable",
+            "status": "True",
+            "type": "Progressing"
+          },
+          {
+            "lastTransitionTime": "2026-12-06T04:07:26Z",
+            "lastUpdateTime": "2026-12-06T04:07:26Z",
+            "message": "Deployment has minimum availability.",
+            "reason": "MinimumReplicasAvailable",
+            "status": "True",
+            "type": "Available"
+          }
+        ],
+        "observedGeneration": 65,
+        "readyReplicas": 5,
+        "replicas": 5,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 5
+      }
+    },
+    {
+      "addressType": "IPv4",
+      "apiVersion": "discovery.k8s.io/v1",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.2.2"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "graybench-worker2",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "depstub-c65887486-78j8p",
+            "namespace": "graybench",
+            "uid": "c7a154e6-a7b5-49a6-9376-935c04f2e200"
+          }
+        }
+      ],
+      "kind": "EndpointSlice",
+      "metadata": {
+        "creationTimestamp": "2026-12-03T21:08:34Z",
+        "generateName": "depstub-",
+        "generation": 140,
+        "labels": {
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "depstub",
+          "app.kubernetes.io/part-of": "graybench",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "depstub"
+        },
+        "name": "depstub-5mvwl",
+        "namespace": "graybench",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "depstub",
+            "uid": "e50811fb-2dfa-44d3-99ae-070bc50f9fd6"
+          }
+        ],
+        "resourceVersion": "282818",
+        "uid": "e9986c06-82df-46d2-9c94-cf0a5a00c3bc"
+      },
+      "ports": [
+        {
+          "name": "http",
+          "port": 8080,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "apiVersion": "discovery.k8s.io/v1",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.1.3"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "graybench-worker",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "postgres-779fd4f774-8b6fm",
+            "namespace": "graybench",
+            "uid": "dc3dcc67-b2fb-4791-af2a-f168cd77ee98"
+          }
+        }
+      ],
+      "kind": "EndpointSlice",
+      "metadata": {
+        "creationTimestamp": "2026-12-03T21:08:34Z",
+        "generateName": "postgres-",
+        "generation": 28,
+        "labels": {
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "postgres",
+          "app.kubernetes.io/part-of": "graybench",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "postgres"
+        },
+        "name": "postgres-srhl2",
+        "namespace": "graybench",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "postgres",
+            "uid": "c911cd4a-bcd3-4f40-a97a-404b9096a650"
+          }
+        ],
+        "resourceVersion": "282822",
+        "uid": "f4bfc103-8f65-4522-97a4-d099be3b5c1a"
+      },
+      "ports": [
+        {
+          "name": "postgres",
+          "port": 5432,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "addressType": "IPv4",
+      "apiVersion": "discovery.k8s.io/v1",
+      "endpoints": [
+        {
+          "addresses": [
+            "10.244.2.4"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "graybench-worker2",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "svc-59bf9f8bd5-xd9tv",
+            "namespace": "graybench",
+            "uid": "25819875-93cd-41b9-b54f-df3bb36aec76"
+          }
+        },
+        {
+          "addresses": [
+            "10.244.1.5"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "graybench-worker",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "svc-59bf9f8bd5-bz7m5",
+            "namespace": "graybench",
+            "uid": "70991a9d-f8f7-4350-af04-5f9f5bdd674c"
+          }
+        },
+        {
+          "addresses": [
+            "10.244.1.4"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "graybench-worker",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "svc-59bf9f8bd5-95h76",
+            "namespace": "graybench",
+            "uid": "d706d6ce-ed13-4a58-8072-3f269bac60a3"
+          }
+        },
+        {
+          "addresses": [
+            "10.244.2.7"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "graybench-worker2",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "svc-59bf9f8bd5-xttx4",
+            "namespace": "graybench",
+            "uid": "ae4ddf28-622d-4bf2-9e31-a84e0c8115f7"
+          }
+        },
+        {
+          "addresses": [
+            "10.244.2.6"
+          ],
+          "conditions": {
+            "ready": true,
+            "serving": true,
+            "terminating": false
+          },
+          "nodeName": "graybench-worker2",
+          "targetRef": {
+            "kind": "Pod",
+            "name": "svc-59bf9f8bd5-rgbl9",
+            "namespace": "graybench",
+            "uid": "66f2b08c-3673-4757-b905-1b5e5f3c50ea"
+          }
+        }
+      ],
+      "kind": "EndpointSlice",
+      "metadata": {
+        "creationTimestamp": "2026-12-03T21:08:34Z",
+        "generateName": "svc-",
+        "generation": 1238,
+        "labels": {
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "svc",
+          "app.kubernetes.io/part-of": "graybench",
+          "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+          "kubernetes.io/service-name": "svc"
+        },
+        "name": "svc-82vsq",
+        "namespace": "graybench",
+        "ownerReferences": [
+          {
+            "apiVersion": "v1",
+            "blockOwnerDeletion": true,
+            "controller": true,
+            "kind": "Service",
+            "name": "svc",
+            "uid": "c15c3bfc-dded-4bfb-9268-80845d61fe6c"
+          }
+        ],
+        "resourceVersion": "282949",
+        "uid": "f632a780-e13c-4faf-98f1-ee35f11f6337"
+      },
+      "ports": [
+        {
+          "name": "http",
+          "port": 8080,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "apiVersion": "gateway.networking.k8s.io/v1",
+      "kind": "Gateway",
+      "metadata": {
+        "creationTimestamp": "2026-12-03T16:29:27Z",
+        "generation": 1,
+        "name": "graybench",
+        "namespace": "graybench",
+        "resourceVersion": "260347",
+        "uid": "8fb1d11f-23f1-4a69-97c2-9b81a08cba56"
+      },
+      "spec": {
+        "gatewayClassName": "graybench",
+        "listeners": [
+          {
+            "allowedRoutes": {
+              "namespaces": {
+                "from": "Same"
+              }
+            },
+            "name": "http",
+            "port": 80,
+            "protocol": "HTTP"
+          }
+        ]
+      },
+      "status": {
+        "addresses": [
+          {
+            "type": "IPAddress",
+            "value": "172.31.0.3"
+          },
+          {
+            "type": "IPAddress",
+            "value": "172.31.0.4"
+          }
+        ],
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-05T13:15:02Z",
+            "message": "The Gateway has been scheduled by Envoy Gateway",
+            "observedGeneration": 1,
+            "reason": "Accepted",
+            "status": "True",
+            "type": "Accepted"
+          },
+          {
+            "lastTransitionTime": "2026-12-05T13:15:02Z",
+            "message": "Address assigned to the Gateway, 2/2 envoy replicas available",
+            "observedGeneration": 1,
+            "reason": "Programmed",
+            "status": "True",
+            "type": "Programmed"
+          }
+        ],
+        "listeners": [
+          {
+            "attachedRoutes": 4,
+            "conditions": [
+              {
+                "lastTransitionTime": "2026-12-05T13:15:02Z",
+                "message": "Sending translated listener configuration to the data plane",
+                "observedGeneration": 1,
+                "reason": "Programmed",
+                "status": "True",
+                "type": "Programmed"
+              },
+              {
+                "lastTransitionTime": "2026-12-05T13:15:02Z",
+                "message": "Listener has been successfully translated",
+                "observedGeneration": 1,
+                "reason": "Accepted",
+                "status": "True",
+                "type": "Accepted"
+              },
+              {
+                "lastTransitionTime": "2026-12-05T13:15:02Z",
+                "message": "Listener references have been resolved",
+                "observedGeneration": 1,
+                "reason": "ResolvedRefs",
+                "status": "True",
+                "type": "ResolvedRefs"
+              }
+            ],
+            "name": "http",
+            "supportedKinds": [
+              {
+                "group": "gateway.networking.k8s.io",
+                "kind": "HTTPRoute"
+              },
+              {
+                "group": "gateway.networking.k8s.io",
+                "kind": "GRPCRoute"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "gateway.networking.k8s.io/v1",
+      "kind": "HTTPRoute",
+      "metadata": {
+        "creationTimestamp": "2026-12-03T21:08:46Z",
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/managed-by": "graybench",
+          "app.kubernetes.io/part-of": "graybench",
+          "graybench.io/class": "export"
+        },
+        "name": "route-export",
+        "namespace": "graybench",
+        "resourceVersion": "36895",
+        "uid": "5345e16e-500d-429a-85b5-9df0df700248"
+      },
+      "spec": {
+        "parentRefs": [
+          {
+            "group": "gateway.networking.k8s.io",
+            "kind": "Gateway",
+            "name": "graybench"
+          }
+        ],
+        "rules": [
+          {
+            "backendRefs": [
+              {
+                "group": "",
+                "kind": "Service",
+                "name": "svc",
+                "port": 8080,
+                "weight": 1
+              }
+            ],
+            "matches": [
+              {
+                "method": "GET",
+                "path": {
+                  "type": "Exact",
+                  "value": "/api/export"
+                }
+              }
+            ],
+            "timeouts": {
+              "request": "4500ms"
+            }
+          }
+        ]
+      },
+      "status": {
+        "parents": [
+          {
+            "conditions": [
+              {
+                "lastTransitionTime": "2026-12-03T21:08:46Z",
+                "message": "Route is accepted",
+                "observedGeneration": 1,
+                "reason": "Accepted",
+                "status": "True",
+                "type": "Accepted"
+              },
+              {
+                "lastTransitionTime": "2026-12-03T21:08:46Z",
+                "message": "Resolved all the Object references for the Route",
+                "observedGeneration": 1,
+                "reason": "ResolvedRefs",
+                "status": "True",
+                "type": "ResolvedRefs"
+              }
+            ],
+            "controllerName": "gateway.envoyproxy.io/gatewayclass-controller",
+            "parentRef": {
+              "group": "gateway.networking.k8s.io",
+              "kind": "Gateway",
+              "name": "graybench"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "gateway.networking.k8s.io/v1",
+      "kind": "HTTPRoute",
+      "metadata": {
+        "creationTimestamp": "2026-12-03T21:08:46Z",
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/managed-by": "graybench",
+          "app.kubernetes.io/part-of": "graybench",
+          "graybench.io/class": "list"
+        },
+        "name": "route-list",
+        "namespace": "graybench",
+        "resourceVersion": "36891",
+        "uid": "de0d41f5-e7b4-4f22-b9a8-ceef89e089e6"
+      },
+      "spec": {
+        "parentRefs": [
+          {
+            "group": "gateway.networking.k8s.io",
+            "kind": "Gateway",
+            "name": "graybench"
+          }
+        ],
+        "rules": [
+          {
+            "backendRefs": [
+              {
+                "group": "",
+                "kind": "Service",
+                "name": "svc",
+                "port": 8080,
+                "weight": 1
+              }
+            ],
+            "matches": [
+              {
+                "method": "GET",
+                "path": {
+                  "type": "Exact",
+                  "value": "/api/list"
+                }
+              }
+            ],
+            "timeouts": {
+              "request": "750ms"
+            }
+          }
+        ]
+      },
+      "status": {
+        "parents": [
+          {
+            "conditions": [
+              {
+                "lastTransitionTime": "2026-12-03T21:08:46Z",
+                "message": "Route is accepted",
+                "observedGeneration": 1,
+                "reason": "Accepted",
+                "status": "True",
+                "type": "Accepted"
+              },
+              {
+                "lastTransitionTime": "2026-12-03T21:08:46Z",
+                "message": "Resolved all the Object references for the Route",
+                "observedGeneration": 1,
+                "reason": "ResolvedRefs",
+                "status": "True",
+                "type": "ResolvedRefs"
+              }
+            ],
+            "controllerName": "gateway.envoyproxy.io/gatewayclass-controller",
+            "parentRef": {
+              "group": "gateway.networking.k8s.io",
+              "kind": "Gateway",
+              "name": "graybench"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "gateway.networking.k8s.io/v1",
+      "kind": "HTTPRoute",
+      "metadata": {
+        "creationTimestamp": "2026-12-03T21:08:46Z",
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/managed-by": "graybench",
+          "app.kubernetes.io/part-of": "graybench",
+          "graybench.io/class": "read"
+        },
+        "name": "route-read",
+        "namespace": "graybench",
+        "resourceVersion": "36893",
+        "uid": "800b4305-4b27-4153-b30d-8f521053aeb8"
+      },
+      "spec": {
+        "parentRefs": [
+          {
+            "group": "gateway.networking.k8s.io",
+            "kind": "Gateway",
+            "name": "graybench"
+          }
+        ],
+        "rules": [
+          {
+            "backendRefs": [
+              {
+                "group": "",
+                "kind": "Service",
+                "name": "svc",
+                "port": 8080,
+                "weight": 1
+              }
+            ],
+            "matches": [
+              {
+                "method": "GET",
+                "path": {
+                  "type": "Exact",
+                  "value": "/api/read"
+                }
+              }
+            ],
+            "timeouts": {
+              "request": "300ms"
+            }
+          }
+        ]
+      },
+      "status": {
+        "parents": [
+          {
+            "conditions": [
+              {
+                "lastTransitionTime": "2026-12-03T21:08:46Z",
+                "message": "Route is accepted",
+                "observedGeneration": 1,
+                "reason": "Accepted",
+                "status": "True",
+                "type": "Accepted"
+              },
+              {
+                "lastTransitionTime": "2026-12-03T21:08:46Z",
+                "message": "Resolved all the Object references for the Route",
+                "observedGeneration": 1,
+                "reason": "ResolvedRefs",
+                "status": "True",
+                "type": "ResolvedRefs"
+              }
+            ],
+            "controllerName": "gateway.envoyproxy.io/gatewayclass-controller",
+            "parentRef": {
+              "group": "gateway.networking.k8s.io",
+              "kind": "Gateway",
+              "name": "graybench"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "gateway.networking.k8s.io/v1",
+      "kind": "HTTPRoute",
+      "metadata": {
+        "creationTimestamp": "2026-12-03T21:08:46Z",
+        "generation": 1,
+        "labels": {
+          "app.kubernetes.io/managed-by": "graybench",
+          "app.kubernetes.io/part-of": "graybench",
+          "graybench.io/class": "search"
+        },
+        "name": "route-search",
+        "namespace": "graybench",
+        "resourceVersion": "36894",
+        "uid": "460e107b-dcae-46e6-9d14-eb961f352714"
+      },
+      "spec": {
+        "parentRefs": [
+          {
+            "group": "gateway.networking.k8s.io",
+            "kind": "Gateway",
+            "name": "graybench"
+          }
+        ],
+        "rules": [
+          {
+            "backendRefs": [
+              {
+                "group": "",
+                "kind": "Service",
+                "name": "svc",
+                "port": 8080,
+                "weight": 1
+              }
+            ],
+            "matches": [
+              {
+                "method": "GET",
+                "path": {
+                  "type": "Exact",
+                  "value": "/api/search"
+                }
+              }
+            ],
+            "timeouts": {
+              "request": "1200ms"
+            }
+          }
+        ]
+      },
+      "status": {
+        "parents": [
+          {
+            "conditions": [
+              {
+                "lastTransitionTime": "2026-12-03T21:08:46Z",
+                "message": "Route is accepted",
+                "observedGeneration": 1,
+                "reason": "Accepted",
+                "status": "True",
+                "type": "Accepted"
+              },
+              {
+                "lastTransitionTime": "2026-12-03T21:08:46Z",
+                "message": "Resolved all the Object references for the Route",
+                "observedGeneration": 1,
+                "reason": "ResolvedRefs",
+                "status": "True",
+                "type": "ResolvedRefs"
+              }
+            ],
+            "controllerName": "gateway.envoyproxy.io/gatewayclass-controller",
+            "parentRef": {
+              "group": "gateway.networking.k8s.io",
+              "kind": "Gateway",
+              "name": "graybench"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "kind": "List",
+  "metadata": {
+    "resourceVersion": ""
+  }
+}

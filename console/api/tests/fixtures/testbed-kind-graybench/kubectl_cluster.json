@@ -1,0 +1,1374 @@
+{
+  "apiVersion": "v1",
+  "items": [
+    {
+      "apiVersion": "v1",
+      "kind": "Node",
+      "metadata": {
+        "creationTimestamp": "2026-12-03T16:28:41Z",
+        "labels": {
+          "beta.kubernetes.io/arch": "arm64",
+          "beta.kubernetes.io/os": "linux",
+          "kubernetes.io/arch": "arm64",
+          "kubernetes.io/hostname": "graybench-control-plane",
+          "kubernetes.io/os": "linux",
+          "node-role.kubernetes.io/control-plane": "",
+          "node.kubernetes.io/exclude-from-external-load-balancers": ""
+        },
+        "name": "graybench-control-plane",
+        "resourceVersion": "289772",
+        "uid": "6839715f-9641-4ad5-89a8-49038a316c20"
+      },
+      "spec": {
+        "podCIDR": "10.244.0.0/24",
+        "podCIDRs": [
+          "10.244.0.0/24"
+        ],
+        "providerID": "kind://docker/graybench/graybench-control-plane",
+        "taints": [
+          {
+            "effect": "NoSchedule",
+            "key": "node-role.kubernetes.io/control-plane"
+          }
+        ]
+      },
+      "status": {
+        "addresses": [
+          {
+            "address": "172.31.0.2",
+            "type": "InternalIP"
+          },
+          {
+            "address": "graybench-control-plane",
+            "type": "Hostname"
+          }
+        ],
+        "allocatable": {
+          "cpu": "8",
+          "ephemeral-storage": "474044488Ki",
+          "hugepages-1Gi": "0",
+          "hugepages-2Mi": "0",
+          "hugepages-32Mi": "0",
+          "hugepages-64Ki": "0",
+          "memory": "10174744Ki",
+          "pods": "110"
+        },
+        "capacity": {
+          "cpu": "8",
+          "ephemeral-storage": "474044488Ki",
+          "hugepages-1Gi": "0",
+          "hugepages-2Mi": "0",
+          "hugepages-32Mi": "0",
+          "hugepages-64Ki": "0",
+          "memory": "10174744Ki",
+          "pods": "110"
+        },
+        "conditions": [
+          {
+            "lastHeartbeatTime": "2026-12-06T05:01:30Z",
+            "lastTransitionTime": "2026-12-03T16:28:41Z",
+            "message": "kubelet has sufficient memory available",
+            "reason": "KubeletHasSufficientMemory",
+            "status": "False",
+            "type": "MemoryPressure"
+          },
+          {
+            "lastHeartbeatTime": "2026-12-06T05:01:30Z",
+            "lastTransitionTime": "2026-12-03T16:28:41Z",
+            "message": "kubelet has no disk pressure",
+            "reason": "KubeletHasNoDiskPressure",
+            "status": "False",
+            "type": "DiskPressure"
+          },
+          {
+            "lastHeartbeatTime": "2026-12-06T05:01:30Z",
+            "lastTransitionTime": "2026-12-03T16:28:41Z",
+            "message": "kubelet has sufficient PID available",
+            "reason": "KubeletHasSufficientPID",
+            "status": "False",
+            "type": "PIDPressure"
+          },
+          {
+            "lastHeartbeatTime": "2026-12-06T05:01:30Z",
+            "lastTransitionTime": "2026-12-03T16:29:01Z",
+            "message": "kubelet is posting ready status",
+            "reason": "KubeletReady",
+            "status": "True",
+            "type": "Ready"
+          }
+        ],
+        "daemonEndpoints": {
+          "kubeletEndpoint": {
+            "Port": 10250
+          }
+        },
+        "declaredFeatures": [
+          "ExtendWebSocketsToKubelet",
+          "InPlacePodLevelResourcesVerticalScaling",
+          "InPlacePodVerticalScalingInitContainers",
+          "RestartAllContainersOnContainerExits"
+        ],
+        "features": {
+          "supplementalGroupsPolicy": true
+        },
+        "images": [
+          {
+            "names": [
+              "docker.io/library/postgres@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71"
+            ],
+            "sizeBytes": 118092382
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-08-26@sha256:1e705e152ef60f375a22cf792bc96e71942be0f43e2ef00e3cf0f57be144a68b",
+              "registry.k8s.io/kube-apiserver-arm64:v1.36.4",
+              "registry.k8s.io/kube-apiserver:v1.36.4"
+            ],
+            "sizeBytes": 90127222
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-08-26@sha256:d8e079fb2411010464dae6f0eea518414a1872af0161512c26c6bd793db07171",
+              "registry.k8s.io/kube-proxy-arm64:v1.36.4",
+              "registry.k8s.io/kube-proxy:v1.36.4"
+            ],
+            "sizeBytes": 83418855
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-08-26@sha256:e72d21824c5b3ff23376289a8a8cec63043de06a7902da482211aedf50c6775c",
+              "registry.k8s.io/kube-controller-manager-arm64:v1.36.4",
+              "registry.k8s.io/kube-controller-manager:v1.36.4"
+            ],
+            "sizeBytes": 80297690
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-08-26@sha256:f719939bb026b62676a012cbb3046e055be22cbb6ff10d077a0c6b609824c98f",
+              "registry.k8s.io/kube-scheduler-arm64:v1.36.4",
+              "registry.k8s.io/kube-scheduler:v1.36.4"
+            ],
+            "sizeBytes": 57425629
+          },
+          {
+            "names": [
+              "docker.io/kindest/kindnetd:v20260820-69b56db7"
+            ],
+            "sizeBytes": 35652389
+          },
+          {
+            "names": [
+              "registry.k8s.io/etcd:3.6.8-0"
+            ],
+            "sizeBytes": 21145439
+          },
+          {
+            "names": [
+              "registry.k8s.io/coredns/coredns:v1.14.2"
+            ],
+            "sizeBytes": 20766250
+          },
+          {
+            "names": [
+              "docker.io/kindest/local-path-provisioner:v20260820-69b56db7"
+            ],
+            "sizeBytes": 14217939
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-05@sha256:2ee76551a93a6f95d826cc310b501e01f3d31480671c6e04f17aa501b58bbfab",
+              "docker.io/library/import-2026-12-05@sha256:5b318b907075830e48fac10977229d187c955e3b80efe1652ef4099df4c43a33",
+              "docker.io/library/import-2026-12-05@sha256:99991eb7d9c880e638b01e62f670c76c7ec72f2993e905b1d90917e323fcf8fe",
+              "docker.io/graybench/svc:3633197c138f-dirty"
+            ],
+            "sizeBytes": 5017577
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-04@sha256:26dce72632a5ee0dd7ba01e3d71cccbc7b7c265ff21341a06cc20272826766bd",
+              "docker.io/library/import-2026-12-04@sha256:6a73068f72cd2acb17ea7de720284a276d6db1fa9b3056e3368e3e6f00894f53",
+              "docker.io/library/import-2026-12-04@sha256:b65f777770219bbbc9ce4dece56aaa19ce57606faff862fad071d908acf8603e",
+              "docker.io/library/import-2026-12-04@sha256:f16bf38133b339bbbaf67e753e0a66b36300b12dd5b466d2a1773dad3b39062d",
+              "docker.io/library/import-2026-12-04@sha256:fc80ab5d18d13391f1259aaeec1dc0bdd5cde7a1b1521da2441d87e4e557ede0"
+            ],
+            "sizeBytes": 5017571
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-05@sha256:cd3ef4ea6a3be20375abe0d47a00461286bca187b3c4761475d85cc4d5602158",
+              "docker.io/graybench/svc:ce827b925d94"
+            ],
+            "sizeBytes": 5017525
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-05@sha256:853a7bf90e0c9d6409cacf6a2eae06888b95974eef95fcb6b9c8dbfe741482e2",
+              "docker.io/graybench/svc:3633197c138f"
+            ],
+            "sizeBytes": 5017155
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-05@sha256:e4fb5b5add83e9990b917f5b207348fc5261bd98318919bf2622a5df364f7d3b",
+              "docker.io/graybench/svc:6e1df8b3e5e5"
+            ],
+            "sizeBytes": 5017155
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-04@sha256:92350043fc7987eab7431e51ed0164f01edbcd8e58dbf7c07f52a07d451d1e5c",
+              "docker.io/graybench/svc:ef6ce1e26623"
+            ],
+            "sizeBytes": 5017148
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-04@sha256:71c2fb1b4f33a5a984ff579f98e4564f9adbf3026999138738a5cc1964afbdb1",
+              "docker.io/library/import-2026-12-04@sha256:782be0179b2f4d27e6f3dd396c9c56e713bc39b6e97c87ffa902c09777a415a6"
+            ],
+            "sizeBytes": 5016906
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-04@sha256:d588b3cc37fe447ce1bf190c9530f9fd01854b18a9e73a4f36aa47ecb065f44c",
+              "docker.io/library/import-2026-12-04@sha256:f8fb0888970f09dcfe0f32b4eb8e5e8e217a8575c5b2ad4306eca689dec64650",
+              "docker.io/graybench/svc:b1e8337fbc35"
+            ],
+            "sizeBytes": 4971072
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-04@sha256:314e666993457f7bede4d7d207a228cad7eadaae495c3c2b568a6d3635bb2f44",
+              "docker.io/graybench/svc:a9de45ea1d05-dirty"
+            ],
+            "sizeBytes": 4970764
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-04@sha256:4ba66188ccf63f370ffb3ce3e23263d17eeb0df260eb27f53f08e74002e92fbb",
+              "docker.io/library/import-2026-12-04@sha256:ff0cd17a86d08e025dd98637336cbedab81655e4baca86dcca990de5a7c2ffbf"
+            ],
+            "sizeBytes": 4970263
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-03@sha256:2630e46d59c01a61adc504370d4c2cce677979caecc5daa3c266abbea39aee86",
+              "docker.io/library/import-2026-12-03@sha256:354ac36fd2648b8a4835e335e7607c5ce729f1da010bf423fccec245ef908d6d",
+              "docker.io/library/import-2026-12-03@sha256:893fbde3f2f1f8ead266628e7fd485264c2106d0d7e8ac951bdda2b36336f2a7",
+              "docker.io/library/import-2026-12-03@sha256:997e3ff378ac8f173100425683e751f030328d442ef1033eed1894564c282c4c",
+              "docker.io/library/import-2026-12-03@sha256:a79240e181a30e562976e1960f9b9ead759440402383764f95d7cd0f44b33fba"
+            ],
+            "sizeBytes": 4957189
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-03@sha256:36766bcd7a7e2ad4b0eed3f937b55deba1a2f5ecc346fafe18218b2abf7512f8"
+            ],
+            "sizeBytes": 4956992
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-03@sha256:9793ca5448a8e688827c6bbe3bc37dfaecf1158d5cf98a076298cc22c417aab5",
+              "docker.io/graybench/svc:3aa9b71d48c2"
+            ],
+            "sizeBytes": 4956905
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-03@sha256:2b8cb1f9e7167c345d5db576ea3385b8478c8667353aeaccd474bd4c2d64fd9c",
+              "docker.io/library/import-2026-12-03@sha256:648e20d2b5be52e605eda65dc7012253d52d86ce3af7027fa87390d1fbeb75db",
+              "docker.io/library/import-2026-12-03@sha256:98af08fc0439925c2264614b8570f3730dbef1815badecdda2ac4f255de4c7f7",
+              "docker.io/library/import-2026-12-03@sha256:aa7cac225db0b49db7e6609788bb759b4afac1f6f9fd4552f36c216ea4fe2587",
+              "docker.io/library/import-2026-12-03@sha256:f4be6329f2e453c55f84e1de43619e136790a1e1b8be62617679685ae2c6c74d"
+            ],
+            "sizeBytes": 4956843
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-03@sha256:254b8ca8c604f8c7120b56a7800c60147724997d58514d35d197bf7af6daf802"
+            ],
+            "sizeBytes": 4956794
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-04@sha256:212701f4448df15278e5986c9c940408a78d11e408a027a934448710d6162660",
+              "docker.io/library/import-2026-12-04@sha256:24d3be5d9bb959a7951e98d68f882f26b3553b7ef9b129c5dd500a08f3116eeb",
+              "docker.io/library/import-2026-12-04@sha256:90ea5619dba003e99d503d25d9f1e01f83ebd577a25b0f05e656d8a3e38ef4cc",
+              "docker.io/library/import-2026-12-04@sha256:b32f38ddfc4d57290b2aa6713f522fff635667e3aff5e244bf94afdd94e90ddc",
+              "docker.io/library/import-2026-12-04@sha256:bd4e3db412e0a06f2a7ba757a03a0ede0908be2c3493947bb8d0d7d31a6ac209"
+            ],
+            "sizeBytes": 3160820
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-05@sha256:213cdb2c9de771fcdd88ad03e9b1ab6865eba049a04b9f28702c6d939e399019",
+              "docker.io/library/import-2026-12-05@sha256:3976b41b6d19ccb47a190ed9eb733d96de1b140bbd8314284cdba20edbc42002",
+              "docker.io/library/import-2026-12-05@sha256:9a732b8783343911de71e15efa4380b6bb128e3a9c367e328faafdb0420dec11",
+              "docker.io/graybench/loadgen:3633197c138f-dirty"
+            ],
+            "sizeBytes": 3160818
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-04@sha256:00d4d511679fde5e155225a330013cd0bc3b2e7c1a9c65ce6e2f165d1b00878b",
+              "docker.io/library/import-2026-12-04@sha256:4025162ebbde14d09fdcda260f586916eef327c20179fb7166be14853fcf569a",
+              "docker.io/library/import-2026-12-04@sha256:4cf5cceed21399c2b9c1c41205a7e910c1897b84f1eae94e1501cc403e50afb8",
+              "docker.io/graybench/loadgen:a9de45ea1d05-dirty"
+            ],
+            "sizeBytes": 3160809
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-04@sha256:ccfd8a54a11ade59137cc1e771d33e86ced1d28af90699de75de8701fe1d1b2a",
+              "docker.io/graybench/loadgen:ef6ce1e26623"
+            ],
+            "sizeBytes": 3160780
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-04@sha256:77ab247c1272842ea2fa5651aa99f9813f712ce19fa1291ba0f3e1a29dbe7ee9",
+              "docker.io/library/import-2026-12-04@sha256:e7df9d5ba67cec953566a85b2fd73a5b0d24d49ab7f7787e5f49ab8ebc19271d",
+              "docker.io/graybench/loadgen:b1e8337fbc35"
+            ],
+            "sizeBytes": 3160414
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-05@sha256:e72321e219b99ac8eb6f540a5a26b0fa993e698b4713f37e763c8958bc5dfe59",
+              "docker.io/graybench/loadgen:ce827b925d94"
+            ],
+            "sizeBytes": 3160411
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-05@sha256:48274d2cb339f7b5af70fde780d4a9b84268a60631a252376e3c9797fd9b46dc",
+              "docker.io/graybench/loadgen:3633197c138f"
+            ],
+            "sizeBytes": 3160409
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-05@sha256:4b38f31eed602cf682e4f4024d0a2eaed5d4685c4417094dd675e6f1d370c117",
+              "docker.io/graybench/loadgen:6e1df8b3e5e5"
+            ],
+            "sizeBytes": 3160406
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-03@sha256:0ff1846d9e52daca43924d364bce56f2400ffdd089111d584c566a8882cbcfdb",
+              "docker.io/library/import-2026-12-03@sha256:26aab0282d5552b910c3430cacfb95b537ad84d6378bc2ef172345a23a6d7810",
+              "docker.io/library/import-2026-12-03@sha256:2c3c2548d1943a67b259174ac0684e34df26cb9d22eff6ccb50090c5736784b5",
+              "docker.io/library/import-2026-12-03@sha256:2f02a9a859ce8f96b5513610f1fb9a31c78af6831856e10ec9c53f9cdab25ee8",
+              "docker.io/library/import-2026-12-03@sha256:61590f2bb893a528f9eb1bbcf5dc174edb6039a0cfbfe0fe47ca7c882091fef6"
+            ],
+            "sizeBytes": 3160214
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-03@sha256:bd0e7abc2bc1c78e436372e8bac10cfe35af3c1316815b279141abc5ef68cf98",
+              "docker.io/graybench/loadgen:ed6ba38461fe-dirty"
+            ],
+            "sizeBytes": 3159887
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-03@sha256:bfe30aee29299e63fd413b1389158625d37bc87d44135ee80022ce83af840386",
+              "docker.io/graybench/loadgen:3aa9b71d48c2"
+            ],
+            "sizeBytes": 3159844
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-03@sha256:3c67b1c62c1c88acc3aa4ab18f06aa5694c41ae13b0c68d16764e350fb7ec41d",
+              "docker.io/graybench/loadgen:a900c1f96904"
+            ],
+            "sizeBytes": 3159841
+          },
+          {
+            "names": [
+              "docker.io/kindest/local-path-helper:v20260131-7181c60a"
+            ],
+            "sizeBytes": 2740462
+          },
+          {
+            "names": [
+              "registry.k8s.io/pause:3.10"
+            ],
+            "sizeBytes": 267933
+          }
+        ],
+        "nodeInfo": {
+          "architecture": "arm64",
+          "bootID": "6ef7e65a-9f44-48be-b53f-21ed075eccb2",
+          "containerRuntimeVersion": "containerd://2.3.4",
+          "kernelVersion": "6.12.76-linuxkit",
+          "kubeProxyVersion": "",
+          "kubeletVersion": "v1.36.4",
+          "machineID": "dc61e25f043141f090d4a20885206796",
+          "operatingSystem": "linux",
+          "osImage": "Debian GNU/Linux 13 (trixie)",
+          "swap": {
+            "capacity": 2147479552
+          },
+          "systemUUID": "dc61e25f043141f090d4a20885206796"
+        },
+        "runtimeHandlers": [
+          {
+            "features": {
+              "recursiveReadOnlyMounts": true,
+              "userNamespaces": true
+            },
+            "name": ""
+          },
+          {
+            "features": {
+              "recursiveReadOnlyMounts": true,
+              "userNamespaces": true
+            },
+            "name": "runc"
+          },
+          {
+            "features": {
+              "recursiveReadOnlyMounts": true,
+              "userNamespaces": true
+            },
+            "name": "test-handler"
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Node",
+      "metadata": {
+        "creationTimestamp": "2026-12-03T16:28:51Z",
+        "labels": {
+          "beta.kubernetes.io/arch": "arm64",
+          "beta.kubernetes.io/os": "linux",
+          "kubernetes.io/arch": "arm64",
+          "kubernetes.io/hostname": "graybench-worker",
+          "kubernetes.io/os": "linux"
+        },
+        "name": "graybench-worker",
+        "resourceVersion": "289821",
+        "uid": "4c157b43-1b97-42b1-afb8-56a83e005e9f"
+      },
+      "spec": {
+        "podCIDR": "10.244.1.0/24",
+        "podCIDRs": [
+          "10.244.1.0/24"
+        ],
+        "providerID": "kind://docker/graybench/graybench-worker"
+      },
+      "status": {
+        "addresses": [
+          {
+            "address": "172.31.0.3",
+            "type": "InternalIP"
+          },
+          {
+            "address": "graybench-worker",
+            "type": "Hostname"
+          }
+        ],
+        "allocatable": {
+          "cpu": "8",
+          "ephemeral-storage": "474044488Ki",
+          "hugepages-1Gi": "0",
+          "hugepages-2Mi": "0",
+          "hugepages-32Mi": "0",
+          "hugepages-64Ki": "0",
+          "memory": "10174744Ki",
+          "pods": "110"
+        },
+        "capacity": {
+          "cpu": "8",
+          "ephemeral-storage": "474044488Ki",
+          "hugepages-1Gi": "0",
+          "hugepages-2Mi": "0",
+          "hugepages-32Mi": "0",
+          "hugepages-64Ki": "0",
+          "memory": "10174744Ki",
+          "pods": "110"
+        },
+        "conditions": [
+          {
+            "lastHeartbeatTime": "2026-12-06T05:01:54Z",
+            "lastTransitionTime": "2026-12-03T16:28:51Z",
+            "message": "kubelet has sufficient memory available",
+            "reason": "KubeletHasSufficientMemory",
+            "status": "False",
+            "type": "MemoryPressure"
+          },
+          {
+            "lastHeartbeatTime": "2026-12-06T05:01:54Z",
+            "lastTransitionTime": "2026-12-03T16:28:51Z",
+            "message": "kubelet has no disk pressure",
+            "reason": "KubeletHasNoDiskPressure",
+            "status": "False",
+            "type": "DiskPressure"
+          },
+          {
+            "lastHeartbeatTime": "2026-12-06T05:01:54Z",
+            "lastTransitionTime": "2026-12-03T16:28:51Z",
+            "message": "kubelet has sufficient PID available",
+            "reason": "KubeletHasSufficientPID",
+            "status": "False",
+            "type": "PIDPressure"
+          },
+          {
+            "lastHeartbeatTime": "2026-12-06T05:01:54Z",
+            "lastTransitionTime": "2026-12-03T16:29:03Z",
+            "message": "kubelet is posting ready status",
+            "reason": "KubeletReady",
+            "status": "True",
+            "type": "Ready"
+          }
+        ],
+        "daemonEndpoints": {
+          "kubeletEndpoint": {
+            "Port": 10250
+          }
+        },
+        "declaredFeatures": [
+          "ExtendWebSocketsToKubelet",
+          "InPlacePodLevelResourcesVerticalScaling",
+          "InPlacePodVerticalScalingInitContainers",
+          "RestartAllContainersOnContainerExits"
+        ],
+        "features": {
+          "supplementalGroupsPolicy": true
+        },
+        "images": [
+          {
+            "names": [
+              "docker.io/library/postgres@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71"
+            ],
+            "sizeBytes": 118092382
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-08-26@sha256:1e705e152ef60f375a22cf792bc96e71942be0f43e2ef00e3cf0f57be144a68b",
+              "registry.k8s.io/kube-apiserver-arm64:v1.36.4",
+              "registry.k8s.io/kube-apiserver:v1.36.4"
+            ],
+            "sizeBytes": 90127222
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-08-26@sha256:d8e079fb2411010464dae6f0eea518414a1872af0161512c26c6bd793db07171",
+              "registry.k8s.io/kube-proxy-arm64:v1.36.4",
+              "registry.k8s.io/kube-proxy:v1.36.4"
+            ],
+            "sizeBytes": 83418855
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-08-26@sha256:e72d21824c5b3ff23376289a8a8cec63043de06a7902da482211aedf50c6775c",
+              "registry.k8s.io/kube-controller-manager-arm64:v1.36.4",
+              "registry.k8s.io/kube-controller-manager:v1.36.4"
+            ],
+            "sizeBytes": 80297690
+          },
+          {
+            "names": [
+              "docker.io/envoyproxy/gateway@sha256:defcc385af0998a5e879d56c2760825cd6f107b2ddd62002166c3731f8173164",
+              "docker.io/envoyproxy/gateway:v1.9.4"
+            ],
+            "sizeBytes": 70854735
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-08-26@sha256:f719939bb026b62676a012cbb3046e055be22cbb6ff10d077a0c6b609824c98f",
+              "registry.k8s.io/kube-scheduler-arm64:v1.36.4",
+              "registry.k8s.io/kube-scheduler:v1.36.4"
+            ],
+            "sizeBytes": 57426011
+          },
+          {
+            "names": [
+              "docker.io/envoyproxy/envoy@sha256:1cac8b3a2f72d5a0918f54d7b49e68aae0b0ba325c2d50c8a9a3fff7a4d1f994"
+            ],
+            "sizeBytes": 42042462
+          },
+          {
+            "names": [
+              "docker.io/kindest/kindnetd:v20260820-69b56db7"
+            ],
+            "sizeBytes": 35652389
+          },
+          {
+            "names": [
+              "registry.k8s.io/etcd:3.6.8-0"
+            ],
+            "sizeBytes": 21145439
+          },
+          {
+            "names": [
+              "registry.k8s.io/coredns/coredns:v1.14.2"
+            ],
+            "sizeBytes": 20766250
+          },
+          {
+            "names": [
+              "docker.io/kindest/local-path-provisioner:v20260820-69b56db7"
+            ],
+            "sizeBytes": 14217939
+          },
+          {
+            "names": [
+              "ghcr.io/shopify/toxiproxy@sha256:5d3dae09bc185dcc5ff6cf43abf6062a4a720aff0c4306a471e773acdcd107aa"
+            ],
+            "sizeBytes": 8440169
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-05@sha256:2ee76551a93a6f95d826cc310b501e01f3d31480671c6e04f17aa501b58bbfab",
+              "docker.io/library/import-2026-12-05@sha256:5b318b907075830e48fac10977229d187c955e3b80efe1652ef4099df4c43a33",
+              "docker.io/library/import-2026-12-05@sha256:99991eb7d9c880e638b01e62f670c76c7ec72f2993e905b1d90917e323fcf8fe",
+              "docker.io/graybench/svc:3633197c138f-dirty"
+            ],
+            "sizeBytes": 5017577
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-04@sha256:26dce72632a5ee0dd7ba01e3d71cccbc7b7c265ff21341a06cc20272826766bd",
+              "docker.io/library/import-2026-12-04@sha256:6a73068f72cd2acb17ea7de720284a276d6db1fa9b3056e3368e3e6f00894f53",
+              "docker.io/library/import-2026-12-04@sha256:b65f777770219bbbc9ce4dece56aaa19ce57606faff862fad071d908acf8603e",
+              "docker.io/library/import-2026-12-04@sha256:f16bf38133b339bbbaf67e753e0a66b36300b12dd5b466d2a1773dad3b39062d",
+              "docker.io/library/import-2026-12-04@sha256:fc80ab5d18d13391f1259aaeec1dc0bdd5cde7a1b1521da2441d87e4e557ede0"
+            ],
+            "sizeBytes": 5017571
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-05@sha256:cd3ef4ea6a3be20375abe0d47a00461286bca187b3c4761475d85cc4d5602158",
+              "docker.io/graybench/svc:ce827b925d94"
+            ],
+            "sizeBytes": 5017525
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-05@sha256:853a7bf90e0c9d6409cacf6a2eae06888b95974eef95fcb6b9c8dbfe741482e2",
+              "docker.io/graybench/svc:3633197c138f"
+            ],
+            "sizeBytes": 5017155
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-05@sha256:e4fb5b5add83e9990b917f5b207348fc5261bd98318919bf2622a5df364f7d3b",
+              "docker.io/graybench/svc:6e1df8b3e5e5"
+            ],
+            "sizeBytes": 5017155
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-04@sha256:92350043fc7987eab7431e51ed0164f01edbcd8e58dbf7c07f52a07d451d1e5c",
+              "docker.io/graybench/svc:ef6ce1e26623"
+            ],
+            "sizeBytes": 5017148
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-04@sha256:71c2fb1b4f33a5a984ff579f98e4564f9adbf3026999138738a5cc1964afbdb1",
+              "docker.io/library/import-2026-12-04@sha256:782be0179b2f4d27e6f3dd396c9c56e713bc39b6e97c87ffa902c09777a415a6"
+            ],
+            "sizeBytes": 5016906
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-04@sha256:d588b3cc37fe447ce1bf190c9530f9fd01854b18a9e73a4f36aa47ecb065f44c",
+              "docker.io/library/import-2026-12-04@sha256:f8fb0888970f09dcfe0f32b4eb8e5e8e217a8575c5b2ad4306eca689dec64650",
+              "docker.io/graybench/svc:b1e8337fbc35"
+            ],
+            "sizeBytes": 4971072
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-04@sha256:314e666993457f7bede4d7d207a228cad7eadaae495c3c2b568a6d3635bb2f44",
+              "docker.io/graybench/svc:a9de45ea1d05-dirty"
+            ],
+            "sizeBytes": 4970764
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-04@sha256:4ba66188ccf63f370ffb3ce3e23263d17eeb0df260eb27f53f08e74002e92fbb",
+              "docker.io/library/import-2026-12-04@sha256:ff0cd17a86d08e025dd98637336cbedab81655e4baca86dcca990de5a7c2ffbf"
+            ],
+            "sizeBytes": 4970263
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-03@sha256:9793ca5448a8e688827c6bbe3bc37dfaecf1158d5cf98a076298cc22c417aab5",
+              "docker.io/graybench/svc:3aa9b71d48c2"
+            ],
+            "sizeBytes": 4957275
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-03@sha256:2b8cb1f9e7167c345d5db576ea3385b8478c8667353aeaccd474bd4c2d64fd9c",
+              "docker.io/library/import-2026-12-03@sha256:648e20d2b5be52e605eda65dc7012253d52d86ce3af7027fa87390d1fbeb75db",
+              "docker.io/library/import-2026-12-03@sha256:98af08fc0439925c2264614b8570f3730dbef1815badecdda2ac4f255de4c7f7",
+              "docker.io/library/import-2026-12-03@sha256:aa7cac225db0b49db7e6609788bb759b4afac1f6f9fd4552f36c216ea4fe2587",
+              "docker.io/library/import-2026-12-03@sha256:f4be6329f2e453c55f84e1de43619e136790a1e1b8be62617679685ae2c6c74d"
+            ],
+            "sizeBytes": 4957225
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-03@sha256:2630e46d59c01a61adc504370d4c2cce677979caecc5daa3c266abbea39aee86",
+              "docker.io/library/import-2026-12-03@sha256:354ac36fd2648b8a4835e335e7607c5ce729f1da010bf423fccec245ef908d6d",
+              "docker.io/library/import-2026-12-03@sha256:893fbde3f2f1f8ead266628e7fd485264c2106d0d7e8ac951bdda2b36336f2a7",
+              "docker.io/library/import-2026-12-03@sha256:997e3ff378ac8f173100425683e751f030328d442ef1033eed1894564c282c4c",
+              "docker.io/library/import-2026-12-03@sha256:a79240e181a30e562976e1960f9b9ead759440402383764f95d7cd0f44b33fba"
+            ],
+            "sizeBytes": 4957189
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-03@sha256:36766bcd7a7e2ad4b0eed3f937b55deba1a2f5ecc346fafe18218b2abf7512f8"
+            ],
+            "sizeBytes": 4956992
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-03@sha256:254b8ca8c604f8c7120b56a7800c60147724997d58514d35d197bf7af6daf802"
+            ],
+            "sizeBytes": 4956794
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-04@sha256:212701f4448df15278e5986c9c940408a78d11e408a027a934448710d6162660",
+              "docker.io/library/import-2026-12-04@sha256:24d3be5d9bb959a7951e98d68f882f26b3553b7ef9b129c5dd500a08f3116eeb",
+              "docker.io/library/import-2026-12-04@sha256:90ea5619dba003e99d503d25d9f1e01f83ebd577a25b0f05e656d8a3e38ef4cc",
+              "docker.io/library/import-2026-12-04@sha256:b32f38ddfc4d57290b2aa6713f522fff635667e3aff5e244bf94afdd94e90ddc",
+              "docker.io/library/import-2026-12-04@sha256:bd4e3db412e0a06f2a7ba757a03a0ede0908be2c3493947bb8d0d7d31a6ac209"
+            ],
+            "sizeBytes": 3160820
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-05@sha256:213cdb2c9de771fcdd88ad03e9b1ab6865eba049a04b9f28702c6d939e399019",
+              "docker.io/library/import-2026-12-05@sha256:3976b41b6d19ccb47a190ed9eb733d96de1b140bbd8314284cdba20edbc42002",
+              "docker.io/library/import-2026-12-05@sha256:9a732b8783343911de71e15efa4380b6bb128e3a9c367e328faafdb0420dec11",
+              "docker.io/graybench/loadgen:3633197c138f-dirty"
+            ],
+            "sizeBytes": 3160818
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-04@sha256:00d4d511679fde5e155225a330013cd0bc3b2e7c1a9c65ce6e2f165d1b00878b",
+              "docker.io/library/import-2026-12-04@sha256:4025162ebbde14d09fdcda260f586916eef327c20179fb7166be14853fcf569a",
+              "docker.io/library/import-2026-12-04@sha256:4cf5cceed21399c2b9c1c41205a7e910c1897b84f1eae94e1501cc403e50afb8",
+              "docker.io/graybench/loadgen:a9de45ea1d05-dirty"
+            ],
+            "sizeBytes": 3160423
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-04@sha256:77ab247c1272842ea2fa5651aa99f9813f712ce19fa1291ba0f3e1a29dbe7ee9",
+              "docker.io/library/import-2026-12-04@sha256:e7df9d5ba67cec953566a85b2fd73a5b0d24d49ab7f7787e5f49ab8ebc19271d",
+              "docker.io/graybench/loadgen:b1e8337fbc35"
+            ],
+            "sizeBytes": 3160414
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-05@sha256:e72321e219b99ac8eb6f540a5a26b0fa993e698b4713f37e763c8958bc5dfe59",
+              "docker.io/graybench/loadgen:ce827b925d94"
+            ],
+            "sizeBytes": 3160411
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-05@sha256:48274d2cb339f7b5af70fde780d4a9b84268a60631a252376e3c9797fd9b46dc",
+              "docker.io/graybench/loadgen:3633197c138f"
+            ],
+            "sizeBytes": 3160409
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-04@sha256:ccfd8a54a11ade59137cc1e771d33e86ced1d28af90699de75de8701fe1d1b2a",
+              "docker.io/graybench/loadgen:ef6ce1e26623"
+            ],
+            "sizeBytes": 3160406
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-05@sha256:4b38f31eed602cf682e4f4024d0a2eaed5d4685c4417094dd675e6f1d370c117",
+              "docker.io/graybench/loadgen:6e1df8b3e5e5"
+            ],
+            "sizeBytes": 3160406
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-03@sha256:bd0e7abc2bc1c78e436372e8bac10cfe35af3c1316815b279141abc5ef68cf98",
+              "docker.io/graybench/loadgen:ed6ba38461fe-dirty"
+            ],
+            "sizeBytes": 3160273
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-03@sha256:bfe30aee29299e63fd413b1389158625d37bc87d44135ee80022ce83af840386",
+              "docker.io/graybench/loadgen:3aa9b71d48c2"
+            ],
+            "sizeBytes": 3160218
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-03@sha256:0ff1846d9e52daca43924d364bce56f2400ffdd089111d584c566a8882cbcfdb",
+              "docker.io/library/import-2026-12-03@sha256:26aab0282d5552b910c3430cacfb95b537ad84d6378bc2ef172345a23a6d7810",
+              "docker.io/library/import-2026-12-03@sha256:2c3c2548d1943a67b259174ac0684e34df26cb9d22eff6ccb50090c5736784b5",
+              "docker.io/library/import-2026-12-03@sha256:2f02a9a859ce8f96b5513610f1fb9a31c78af6831856e10ec9c53f9cdab25ee8",
+              "docker.io/library/import-2026-12-03@sha256:61590f2bb893a528f9eb1bbcf5dc174edb6039a0cfbfe0fe47ca7c882091fef6"
+            ],
+            "sizeBytes": 3160214
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-03@sha256:3c67b1c62c1c88acc3aa4ab18f06aa5694c41ae13b0c68d16764e350fb7ec41d",
+              "docker.io/graybench/loadgen:a900c1f96904"
+            ],
+            "sizeBytes": 3159841
+          },
+          {
+            "names": [
+              "docker.io/kindest/local-path-helper:v20260131-7181c60a"
+            ],
+            "sizeBytes": 2740462
+          },
+          {
+            "names": [
+              "registry.k8s.io/pause:3.10"
+            ],
+            "sizeBytes": 267933
+          }
+        ],
+        "nodeInfo": {
+          "architecture": "arm64",
+          "bootID": "6ef7e65a-9f44-48be-b53f-21ed075eccb2",
+          "containerRuntimeVersion": "containerd://2.3.4",
+          "kernelVersion": "6.12.76-linuxkit",
+          "kubeProxyVersion": "",
+          "kubeletVersion": "v1.36.4",
+          "machineID": "9230f6019efd4cbca8ee6c4b26c7c61a",
+          "operatingSystem": "linux",
+          "osImage": "Debian GNU/Linux 13 (trixie)",
+          "swap": {
+            "capacity": 2147479552
+          },
+          "systemUUID": "9230f6019efd4cbca8ee6c4b26c7c61a"
+        },
+        "runtimeHandlers": [
+          {
+            "features": {
+              "recursiveReadOnlyMounts": true,
+              "userNamespaces": true
+            },
+            "name": ""
+          },
+          {
+            "features": {
+              "recursiveReadOnlyMounts": true,
+              "userNamespaces": true
+            },
+            "name": "runc"
+          },
+          {
+            "features": {
+              "recursiveReadOnlyMounts": true,
+              "userNamespaces": true
+            },
+            "name": "test-handler"
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Node",
+      "metadata": {
+        "creationTimestamp": "2026-12-03T16:28:51Z",
+        "labels": {
+          "beta.kubernetes.io/arch": "arm64",
+          "beta.kubernetes.io/os": "linux",
+          "kubernetes.io/arch": "arm64",
+          "kubernetes.io/hostname": "graybench-worker2",
+          "kubernetes.io/os": "linux"
+        },
+        "name": "graybench-worker2",
+        "resourceVersion": "290094",
+        "uid": "956e1eef-a744-4bfb-98e1-0bd91778094a"
+      },
+      "spec": {
+        "podCIDR": "10.244.2.0/24",
+        "podCIDRs": [
+          "10.244.2.0/24"
+        ],
+        "providerID": "kind://docker/graybench/graybench-worker2"
+      },
+      "status": {
+        "addresses": [
+          {
+            "address": "172.31.0.4",
+            "type": "InternalIP"
+          },
+          {
+            "address": "graybench-worker2",
+            "type": "Hostname"
+          }
+        ],
+        "allocatable": {
+          "cpu": "8",
+          "ephemeral-storage": "474044488Ki",
+          "hugepages-1Gi": "0",
+          "hugepages-2Mi": "0",
+          "hugepages-32Mi": "0",
+          "hugepages-64Ki": "0",
+          "memory": "10174744Ki",
+          "pods": "110"
+        },
+        "capacity": {
+          "cpu": "8",
+          "ephemeral-storage": "474044488Ki",
+          "hugepages-1Gi": "0",
+          "hugepages-2Mi": "0",
+          "hugepages-32Mi": "0",
+          "hugepages-64Ki": "0",
+          "memory": "10174744Ki",
+          "pods": "110"
+        },
+        "conditions": [
+          {
+            "lastHeartbeatTime": "2026-12-06T05:04:05Z",
+            "lastTransitionTime": "2026-12-03T16:28:51Z",
+            "message": "kubelet has sufficient memory available",
+            "reason": "KubeletHasSufficientMemory",
+            "status": "False",
+            "type": "MemoryPressure"
+          },
+          {
+            "lastHeartbeatTime": "2026-12-06T05:04:05Z",
+            "lastTransitionTime": "2026-12-03T16:28:51Z",
+            "message": "kubelet has no disk pressure",
+            "reason": "KubeletHasNoDiskPressure",
+            "status": "False",
+            "type": "DiskPressure"
+          },
+          {
+            "lastHeartbeatTime": "2026-12-06T05:04:05Z",
+            "lastTransitionTime": "2026-12-03T16:28:51Z",
+            "message": "kubelet has sufficient PID available",
+            "reason": "KubeletHasSufficientPID",
+            "status": "False",
+            "type": "PIDPressure"
+          },
+          {
+            "lastHeartbeatTime": "2026-12-06T05:04:05Z",
+            "lastTransitionTime": "2026-12-03T16:29:02Z",
+            "message": "kubelet is posting ready status",
+            "reason": "KubeletReady",
+            "status": "True",
+            "type": "Ready"
+          }
+        ],
+        "daemonEndpoints": {
+          "kubeletEndpoint": {
+            "Port": 10250
+          }
+        },
+        "declaredFeatures": [
+          "ExtendWebSocketsToKubelet",
+          "InPlacePodLevelResourcesVerticalScaling",
+          "InPlacePodVerticalScalingInitContainers",
+          "RestartAllContainersOnContainerExits"
+        ],
+        "features": {
+          "supplementalGroupsPolicy": true
+        },
+        "images": [
+          {
+            "names": [
+              "docker.io/library/postgres@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71"
+            ],
+            "sizeBytes": 118092382
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-08-26@sha256:1e705e152ef60f375a22cf792bc96e71942be0f43e2ef00e3cf0f57be144a68b",
+              "registry.k8s.io/kube-apiserver-arm64:v1.36.4",
+              "registry.k8s.io/kube-apiserver:v1.36.4"
+            ],
+            "sizeBytes": 90127604
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-08-26@sha256:d8e079fb2411010464dae6f0eea518414a1872af0161512c26c6bd793db07171",
+              "registry.k8s.io/kube-proxy-arm64:v1.36.4",
+              "registry.k8s.io/kube-proxy:v1.36.4"
+            ],
+            "sizeBytes": 83419232
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-08-26@sha256:e72d21824c5b3ff23376289a8a8cec63043de06a7902da482211aedf50c6775c",
+              "registry.k8s.io/kube-controller-manager-arm64:v1.36.4",
+              "registry.k8s.io/kube-controller-manager:v1.36.4"
+            ],
+            "sizeBytes": 80298081
+          },
+          {
+            "names": [
+              "docker.io/envoyproxy/gateway@sha256:defcc385af0998a5e879d56c2760825cd6f107b2ddd62002166c3731f8173164",
+              "docker.io/envoyproxy/gateway:v1.9.4"
+            ],
+            "sizeBytes": 70854735
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-08-26@sha256:f719939bb026b62676a012cbb3046e055be22cbb6ff10d077a0c6b609824c98f",
+              "registry.k8s.io/kube-scheduler-arm64:v1.36.4",
+              "registry.k8s.io/kube-scheduler:v1.36.4"
+            ],
+            "sizeBytes": 57426011
+          },
+          {
+            "names": [
+              "docker.io/envoyproxy/envoy@sha256:1cac8b3a2f72d5a0918f54d7b49e68aae0b0ba325c2d50c8a9a3fff7a4d1f994"
+            ],
+            "sizeBytes": 42042462
+          },
+          {
+            "names": [
+              "docker.io/kindest/kindnetd:v20260820-69b56db7"
+            ],
+            "sizeBytes": 35652389
+          },
+          {
+            "names": [
+              "registry.k8s.io/etcd:3.6.8-0"
+            ],
+            "sizeBytes": 21145439
+          },
+          {
+            "names": [
+              "registry.k8s.io/coredns/coredns:v1.14.2"
+            ],
+            "sizeBytes": 20766250
+          },
+          {
+            "names": [
+              "docker.io/kindest/local-path-provisioner:v20260820-69b56db7"
+            ],
+            "sizeBytes": 14217939
+          },
+          {
+            "names": [
+              "ghcr.io/shopify/toxiproxy@sha256:5d3dae09bc185dcc5ff6cf43abf6062a4a720aff0c4306a471e773acdcd107aa"
+            ],
+            "sizeBytes": 8440169
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-05@sha256:2ee76551a93a6f95d826cc310b501e01f3d31480671c6e04f17aa501b58bbfab",
+              "docker.io/library/import-2026-12-05@sha256:5b318b907075830e48fac10977229d187c955e3b80efe1652ef4099df4c43a33",
+              "docker.io/library/import-2026-12-05@sha256:99991eb7d9c880e638b01e62f670c76c7ec72f2993e905b1d90917e323fcf8fe",
+              "docker.io/graybench/svc:3633197c138f-dirty"
+            ],
+            "sizeBytes": 5017577
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-05@sha256:853a7bf90e0c9d6409cacf6a2eae06888b95974eef95fcb6b9c8dbfe741482e2",
+              "docker.io/graybench/svc:3633197c138f"
+            ],
+            "sizeBytes": 5017525
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-05@sha256:cd3ef4ea6a3be20375abe0d47a00461286bca187b3c4761475d85cc4d5602158",
+              "docker.io/graybench/svc:ce827b925d94"
+            ],
+            "sizeBytes": 5017525
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-04@sha256:92350043fc7987eab7431e51ed0164f01edbcd8e58dbf7c07f52a07d451d1e5c",
+              "docker.io/graybench/svc:ef6ce1e26623"
+            ],
+            "sizeBytes": 5017518
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-04@sha256:71c2fb1b4f33a5a984ff579f98e4564f9adbf3026999138738a5cc1964afbdb1",
+              "docker.io/library/import-2026-12-04@sha256:782be0179b2f4d27e6f3dd396c9c56e713bc39b6e97c87ffa902c09777a415a6"
+            ],
+            "sizeBytes": 5017288
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-04@sha256:26dce72632a5ee0dd7ba01e3d71cccbc7b7c265ff21341a06cc20272826766bd",
+              "docker.io/library/import-2026-12-04@sha256:6a73068f72cd2acb17ea7de720284a276d6db1fa9b3056e3368e3e6f00894f53",
+              "docker.io/library/import-2026-12-04@sha256:b65f777770219bbbc9ce4dece56aaa19ce57606faff862fad071d908acf8603e",
+              "docker.io/library/import-2026-12-04@sha256:f16bf38133b339bbbaf67e753e0a66b36300b12dd5b466d2a1773dad3b39062d",
+              "docker.io/library/import-2026-12-04@sha256:fc80ab5d18d13391f1259aaeec1dc0bdd5cde7a1b1521da2441d87e4e557ede0"
+            ],
+            "sizeBytes": 5017189
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-05@sha256:e4fb5b5add83e9990b917f5b207348fc5261bd98318919bf2622a5df364f7d3b",
+              "docker.io/graybench/svc:6e1df8b3e5e5"
+            ],
+            "sizeBytes": 5017155
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-04@sha256:d588b3cc37fe447ce1bf190c9530f9fd01854b18a9e73a4f36aa47ecb065f44c",
+              "docker.io/library/import-2026-12-04@sha256:f8fb0888970f09dcfe0f32b4eb8e5e8e217a8575c5b2ad4306eca689dec64650",
+              "docker.io/graybench/svc:b1e8337fbc35"
+            ],
+            "sizeBytes": 4971072
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-04@sha256:314e666993457f7bede4d7d207a228cad7eadaae495c3c2b568a6d3635bb2f44",
+              "docker.io/graybench/svc:a9de45ea1d05-dirty"
+            ],
+            "sizeBytes": 4970764
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-04@sha256:4ba66188ccf63f370ffb3ce3e23263d17eeb0df260eb27f53f08e74002e92fbb",
+              "docker.io/library/import-2026-12-04@sha256:ff0cd17a86d08e025dd98637336cbedab81655e4baca86dcca990de5a7c2ffbf"
+            ],
+            "sizeBytes": 4969881
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-03@sha256:36766bcd7a7e2ad4b0eed3f937b55deba1a2f5ecc346fafe18218b2abf7512f8"
+            ],
+            "sizeBytes": 4957374
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-03@sha256:2630e46d59c01a61adc504370d4c2cce677979caecc5daa3c266abbea39aee86",
+              "docker.io/library/import-2026-12-03@sha256:354ac36fd2648b8a4835e335e7607c5ce729f1da010bf423fccec245ef908d6d",
+              "docker.io/library/import-2026-12-03@sha256:893fbde3f2f1f8ead266628e7fd485264c2106d0d7e8ac951bdda2b36336f2a7",
+              "docker.io/library/import-2026-12-03@sha256:997e3ff378ac8f173100425683e751f030328d442ef1033eed1894564c282c4c",
+              "docker.io/library/import-2026-12-03@sha256:a79240e181a30e562976e1960f9b9ead759440402383764f95d7cd0f44b33fba"
+            ],
+            "sizeBytes": 4957189
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-03@sha256:254b8ca8c604f8c7120b56a7800c60147724997d58514d35d197bf7af6daf802"
+            ],
+            "sizeBytes": 4957176
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-03@sha256:9793ca5448a8e688827c6bbe3bc37dfaecf1158d5cf98a076298cc22c417aab5",
+              "docker.io/graybench/svc:3aa9b71d48c2"
+            ],
+            "sizeBytes": 4956905
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-03@sha256:2b8cb1f9e7167c345d5db576ea3385b8478c8667353aeaccd474bd4c2d64fd9c",
+              "docker.io/library/import-2026-12-03@sha256:648e20d2b5be52e605eda65dc7012253d52d86ce3af7027fa87390d1fbeb75db",
+              "docker.io/library/import-2026-12-03@sha256:98af08fc0439925c2264614b8570f3730dbef1815badecdda2ac4f255de4c7f7",
+              "docker.io/library/import-2026-12-03@sha256:aa7cac225db0b49db7e6609788bb759b4afac1f6f9fd4552f36c216ea4fe2587",
+              "docker.io/library/import-2026-12-03@sha256:f4be6329f2e453c55f84e1de43619e136790a1e1b8be62617679685ae2c6c74d"
+            ],
+            "sizeBytes": 4956843
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-04@sha256:212701f4448df15278e5986c9c940408a78d11e408a027a934448710d6162660",
+              "docker.io/library/import-2026-12-04@sha256:24d3be5d9bb959a7951e98d68f882f26b3553b7ef9b129c5dd500a08f3116eeb",
+              "docker.io/library/import-2026-12-04@sha256:90ea5619dba003e99d503d25d9f1e01f83ebd577a25b0f05e656d8a3e38ef4cc",
+              "docker.io/library/import-2026-12-04@sha256:b32f38ddfc4d57290b2aa6713f522fff635667e3aff5e244bf94afdd94e90ddc",
+              "docker.io/library/import-2026-12-04@sha256:bd4e3db412e0a06f2a7ba757a03a0ede0908be2c3493947bb8d0d7d31a6ac209"
+            ],
+            "sizeBytes": 3160820
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-05@sha256:213cdb2c9de771fcdd88ad03e9b1ab6865eba049a04b9f28702c6d939e399019",
+              "docker.io/library/import-2026-12-05@sha256:3976b41b6d19ccb47a190ed9eb733d96de1b140bbd8314284cdba20edbc42002",
+              "docker.io/library/import-2026-12-05@sha256:9a732b8783343911de71e15efa4380b6bb128e3a9c367e328faafdb0420dec11",
+              "docker.io/graybench/loadgen:3633197c138f-dirty"
+            ],
+            "sizeBytes": 3160818
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-05@sha256:e72321e219b99ac8eb6f540a5a26b0fa993e698b4713f37e763c8958bc5dfe59",
+              "docker.io/graybench/loadgen:ce827b925d94"
+            ],
+            "sizeBytes": 3160785
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-05@sha256:48274d2cb339f7b5af70fde780d4a9b84268a60631a252376e3c9797fd9b46dc",
+              "docker.io/graybench/loadgen:3633197c138f"
+            ],
+            "sizeBytes": 3160783
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-04@sha256:ccfd8a54a11ade59137cc1e771d33e86ced1d28af90699de75de8701fe1d1b2a",
+              "docker.io/graybench/loadgen:ef6ce1e26623"
+            ],
+            "sizeBytes": 3160780
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-05@sha256:4b38f31eed602cf682e4f4024d0a2eaed5d4685c4417094dd675e6f1d370c117",
+              "docker.io/graybench/loadgen:6e1df8b3e5e5"
+            ],
+            "sizeBytes": 3160780
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-04@sha256:00d4d511679fde5e155225a330013cd0bc3b2e7c1a9c65ce6e2f165d1b00878b",
+              "docker.io/library/import-2026-12-04@sha256:4025162ebbde14d09fdcda260f586916eef327c20179fb7166be14853fcf569a",
+              "docker.io/library/import-2026-12-04@sha256:4cf5cceed21399c2b9c1c41205a7e910c1897b84f1eae94e1501cc403e50afb8",
+              "docker.io/graybench/loadgen:a9de45ea1d05-dirty"
+            ],
+            "sizeBytes": 3160423
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-04@sha256:77ab247c1272842ea2fa5651aa99f9813f712ce19fa1291ba0f3e1a29dbe7ee9",
+              "docker.io/library/import-2026-12-04@sha256:e7df9d5ba67cec953566a85b2fd73a5b0d24d49ab7f7787e5f49ab8ebc19271d",
+              "docker.io/graybench/loadgen:b1e8337fbc35"
+            ],
+            "sizeBytes": 3160414
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-03@sha256:0ff1846d9e52daca43924d364bce56f2400ffdd089111d584c566a8882cbcfdb",
+              "docker.io/library/import-2026-12-03@sha256:26aab0282d5552b910c3430cacfb95b537ad84d6378bc2ef172345a23a6d7810",
+              "docker.io/library/import-2026-12-03@sha256:2c3c2548d1943a67b259174ac0684e34df26cb9d22eff6ccb50090c5736784b5",
+              "docker.io/library/import-2026-12-03@sha256:2f02a9a859ce8f96b5513610f1fb9a31c78af6831856e10ec9c53f9cdab25ee8",
+              "docker.io/library/import-2026-12-03@sha256:61590f2bb893a528f9eb1bbcf5dc174edb6039a0cfbfe0fe47ca7c882091fef6"
+            ],
+            "sizeBytes": 3160214
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-03@sha256:bd0e7abc2bc1c78e436372e8bac10cfe35af3c1316815b279141abc5ef68cf98",
+              "docker.io/graybench/loadgen:ed6ba38461fe-dirty"
+            ],
+            "sizeBytes": 3159887
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-03@sha256:bfe30aee29299e63fd413b1389158625d37bc87d44135ee80022ce83af840386",
+              "docker.io/graybench/loadgen:3aa9b71d48c2"
+            ],
+            "sizeBytes": 3159844
+          },
+          {
+            "names": [
+              "docker.io/library/import-2026-12-03@sha256:3c67b1c62c1c88acc3aa4ab18f06aa5694c41ae13b0c68d16764e350fb7ec41d",
+              "docker.io/graybench/loadgen:a900c1f96904"
+            ],
+            "sizeBytes": 3159841
+          },
+          {
+            "names": [
+              "docker.io/kindest/local-path-helper:v20260131-7181c60a"
+            ],
+            "sizeBytes": 2740462
+          },
+          {
+            "names": [
+              "registry.k8s.io/pause:3.10"
+            ],
+            "sizeBytes": 267933
+          }
+        ],
+        "nodeInfo": {
+          "architecture": "arm64",
+          "bootID": "6ef7e65a-9f44-48be-b53f-21ed075eccb2",
+          "containerRuntimeVersion": "containerd://2.3.4",
+          "kernelVersion": "6.12.76-linuxkit",
+          "kubeProxyVersion": "",
+          "kubeletVersion": "v1.36.4",
+          "machineID": "c5b9e3e0e7314c129e6a311c808beb9f",
+          "operatingSystem": "linux",
+          "osImage": "Debian GNU/Linux 13 (trixie)",
+          "swap": {
+            "capacity": 2147479552
+          },
+          "systemUUID": "c5b9e3e0e7314c129e6a311c808beb9f"
+        },
+        "runtimeHandlers": [
+          {
+            "features": {
+              "recursiveReadOnlyMounts": true,
+              "userNamespaces": true
+            },
+            "name": ""
+          },
+          {
+            "features": {
+              "recursiveReadOnlyMounts": true,
+              "userNamespaces": true
+            },
+            "name": "runc"
+          },
+          {
+            "features": {
+              "recursiveReadOnlyMounts": true,
+              "userNamespaces": true
+            },
+            "name": "test-handler"
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "gateway.networking.k8s.io/v1",
+      "kind": "GatewayClass",
+      "metadata": {
+        "creationTimestamp": "2026-12-03T16:29:27Z",
+        "finalizers": [
+          "gateway-exists-finalizer.gateway.networking.k8s.io"
+        ],
+        "generation": 1,
+        "name": "graybench",
+        "resourceVersion": "827",
+        "uid": "f876c01a-2d53-4acc-bd40-5d66f9c84c12"
+      },
+      "spec": {
+        "controllerName": "gateway.envoyproxy.io/gatewayclass-controller",
+        "parametersRef": {
+          "group": "gateway.envoyproxy.io",
+          "kind": "EnvoyProxy",
+          "name": "graybench-proxy",
+          "namespace": "graybench"
+        }
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-03T16:29:27Z",
+            "message": "Valid GatewayClass",
+            "observedGeneration": 1,
+            "reason": "Accepted",
+            "status": "True",
+            "type": "Accepted"
+          }
+        ]
+      }
+    }
+  ],
+  "kind": "List",
+  "metadata": {
+    "resourceVersion": ""
+  }
+}

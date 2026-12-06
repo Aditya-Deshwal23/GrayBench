@@ -1,0 +1,94 @@
+{
+  "capture_commit": "1e099eb8bd34162bac2e683a05e0eb8ca5cce21e",
+  "captured_at": "2026-12-06T05:04:17.997843Z",
+  "derived_by": "console/api (tools/console/capture_fixtures.py)",
+  "dirty": true,
+  "evidence": "K8S-dev",
+  "inputs": [
+    {
+      "path": "deploy/classes.yaml",
+      "sha256": "64a412d0ce68a084154c086e25958ff702fda7a78e9e5fe6547a1f95b197f9a7"
+    },
+    {
+      "path": "experiments/smoke/experiment.yaml",
+      "sha256": "dc2befd05b9d62007fd5f9129aa7366cbe5e00847fb700b512113e183294fe85"
+    },
+    {
+      "path": "experiments/smoke/raw/manifest.json",
+      "sha256": "d3ad3e1b3dbf18245c0a69d7c045bdb07168aa505bfb4e773c8b15ce0d84fbcc"
+    },
+    {
+      "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a1/run.json",
+      "sha256": "574cdb903c46e6f9cb3aec6e27520b9b5259dd18b334998fee3ec21c517f8842"
+    },
+    {
+      "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a2/run.json",
+      "sha256": "0faba47d81b5e0e921065df7fe3bbea6273105b57a649d90ad5a35f589e8ccbd"
+    },
+    {
+      "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a3/run.json",
+      "sha256": "1cb55b1f412b8a83c65140ca614c93385446a4d6d861910860ab8be152c39a16"
+    },
+    {
+      "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a4/run.json",
+      "sha256": "ef2f5cb75939d487357a43a0fe492dbe625653c2dd945f938a31c371f3269419"
+    },
+    {
+      "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a5/run.json",
+      "sha256": "b371d7d670fc95c79d86d0dc4ed6c2dc63a0645f66e1a9a4aa54ae3abece0004"
+    },
+    {
+      "path": "experiments/smoke/raw/smoke-healthy-baseline-91200-647d4149-a1/run.json",
+      "sha256": "dc29bf6fae86c97357953860b46ba5d50ccf7452cce30b85e48666fc05e8323e"
+    },
+    {
+      "path": "experiments/smoke/raw/smoke-healthy-baseline-91200-647d4149-a2/run.json",
+      "sha256": "844a18abf821b888cda8b4796dd2701a7449c28cd0f348faebe90a7292ddf609"
+    },
+    {
+      "path": "experiments/smoke/raw/smoke-healthy-baseline-91200-647d4149-a3/run.json",
+      "sha256": "f2eeeab818b37b8268998edb37b35e85c3b9eb0491e390c386e0bdf674b7dbf0"
+    },
+    {
+      "path": "experiments/smoke/raw/smoke-healthy-baseline-91200-647d4149-a4/faults-25819875-93cd-41b9-b54f-df3bb36aec76.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "experiments/smoke/raw/smoke-healthy-baseline-91200-647d4149-a4/faults-66f2b08c-3673-4757-b905-1b5e5f3c50ea.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "experiments/smoke/raw/smoke-healthy-baseline-91200-647d4149-a4/faults-70991a9d-f8f7-4350-af04-5f9f5bdd674c.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "experiments/smoke/raw/smoke-healthy-baseline-91200-647d4149-a4/faults-ae4ddf28-622d-4bf2-9e31-a84e0c8115f7.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "experiments/smoke/raw/smoke-healthy-baseline-91200-647d4149-a4/faults-d706d6ce-ed13-4a58-8072-3f269bac60a3.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "experiments/smoke/raw/smoke-healthy-baseline-91200-647d4149-a4/loadgen_summary.json",
+      "sha256": "92be37e5ab363700ef1b303d366a6e458e275a39f67e8d204d3ad1ce6d8f4867"
+    },
+    {
+      "path": "experiments/smoke/raw/smoke-healthy-baseline-91200-647d4149-a4/requests.jsonl.gz",
+      "sha256": "e464890ed08468a382327bd53d1ab6e7c977b12c5fb976a41fb4d53280133d76"
+    },
+    {
+      "path": "experiments/smoke/raw/smoke-healthy-baseline-91200-647d4149-a4/run.json",
+      "sha256": "fc887e3c53daaab207efb4aec21dc5fef15cd5c53f86cdb10bda5d20d838a618"
+    },
+    {
+      "path": "experiments/smoke/raw/state.jsonl",
+      "sha256": "5b95022b1cca4d978e19fa514f3aec050a750340dbb859d88f45dc42537e26bd"
+    }
+  ],
+  "note": "Derived outputs only (no request-level records). Real data from the D-042 development host.",
+  "source": {
+    "experiment": "experiments/smoke",
+    "run_id": "smoke-healthy-baseline-91200-647d4149-a4"
+  }
+}

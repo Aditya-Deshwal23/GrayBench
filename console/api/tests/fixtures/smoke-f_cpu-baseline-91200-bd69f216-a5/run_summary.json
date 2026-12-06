@@ -1,0 +1,58 @@
+{
+  "arm": "baseline",
+  "availability": "available",
+  "complete": true,
+  "dropped_client_overload": 0,
+  "non_2xx": 0,
+  "per_class": [
+    {
+      "class_name": "export",
+      "dropped": 0,
+      "non_2xx": 0,
+      "p50_latency_us_2xx": 253653,
+      "p99_latency_us_2xx": 510020,
+      "records": 121
+    },
+    {
+      "class_name": "list",
+      "dropped": 0,
+      "non_2xx": 0,
+      "p50_latency_us_2xx": 30653,
+      "p99_latency_us_2xx": 93362,
+      "records": 2166
+    },
+    {
+      "class_name": "read",
+      "dropped": 0,
+      "non_2xx": 0,
+      "p50_latency_us_2xx": 367,
+      "p99_latency_us_2xx": 47972,
+      "records": 2077
+    },
+    {
+      "class_name": "search",
+      "dropped": 0,
+      "non_2xx": 0,
+      "p50_latency_us_2xx": 52698,
+      "p99_latency_us_2xx": 194663,
+      "records": 1285
+    }
+  ],
+  "raw": {
+    "bytes_now": 2499,
+    "bytes_recorded": 2499,
+    "manifest_path": "experiments/smoke/raw/manifest.json",
+    "matches": true,
+    "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a5/summary.json",
+    "reason": null,
+    "sha256_now": "61ba9aa70f592452ef576a081837df028b87c99d791e59bbe3a23e624fe010b8",
+    "sha256_recorded": "61ba9aa70f592452ef576a081837df028b87c99d791e59bbe3a23e624fe010b8"
+  },
+  "reason": null,
+  "records": 5649,
+  "run_id": "smoke-f_cpu-baseline-91200-bd69f216-a5",
+  "scenario": "f_cpu",
+  "scope": "every record of requests.jsonl.gz (warm-up included), exactly as collect.py writes summary.json; 2xx latency = t_done_us − t_send_us on the loadgen clock; nearest rank",
+  "seed": 91200,
+  "status": "ok"
+}

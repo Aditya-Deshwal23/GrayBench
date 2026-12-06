@@ -1,0 +1,1087 @@
+{
+  "availability": "available",
+  "bin_s": 5,
+  "classes": [
+    {
+      "class_name": "read",
+      "points": [
+        {
+          "n_2xx": 159,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 5.0,
+          "t_start_s": 0.0,
+          "value_ms": 0.324,
+          "value_us": 324
+        },
+        {
+          "n_2xx": 149,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 10.0,
+          "t_start_s": 5.0,
+          "value_ms": 0.314,
+          "value_us": 314
+        },
+        {
+          "n_2xx": 148,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 15.0,
+          "t_start_s": 10.0,
+          "value_ms": 0.33,
+          "value_us": 330
+        },
+        {
+          "n_2xx": 153,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 20.0,
+          "t_start_s": 15.0,
+          "value_ms": 0.398,
+          "value_us": 398
+        },
+        {
+          "n_2xx": 153,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 25.0,
+          "t_start_s": 20.0,
+          "value_ms": 0.451,
+          "value_us": 451
+        },
+        {
+          "n_2xx": 132,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 30.0,
+          "t_start_s": 25.0,
+          "value_ms": 0.481,
+          "value_us": 481
+        },
+        {
+          "n_2xx": 164,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 35.0,
+          "t_start_s": 30.0,
+          "value_ms": 0.517,
+          "value_us": 517
+        },
+        {
+          "n_2xx": 126,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 40.0,
+          "t_start_s": 35.0,
+          "value_ms": 0.473,
+          "value_us": 473
+        },
+        {
+          "n_2xx": 153,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 45.0,
+          "t_start_s": 40.0,
+          "value_ms": 0.328,
+          "value_us": 328
+        },
+        {
+          "n_2xx": 131,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 50.0,
+          "t_start_s": 45.0,
+          "value_ms": 0.343,
+          "value_us": 343
+        },
+        {
+          "n_2xx": 135,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 55.0,
+          "t_start_s": 50.0,
+          "value_ms": 0.351,
+          "value_us": 351
+        },
+        {
+          "n_2xx": 163,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 60.0,
+          "t_start_s": 55.0,
+          "value_ms": 0.335,
+          "value_us": 335
+        },
+        {
+          "n_2xx": 170,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 65.0,
+          "t_start_s": 60.0,
+          "value_ms": 0.323,
+          "value_us": 323
+        },
+        {
+          "n_2xx": 141,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 70.0,
+          "t_start_s": 65.0,
+          "value_ms": 0.308,
+          "value_us": 308
+        }
+      ],
+      "slo_ms": 100
+    },
+    {
+      "class_name": "list",
+      "points": [
+        {
+          "n_2xx": 159,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 5.0,
+          "t_start_s": 0.0,
+          "value_ms": 29.541,
+          "value_us": 29541
+        },
+        {
+          "n_2xx": 172,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 10.0,
+          "t_start_s": 5.0,
+          "value_ms": 28.354,
+          "value_us": 28354
+        },
+        {
+          "n_2xx": 151,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 15.0,
+          "t_start_s": 10.0,
+          "value_ms": 28.303,
+          "value_us": 28303
+        },
+        {
+          "n_2xx": 167,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 20.0,
+          "t_start_s": 15.0,
+          "value_ms": 31.813,
+          "value_us": 31813
+        },
+        {
+          "n_2xx": 169,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 25.0,
+          "t_start_s": 20.0,
+          "value_ms": 33.812,
+          "value_us": 33812
+        },
+        {
+          "n_2xx": 153,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 30.0,
+          "t_start_s": 25.0,
+          "value_ms": 34.794,
+          "value_us": 34794
+        },
+        {
+          "n_2xx": 160,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 35.0,
+          "t_start_s": 30.0,
+          "value_ms": 34.279,
+          "value_us": 34279
+        },
+        {
+          "n_2xx": 156,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 40.0,
+          "t_start_s": 35.0,
+          "value_ms": 34.782,
+          "value_us": 34782
+        },
+        {
+          "n_2xx": 158,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 45.0,
+          "t_start_s": 40.0,
+          "value_ms": 29.458,
+          "value_us": 29458
+        },
+        {
+          "n_2xx": 132,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 50.0,
+          "t_start_s": 45.0,
+          "value_ms": 29.445,
+          "value_us": 29445
+        },
+        {
+          "n_2xx": 155,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 55.0,
+          "t_start_s": 50.0,
+          "value_ms": 30.661,
+          "value_us": 30661
+        },
+        {
+          "n_2xx": 137,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 60.0,
+          "t_start_s": 55.0,
+          "value_ms": 28.719,
+          "value_us": 28719
+        },
+        {
+          "n_2xx": 152,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 65.0,
+          "t_start_s": 60.0,
+          "value_ms": 29.543,
+          "value_us": 29543
+        },
+        {
+          "n_2xx": 145,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 70.0,
+          "t_start_s": 65.0,
+          "value_ms": 27.675,
+          "value_us": 27675
+        }
+      ],
+      "slo_ms": 250
+    },
+    {
+      "class_name": "search",
+      "points": [
+        {
+          "n_2xx": 99,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 5.0,
+          "t_start_s": 0.0,
+          "value_ms": 48.832,
+          "value_us": 48832
+        },
+        {
+          "n_2xx": 81,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 10.0,
+          "t_start_s": 5.0,
+          "value_ms": 50.324,
+          "value_us": 50324
+        },
+        {
+          "n_2xx": 94,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 15.0,
+          "t_start_s": 10.0,
+          "value_ms": 47.997,
+          "value_us": 47997
+        },
+        {
+          "n_2xx": 100,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 20.0,
+          "t_start_s": 15.0,
+          "value_ms": 51.133,
+          "value_us": 51133
+        },
+        {
+          "n_2xx": 76,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 25.0,
+          "t_start_s": 20.0,
+          "value_ms": 55.631,
+          "value_us": 55631
+        },
+        {
+          "n_2xx": 91,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 30.0,
+          "t_start_s": 25.0,
+          "value_ms": 65.57,
+          "value_us": 65570
+        },
+        {
+          "n_2xx": 105,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 35.0,
+          "t_start_s": 30.0,
+          "value_ms": 64.718,
+          "value_us": 64718
+        },
+        {
+          "n_2xx": 94,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 40.0,
+          "t_start_s": 35.0,
+          "value_ms": 55.186,
+          "value_us": 55186
+        },
+        {
+          "n_2xx": 88,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 45.0,
+          "t_start_s": 40.0,
+          "value_ms": 49.723,
+          "value_us": 49723
+        },
+        {
+          "n_2xx": 88,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 50.0,
+          "t_start_s": 45.0,
+          "value_ms": 51.973,
+          "value_us": 51973
+        },
+        {
+          "n_2xx": 84,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 55.0,
+          "t_start_s": 50.0,
+          "value_ms": 50.923,
+          "value_us": 50923
+        },
+        {
+          "n_2xx": 85,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 60.0,
+          "t_start_s": 55.0,
+          "value_ms": 52.056,
+          "value_us": 52056
+        },
+        {
+          "n_2xx": 114,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 65.0,
+          "t_start_s": 60.0,
+          "value_ms": 54.044,
+          "value_us": 54044
+        },
+        {
+          "n_2xx": 86,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 70.0,
+          "t_start_s": 65.0,
+          "value_ms": 49.053,
+          "value_us": 49053
+        }
+      ],
+      "slo_ms": 400
+    },
+    {
+      "class_name": "export",
+      "points": [
+        {
+          "n_2xx": 8,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 5.0,
+          "t_start_s": 0.0,
+          "value_ms": 230.27,
+          "value_us": 230270
+        },
+        {
+          "n_2xx": 10,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 10.0,
+          "t_start_s": 5.0,
+          "value_ms": 246.191,
+          "value_us": 246191
+        },
+        {
+          "n_2xx": 8,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 15.0,
+          "t_start_s": 10.0,
+          "value_ms": 233.162,
+          "value_us": 233162
+        },
+        {
+          "n_2xx": 7,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 20.0,
+          "t_start_s": 15.0,
+          "value_ms": 289.601,
+          "value_us": 289601
+        },
+        {
+          "n_2xx": 8,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 25.0,
+          "t_start_s": 20.0,
+          "value_ms": 251.469,
+          "value_us": 251469
+        },
+        {
+          "n_2xx": 5,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 30.0,
+          "t_start_s": 25.0,
+          "value_ms": 246.678,
+          "value_us": 246678
+        },
+        {
+          "n_2xx": 10,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 35.0,
+          "t_start_s": 30.0,
+          "value_ms": 262.19,
+          "value_us": 262190
+        },
+        {
+          "n_2xx": 7,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 40.0,
+          "t_start_s": 35.0,
+          "value_ms": 228.736,
+          "value_us": 228736
+        },
+        {
+          "n_2xx": 4,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 45.0,
+          "t_start_s": 40.0,
+          "value_ms": 239.212,
+          "value_us": 239212
+        },
+        {
+          "n_2xx": 18,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 50.0,
+          "t_start_s": 45.0,
+          "value_ms": 240.128,
+          "value_us": 240128
+        },
+        {
+          "n_2xx": 5,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 55.0,
+          "t_start_s": 50.0,
+          "value_ms": 230.481,
+          "value_us": 230481
+        },
+        {
+          "n_2xx": 13,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 60.0,
+          "t_start_s": 55.0,
+          "value_ms": 265.055,
+          "value_us": 265055
+        },
+        {
+          "n_2xx": 9,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 65.0,
+          "t_start_s": 60.0,
+          "value_ms": 288.762,
+          "value_us": 288762
+        },
+        {
+          "n_2xx": 9,
+          "n_non2xx": 0,
+          "p99_equals_max": null,
+          "reason": null,
+          "t_end_s": 70.0,
+          "t_start_s": 65.0,
+          "value_ms": 220.259,
+          "value_us": 220259
+        }
+      ],
+      "slo_ms": 1500
+    }
+  ],
+  "clock": "loadgen_mono_us only: t = (t_send_us − t0_us) / 1e6 s, t0_us from loadgen_summary.json of the same run (D-038)",
+  "faults": {
+    "alignment": [
+      {
+        "ack_start": {
+          "clock": "runner_mono",
+          "value": 2441354.777603666
+        },
+        "ack_stop": {
+          "clock": "runner_mono",
+          "value": 2441374.80855975
+        },
+        "actual_start_wall": {
+          "clock": "runner_wall",
+          "value": "2026-12-05T15:26:43.008877Z"
+        },
+        "actual_stop_wall": {
+          "clock": "runner_wall",
+          "value": "2026-12-05T15:27:03.039867Z"
+        },
+        "fault": "F-CPU",
+        "lag_s": 0.0,
+        "lead_s": 0.0,
+        "scheduled_start": {
+          "clock": "runner_mono",
+          "value": 2441354.767773833
+        },
+        "scheduled_stop": {
+          "clock": "runner_mono",
+          "value": 2441374.767773833
+        },
+        "start_alignment_error_ms": 9.829832706600428,
+        "stop_alignment_error_ms": 40.785917080938816
+      }
+    ],
+    "clock_note": "Scheduled windows: scenario seconds. Alignment: runner monotonic clock (scheduled vs faultd 2xx acknowledgement, as run.json records it). faultd log: pod clock and pod wall time, passed through as opaque values. No value is converted or subtracted across clocks.",
+    "faultd_events": [
+      {
+        "effective": {
+          "cpu_limit": 1,
+          "k": 2
+        },
+        "fault": "F-CPU",
+        "params": {},
+        "phase": "start",
+        "pod_uid": "d706d6ce-ed13-4a58-8072-3f269bac60a3",
+        "source": {
+          "line": 1,
+          "line_end": null,
+          "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a5/faults-d706d6ce-ed13-4a58-8072-3f269bac60a3.jsonl"
+        },
+        "t_pod_us_opaque": 7939224839,
+        "wall_opaque": "2026-12-05T15:26:43.007328251Z"
+      },
+      {
+        "effective": {
+          "k": 1
+        },
+        "fault": "F-CPU",
+        "params": {},
+        "phase": "ramp_step",
+        "pod_uid": "d706d6ce-ed13-4a58-8072-3f269bac60a3",
+        "source": {
+          "line": 2,
+          "line_end": null,
+          "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a5/faults-d706d6ce-ed13-4a58-8072-3f269bac60a3.jsonl"
+        },
+        "t_pod_us_opaque": 7939375148,
+        "wall_opaque": "2026-12-05T15:26:43.157637501Z"
+      },
+      {
+        "effective": {
+          "k": 2
+        },
+        "fault": "F-CPU",
+        "params": {},
+        "phase": "ramp_step",
+        "pod_uid": "d706d6ce-ed13-4a58-8072-3f269bac60a3",
+        "source": {
+          "line": 3,
+          "line_end": null,
+          "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a5/faults-d706d6ce-ed13-4a58-8072-3f269bac60a3.jsonl"
+        },
+        "t_pod_us_opaque": 7939545262,
+        "wall_opaque": "2026-12-05T15:26:43.327752168Z"
+      },
+      {
+        "effective": {
+          "cpu_limit": 1,
+          "k": 2
+        },
+        "fault": "F-CPU",
+        "params": {},
+        "phase": "stop",
+        "pod_uid": "d706d6ce-ed13-4a58-8072-3f269bac60a3",
+        "source": {
+          "line": 4,
+          "line_end": null,
+          "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a5/faults-d706d6ce-ed13-4a58-8072-3f269bac60a3.jsonl"
+        },
+        "t_pod_us_opaque": 7959255871,
+        "wall_opaque": "2026-12-05T15:27:03.038360844Z"
+      }
+    ],
+    "scheduled": [
+      {
+        "duration_s": 20.0,
+        "fault": "F-CPU",
+        "label": "scheduled",
+        "lag_s": 0.0,
+        "lead_s": 0.0,
+        "note": "scheduled, in scenario seconds from the experiment spec; the loadgen-clock onset is later than scheduled by an unmeasured delay d ≥ 0 (run.json t0_note; P-M2.2 carried item (a))",
+        "params_ref": "cpu",
+        "pod_index": 0,
+        "pod_index_seed": null,
+        "ramp_ms": 300,
+        "start_s": 20.0,
+        "window_end_s": 40.0,
+        "window_start_s": 20.0
+      }
+    ],
+    "scheduled_source": {
+      "line": null,
+      "line_end": null,
+      "path": "experiments/smoke/experiment.yaml"
+    },
+    "spec_at_run_commit": "equal",
+    "spec_at_run_commit_reason": "compared with git show fa09e91:experiments/smoke/experiment.yaml; run.json dirty=True"
+  },
+  "generated_at": {
+    "clock": "api_host_wall",
+    "value": "2026-12-06T05:04:18.168549Z"
+  },
+  "measured_window": {
+    "achieved_rate_per_s": 80.2,
+    "end_s": 70.0,
+    "scheduled": 4812,
+    "sent": 4812,
+    "start_s": 10.0,
+    "target_rate_per_s": 80.0
+  },
+  "method": "Bins by send time on the loadgen clock: bin = floor((t_send_us − t0_us) / bin_us); per bin and class n_2xx, n_non2xx and the nearest-rank percentile of 2xx latency (t_done_us − t_send_us), exactly as runner/graybench_runner/collect.py; p99_equals_max when 0 < n_2xx < 100 (nearest rank p99 is then the maximum).",
+  "metric": "p50",
+  "phases": [
+    {
+      "achieved_rate_per_s": 80.7,
+      "end_s": 70.0,
+      "scheduled": 5649,
+      "sent": 5649,
+      "start_s": 0.0,
+      "target_rate_per_s": 80.0
+    }
+  ],
+  "raw": {
+    "bytes_now": 110558,
+    "bytes_recorded": 110558,
+    "manifest_path": "experiments/smoke/raw/manifest.json",
+    "matches": true,
+    "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a5/requests.jsonl.gz",
+    "reason": null,
+    "sha256_now": "56f83d2836a8bb2ced6f77bf30c99452d24413e58940713aaaacb462e0d5ba80",
+    "sha256_recorded": "56f83d2836a8bb2ced6f77bf30c99452d24413e58940713aaaacb462e0d5ba80"
+  },
+  "reason": null,
+  "run": {
+    "arm": "baseline",
+    "dirty": true,
+    "end": {
+      "clock": "runner_wall",
+      "value": "2026-12-05T15:27:45.940982Z"
+    },
+    "evidence": {
+      "label": "Real testbed · dev host",
+      "level": "K8S-dev",
+      "tooltip": "Real testbed — development host (D-042), not a measured result"
+    },
+    "experiment_id": "smoke",
+    "git_commit": "fa09e91734abbeb2f6ddeaceb33817290f0535c7",
+    "host_label": "development host (D-042) — not a measured result",
+    "run_id": "smoke-f_cpu-baseline-91200-bd69f216-a5",
+    "scenario": "f_cpu",
+    "seed": 91200,
+    "start": {
+      "clock": "runner_wall",
+      "value": "2026-12-05T15:26:07.534063Z"
+    },
+    "status": "ok"
+  },
+  "sources": [
+    {
+      "commit": null,
+      "evidence": "SRC",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T05:04:18.035877Z"
+      },
+      "path": "experiments/smoke/experiment.yaml",
+      "sha256": "dc2befd05b9d62007fd5f9129aa7366cbe5e00847fb700b512113e183294fe85"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": "runner attempt log (append-only)",
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T05:04:18.037550Z"
+      },
+      "path": "experiments/smoke/raw/state.jsonl",
+      "sha256": "5b95022b1cca4d978e19fa514f3aec050a750340dbb859d88f45dc42537e26bd"
+    },
+    {
+      "commit": null,
+      "evidence": "SRC",
+      "kind": "file",
+      "note": "tracked manifest of raw files (bytes, SHA-256)",
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T05:04:18.037737Z"
+      },
+      "path": "experiments/smoke/raw/manifest.json",
+      "sha256": "d3ad3e1b3dbf18245c0a69d7c045bdb07168aa505bfb4e773c8b15ce0d84fbcc"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T05:04:18.037956Z"
+      },
+      "path": "experiments/smoke/raw/smoke-healthy-baseline-91200-647d4149-a1/run.json",
+      "sha256": "dc29bf6fae86c97357953860b46ba5d50ccf7452cce30b85e48666fc05e8323e"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T05:04:18.038174Z"
+      },
+      "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a1/run.json",
+      "sha256": "574cdb903c46e6f9cb3aec6e27520b9b5259dd18b334998fee3ec21c517f8842"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T05:04:18.038389Z"
+      },
+      "path": "experiments/smoke/raw/smoke-healthy-baseline-91200-647d4149-a2/run.json",
+      "sha256": "844a18abf821b888cda8b4796dd2701a7449c28cd0f348faebe90a7292ddf609"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T05:04:18.038606Z"
+      },
+      "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a2/run.json",
+      "sha256": "0faba47d81b5e0e921065df7fe3bbea6273105b57a649d90ad5a35f589e8ccbd"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T05:04:18.038840Z"
+      },
+      "path": "experiments/smoke/raw/smoke-healthy-baseline-91200-647d4149-a3/run.json",
+      "sha256": "f2eeeab818b37b8268998edb37b35e85c3b9eb0491e390c386e0bdf674b7dbf0"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T05:04:18.039155Z"
+      },
+      "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a3/run.json",
+      "sha256": "1cb55b1f412b8a83c65140ca614c93385446a4d6d861910860ab8be152c39a16"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T05:04:18.039442Z"
+      },
+      "path": "experiments/smoke/raw/smoke-healthy-baseline-91200-647d4149-a4/run.json",
+      "sha256": "fc887e3c53daaab207efb4aec21dc5fef15cd5c53f86cdb10bda5d20d838a618"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T05:04:18.039761Z"
+      },
+      "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a4/run.json",
+      "sha256": "ef2f5cb75939d487357a43a0fe492dbe625653c2dd945f938a31c371f3269419"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": null,
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T05:04:18.040150Z"
+      },
+      "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a5/run.json",
+      "sha256": "b371d7d670fc95c79d86d0dc4ed6c2dc63a0645f66e1a9a4aa54ae3abece0004"
+    },
+    {
+      "commit": null,
+      "evidence": "SRC",
+      "kind": "file",
+      "note": "class table 232d03704636…",
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T05:04:18.050637Z"
+      },
+      "path": "deploy/classes.yaml",
+      "sha256": "64a412d0ce68a084154c086e25958ff702fda7a78e9e5fe6547a1f95b197f9a7"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": "faultd log (pod clock, opaque)",
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T05:04:18.127154Z"
+      },
+      "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a5/faults-25819875-93cd-41b9-b54f-df3bb36aec76.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": "faultd log (pod clock, opaque)",
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T05:04:18.127279Z"
+      },
+      "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a5/faults-66f2b08c-3673-4757-b905-1b5e5f3c50ea.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": "faultd log (pod clock, opaque)",
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T05:04:18.127372Z"
+      },
+      "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a5/faults-70991a9d-f8f7-4350-af04-5f9f5bdd674c.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": "faultd log (pod clock, opaque)",
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T05:04:18.127457Z"
+      },
+      "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a5/faults-ae4ddf28-622d-4bf2-9e31-a84e0c8115f7.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": "faultd log (pod clock, opaque)",
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T05:04:18.127710Z"
+      },
+      "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a5/faults-d706d6ce-ed13-4a58-8072-3f269bac60a3.jsonl",
+      "sha256": "57e1b5d8d1f3b05030f5536b72c42812b6048980c789e7bc90f0106601967105"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": "loadgen_summary.json (t0_us, phases)",
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T05:04:18.128513Z"
+      },
+      "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a5/loadgen_summary.json",
+      "sha256": "d740638e352ad7e57bce33031c3c4dff512f050fb43f8ef4535e40d7b270cc8d"
+    },
+    {
+      "commit": null,
+      "evidence": "K8S-dev",
+      "kind": "file",
+      "note": "loadgen request records (manifest SHA-256 verified)",
+      "observed_at": {
+        "clock": "api_host_wall",
+        "value": "2026-12-06T05:04:18.128345Z"
+      },
+      "path": "experiments/smoke/raw/smoke-f_cpu-baseline-91200-bd69f216-a5/requests.jsonl.gz",
+      "sha256": "56f83d2836a8bb2ced6f77bf30c99452d24413e58940713aaaacb462e0d5ba80"
+    }
+  ],
+  "t0_us": 25,
+  "totals": [
+    {
+      "class_name": "read",
+      "n_2xx": 2077,
+      "n_non2xx": 0,
+      "p50_latency_us_2xx": 367,
+      "p99_latency_us_2xx": 47972,
+      "scope": "run"
+    },
+    {
+      "class_name": "list",
+      "n_2xx": 2166,
+      "n_non2xx": 0,
+      "p50_latency_us_2xx": 30653,
+      "p99_latency_us_2xx": 93362,
+      "scope": "run"
+    },
+    {
+      "class_name": "search",
+      "n_2xx": 1285,
+      "n_non2xx": 0,
+      "p50_latency_us_2xx": 52698,
+      "p99_latency_us_2xx": 194663,
+      "scope": "run"
+    },
+    {
+      "class_name": "export",
+      "n_2xx": 121,
+      "n_non2xx": 0,
+      "p50_latency_us_2xx": 253653,
+      "p99_latency_us_2xx": 510020,
+      "scope": "run"
+    },
+    {
+      "class_name": "read",
+      "n_2xx": 1769,
+      "n_non2xx": 0,
+      "p50_latency_us_2xx": 374,
+      "p99_latency_us_2xx": 51518,
+      "scope": "measured_window"
+    },
+    {
+      "class_name": "list",
+      "n_2xx": 1835,
+      "n_non2xx": 0,
+      "p50_latency_us_2xx": 30979,
+      "p99_latency_us_2xx": 94557,
+      "scope": "measured_window"
+    },
+    {
+      "class_name": "search",
+      "n_2xx": 1105,
+      "n_non2xx": 0,
+      "p50_latency_us_2xx": 53560,
+      "p99_latency_us_2xx": 196807,
+      "scope": "measured_window"
+    },
+    {
+      "class_name": "export",
+      "n_2xx": 103,
+      "n_non2xx": 0,
+      "p50_latency_us_2xx": 257768,
+      "p99_latency_us_2xx": 510020,
+      "scope": "measured_window"
+    }
+  ]
+}

@@ -1,0 +1,802 @@
+{
+  "availability": "available",
+  "context": "kind-graybench",
+  "deployments": [
+    {
+      "app_labels": {
+        "app.kubernetes.io/instance": "eg",
+        "app.kubernetes.io/managed-by": "Helm",
+        "app.kubernetes.io/name": "gateway-helm",
+        "app.kubernetes.io/version": "v1.9.4"
+      },
+      "available_replicas": 1,
+      "generation": 1,
+      "name": "envoy-gateway",
+      "namespace": "envoy-gateway-system",
+      "observed_generation": 1,
+      "ready_replicas": 1,
+      "replicas": 1,
+      "updated_replicas": 1
+    },
+    {
+      "app_labels": {
+        "app.kubernetes.io/component": "proxy",
+        "app.kubernetes.io/managed-by": "envoy-gateway",
+        "app.kubernetes.io/name": "envoy"
+      },
+      "available_replicas": 2,
+      "generation": 2,
+      "name": "envoy-graybench-graybench-78cbb3a0",
+      "namespace": "envoy-gateway-system",
+      "observed_generation": 2,
+      "ready_replicas": 2,
+      "replicas": 2,
+      "updated_replicas": 2
+    },
+    {
+      "app_labels": {
+        "app.kubernetes.io/managed-by": "Helm",
+        "app.kubernetes.io/name": "depstub",
+        "app.kubernetes.io/part-of": "graybench"
+      },
+      "available_replicas": 1,
+      "generation": 35,
+      "name": "depstub",
+      "namespace": "graybench",
+      "observed_generation": 35,
+      "ready_replicas": 1,
+      "replicas": 1,
+      "updated_replicas": 1
+    },
+    {
+      "app_labels": {
+        "app.kubernetes.io/managed-by": "Helm",
+        "app.kubernetes.io/name": "postgres",
+        "app.kubernetes.io/part-of": "graybench"
+      },
+      "available_replicas": 1,
+      "generation": 7,
+      "name": "postgres",
+      "namespace": "graybench",
+      "observed_generation": 7,
+      "ready_replicas": 1,
+      "replicas": 1,
+      "updated_replicas": 1
+    },
+    {
+      "app_labels": {
+        "app.kubernetes.io/managed-by": "Helm",
+        "app.kubernetes.io/name": "svc",
+        "app.kubernetes.io/part-of": "graybench"
+      },
+      "available_replicas": 5,
+      "generation": 65,
+      "name": "svc",
+      "namespace": "graybench",
+      "observed_generation": 65,
+      "ready_replicas": 5,
+      "replicas": 5,
+      "updated_replicas": 5
+    }
+  ],
+  "endpointslices": [
+    {
+      "endpoints": 1,
+      "name": "envoy-gateway-7srn7",
+      "namespace": "envoy-gateway-system",
+      "ready_endpoints": 1,
+      "service": "envoy-gateway"
+    },
+    {
+      "endpoints": 2,
+      "name": "envoy-graybench-graybench-78cbb3a0-bsf2z",
+      "namespace": "envoy-gateway-system",
+      "ready_endpoints": 2,
+      "service": "envoy-graybench-graybench-78cbb3a0"
+    },
+    {
+      "endpoints": 1,
+      "name": "depstub-5mvwl",
+      "namespace": "graybench",
+      "ready_endpoints": 1,
+      "service": "depstub"
+    },
+    {
+      "endpoints": 1,
+      "name": "postgres-srhl2",
+      "namespace": "graybench",
+      "ready_endpoints": 1,
+      "service": "postgres"
+    },
+    {
+      "endpoints": 5,
+      "name": "svc-82vsq",
+      "namespace": "graybench",
+      "ready_endpoints": 5,
+      "service": "svc"
+    }
+  ],
+  "evidence": {
+    "label": "Real testbed · dev host",
+    "level": "K8S-dev",
+    "tooltip": "Real testbed — development host (D-042), not a measured result"
+  },
+  "gateway_classes": [
+    {
+      "conditions": [
+        {
+          "last_transition_time": "2026-12-03T16:29:27Z",
+          "observed_generation": 1,
+          "reason": "Accepted",
+          "status": "True",
+          "type": "Accepted"
+        }
+      ],
+      "controller": "gateway.envoyproxy.io/gatewayclass-controller",
+      "generation": 1,
+      "name": "graybench"
+    }
+  ],
+  "gateways": [
+    {
+      "addresses": [
+        "172.31.0.3",
+        "172.31.0.4"
+      ],
+      "class_name": "graybench",
+      "conditions": [
+        {
+          "last_transition_time": "2026-12-05T13:15:02Z",
+          "observed_generation": 1,
+          "reason": "Accepted",
+          "status": "True",
+          "type": "Accepted"
+        },
+        {
+          "last_transition_time": "2026-12-05T13:15:02Z",
+          "observed_generation": 1,
+          "reason": "Programmed",
+          "status": "True",
+          "type": "Programmed"
+        }
+      ],
+      "generation": 1,
+      "listeners": [
+        {
+          "name": "http",
+          "port": 80,
+          "protocol": "HTTP"
+        }
+      ],
+      "name": "graybench",
+      "namespace": "graybench"
+    }
+  ],
+  "httproutes": [
+    {
+      "class_name": "export",
+      "generation": 1,
+      "name": "route-export",
+      "namespace": "graybench",
+      "parents": [
+        {
+          "conditions": [
+            {
+              "last_transition_time": "2026-12-03T21:08:46Z",
+              "observed_generation": 1,
+              "reason": "Accepted",
+              "status": "True",
+              "type": "Accepted"
+            },
+            {
+              "last_transition_time": "2026-12-03T21:08:46Z",
+              "observed_generation": 1,
+              "reason": "ResolvedRefs",
+              "status": "True",
+              "type": "ResolvedRefs"
+            }
+          ],
+          "controller": "gateway.envoyproxy.io/gatewayclass-controller",
+          "parent": "graybench/graybench"
+        }
+      ],
+      "rules": [
+        {
+          "backends": [
+            "svc:8080"
+          ],
+          "matches": [
+            "GET Exact /api/export"
+          ],
+          "timeout_request": "4500ms"
+        }
+      ]
+    },
+    {
+      "class_name": "list",
+      "generation": 1,
+      "name": "route-list",
+      "namespace": "graybench",
+      "parents": [
+        {
+          "conditions": [
+            {
+              "last_transition_time": "2026-12-03T21:08:46Z",
+              "observed_generation": 1,
+              "reason": "Accepted",
+              "status": "True",
+              "type": "Accepted"
+            },
+            {
+              "last_transition_time": "2026-12-03T21:08:46Z",
+              "observed_generation": 1,
+              "reason": "ResolvedRefs",
+              "status": "True",
+              "type": "ResolvedRefs"
+            }
+          ],
+          "controller": "gateway.envoyproxy.io/gatewayclass-controller",
+          "parent": "graybench/graybench"
+        }
+      ],
+      "rules": [
+        {
+          "backends": [
+            "svc:8080"
+          ],
+          "matches": [
+            "GET Exact /api/list"
+          ],
+          "timeout_request": "750ms"
+        }
+      ]
+    },
+    {
+      "class_name": "read",
+      "generation": 1,
+      "name": "route-read",
+      "namespace": "graybench",
+      "parents": [
+        {
+          "conditions": [
+            {
+              "last_transition_time": "2026-12-03T21:08:46Z",
+              "observed_generation": 1,
+              "reason": "Accepted",
+              "status": "True",
+              "type": "Accepted"
+            },
+            {
+              "last_transition_time": "2026-12-03T21:08:46Z",
+              "observed_generation": 1,
+              "reason": "ResolvedRefs",
+              "status": "True",
+              "type": "ResolvedRefs"
+            }
+          ],
+          "controller": "gateway.envoyproxy.io/gatewayclass-controller",
+          "parent": "graybench/graybench"
+        }
+      ],
+      "rules": [
+        {
+          "backends": [
+            "svc:8080"
+          ],
+          "matches": [
+            "GET Exact /api/read"
+          ],
+          "timeout_request": "300ms"
+        }
+      ]
+    },
+    {
+      "class_name": "search",
+      "generation": 1,
+      "name": "route-search",
+      "namespace": "graybench",
+      "parents": [
+        {
+          "conditions": [
+            {
+              "last_transition_time": "2026-12-03T21:08:46Z",
+              "observed_generation": 1,
+              "reason": "Accepted",
+              "status": "True",
+              "type": "Accepted"
+            },
+            {
+              "last_transition_time": "2026-12-03T21:08:46Z",
+              "observed_generation": 1,
+              "reason": "ResolvedRefs",
+              "status": "True",
+              "type": "ResolvedRefs"
+            }
+          ],
+          "controller": "gateway.envoyproxy.io/gatewayclass-controller",
+          "parent": "graybench/graybench"
+        }
+      ],
+      "rules": [
+        {
+          "backends": [
+            "svc:8080"
+          ],
+          "matches": [
+            "GET Exact /api/search"
+          ],
+          "timeout_request": "1200ms"
+        }
+      ]
+    }
+  ],
+  "namespaces": [
+    "graybench",
+    "envoy-gateway-system"
+  ],
+  "nodes": [
+    {
+      "kubelet_version": "v1.36.4",
+      "name": "graybench-control-plane",
+      "ready": true,
+      "roles": [
+        "control-plane"
+      ]
+    },
+    {
+      "kubelet_version": "v1.36.4",
+      "name": "graybench-worker",
+      "ready": true,
+      "roles": []
+    },
+    {
+      "kubelet_version": "v1.36.4",
+      "name": "graybench-worker2",
+      "ready": true,
+      "roles": []
+    }
+  ],
+  "observed_at": {
+    "clock": "api_host_wall",
+    "value": "2026-12-06T05:04:18.201950Z"
+  },
+  "pods": [
+    {
+      "app_labels": {
+        "app.kubernetes.io/instance": "eg",
+        "app.kubernetes.io/name": "gateway-helm"
+      },
+      "containers": [
+        {
+          "image": "docker.io/envoyproxy/gateway:v1.9.4",
+          "image_id": "docker.io/envoyproxy/gateway@sha256:defcc385af0998a5e879d56c2760825cd6f107b2ddd62002166c3731f8173164",
+          "name": "envoy-gateway",
+          "ready": true,
+          "restart_count": 8,
+          "state": "running"
+        }
+      ],
+      "name": "envoy-gateway-b8886c99d-29szr",
+      "namespace": "envoy-gateway-system",
+      "node": "graybench-worker2",
+      "phase": "Running",
+      "ready": "1/1",
+      "restarts": 8,
+      "uid": "a62d6697-a695-4840-bdd0-fed3cd3ae3b3"
+    },
+    {
+      "app_labels": {
+        "app.kubernetes.io/component": "proxy",
+        "app.kubernetes.io/managed-by": "envoy-gateway",
+        "app.kubernetes.io/name": "envoy"
+      },
+      "containers": [
+        {
+          "image": "docker.io/envoyproxy/envoy:distroless-v1.39.6@sha256:1cac8b3a2f72d5a0918f54d7b49e68aae0b0ba325c2d50c8a9a3fff7a4d1f994",
+          "image_id": "docker.io/envoyproxy/envoy@sha256:1cac8b3a2f72d5a0918f54d7b49e68aae0b0ba325c2d50c8a9a3fff7a4d1f994",
+          "name": "envoy",
+          "ready": true,
+          "restart_count": 3,
+          "state": "running"
+        },
+        {
+          "image": "docker.io/envoyproxy/gateway:v1.9.4",
+          "image_id": "docker.io/envoyproxy/gateway@sha256:defcc385af0998a5e879d56c2760825cd6f107b2ddd62002166c3731f8173164",
+          "name": "shutdown-manager",
+          "ready": true,
+          "restart_count": 3,
+          "state": "running"
+        }
+      ],
+      "name": "envoy-graybench-graybench-78cbb3a0-757768699c-9578n",
+      "namespace": "envoy-gateway-system",
+      "node": "graybench-worker",
+      "phase": "Running",
+      "ready": "2/2",
+      "restarts": 6,
+      "uid": "ab0a9234-1f51-452e-aebb-21ae5d9b6418"
+    },
+    {
+      "app_labels": {
+        "app.kubernetes.io/component": "proxy",
+        "app.kubernetes.io/managed-by": "envoy-gateway",
+        "app.kubernetes.io/name": "envoy"
+      },
+      "containers": [
+        {
+          "image": "docker.io/envoyproxy/envoy:distroless-v1.39.6@sha256:1cac8b3a2f72d5a0918f54d7b49e68aae0b0ba325c2d50c8a9a3fff7a4d1f994",
+          "image_id": "docker.io/envoyproxy/envoy@sha256:1cac8b3a2f72d5a0918f54d7b49e68aae0b0ba325c2d50c8a9a3fff7a4d1f994",
+          "name": "envoy",
+          "ready": true,
+          "restart_count": 3,
+          "state": "running"
+        },
+        {
+          "image": "docker.io/envoyproxy/gateway:v1.9.4",
+          "image_id": "docker.io/envoyproxy/gateway@sha256:defcc385af0998a5e879d56c2760825cd6f107b2ddd62002166c3731f8173164",
+          "name": "shutdown-manager",
+          "ready": true,
+          "restart_count": 3,
+          "state": "running"
+        }
+      ],
+      "name": "envoy-graybench-graybench-78cbb3a0-757768699c-t6hwv",
+      "namespace": "envoy-gateway-system",
+      "node": "graybench-worker2",
+      "phase": "Running",
+      "ready": "2/2",
+      "restarts": 6,
+      "uid": "bed5dfa1-2653-4dde-bfdb-818a2ff62437"
+    },
+    {
+      "app_labels": {
+        "app.kubernetes.io/managed-by": "graybench",
+        "app.kubernetes.io/name": "depstub",
+        "app.kubernetes.io/part-of": "graybench"
+      },
+      "containers": [
+        {
+          "image": "graybench/svc:ce827b925d94",
+          "image_id": "docker.io/library/import-2026-12-05@sha256:cd3ef4ea6a3be20375abe0d47a00461286bca187b3c4761475d85cc4d5602158",
+          "name": "depstub",
+          "ready": true,
+          "restart_count": 1,
+          "state": "running"
+        }
+      ],
+      "name": "depstub-c65887486-78j8p",
+      "namespace": "graybench",
+      "node": "graybench-worker2",
+      "phase": "Running",
+      "ready": "1/1",
+      "restarts": 1,
+      "uid": "c7a154e6-a7b5-49a6-9376-935c04f2e200"
+    },
+    {
+      "app_labels": {
+        "app.kubernetes.io/managed-by": "graybench",
+        "app.kubernetes.io/name": "postgres",
+        "app.kubernetes.io/part-of": "graybench"
+      },
+      "containers": [
+        {
+          "image": "docker.io/library/postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+          "image_id": "docker.io/library/postgres@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+          "name": "postgres",
+          "ready": true,
+          "restart_count": 3,
+          "state": "running"
+        }
+      ],
+      "name": "postgres-779fd4f774-8b6fm",
+      "namespace": "graybench",
+      "node": "graybench-worker",
+      "phase": "Running",
+      "ready": "1/1",
+      "restarts": 3,
+      "uid": "dc3dcc67-b2fb-4791-af2a-f168cd77ee98"
+    },
+    {
+      "app_labels": {
+        "app.kubernetes.io/managed-by": "graybench",
+        "app.kubernetes.io/name": "postgres-migrate",
+        "app.kubernetes.io/part-of": "graybench"
+      },
+      "containers": [
+        {
+          "image": "docker.io/library/postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+          "image_id": "docker.io/library/postgres@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+          "name": "migrate",
+          "ready": false,
+          "restart_count": 0,
+          "state": "terminated (Completed)"
+        }
+      ],
+      "name": "postgres-migrate-n2p4x",
+      "namespace": "graybench",
+      "node": "graybench-worker2",
+      "phase": "Succeeded",
+      "ready": "0/1",
+      "restarts": 0,
+      "uid": "9253bf41-0ed5-447f-bb6c-b326993a9b46"
+    },
+    {
+      "app_labels": {
+        "app.kubernetes.io/managed-by": "graybench",
+        "app.kubernetes.io/name": "svc",
+        "app.kubernetes.io/part-of": "graybench"
+      },
+      "containers": [
+        {
+          "image": "graybench/svc:ce827b925d94",
+          "image_id": "docker.io/library/import-2026-12-05@sha256:cd3ef4ea6a3be20375abe0d47a00461286bca187b3c4761475d85cc4d5602158",
+          "name": "svc",
+          "ready": true,
+          "restart_count": 1,
+          "state": "running"
+        },
+        {
+          "image": "ghcr.io/shopify/toxiproxy:2.13.0@sha256:5d3dae09bc185dcc5ff6cf43abf6062a4a720aff0c4306a471e773acdcd107aa",
+          "image_id": "ghcr.io/shopify/toxiproxy@sha256:5d3dae09bc185dcc5ff6cf43abf6062a4a720aff0c4306a471e773acdcd107aa",
+          "name": "toxiproxy",
+          "ready": true,
+          "restart_count": 1,
+          "state": "running"
+        }
+      ],
+      "name": "svc-59bf9f8bd5-95h76",
+      "namespace": "graybench",
+      "node": "graybench-worker",
+      "phase": "Running",
+      "ready": "2/2",
+      "restarts": 2,
+      "uid": "d706d6ce-ed13-4a58-8072-3f269bac60a3"
+    },
+    {
+      "app_labels": {
+        "app.kubernetes.io/managed-by": "graybench",
+        "app.kubernetes.io/name": "svc",
+        "app.kubernetes.io/part-of": "graybench"
+      },
+      "containers": [
+        {
+          "image": "graybench/svc:ce827b925d94",
+          "image_id": "docker.io/library/import-2026-12-05@sha256:cd3ef4ea6a3be20375abe0d47a00461286bca187b3c4761475d85cc4d5602158",
+          "name": "svc",
+          "ready": true,
+          "restart_count": 1,
+          "state": "running"
+        },
+        {
+          "image": "ghcr.io/shopify/toxiproxy:2.13.0@sha256:5d3dae09bc185dcc5ff6cf43abf6062a4a720aff0c4306a471e773acdcd107aa",
+          "image_id": "ghcr.io/shopify/toxiproxy@sha256:5d3dae09bc185dcc5ff6cf43abf6062a4a720aff0c4306a471e773acdcd107aa",
+          "name": "toxiproxy",
+          "ready": true,
+          "restart_count": 1,
+          "state": "running"
+        }
+      ],
+      "name": "svc-59bf9f8bd5-bz7m5",
+      "namespace": "graybench",
+      "node": "graybench-worker",
+      "phase": "Running",
+      "ready": "2/2",
+      "restarts": 2,
+      "uid": "70991a9d-f8f7-4350-af04-5f9f5bdd674c"
+    },
+    {
+      "app_labels": {
+        "app.kubernetes.io/managed-by": "graybench",
+        "app.kubernetes.io/name": "svc",
+        "app.kubernetes.io/part-of": "graybench"
+      },
+      "containers": [
+        {
+          "image": "graybench/svc:ce827b925d94",
+          "image_id": "docker.io/library/import-2026-12-05@sha256:cd3ef4ea6a3be20375abe0d47a00461286bca187b3c4761475d85cc4d5602158",
+          "name": "svc",
+          "ready": true,
+          "restart_count": 1,
+          "state": "running"
+        },
+        {
+          "image": "ghcr.io/shopify/toxiproxy:2.13.0@sha256:5d3dae09bc185dcc5ff6cf43abf6062a4a720aff0c4306a471e773acdcd107aa",
+          "image_id": "ghcr.io/shopify/toxiproxy@sha256:5d3dae09bc185dcc5ff6cf43abf6062a4a720aff0c4306a471e773acdcd107aa",
+          "name": "toxiproxy",
+          "ready": true,
+          "restart_count": 1,
+          "state": "running"
+        }
+      ],
+      "name": "svc-59bf9f8bd5-rgbl9",
+      "namespace": "graybench",
+      "node": "graybench-worker2",
+      "phase": "Running",
+      "ready": "2/2",
+      "restarts": 2,
+      "uid": "66f2b08c-3673-4757-b905-1b5e5f3c50ea"
+    },
+    {
+      "app_labels": {
+        "app.kubernetes.io/managed-by": "graybench",
+        "app.kubernetes.io/name": "svc",
+        "app.kubernetes.io/part-of": "graybench"
+      },
+      "containers": [
+        {
+          "image": "graybench/svc:ce827b925d94",
+          "image_id": "docker.io/library/import-2026-12-05@sha256:cd3ef4ea6a3be20375abe0d47a00461286bca187b3c4761475d85cc4d5602158",
+          "name": "svc",
+          "ready": true,
+          "restart_count": 1,
+          "state": "running"
+        },
+        {
+          "image": "ghcr.io/shopify/toxiproxy:2.13.0@sha256:5d3dae09bc185dcc5ff6cf43abf6062a4a720aff0c4306a471e773acdcd107aa",
+          "image_id": "ghcr.io/shopify/toxiproxy@sha256:5d3dae09bc185dcc5ff6cf43abf6062a4a720aff0c4306a471e773acdcd107aa",
+          "name": "toxiproxy",
+          "ready": true,
+          "restart_count": 1,
+          "state": "running"
+        }
+      ],
+      "name": "svc-59bf9f8bd5-xd9tv",
+      "namespace": "graybench",
+      "node": "graybench-worker2",
+      "phase": "Running",
+      "ready": "2/2",
+      "restarts": 2,
+      "uid": "25819875-93cd-41b9-b54f-df3bb36aec76"
+    },
+    {
+      "app_labels": {
+        "app.kubernetes.io/managed-by": "graybench",
+        "app.kubernetes.io/name": "svc",
+        "app.kubernetes.io/part-of": "graybench"
+      },
+      "containers": [
+        {
+          "image": "graybench/svc:ce827b925d94",
+          "image_id": "docker.io/library/import-2026-12-05@sha256:cd3ef4ea6a3be20375abe0d47a00461286bca187b3c4761475d85cc4d5602158",
+          "name": "svc",
+          "ready": true,
+          "restart_count": 1,
+          "state": "running"
+        },
+        {
+          "image": "ghcr.io/shopify/toxiproxy:2.13.0@sha256:5d3dae09bc185dcc5ff6cf43abf6062a4a720aff0c4306a471e773acdcd107aa",
+          "image_id": "ghcr.io/shopify/toxiproxy@sha256:5d3dae09bc185dcc5ff6cf43abf6062a4a720aff0c4306a471e773acdcd107aa",
+          "name": "toxiproxy",
+          "ready": true,
+          "restart_count": 1,
+          "state": "running"
+        }
+      ],
+      "name": "svc-59bf9f8bd5-xttx4",
+      "namespace": "graybench",
+      "node": "graybench-worker2",
+      "phase": "Running",
+      "ready": "2/2",
+      "restarts": 2,
+      "uid": "ae4ddf28-622d-4bf2-9e31-a84e0c8115f7"
+    }
+  ],
+  "reason": null,
+  "services": [
+    {
+      "app_labels": {
+        "app.kubernetes.io/instance": "eg",
+        "app.kubernetes.io/managed-by": "Helm",
+        "app.kubernetes.io/name": "gateway-helm",
+        "app.kubernetes.io/version": "v1.9.4"
+      },
+      "name": "envoy-gateway",
+      "namespace": "envoy-gateway-system",
+      "ports": [
+        {
+          "name": "grpc",
+          "port": 18000,
+          "protocol": "TCP",
+          "target_port": "18000"
+        },
+        {
+          "name": "ratelimit",
+          "port": 18001,
+          "protocol": "TCP",
+          "target_port": "18001"
+        },
+        {
+          "name": "wasm",
+          "port": 18002,
+          "protocol": "TCP",
+          "target_port": "18002"
+        },
+        {
+          "name": "metrics",
+          "port": 19001,
+          "protocol": "TCP",
+          "target_port": "19001"
+        },
+        {
+          "name": "webhook",
+          "port": 9443,
+          "protocol": "TCP",
+          "target_port": "9443"
+        }
+      ],
+      "type": "ClusterIP"
+    },
+    {
+      "app_labels": {
+        "app.kubernetes.io/component": "proxy",
+        "app.kubernetes.io/managed-by": "envoy-gateway",
+        "app.kubernetes.io/name": "envoy"
+      },
+      "name": "envoy-graybench-graybench-78cbb3a0",
+      "namespace": "envoy-gateway-system",
+      "ports": [
+        {
+          "name": "http-80",
+          "port": 80,
+          "protocol": "TCP",
+          "target_port": "10080"
+        }
+      ],
+      "type": "NodePort"
+    },
+    {
+      "app_labels": {
+        "app.kubernetes.io/managed-by": "Helm",
+        "app.kubernetes.io/name": "depstub",
+        "app.kubernetes.io/part-of": "graybench"
+      },
+      "name": "depstub",
+      "namespace": "graybench",
+      "ports": [
+        {
+          "name": "http",
+          "port": 8080,
+          "protocol": "TCP",
+          "target_port": "http"
+        }
+      ],
+      "type": "ClusterIP"
+    },
+    {
+      "app_labels": {
+        "app.kubernetes.io/managed-by": "Helm",
+        "app.kubernetes.io/name": "postgres",
+        "app.kubernetes.io/part-of": "graybench"
+      },
+      "name": "postgres",
+      "namespace": "graybench",
+      "ports": [
+        {
+          "name": "postgres",
+          "port": 5432,
+          "protocol": "TCP",
+          "target_port": "postgres"
+        }
+      ],
+      "type": "ClusterIP"
+    },
+    {
+      "app_labels": {
+        "app.kubernetes.io/managed-by": "Helm",
+        "app.kubernetes.io/name": "svc",
+        "app.kubernetes.io/part-of": "graybench"
+      },
+      "name": "svc",
+      "namespace": "graybench",
+      "ports": [
+        {
+          "name": "http",
+          "port": 8080,
+          "protocol": "TCP",
+          "target_port": "http"
+        }
+      ],
+      "type": "ClusterIP"
+    }
+  ]
+}

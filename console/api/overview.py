@@ -161,7 +161,7 @@ def repo_state(repo: Repo, log: SourceLog) -> RepoState:
     )
 
 
-def _hosts(repo: Repo, log: SourceLog, runs: list[RunAttempt]) -> list[Host]:
+def hosts_view(repo: Repo, log: SourceLog, runs: list[RunAttempt]) -> list[Host]:
     loaded = repo.tracker()
     d042 = loaded[0].decision("D-042") if loaded else None
     record = None
@@ -314,7 +314,7 @@ def overview(repo: Repo) -> Overview:
     ]
     state_repo = repo_state(repo, log)
     state_gate_a = gate_a(repo, log)
-    hosts = _hosts(repo, log, dated)
+    hosts = hosts_view(repo, log, dated)
     return Overview(
         generated_at=repo.now(),
         sources=log.list(),
