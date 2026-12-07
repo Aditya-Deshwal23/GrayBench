@@ -36,6 +36,11 @@ IMAGES       := loadgen svc
 KIND_CLUSTER := graybench
 IMAGE_DIR    := $(BIN_DIR)/image
 
+# Testbed-only picker hooks (--inject-delay-ms, --debug-received-headers) exist only with this build tag (P-M5.1,
+# D-037); make test and make lint also run these packages with it, and make images builds the picker image with it.
+TESTBED_TAG  := graybench_testbed
+TESTBED_PKGS := ./internal/picker/... ./cmd/picker/...
+
 # Only GrayBench's own Go code. sim/ and docs/ are frozen and never formatted:
 # `golangci-lint fmt ./...` would also rewrite sim/gobench (a separate module).
 GO_OWN_DIRS := cmd internal
@@ -98,6 +103,7 @@ build: venv-check
 
 test: venv-check
 	$(GO) test ./... -race -count=1
+	$(GO) test -race -count=1 -tags $(TESTBED_TAG) $(TESTBED_PKGS)
 	$(PY) -m pytest -q -p no:cacheprovider runner/tests
 	$(PY) -m pytest -q -p no:cacheprovider tools/it/tests
 	$(PY) -m pytest -q -p no:cacheprovider tools/design/tests
@@ -112,6 +118,7 @@ CHART_ARGS  := -f $(CHART)/values-testbed.yaml --set-file classesYaml=deploy/cla
 
 lint: venv-check
 	$(GOLANGCI_LINT) run ./...
+	$(GOLANGCI_LINT) run --build-tags $(TESTBED_TAG) $(TESTBED_PKGS)
 	$(RUFF) check .
 	$(PY) -m mypy
 	$(HELM) lint $(CHART) $(CHART_ARGS)

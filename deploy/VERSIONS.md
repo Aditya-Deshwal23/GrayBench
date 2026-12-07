@@ -335,3 +335,37 @@ the resolved tree and SHA-512 integrity of every package. `npm ci --ignore-scrip
 
 Not installed: `@types/node` (scripts and Node-API tests are plain `.mjs`), `@testing-library/jest-dom` (three DOM
 matchers are written in `test/setup.ts`), any router plugin or codegen.
+
+## M5.1 (P-M5.1) — 2026-12-07: picker Go dependencies (exact pins; `go.mod`, `go.sum`)
+
+Pinned on the user's instruction (P-M5.1 task prompt, Phase 1). Hashes are the `go.sum` `h1:` lines (checked against
+sum.golang.org by `go get`; `go mod verify`: all modules verified). Publication dates from `https://proxy.golang.org/<module>/@v/<version>.info`
+(read 2026-12-07).
+
+| Module | Pinned | Why this version | Source |
+|---|---|---|---|
+| github.com/envoyproxy/go-control-plane/envoy (ext_proc v3 API) | **v1.39.0** — `h1:1uwRDYPYG8BIBU9Mj1sUAebNmlM6beu/ZKKweSLDxk8=` | Matches Envoy **distroless-v1.39.6** (the image EG v1.9.4 runs here). Mapping evidence below | tag `envoy/v1.39.0` → commit `ca8ce173c36fedaaf7549d780273423c125aa360` (2026-07-13) |
+| google.golang.org/grpc | **v1.84.0** — `h1:soMyaPJ8pAak5PIQ0DGBUir0XRo2fRoMqhNWMLlLxO0=` | Newest grpc whose go.mod does not raise the envoy module: v1.85.0 (newest, 2026-10-27) requires `go-control-plane/envoy v1.39.1-0.20260819172001-e6e3fd93e4be`, which minimal version selection would pick over v1.39.0; v1.84.0 requires `envoy v1.37.0` (≤ v1.39.0) | https://proxy.golang.org/google.golang.org/grpc/@v/v1.85.0.mod and `…/v1.84.0.mod`; v1.84.0 published 2026-09-17, commit `e84aa5ab15d1d2b29d54f838312ad490cb7551a8` |
+| k8s.io/client-go | **v0.36.7** — `h1:i87+d8e/n2xmVmubZyAYB9pjcZ0L5XN5RRp5cWrdzMU=` | Kubernetes v1.36 line (cluster v1.36.4); newest v0.36 patch | published 2026-11-25, commit `a2f1cfd0bca4af916d1655c905b82e072d48dd88` |
+| k8s.io/api | **v0.36.7** — `h1:+ZPy2w9l9UrWzxbGhgEuRQveUhVVvExZmMUHaomUFPg=` | same line as client-go | proxy.golang.org |
+| k8s.io/apimachinery | **v0.36.7** — `h1:zY/GXgXZmsFCm8+KWaiVjc0UDNbZq5Pjw4triyWASzI=` | same line as client-go | proxy.golang.org |
+| github.com/prometheus/client_golang | **v1.25.0** — `h1:cDtW1TcFsMi1RJc8khwCKB4VhzwV04aKqbYtNOXuiK0=` | newest; the picker registers only `graybench_failopen_total{reason}` on a private registry (no Go runtime or process collectors; R-021) | published 2026-10-08, commit `0d88875bc7494ed8414e067756ff3399e3068c64` |
+
+Indirect modules (versions selected by `go mod tidy`; hashes in `go.sum`): protobuf v1.36.12, genproto googleapis/rpc
+and /api v0.0.0-20260706201446-f0a921348800, cncf/xds/go v0.0.0-20260202195803-dba9d589def2, protoc-gen-validate
+v1.3.3, vtprotobuf, klog/v2 v2.140.0, kube-openapi, k8s.io/utils, sigs.k8s.io/{json,randfill,structured-merge-diff/v6,yaml},
+prometheus client_model v0.6.3 / common v0.72.0 / procfs v0.22.0, golang.org/x/{net v0.63.0, oauth2 v0.37.0, sys v0.50.0,
+term v0.48.0, time v0.14.0}, and others listed in `go.mod`. **golang.org/x/text moved from v0.41.0 to v0.44.0** (an
+indirect dependency of pgx, raised by the new modules' requirements). Test-only: `k8s.io/client-go/kubernetes/fake` and
+`google.golang.org/grpc/test/bufconn` (same modules).
+
+**ext_proc API mapping evidence (`SRC`, GitHub API, 2026-12-07).** The go-control-plane `envoy/` module is mirrored from
+the Envoy repository's `api/` tree. The commit behind tag `envoy/v1.39.0` says "Mirrored from envoyproxy/envoy @
+c7c7b0d009e6006844a31715ddeef62ed5c79c0a"; Envoy tag `v1.39.0` (`8eea3285d6bd…`) is 11 commits ahead of that commit, 0
+behind. The ext_proc API trees are byte-identical at c7c7b0d and at Envoy tag **v1.39.6** (`aacd0340210b…`):
+`api/envoy/service/ext_proc` tree `cc71995c5fec15e1d8ecbda5015488540c99f70c` at both, `api/envoy/extensions/filters/http/ext_proc`
+tree `fc0022ff31f08522e5e84f0f74a995e8a13c80e1` at both; the imported `config/core/v3/base.proto`
+(`8d2ede9e65e0…`) and `type/v3/http_status.proto` (`40d697beefc4…`) blobs are also identical. So the picker's
+generated types equal the API of the Envoy it talks to. (`gh api repos/envoyproxy/envoy/contents/<path>?ref=<ref>` and
+`repos/envoyproxy/go-control-plane/git/tags/…`.)
+
