@@ -335,6 +335,59 @@ func TestErrorClasses(t *testing.T) {
 	})
 }
 
+// pausingClock is the real clock with a pause before its pauseOn-th reading (1-based): it models a goroutine that is
+// descheduled just before it reads a time stamp.
+type pausingClock struct {
+	inner   *MonoClock
+	pause   time.Duration
+	pauseOn int64
+	calls   atomic.Int64
+}
+
+func (c *pausingClock) NowUs() MonoUs {
+	if c.calls.Add(1) == c.pauseOn {
+		time.Sleep(c.pause)
+	}
+	return c.inner.NowUs()
+}
+
+func (c *pausingClock) SleepUntil(ctx context.Context, t MonoUs) error {
+	return c.inner.SleepUntil(ctx, t)
+}
+
+// TestTimeoutLatencyNotBelowTimeout: a request that times out records t_done − t_send ≥ its timeout by construction,
+// because t_send is read before the deadline is armed. With one arrival the readings are T0 (Run), t_send, t_done
+// (send); the clock pauses 100 ms before the second one, i.e. between the goroutine's start and its t_send reading.
+// With the deadline armed before t_send (the order before P-M1.7c; CI 47826159987 measured 795 131 µs for an
+// 800 000 µs timeout) this records about 700 ms.
+func TestTimeoutLatencyNotBelowTimeout(t *testing.T) {
+	release := make(chan struct{})
+	srv := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+		select {
+		case <-release:
+		case <-r.Context().Done():
+		}
+	}))
+	t.Cleanup(srv.Close)
+	t.Cleanup(func() { close(release) })
+	s := oneTargetSpec(serverAddr(t, srv), 1, 1)
+	plans := classPlans(t)[:1] // read only: timeout 300 + 500 ms
+	plans[0].Mix = 1
+	sched := &Schedule{Classes: plans, Gateways: []string{"gw-a"},
+		Arrivals: []Arrival{{OffsetUs: 0, Class: 0, Size: 1, Key: 0, Gateway: 0}}}
+	timeoutUs := MonoUs((plans[0].RouteTimeoutMs + timeoutSlackMs) * 1000)
+	clock := &pausingClock{inner: NewMonoClock(), pause: 100 * time.Millisecond, pauseOn: 2}
+	res := NewSender(s, sched, clock).Run(context.Background())
+	r := res.Records[0]
+	lat := r.TDoneUs - r.TSendUs
+	if clock.calls.Load() != 3 {
+		t.Fatalf("clock read %d times, want 3 (T0, t_send, t_done)", clock.calls.Load())
+	}
+	if r.Err != ErrTimeout || lat < timeoutUs {
+		t.Fatalf("record %+v: latency %d µs, want a timeout with latency ≥ %d µs", r, lat, timeoutUs)
+	}
+}
+
 func TestRunCancelled(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
 	t.Cleanup(srv.Close)

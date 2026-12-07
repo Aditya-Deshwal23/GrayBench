@@ -112,12 +112,15 @@ func (snd *Sender) Run(ctx context.Context) *Result {
 func (snd *Sender) send(i int, a Arrival, rec Record, due MonoUs, res *Result) {
 	timeout := time.Duration(snd.sched.Classes[a.Class].RouteTimeoutMs+timeoutSlackMs) * time.Millisecond
 	target := snd.sched.RequestTarget(a)
+	// t_send is read BEFORE the deadline is armed, so the deadline is at least t_send + timeout and a request that
+	// times out records t_done − t_send ≥ timeout even if this goroutine is paused between the two lines (CI
+	// 47826159987 recorded 795 131 µs for an 800 000 µs timeout with the old order).
+	rec.TSendUs = snd.clock.NowUs()
 	// The request context is not derived from the run context: a request already sent always runs to its deadline.
 	reqCtx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
 	deadline, _ := reqCtx.Deadline()
 
-	rec.TSendUs = snd.clock.NowUs()
 	resp, err := snd.clients[a.Gateway].do(reqCtx, deadline, target, rec.LID)
 	rec.TDoneUs = snd.clock.NowUs()
 

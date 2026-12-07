@@ -167,6 +167,16 @@ scheduled 59 761, all sent, one after 60 s), dropped client_overload 0**; per ga
 response 404; **send lag p50 / p99 / max 581 / 1 327 / 16 052 µs** (reported only, no threshold yet); max in flight 34;
 schedule hash `5db187a1…` (same as both development runs).
 
+**2026-12-08 note (P-M1.7c Phase 1; loadgen measurement fix, no data-format change).** CI 47826159987 attempt 1
+failed `TestErrorClasses/timeout` with 795 131 µs recorded for an 800 000 µs timeout: `internal/loadgen/sender.go` armed
+the request deadline (`context.WithTimeout`) before reading t_send, so a goroutine paused between the two lines recorded
+a timed-out request as faster than its timeout (too low by the pause). The sender now reads t_send first and then
+arms the deadline (only the deadline moves relative to t_send; a request that completes before its deadline is timed
+as before), so a timed-out request records `t_done_us − t_send_us` ≥ its timeout by construction (new test
+`TestTimeoutLatencyNotBelowTimeout`: a clock that pauses 100 ms before the t_send reading; it records ≈ 700 ms with the
+old order and ≥ 800 ms with the new one). The existing test's bounds are unchanged. Record fields, `requests.jsonl.gz`
+and `loadgen_summary.json` are unchanged; runs recorded before this fix keep their values.
+
 ## 8. svc testbed profile, calibration v1 and the M1.3 IT rate (2026-12-04, P-M1.3; testbed settings, not frozen values)
 
 Evidence `K8S` for the svc testbed profile on this cluster. The calibration runs used the uncommitted P-M1.3 tree (images
