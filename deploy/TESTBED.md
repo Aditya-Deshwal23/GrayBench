@@ -844,3 +844,88 @@ peer IP, not ip:port (D-050). The 10 ms messageTimeout was exceeded on 10 of 10 
 comes from the picker, the gRPC path or host stalls (D-042) is not separated here — Gate C0 (AT-I03, AT-I08) measures it
 on a measurement host. After the ITs: `graybench arms rollback` baseline verified (0 arm objects; Gateway and the four
 HTTPRoutes Accepted/ResolvedRefs) and `make it TEST=kind_up` **PASS 7/7**.
+
+## 12. P-M1.7c Mac qualification trial, profile M4 (D-053; testbed stability / host qualification — not B0, not A/A)
+
+Workspace task P-M1.7c: does the Mac pass a pre-declared healthy series under the 4-CPU quiet profile M4 (D-053)?
+Healthy runs only; no fault, no arm. Seed block 91700–91799 (`experiments/SEED_REGISTRY.md`). Raw data in
+`.graybench-data/stability/p-m1.7c/` and `.graybench-data/host/powermetrics.txt` (git-ignored). Agent: Claude Code /
+Opus 5.5 (`claude-opus-5-5`).
+
+### 12.0 Operational definitions (fixed 2026-12-08 in the Phase 0 commit, before any M4 run)
+
+These make D-053 executable; they do not change it. Where D-053 is terse, the reading chosen is stated.
+
+**Host conditions (profile M4).** Docker VM NCPU 4, MemTotal 10 419 503 104 bytes (`docker info`); Docker Desktop
+4.82.0 (233772), Engine 29.6.1, VMM Apple Virtualization framework (user); kind nodes `nproc` 4, MemTotal 10 175 296 kB,
+kernel 6.12.76-linuxkit. Recorded at the series start and end: `docker info` NCPU/MemTotal, `docker version` server
+line, `pmset -g batt` first line, `pmset -g` lowpowermode, lid state (`ioreg -r -k AppleClamshellState`), the ten
+busiest macOS processes, and the powermetrics file size (it must grow). Per run the IT stores `quiet_machine.json`
+(AC power, macOS load average).
+
+**Budget v3 (rule).** requests = limits, Guaranteed QoS; total 3.6 CPU + 0.4 reserve = 4.0. Rows that keep their
+budget v2 value because the D-039 rule (max(250m, 2 × p99 use)) is re-checked, not re-derived, on the provisional run:
+Envoy ×2 (envoy 250m + shutdown-manager 100m; `deploy/testbed/10-gateway.yaml`, shared with budget v2) 0.70; loadgen
+Job 250m (IT template, shared) 0.25; depstub 100m; EG controller budget 0.2 (chart default, no CPU limit); Toxiproxy
+sidecars 5 × 50m = 0.25. Picker **100m** (D-053: ≤ 100m; no traffic without an arm). Fixed total 1.60. The remaining
+**2.0 CPU go to the five svc containers and Postgres in proportion to their measured mean CPU use** at 50 req/s:
+svc container = ⌊2.0 × u_svc / (u_svc + u_pg) / 5⌋ to 10m, Postgres = 2.0 − 5 × svc container. u = container
+cgroup `usage_usec` over the measured window ÷ its length (sampler v2, container cgroups, interpolated as in rule (b)
+below; u_svc = sum of the five svc containers). Mean use over a window equals the CPU work done in it even when a quota
+throttles (throttling delays work, it does not remove it), as long as the run keeps up (rate check PASS). Memory as
+budget v2. Overlay `deploy/helm/graybench/values-testbed-m4.yaml`, selected by `make deploy-testbed TESTBED_PROFILE=m4`.
+
+**Provisional run (seed 91700).** Fixed rows as above; svc container 220m × 5 and Postgres 900m (the 2.0 CPU split in
+the ratio of the budget v2 limits, 3.35 : 2.65); calibration v2 constants (D-040); calibration mode, 50 req/s, 90 s
+with a 30 s warm-up, sampler on. Only its CPU use is used. If its job or rate check fails, STOP.
+
+**Calibration v3 (seeds 91701–91709).** Budget v3 deployed; D-040 method: calibration mode, 50 req/s, 90 s with a 30 s
+warm-up, sampler on; list base_rows and search base_iters (depstub delay only if export is outside ±15 %) adjusted from
+run to run as in D-035/D-040; calibration v3 = the constants of the first run whose list, search and export means are
+all within ±15 % of 35 / 70 / 260 ms (its SLO checks are reported). None within 9 runs ⇒ STOP.
+
+**R_q.** R_q = 5 × ⌊r50 / 5⌋ with r50 = the IT's `rate_for_50pct_svc_cpu` of the calibration v3 run = 0.5 × Σ svc
+pod CPU limits (svc container + Toxiproxy sidecar) ÷ svc pod CPU per request (`svc_cpu_per_request_ms`: svc pod
+cgroups over the IT's CPU-snapshot window ÷ requests sent — the quantity of D-040 and D-042). If |R_q − 50| > 10: one
+calibration-mode run at R_q with the v3 constants (next seed of 91701–91709); means within ±15 % ⇒ calibration v3 and
+R_q stand; otherwise STOP (no further tuning).
+
+**Ceiling check (D-041 method).** Calibration mode, 90 s with a 30 s warm-up, sampler on, one run each: seed 91710 at
+R_q, 91711 at R_q + 10. Run PASS = the IT's PASS 6/6. R_q FAIL ⇒ STOP (no series); R_q + 10 is reported only.
+
+**Series.** Seeds 91720–91739 in order; `tools/it/stability_series.sh` with sampler `on`, `SVC_IT_RATE` = R_q,
+`SVC_IT_DURATION_S=240`, `SVC_IT_WARMUP_S=60` (measured window [60, 240) s), mode `it`, `STABILITY_BASE=stability/p-m1.7c`,
+cool-down `STABILITY_COOLDOWN_S=120` (idle sleep after every run but the last); started once as ONE detached
+background job (`nohup` + `caffeinate`); the quiet-machine guard as is (a trip waits 60 s and retries the same seed).
+Baseline routing is verified before the start (0 EnvoyExtensionPolicy / BackendTrafficPolicy in `graybench`). Images:
+those built by `make images` from the clean Phase 1 commit (no `-dirty`), also used for the provisional run,
+calibration v3 and the ceiling check; Phase 2 deploys with `tools/deploy-testbed.sh` directly so `make images` does not
+rebuild them.
+
+**Rule (a).** A run PASSes when `svc_healthy` prints "PASS 6/6 checks" (svc_pods, job, rate, slo, non2xx, pod_echo: the
+existing healthy criteria; D-053 names slo, non2xx and pod_echo, the other three are the same IT's preconditions). A
+run without a verdict line counts as FAIL. (a) holds iff 20/20 runs PASS.
+
+**Rule (b).** Per run c_w = Σ over the svc pods of [U_p(t_e) − U_p(t_s)] ÷ N_w, where U_p is the **pod** cgroup
+`cpu.stat usage_usec` (svc + Toxiproxy containers: the cgroups of D-042's quantity) from the sampler v2 node logs,
+linearly interpolated at the VM times t_s = t_ready + 60 s and t_e = t_ready + 240 s (t_ready = the loadgen "schedule
+ready" log time, VM clock, as in `tools/it/stall_timeline.py`), over the svc pods sampled on both sides of the window;
+N_w = requests sent in the measured window (`loadgen_summary.json` `measured_window.sent`; under (a) each was served
+with a 2xx). (b) holds iff max c_w ÷ min c_w ≤ 1.15 over the 20 runs. If any run lacks usable sampler data, (b) is
+evaluated on the IT's whole-run `svc_cpu_per_request_ms` for all 20 runs and the report says so; that quantity is
+reported beside c_w for every run anyway. **Verdict = PASS iff (a) and (b).** The series is never re-run.
+
+**Report only** (`tools/it/qualification_report.py`, written before the series starts):
+- thermal pressure: powermetrics "Current pressure level" of the samples whose time stamp (host clock, end of the 5 s
+  sample) lies in [t_s, t_e]; the VM clock follows the host clock (offset not measured; report-only), counts per level;
+- cluster residency: mean "HW active residency" (%) and "HW active frequency" (MHz) of the E-Cluster (CPU 0–5) and the
+  S-Cluster (CPU 6–9; powermetrics' name on this Mac17,3 for the non-efficiency cluster, D-053's "P") over the same
+  samples; mean CPU power (mW);
+- VM busy cores: `/proc/stat` busy cores per 1 s bin (`timeline.json` `vm_busy_cores`) in the measured window, median
+  and max;
+- throttling: CFS throttled periods / periods and throttled seconds over the measured window of the svc containers
+  (sum of 5) and the Postgres container (sampler v2 container cgroups); samples with a thermal pressure other than
+  Nominal;
+- per class: sample sd (n − 1) of ln(p99 in ms) over the 20 runs, with median, min and max;
+- first 10 vs last 10 runs: PASS count, c_w mean / min / max, per-class median p99, thermal levels, mean residency;
+- macOS load1 (before each run and the sampler's median during it).

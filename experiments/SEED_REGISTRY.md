@@ -85,3 +85,9 @@ seed; the rest is spare. All `SIM`. The selftest's EST-2 reproduction uses EST-2
 Usage note (2026-12-07, P-M5.1): seed 91600 was first used by a development deploy of the picker (`tools/deploy-testbed.sh`,
 18:25 IST) shortly before this row was committed in the same phase, and served 6 manual smoke requests through the arm;
 nothing was recorded (no decision log, no run). The IT seeds 91601–91603 are used only after this row is committed.
+
+Registration (2026-12-08, P-M1.7c Phase 0, before first use):
+
+| Range | Use | Source | Registered |
+|---|---|---|---|
+| 91700–91799 | P-M1.7c Mac qualification trial under profile M4 (D-053): healthy `svc_healthy` runs only (no faults, no arm), testbed stability / host qualification — not B0, not A/A, no hypothesis test. Sub-allocation: 91700 provisional use measurement at 50 req/s (budget v3 derivation); 91701–91709 calibration v3 (incl. the one re-check at R_q, if needed); 91710 ceiling check at R_q, 91711 at R_q + 10; 91712–91719 spare; **91720–91739 the qualification series** (20 runs, in order); 91740–91799 spare. A seed whose quiet-machine guard trips is retried, never skipped; a seed is never reused for another run | user, 2026-12-07 (P-M1.7c task prompt: "seeds from a newly registered block"); D-053; `deploy/TESTBED.md` §12 | 2026-12-08 (P-M1.7c Phase 0), before first use |

@@ -22,21 +22,29 @@ passage now lives: `docs/history/GRAYBENCH_RECOVERY_CHECKPOINT.md`, addendum "Ph
   development host (`K8S-dev`, not a measured result); M2.2 done; M2.3a done with a known limitation (AT-R03 v1, `SIM`);
   M3 in progress (Gate A: 0 of 8 interviews); M12.0–M12.2 done, M12.4 in part (console API and web, D-045, D-046);
   console paused after task C2 (D-047); M5.1 done functionally on the D-042 development host (picker stub on P2,
-  `PROXY` + `K8S-dev`: AT-I01 99.90 %, AT-I07, AT-I09; D-048, D-049); next P-M4.1 (supervisor to confirm); measured work
-  waits for a measurement host (D-042). Details:
+  `PROXY` + `K8S-dev`: AT-I01 99.90 %, AT-I07, AT-I09; D-048, D-049); per-gateway key = Envoy pod IP (D-052);
+  P-M1.7c in progress: Mac qualification trial under the pre-declared 4-CPU profile M4 (D-053); next P-M4.1
+  (supervisor to confirm); measured work waits for a measurement host (D-042). Details:
   `progress-tracker.md` §2 + Status log (D-029) and HANDOFF.
 - Evidence so far: `SRC`, `UNIT` and `SIM`; `K8S` for the testbed infrastructure (kind + EG v1.9.4 + 2 Envoy
   replicas, M1.1), for loadgen at 1 000 req/s against the two Envoy pods (no backend, all 404; M1.6) and for svc behind
   Envoy Gateway on kind (4 classes, Toxiproxy sidecars, depstub, Postgres; healthy p99 within SLO at 80 req/s, D-036 — 300 req/s
-  not feasible on the 8-CPU Docker VM; calibration v1 D-035, v2 D-040 with CPU budget v2 D-039; M1.3; healthy runs at 80
-  req/s pass only intermittently, P-M1.7: 10/20 and 12/20). Code includes the P-M2.1 runner specification, freeze,
-  resumable orchestration, Kubernetes backend, collection/reporting and seed CLI (`UNIT`; functional smoke
-  `K8S-dev`, D-042); the pure typed-clock/receipt `internal/feedback` package, svc (`internal/svc`, `cmd/svc`, Helm
-  chart, `graybench routes render`; `UNIT` + `K8S`), the
-  loadgen (`internal/loadgen`, `cmd/loadgen`, `UNIT` + `K8S`), the class-table loaders
-  (`internal/classes`, `graybench_runner.classes`, `UNIT`, D-034), the
-  B0 analysis (unit tests on SYNTHETIC data) and the C3-CG2.1 golden-vector generator with 234 vectors (`sim/golden`, `SIM`). No picker has run on Envoy, Envoy Gateway or Kubernetes. The P-M2.1 smoke exercised healthy and F-CPU traffic on kind, functionally only (`K8S-dev`, D-042); receipt v2 logging was exercised on kind at 80 req/s for 60 s (`K8S`, M1.4);
-  Gate A: 0 of 8 interviews. Never state more.
+  not feasible on the 8-CPU Docker VM; calibration v1 D-035, v2 D-040 with CPU budget v2 D-039; M1.3). Healthy runs at 80
+  req/s pass only intermittently on the Mac (P-M1.7: 10/20 and 12/20; P-M1.7b: 6/10 without and 9/10 with the light
+  sampler; svc CPU per request drifted 12.0 → 17–22 ms), so the Mac is a development host (D-042): its runs give
+  functional evidence (`K8S-dev`), never measured claims. `PROXY` + `K8S-dev` (functional only): the picker **stub**
+  (uniform random Ready endpoint, no C3-CG2.1 logic) ran behind Envoy Gateway ext_proc on P2 (arm `c3cg_pergw`: AT-I07
+  24/24, AT-I09 0 violations, AT-I01 9 990 / 10 000 = 99.90 %; D-049–D-051); no latency or overhead number is claimed.
+  The P-M2.1 smoke exercised healthy and F-CPU traffic on kind, functionally only (`K8S-dev`); receipt v2 logging was
+  exercised on kind at 80 req/s for 60 s (`K8S`, M1.4). Code includes the P-M2.1 runner (specification, freeze,
+  resumable orchestration, Kubernetes backend, collection/reporting, seed CLI; `UNIT`), the runner statistics and the
+  AT-R03/AT-R04 replay tooling (`UNIT` + `SIM`, M2.2, M2.3a), the pure typed-clock/receipt `internal/feedback` package,
+  svc (`internal/svc`, `cmd/svc`, Helm chart, `graybench routes render`; `UNIT` + `K8S`), the loadgen
+  (`internal/loadgen`, `cmd/loadgen`, `UNIT` + `K8S`), the picker stub and `graybench arms` (`UNIT`), the
+  class-table loaders (`internal/classes`, `graybench_runner.classes`, `UNIT`, D-034), the read-only console API (`UNIT` +
+  `K8S-dev`) and web (`UNIT`; D-045–D-047), the B0 analysis (unit tests on SYNTHETIC data) and the C3-CG2.1 golden-vector generator
+  with 234 vectors (`sim/golden`, `SIM`). No C3-CG2.1 picker has run outside simulation; no B0, A/A, pilot or Gate C0
+  run exists; Gate A: 0 of 8 interviews. Never state more.
 
 ## 2. Standing rules (set by the user; apply to all work)
 1. **Superseded by the user on 2026-12-03 (push policy, user-authored):** after a task's acceptance criteria pass and its

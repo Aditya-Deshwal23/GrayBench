@@ -27,6 +27,7 @@
 `v1.24 · 2026-12-06 · C1 (P-M12.1 adapted by D-045): §U1 console API as built (endpoints, sources[], planned/sealed/not_measured, SSE heartbeat; live bins deferred; TS client → P-M12.2)`
 `v1.25 · 2026-12-06 · C2 (P-M12.2, P-M12.4 Overview + Picker): §U1 dated note — API corrections (H8/H9, seven gates, GET /, chain endpoint, SSE ?last_event_id=, run dirty flag) and console/web as built`
 `v1.26 · 2026-12-07 · P-M5.1: §S5 picker stub as built and the ext_proc stream/connection model (D-050); §S6 P2 functional on EG v1.9.4, ReferenceGrant, Accepted vs xDS convergence (D-049, D-051)`
+`v1.27 · 2026-12-08 · P-M1.7c Phase 0: §S5 per-gateway key = Envoy pod IP (D-052)`
 
 **What this is.** A dense digest so that any coding agent, in any account or tool, can work on GrayBench without chat
 history. It is **not an authority**: if it disagrees with a source document (§A1), the source wins. Report the
@@ -824,6 +825,8 @@ event or a successful 10 s API probe; readiness = allow-list synced and fresh; o
 EnvoyExtensionPolicy per class route, one connection per class per Envoy replica — so the peer **ip:port is a
 (replica, class) connection, the peer IP is the gateway**; the per-gateway key above is open until M7.1 (D-050; index §3
 row 30).
+
+**2026-12-08 (D-052, user decision 2026-12-07; refines "State per gateway g" above).** "Peer address" means the ext_proc peer **IP** (the Envoy pod), never ip:port: the picker keys per-gateway state by the Envoy pod IP, and the arm keeps one EnvoyExtensionPolicy per class route. One Envoy replica is one gateway with one load view across classes (reference `c3cg2_pg`); per-class connections (D-050) and their counts (workers, reconnects) do not define gateways. An Envoy restart gives a new IP and a new gateway state; the old state is garbage-collected after 60 s (AT-U16); IP reuse inside that window is a known edge case for M7.3. Index §3 row 30 is closed by D-052.
 
 ### S6 Integration (Gate C0 decides; R-014)
 
