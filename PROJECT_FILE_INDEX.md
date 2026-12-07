@@ -213,6 +213,7 @@ are one row each with a file count and their manifest.
 | `docs/design/tokens.json` | Design tokens | The single source of the brief §U2 colour values (light and dark), the frozen chart series, contrast rules, typography, spacing, layout and motion values | Domain | editable only with a D-row (D-046) | read by `tools/design/contrast.py` (`make design-check`); `console/web` tokens (P-M12.2) | any token or contrast question |
 | `docs/design/screens/{overview,picker}-{light,dark}.png` | Documentation | Screenshots of the Overview and Picker inspector at 1440 × 900 in both themes, real data from the D-042 development host (task C2; `make console-screens`) | Documentation | regenerated, never edited | `console/web/e2e/screenshots.spec.ts` | showing the console |
 | `docs/design/brand/{glyph,wordmark}.svg` | Brand | Original 2 × 2 grid glyph (one grey cell = the slow pod-class cell) and the "GrayBench" wordmark in IBM Plex Mono 500; no third-party marks | Domain | editable | design doc §8 | app shell, README, thesis figures |
+| `docs/design/CONSOLE_BACKLOG.md` | Backlog | Console work paused after task C2 (D-047): the C2 known limitations and the post-C2 review findings (evidence labels SRC/UNIT both "Record", truncated cells at 1440 px, missing M12/M12.0 titles, fixtures from a dirty tree, deferred screens and M12.5) | Documentation (no decision) | editable | D-047; HANDOFF C2 entry | resuming console work |
 
 ### 1.14 console (task C1: read-only console API, P-M12.1 adapted by D-045; web = task C2)
 
