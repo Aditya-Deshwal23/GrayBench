@@ -28,6 +28,10 @@ Run monitor, Testbed).
 `c3cg_pergw`) on the D-042 development host — functional only (`PROXY` + `K8S-dev`): AT-I01 9 990 / 10 000 = 99.90 %,
 AT-I07 and AT-I09 passed (`deploy/TESTBED.md` §11.2; D-049). This supersedes "No picker has run" above; no latency or
 overhead number exists (Gate C0, P-M5.3). The console is paused after task C2 (D-047).
+**2026-12-08 (P-M1.7c):** the Mac qualification trial under the 4-CPU profile M4 (D-053; overlay
+`values-testbed-m4.yaml`, `make deploy-testbed TESTBED_PROFILE=m4`) stopped before its series: the svc-only load rule
+gave R_q = 90 req/s, where Postgres saturates (`deploy/TESTBED.md` §12.3). The Mac stays a development host (D-042);
+a user decision is pending.
 
 Live status: `progress-tracker.md` Status log (D-029) and `docs/agent/HANDOFF.md`.
 

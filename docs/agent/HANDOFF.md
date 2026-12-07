@@ -2,6 +2,64 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-08 — P-M1.7c Mac qualification under profile M4 (D-053), D-052 and the loadgen t_send fix — Claude Code / Opus 5.5 (`claude-opus-5-5`)
+
+State before: `6a524d9` = origin/main, clean tree, `make verify-frozen` ALL OK; Docker NCPU 4 (user change), MemTotal
+10 419 503 104 bytes; AC power, Low Power Mode off, lid open. Opening check failed once: `.graybench-data/host/powermetrics.txt`
+held only its header and no powermetrics process ran → reported and stopped; the user restarted it (`-b 1`), after which
+it grew every 5 s with thermal pressure and E-/S-cluster lines. `kind_up` PASS 7/7, but under budget v2 only 4 of 5 svc
+pods ran on the 4-CPU VM (Pending + `OutOfcpu`).
+State after: **P-M1.7c stopped (decision needed)** at the calibration re-check, before the ceiling check and the series.
+The cluster runs profile M4 (budget v3 + calibration v3, images `47d601fafa3a`); `kind_up` PASS 7/7, svc 5/5 Ready.
+
+Commits (each: `make check` exit 0, `git push origin main`, `gh run watch`):
+1. `f4a12ff` docs: D-052 per-gateway key, D-053 M4 trial pre-declared (Phase 0) — CI 47892405459 success.
+2. `47d601f` loadgen: read t_send before arming the request deadline (Phase 1) — CI 47893190190 success.
+3. `fdd5dd5` deploy: profile M4 overlay, budget v3, calibration v3; R_q re-check STOP (Phase 2) — CI in the final report.
+4. this commit: records (Status log, `CLAUDE.md` status line, HANDOFF).
+
+Done (evidence):
+- D-052 (user decision 2026-12-07): per-gateway key = Envoy pod IP, one EnvoyExtensionPolicy per class route; brief §S5
+  note (v1.27); index §3 row 30 resolved. `architecture.md` §8 text unchanged (the D-row is the record).
+- D-053 recorded before any M4 run, with the powermetrics command, Docker Desktop 4.82.0 (233772), VMM Apple
+  Virtualization framework (user's screenshot); operational definitions in `deploy/TESTBED.md` §12.0 (same commit):
+  budget v3 split rule, provisional run, calibration stop rule, R_q formula and re-check, ceiling, series, rule (a) =
+  PASS 6/6, rule (b) = window svc CPU per request from sampler v2 pod cgroups ÷ `measured_window.sent`, report-only items.
+  Seeds 91700–91799 registered before first use. `CLAUDE.md` §1 "Evidence so far" bullet updated (user permission).
+- Loadgen (`UNIT`): t_send read before `context.WithTimeout`; `TestTimeoutLatencyNotBelowTimeout` fails with the old
+  order (700 363 µs for an 800 000 µs timeout) and passes now; existing bounds unchanged; no data-format change
+  (TESTBED §7 note).
+- Profile M4 (`K8S-dev`, qualification, not B0; TESTBED §12): overlay `values-testbed-m4.yaml` via `make deploy-testbed
+  TESTBED_PROFILE=m4` (budget v2 stays the default; `make lint` renders the overlay). Provisional run 91700 (50 req/s):
+  u_svc 0.6231, u_pg 0.5212 cores → budget v3 svc 210m, Postgres 950m, picker 100m (other rows as v2; 3.6 + 0.4).
+  Calibration v3 (runs 91701–91703): list 31 000, search 440 000, depstub 257 ms; 91703 means +1.1 / +8.3 / +2.3 %,
+  6.983 ms svc CPU per request → r50 93.08 → **R_q = 90**. Re-check at 90 req/s (91704): list +415.2 %, search +48.7 %,
+  171 non-2xx; Postgres container 0.867 of 0.95 CPU, throttled in 452 of 599 periods; svc containers at 59 % of quota;
+  VM busy ≤ 1.97 of 4 → **STOP** (§12.0). Ceiling check (91710/91711) and series (91720–91739) NOT RUN.
+- Report-only: 440 powermetrics samples (23:51–00:28 IST), all thermal pressure "Nominal"; E-cluster residency
+  46.5–50.8 %, S-cluster 64.0–81.0 % in the budget v3 runs. B0 parameters whose meaning changes under M4: TESTBED §12.4
+  (F-CPU 1 burner = 4.76 × a 210m limit vs 2 = 2.99 × under v2; the load rule; export p99 sample size; latency
+  composition). No B0 value changed.
+- Tooling (`UNIT`): `tools/it/qualification_report.py` (`use`, `series`) + 8 tests; `stability_series.sh`
+  `STABILITY_COOLDOWN_S` (default 0). Context sync: tracker (D-052, D-053, Status log), SEED_REGISTRY, TESTBED §7 note and
+  §12, brief v1.27/v1.28, PROJECT_FILE_INDEX (rows, §3 rows 30/31), `CLAUDE.md` §1, this entry.
+
+Open / blocked:
+- **Decision needed (index §3 row 31):** D-053's R_q reads B0's load rule as svc pods only; under budget v3 that gives
+  90 req/s, where Postgres saturates. D-053 defines no outcome for a STOP before the series, and another attempt needs
+  a new pre-declared series. Options: (1) close this attempt as not qualified → D-053's FAIL branch (D-042 stands; same
+  profile on a 4-core codespace); (2) a new pre-declared M4 series with R_q from the most loaded quota-bound role (at 50
+  req/s Postgres 49 %, svc 26 % → R_q = 50, budget v3 and calibration v3 unchanged); (3) re-split budget v3 toward
+  Postgres and recalibrate. Agent recommendation: (2) — it keeps every recorded M4 value, tests exactly the D-042 drift
+  question with rule (b), and matches the prereg's unqualified "pod CPU ≈ 0.5"; it needs a new D-row first.
+- The user's powermetrics window is still running (`caffeinate -ims sudo powermetrics …`); stop it with Ctrl-C when no
+  M4 run is planned.
+- The cluster is left on profile M4; an 8-CPU host redeploys with plain `make deploy-testbed`.
+- Seeds 91704 used for the re-check; 91705–91799 unused.
+
+Next prompt: the user's decision on index §3 row 31 (then a new pre-declared M4 series, or the codespace
+qualification); P-M4.1 stays next in the plan (supervisor to confirm).
+
 ## 2026-12-07 — P-M5.1 integration spike (picker stub on P2) with the post-C2 sequencing records — Claude Code / Opus 5.5 (`claude-opus-5-5`)
 
 State before: `de9dc74` = origin/main, clean tree, `make verify-frozen` ALL OK, `make it TEST=kind_up` PASS 7/7, svc 5/5
