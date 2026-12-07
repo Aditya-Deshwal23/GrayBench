@@ -1,0 +1,197 @@
+{{- /*
+Picker stub (P-M5.1), testbed profile. Namespace graybench-system (created by deploy/testbed/00-namespace.yaml);
+reads only the EndpointSlices and the Service of graybench/svc (Role in the release namespace). Deploying it changes no
+routing: the picker is in the request path only while an arm (graybench arms apply) attaches an EnvoyExtensionPolicy.
+*/ -}}
+{{- if and (include "graybench.testbed" .) .Values.picker.enabled }}
+{{- $p := .Values.picker }}
+{{- $ns := $p.namespace }}
+{{- $needsData := or $p.decisionLog $p.debugReceivedHeaders }}
+{{- if and $needsData (not $p.hmacSecret) }}{{ fail "picker.decisionLog / picker.debugReceivedHeaders need picker.hmacSecret" }}{{ end }}
+{{- if and $needsData (eq (toString $p.runId) "none") }}{{ fail "picker.decisionLog / picker.debugReceivedHeaders need picker.runId" }}{{ end }}
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: picker
+  namespace: {{ $ns }}
+  labels:
+    {{- include "graybench.labels" . | nindent 4 }}
+    app.kubernetes.io/name: picker
+---
+# Read-only allow-list access in the target namespace only (brief §S5; architecture §12): no Secrets, Pods or writes.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: picker-allowlist
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "graybench.labels" . | nindent 4 }}
+    app.kubernetes.io/name: picker
+rules:
+  - apiGroups: [""]
+    resources: [services]
+    verbs: [get, list, watch]
+  - apiGroups: [discovery.k8s.io]
+    resources: [endpointslices]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: picker-allowlist
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "graybench.labels" . | nindent 4 }}
+    app.kubernetes.io/name: picker
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: picker-allowlist
+subjects:
+  - kind: ServiceAccount
+    name: picker
+    namespace: {{ $ns }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: picker-config
+  namespace: {{ $ns }}
+  labels:
+    {{- include "graybench.labels" . | nindent 4 }}
+    app.kubernetes.io/name: picker
+data:
+  classes.yaml: |
+    {{- .Values.classesYaml | nindent 4 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: picker
+  namespace: {{ $ns }}
+  labels:
+    {{- include "graybench.labels" . | nindent 4 }}
+    app.kubernetes.io/name: picker
+spec:
+  selector: {app.kubernetes.io/name: picker}
+  ports:
+    - {name: grpc, port: 9002, targetPort: grpc, protocol: TCP}
+---
+# The arm's EnvoyExtensionPolicies (namespace {{ .Release.Namespace }}) reference this Service across namespaces; the
+# Gateway API requires a ReferenceGrant in the referent namespace for that (EG v1.9 API reference, BackendObjectReference
+# "namespace"; deploy/EG_V1_9_4_DOC_CHECK.md §4).
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: ReferenceGrant
+metadata:
+  name: picker-from-graybench-policies
+  namespace: {{ $ns }}
+  labels:
+    {{- include "graybench.labels" . | nindent 4 }}
+    app.kubernetes.io/name: picker
+spec:
+  from:
+    - group: gateway.envoyproxy.io
+      kind: EnvoyExtensionPolicy
+      namespace: {{ .Release.Namespace }}
+  to:
+    - group: ""
+      kind: Service
+      name: picker
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: picker
+  namespace: {{ $ns }}
+  labels:
+    {{- include "graybench.labels" . | nindent 4 }}
+    app.kubernetes.io/name: picker
+spec:
+  replicas: {{ $p.replicas }}
+  selector:
+    matchLabels: {app.kubernetes.io/name: picker}
+  template:
+    metadata:
+      labels:
+        {{- include "graybench.labels" . | nindent 8 }}
+        app.kubernetes.io/name: picker
+      annotations:
+        graybench.io/config-sha256: {{ .Values.classesYaml | sha256sum }}
+        graybench.io/image-id: {{ .Values.imageIDs.picker | quote }}
+    spec:
+      serviceAccountName: picker
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 10
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: picker
+          image: {{ required "images.picker is required (make images; bin/image/picker.ref)" .Values.images.picker }}
+          imagePullPolicy: Never
+          command: ["/picker"]
+          args:
+            - --classes=/etc/graybench/classes.yaml
+            - --listen=:9002
+            - --http-listen=:9090
+            - --namespace={{ .Release.Namespace }}
+            - --service=svc
+            - --service-port=8080
+            - --seed={{ int64 (required "picker.seed is required" $p.seed) }}
+            - --mode={{ $p.mode }}
+            - --budget-ms={{ $p.budgetMs }}
+            {{- if $needsData }}
+            - --data-dir=/graybench-data
+            - --hmac-key-file=/var/run/graybench/hmac/key
+            {{- end }}
+            {{- if $p.decisionLog }}
+            - --decision-log
+            {{- end }}
+            {{- if $p.debugReceivedHeaders }}
+            - --debug-received-headers
+            {{- end }}
+            {{- if $p.injectDelayMs }}
+            - --inject-delay-ms={{ int64 $p.injectDelayMs }}
+            {{- end }}
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef: {fieldPath: metadata.name}
+            - name: GRAYBENCH_RUN_ID
+              value: {{ $p.runId | quote }}
+          ports:
+            - {name: grpc, containerPort: 9002}
+            - {name: http, containerPort: 9090}
+          readinessProbe:
+            httpGet: {path: /readyz, port: http}
+            periodSeconds: 2
+            timeoutSeconds: 1
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          resources:
+            {{- include "graybench.resources" $p.resources | nindent 12 }}
+          securityContext:
+            {{- include "graybench.containerSecurity" . | nindent 12 }}
+          volumeMounts:
+            - {name: config, mountPath: /etc/graybench/classes.yaml, subPath: classes.yaml, readOnly: true}
+            {{- if $needsData }}
+            - {name: run-data, mountPath: /graybench-data}
+            - {name: hmac, mountPath: /var/run/graybench/hmac, readOnly: true}
+            {{- end }}
+      volumes:
+        - name: config
+          configMap: {name: picker-config}
+        {{- if $needsData }}
+        - name: run-data
+          hostPath: {path: /graybench-data, type: Directory}
+        - name: hmac
+          secret:
+            secretName: {{ $p.hmacSecret }}
+            items: [{key: key, path: key}]
+        {{- end }}
+{{- end }}

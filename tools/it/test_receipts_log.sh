@@ -11,6 +11,7 @@ EG_NS=envoy-gateway-system
 DATA_DIR="$ROOT/.graybench-data"
 LOADGEN_REF="$ROOT/bin/image/loadgen.ref"
 SVC_REF="$ROOT/bin/image/svc.ref"
+PICKER_REF="$ROOT/bin/image/picker.ref" # the chart deploys the picker since P-M5.1
 CHART="$ROOT/deploy/helm/graybench"
 TEMPLATE="$ROOT/deploy/testbed/templates/loadgen-job.yaml"
 REPORT="$ROOT/tools/it/receipts_log_report.py"
@@ -34,6 +35,7 @@ helm_feedback() {
   "$HELM" upgrade --install graybench "$CHART" --kube-context "$CTX" -n "$NS" \
     -f "$CHART/values-testbed.yaml" --set-file classesYaml="$ROOT/deploy/classes.yaml" \
     --set images.svc="$SVC_IMAGE" --set imageIDs.svc="$SVC_IMAGE_ID" \
+    --set images.picker="$PICKER_IMAGE" --set imageIDs.picker="$PICKER_IMAGE_ID" \
     --set-string "svc.feedback=$1" --set-string "svc.runId=$2" --wait --timeout 6m
 }
 restore_off() {
@@ -64,6 +66,7 @@ trap cleanup EXIT
 k get --raw /readyz >/dev/null || { echo "IT $NAME: FAIL cluster '$CTX' not reachable (make kind-up)"; exit 1; }
 read -r IMAGE _ <"$LOADGEN_REF"
 read -r SVC_IMAGE SVC_IMAGE_ID <"$SVC_REF"
+read -r PICKER_IMAGE PICKER_IMAGE_ID <"$PICKER_REF"
 IMAGES_LOADED=1
 TOKEN="$(k -n "$NS" get secret faultd-token -o jsonpath='{.data.token}' | python3 -I -c 'import sys,base64; print(base64.b64decode(sys.stdin.read()).decode("utf-8").strip())')"
 [[ -n "$TOKEN" ]] || { echo "IT $NAME: FAIL faultd token unavailable"; exit 1; }

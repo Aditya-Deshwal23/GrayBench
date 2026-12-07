@@ -1,7 +1,8 @@
 """CLI entry point: `graybench ...` equals `python -m graybench_runner ...` (decision D-025).
 
 Implemented: ``graybench routes render`` (P-M1.3), plus ``freeze``, ``run``, ``report`` and
-``seeds check|allocate`` (P-M2.1), and ``replay`` (P-M2.3a). Other task subcommands remain
+``seeds check|allocate`` (P-M2.1), ``replay`` (P-M2.3a) and ``arms list|render|apply|rollback``
+(P-M5.1; P-M4.1 adds the native arms to the same registry). Other task subcommands remain
 skeletons: they print "not implemented (task <ID>)" and exit 2. The task IDs are in the prompt
 library (docs/agent/GRAYBENCH_PROMPT_LIBRARY.md). Without a subcommand the skeleton banner is
 printed and the exit code is 2, as before the layout migration (R3).
@@ -10,11 +11,13 @@ printed and the exit code is 2, as before the layout migration (R3).
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from collections.abc import Sequence
 from pathlib import Path
 
 from graybench_runner import (
+    arms,
     backend,
     banner,
     classes,
@@ -38,7 +41,7 @@ SUBCOMMANDS: dict[str, str] = {
     "replay": "P-M2.3a",
     "power": "P-M2.2",
     "tune": "P-M10.1",
-    "arms": "P-M4.1",
+    "arms": "P-M5.1",
     "mode": "P-M7.2",
     "c0": "P-M5.3",
     "ha": "P-M8.5",
@@ -50,7 +53,7 @@ NOT_IMPLEMENTED_EXIT = 2
 ERROR_EXIT = 1
 DEFAULT_CLASSES = Path(__file__).resolve().parents[2] / "deploy" / "classes.yaml"
 ROOT = Path(__file__).resolve().parents[2]
-IMPLEMENTED = frozenset({"freeze", "run", "report", "seeds", "replay"})
+IMPLEMENTED = frozenset({"freeze", "run", "report", "seeds", "replay", "arms"})
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -86,6 +89,19 @@ def build_parser() -> argparse.ArgumentParser:
     allocate.add_argument("use")
     allocate.add_argument("source")
     allocate.add_argument("--confirm", action="store_true")
+    ap = sub.add_parser("arms", help="list, render, apply or roll back an experiment arm (P-M5.1)")
+    asub = ap.add_subparsers(dest="arms_command", metavar="<arms command>", required=True)
+    asub.add_parser("list", help="list the registered arms")
+    a_render = asub.add_parser("render", help="print an arm's manifests for deploy/classes.yaml")
+    a_render.add_argument("arm")
+    a_render.add_argument("--classes", type=Path, default=DEFAULT_CLASSES, help="class table")
+    a_apply = asub.add_parser("apply", help="apply an arm and wait until its policies are Accepted")
+    a_apply.add_argument("arm")
+    a_apply.add_argument("--classes", type=Path, default=DEFAULT_CLASSES, help="class table")
+    a_apply.add_argument("--context", default="kind-graybench", help="kubectl context")
+    a_rb = asub.add_parser("rollback", help="delete arm objects by label and verify the baseline")
+    a_rb.add_argument("arm", nargs="?", help="only this arm (default: every managed arm)")
+    a_rb.add_argument("--context", default="kind-graybench", help="kubectl context")
     rp = sub.add_parser("routes", help="render HTTPRoutes and the ClientTrafficPolicy (P-M1.3)")
     rsub = rp.add_subparsers(dest="routes_command", metavar="<routes command>", required=True)
     render = rsub.add_parser("render", help="print the route manifests for deploy/classes.yaml")
@@ -108,6 +124,35 @@ def _routes_render(ns: argparse.Namespace) -> int:
         namespace=ns.namespace, gateway=ns.gateway, service=ns.service, port=ns.port
     )
     sys.stdout.write(routes.render(table, target))
+    return 0
+
+
+def _arms(ns: argparse.Namespace) -> int:
+    prog = f"graybench arms {ns.arms_command}"
+    try:
+        if ns.arms_command == "list":
+            for name in sorted(arms.REGISTRY):
+                print(f"{name}\t{arms.REGISTRY[name].summary}")
+            return 0
+        if ns.arms_command == "render":
+            sys.stdout.write(arms.render(ns.arm, classes.load(ns.classes)))
+            return 0
+        kubectl = kube.Kubectl(context=ns.context)
+        if ns.arms_command == "apply":
+            result = arms.apply(ns.arm, classes.load(ns.classes), kubectl)
+        else:
+            k8s = backend.KubernetesBackend(ROOT, repo_root=ROOT, kubectl=kubectl)
+            result = arms.rollback(kubectl, lambda: k8s._baseline_resources([]), name=ns.arm)
+    except (
+        OSError,
+        classes.ClassTableError,
+        arms.ArmError,
+        kube.KubectlError,
+        backend.BackendError,
+    ) as e:
+        print(f"{prog}: {e}", file=sys.stderr)
+        return ERROR_EXIT
+    print(json.dumps(result, indent=2, sort_keys=True))
     return 0
 
 
@@ -234,6 +279,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return NOT_IMPLEMENTED_EXIT
     if ns.command == "routes":
         return _routes_render(ns)
+    if ns.command == "arms":
+        return _arms(ns)
     if ns.command == "freeze":
         return _freeze(ns)
     if ns.command == "run":

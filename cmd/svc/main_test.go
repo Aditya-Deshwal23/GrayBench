@@ -33,6 +33,14 @@ func TestParseFlagsValid(t *testing.T) {
 	if err != nil || d.depBaseDelayMs != 250 {
 		t.Fatalf("depstub: %+v %v", d, err)
 	}
+	if o.headerLog {
+		t.Fatal("header log must be off by default")
+	}
+	h, err := parseFlags(serviceArgs(t, "--debug-header-log", "--data-dir="+t.TempDir(), "--debug-header-key-file=/k"),
+		&bytes.Buffer{})
+	if err != nil || !h.headerLog || h.headerKeyFile != "/k" {
+		t.Fatalf("header log flags: %+v %v", h, err)
+	}
 	for _, mode := range []string{"off", "header", "log", "both"} {
 		args := serviceArgs(t, "--feedback="+mode)
 		if mode == "log" || mode == "both" {
@@ -67,6 +75,9 @@ func TestParseFlagsRejects(t *testing.T) {
 		"depstub no delay":   {"--role=depstub"},
 		"depstub huge delay": {"--role=depstub", "--dep-base-delay-ms=60001"},
 		"positional":         append(serviceArgs(t), "extra"),
+		"header log no key":  serviceArgs(t, "--debug-header-log", "--data-dir="+t.TempDir()),
+		"header log no dir":  serviceArgs(t, "--debug-header-log", "--debug-header-key-file=/k"),
+		"header log depstub": {"--role=depstub", "--dep-base-delay-ms=10", "--debug-header-log"},
 	}
 	for name, args := range cases {
 		if _, err := parseFlags(args, &bytes.Buffer{}); err == nil {

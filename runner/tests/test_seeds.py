@@ -12,9 +12,10 @@ def test_registry_ranges_are_parsed_from_markdown_tables() -> None:
     assert seeds.SeedBlock(76000, 76011) in blocks
     assert seeds.SeedBlock(69999, 69999) in blocks
     assert seeds.is_registered(91200, ROOT / "experiments" / "SEED_REGISTRY.md")
-    # 91500–91599 registered in P-M2.3a; the next block is still free.
+    # 91500–91599 registered in P-M2.3a, 91600–91699 in P-M5.1; the next block is still free.
     assert seeds.SeedBlock(91500, 91599) in blocks
-    assert not seeds.is_registered(91600, ROOT / "experiments" / "SEED_REGISTRY.md")
+    assert seeds.SeedBlock(91600, 91699) in blocks
+    assert not seeds.is_registered(91700, ROOT / "experiments" / "SEED_REGISTRY.md")
 
 
 def test_registry_rejects_malformed_table_range() -> None:

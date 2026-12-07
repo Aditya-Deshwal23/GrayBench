@@ -8,14 +8,37 @@ profile: ""
 classesYaml: ""
 
 images:
-  # Built by `make images` and loaded into kind (bin/image/svc.ref); set with --set images.svc=<ref>.
+  # Built by `make images` and loaded into kind (bin/image/<name>.ref); set with --set images.svc=<ref> etc.
   svc: ""
+  picker: ""
 
 # Docker image ID of images.svc (bin/image/svc.ref, second field); a pod annotation, so a rebuilt image with the same
 # tag still rolls out.
 imageIDs:
   svc: ""
+  picker: ""
 
 svc:
   feedback: "off"
   runId: none
+  # TESTBED: request-header log (names + HMAC'd values; ITs only, P-M5.1). Needs runId and a Secret in the release
+  # namespace with key "key" (the per-run HMAC key), named here.
+  debugHeaderLog: false
+  headerLogSecret: ""
+
+# Picker stub (P-M5.1). Deploying it changes no routing; an arm (graybench arms apply) puts it in the path.
+picker:
+  enabled: false
+  namespace: graybench-system
+  replicas: 1
+  seed: null
+  mode: enforce
+  budgetMs: 5
+  runId: none
+  # TESTBED: decision log and received-header log (both need runId and hmacSecret, a Secret in picker.namespace with
+  # key "key"); injected reply delay exists only in the graybench_testbed build (make images).
+  decisionLog: false
+  debugReceivedHeaders: false
+  injectDelayMs: 0
+  hmacSecret: ""
+  resources: {cpu: 250m, memory: 128Mi}

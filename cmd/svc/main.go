@@ -62,6 +62,8 @@ type options struct {
 	listBaseRows   int64
 	searchBaseIter int64
 	depBaseDelayMs float64
+	headerLog      bool
+	headerKeyFile  string
 	showVersion    bool
 }
 
@@ -70,7 +72,8 @@ var roleFlags = map[string]string{
 	"classes": roleService, "admin-listen": roleService, "concurrency": roleService, "db-dsn-file": roleService,
 	"dep-url": roleService, "cache-capacity": roleService, "echo-pod": roleService, "feedback": roleService,
 	"data-dir": roleService, "list-base-rows": roleService, "search-base-iters": roleService,
-	"fault-token-file":  roleService,
+	"fault-token-file": roleService,
+	"debug-header-log": roleService, "debug-header-key-file": roleService,
 	"dep-base-delay-ms": roleDepstub,
 }
 
@@ -93,6 +96,8 @@ func parseFlags(args []string, stderr io.Writer) (options, error) {
 	fs.Int64Var(&o.listBaseRows, "list-base-rows", 0, "calibration: list rows at mean work (≥ 1); required for --role=service")
 	fs.Int64Var(&o.searchBaseIter, "search-base-iters", 0, "calibration: search SHA-256 rounds at mean work (≥ 1); required for --role=service")
 	fs.Float64Var(&o.depBaseDelayMs, "dep-base-delay-ms", 0, "calibration: depstub base delay in ms (> 0); required for --role=depstub")
+	fs.BoolVar(&o.headerLog, "debug-header-log", false, "TESTBED: log received header names with HMAC'd values to <data-dir>/<GRAYBENCH_RUN_ID>/svc-headers-<POD_UID>.jsonl (AT-I01/AT-I09 ITs; off by default)")
+	fs.StringVar(&o.headerKeyFile, "debug-header-key-file", "", "per-run HMAC key file for --debug-header-log")
 	fs.BoolVar(&o.showVersion, "version", false, "print the version and exit")
 	if err := fs.Parse(args); err != nil {
 		return o, err
@@ -154,6 +159,9 @@ func parseFlags(args []string, stderr io.Writer) (options, error) {
 	}
 	if (mode == svc.FeedbackLog || mode == svc.FeedbackBoth) && o.dataDir == "" {
 		return o, fmt.Errorf("--feedback=%s requires --data-dir", mode)
+	}
+	if o.headerLog && (o.dataDir == "" || o.headerKeyFile == "") {
+		return o, errors.New("--debug-header-log requires --data-dir and --debug-header-key-file")
 	}
 	if o.dataDir != "" {
 		st, err := os.Stat(o.dataDir)
@@ -307,6 +315,27 @@ func serve(ctx context.Context, o options, getenv func(string) string, log *slog
 			}
 		}()
 		handler = s.Handler()
+		if o.headerLog {
+			if runID == "none" {
+				return errors.New("--debug-header-log requires GRAYBENCH_RUN_ID to be set (not none)")
+			}
+			key, err := svc.LoadHeaderLogKey(o.headerKeyFile)
+			if err != nil {
+				return err
+			}
+			hl, err := svc.NewHeaderLog(o.dataDir, runID, podUID, key)
+			if err != nil {
+				return err
+			}
+			defer func() {
+				log.Info("TESTBED: header log stopped", "written", hl.Written())
+				if err := hl.Close(); err != nil && retErr == nil {
+					retErr = err
+				}
+			}()
+			handler = hl.Wrap(handler)
+			log.Warn("TESTBED: header log on", "run_id", runID)
+		}
 		log.Info("service ready", "listen", o.listen, "classes_hash", table.Hash(), "concurrency", o.concurrency,
 			"db_pool", poolSize, "echo_pod", o.echoPod, "list_base_rows", o.listBaseRows,
 			"search_base_iters", o.searchBaseIter, "export_unit_bytes", svc.ExportUnitBytes, "feedback", feedbackMode,

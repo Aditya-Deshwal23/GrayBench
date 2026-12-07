@@ -98,6 +98,10 @@ spec:
             - --data-dir=/graybench-data
             - --list-base-rows={{ int64 $c.listBaseRows }}
             - --search-base-iters={{ int64 $c.searchBaseIters }}
+            {{- if .Values.svc.debugHeaderLog }}
+            - --debug-header-log
+            - --debug-header-key-file=/var/run/graybench/hmac/key
+            {{- end }}
           env:
             - name: POD_UID
               valueFrom:
@@ -127,6 +131,9 @@ spec:
             - {name: db, mountPath: /etc/graybench/db, readOnly: true}
             - {name: run-data, mountPath: /graybench-data}
             - {name: fault-token, mountPath: /var/run/graybench/faultd-token, readOnly: true}
+            {{- if .Values.svc.debugHeaderLog }}
+            - {name: hmac, mountPath: /var/run/graybench/hmac, readOnly: true}
+            {{- end }}
       volumes:
         - name: config
           configMap: {name: svc-config}
@@ -140,4 +147,10 @@ spec:
           secret:
             secretName: faultd-token
             items: [{key: token, path: token}]
+        {{- if .Values.svc.debugHeaderLog }}
+        - name: hmac
+          secret:
+            secretName: {{ required "svc.headerLogSecret is required with svc.debugHeaderLog" .Values.svc.headerLogSecret }}
+            items: [{key: key, path: key}]
+        {{- end }}
 {{- end }}

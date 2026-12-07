@@ -10,6 +10,7 @@ NS=graybench
 EG_NS=envoy-gateway-system
 DATA_DIR="$ROOT/.graybench-data"
 SVC_REF="$ROOT/bin/image/svc.ref"
+PICKER_REF="$ROOT/bin/image/picker.ref" # the chart deploys the picker since P-M5.1
 LOADGEN_REF="$ROOT/bin/image/loadgen.ref"
 CHART="$ROOT/deploy/helm/graybench"
 TEMPLATE="$ROOT/deploy/testbed/templates/loadgen-job.yaml"
@@ -31,6 +32,7 @@ cleanup() {
     "$HELM" upgrade --install graybench "$CHART" --kube-context "$CTX" -n "$NS" \
       -f "$CHART/values-testbed.yaml" --set-file classesYaml="$ROOT/deploy/classes.yaml" \
       --set images.svc="$SVC_IMAGE" --set imageIDs.svc="$SVC_IMAGE_ID" \
+      --set images.picker="$PICKER_IMAGE" --set imageIDs.picker="$PICKER_IMAGE_ID" \
       --set-string "svc.feedback=off" --set-string "svc.runId=none" --wait --timeout 6m >/dev/null 2>&1 || true
   fi
   rm -rf "$TMP"
@@ -40,6 +42,7 @@ trap cleanup EXIT
 [[ -x "$KUBECTL" && -x "$HELM" ]] || { echo "IT $NAME: FAIL tools missing"; exit 1; }
 [[ -f "$SVC_REF" && -f "$LOADGEN_REF" ]] || { echo "IT $NAME: FAIL deploy-testbed first"; exit 1; }
 read -r SVC_IMAGE SVC_IMAGE_ID <"$SVC_REF"
+read -r PICKER_IMAGE PICKER_IMAGE_ID <"$PICKER_REF"
 read -r LOADGEN_IMAGE _ <"$LOADGEN_REF"
 k get --raw /readyz >/dev/null
 TOKEN="$(k -n "$NS" get secret faultd-token -o jsonpath='{.data.token}' | python3 -I -c 'import sys,base64; print(base64.b64decode(sys.stdin.read()).decode("utf-8").strip())')"
@@ -48,6 +51,7 @@ TOKEN="$(k -n "$NS" get secret faultd-token -o jsonpath='{.data.token}' | python
 "$HELM" upgrade --install graybench "$CHART" --kube-context "$CTX" -n "$NS" \
   -f "$CHART/values-testbed.yaml" --set-file classesYaml="$ROOT/deploy/classes.yaml" \
   --set images.svc="$SVC_IMAGE" --set imageIDs.svc="$SVC_IMAGE_ID" \
+  --set images.picker="$PICKER_IMAGE" --set imageIDs.picker="$PICKER_IMAGE_ID" \
   --set-string "svc.feedback=log" --set-string "svc.runId=$RUN_PREFIX-initial" --wait --timeout 6m >/dev/null
 k -n "$NS" rollout status deployment/svc --timeout=300s
 
@@ -159,6 +163,7 @@ POD_RESTARTS_AFTER="$(k -n "$NS" get pod "$POD" -o jsonpath='{.status.containerS
 "$HELM" upgrade --install graybench "$CHART" --kube-context "$CTX" -n "$NS" \
   -f "$CHART/values-testbed.yaml" --set-file classesYaml="$ROOT/deploy/classes.yaml" \
   --set images.svc="$SVC_IMAGE" --set imageIDs.svc="$SVC_IMAGE_ID" \
+  --set images.picker="$PICKER_IMAGE" --set imageIDs.picker="$PICKER_IMAGE_ID" \
   --set-string "svc.feedback=off" --set-string "svc.runId=none" --wait --timeout 6m >/dev/null
 k -n "$NS" rollout status deployment/svc --timeout=300s
 RESTORED=1

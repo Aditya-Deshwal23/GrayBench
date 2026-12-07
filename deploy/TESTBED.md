@@ -802,3 +802,21 @@ VERIFIED (no host CPU-frequency data is available here). Measured contamination 
 this Mac: 4/10 OFF runs (40 %) and 5/20 runs overall (25 %) failed an SLO/non-2xx check; 0.189 % of requests non-2xx;
 4.5–6.5 % of seconds in stall episodes. Recommendation: P-OPS1 (Linux host, fixed CPU frequency, no other desktop
 load) before B0; on this Mac a B0/A/A design would have to tolerate the contamination above.
+
+## 11. P-M5.1 integration spike (2026-12-07; development host, D-042: functional only, `PROXY` + `K8S-dev`)
+
+### 11.1 Picker budget
+
+The picker stub runs as one Deployment replica in namespace `graybench-system` (HA is M7.5). Its CPU comes out of the
+0.5 CPU system reserve of CPU budget v2 (D-039, §9.3), as the task prompt fixed (≤ 250m):
+
+| Pod | CPU (requests = limits) | Memory | Source |
+|---|---|---|---|
+| picker ×1 | **250m** | 128Mi | `deploy/helm/graybench/values-testbed.yaml` `picker.resources` |
+| system reserve (was 0.5) | **0.25** | — | 0.5 − 0.25 |
+
+Every other row of §9.3 is unchanged; the total stays 8.0 CPU, Guaranteed QoS. The picker is deployed by
+`make deploy-testbed` (Helm, testbed profile) but carries no traffic until an arm attaches it
+(`graybench arms apply c3cg_pergw`); without an arm, routing is exactly as before (the chart renders no
+EnvoyExtensionPolicy, BackendTrafficPolicy or HTTPRoute; `make lint` checks this). The picker image is built with the
+build tag `graybench_testbed` (`deploy/VERSIONS.md` "M5.1").

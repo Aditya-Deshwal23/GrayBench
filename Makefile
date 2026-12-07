@@ -29,10 +29,10 @@ KIND_CONFIG := deploy/kind/cluster.yaml
 B0_DIR      := experiments/b0-realism
 GATE_A_DIR  := experiments/gate-a
 
-# Container images (P-M1.6; svc since P-M1.3). picker joins when it stops being a skeleton.
+# Container images (P-M1.6; svc since P-M1.3; picker since P-M5.1, built with the testbed tag below).
 # The binary is cross-compiled for the Docker server's architecture (kind runs there), then copied onto the pinned
 # distroless/static base (deploy/images/go-static.Dockerfile, deploy/VERSIONS.md) and loaded into the kind cluster.
-IMAGES       := loadgen svc
+IMAGES       := loadgen svc picker
 KIND_CLUSTER := graybench
 IMAGE_DIR    := $(BIN_DIR)/image
 
@@ -114,7 +114,7 @@ test: venv-check
 # helm lint + helm template of the testbed profile (code-standards §10); the product profile must refuse to render
 # until P-M7.5.
 CHART       := deploy/helm/graybench
-CHART_ARGS  := -f $(CHART)/values-testbed.yaml --set-file classesYaml=deploy/classes.yaml --set images.svc=graybench/svc:lint
+CHART_ARGS  := -f $(CHART)/values-testbed.yaml --set-file classesYaml=deploy/classes.yaml --set images.svc=graybench/svc:lint --set images.picker=graybench/picker:lint
 
 lint: venv-check
 	$(GOLANGCI_LINT) run ./...
@@ -129,7 +129,12 @@ lint: venv-check
 			echo "helm: testbed svc is missing its /graybench-data hostPath"; exit 1; }; \
 		printf '%s\n' "$$rendered" | grep -Fq -- '--feedback=off' || { \
 			echo "helm: testbed svc feedback default must be off"; exit 1; }; \
-		echo "helm: testbed run-data mount present"
+		echo "helm: testbed run-data mount present"; \
+		if printf '%s\n' "$$rendered" | grep -Eq '^kind: (EnvoyExtensionPolicy|BackendTrafficPolicy|HTTPRoute)$$'; then \
+			echo "helm: the chart must not change routing (arms are applied by graybench arms apply)"; exit 1; fi; \
+		if printf '%s\n' "$$rendered" | grep -Eq -- '--(inject-delay-ms|debug-received-headers|decision-log|debug-header-log)'; then \
+			echo "helm: testbed debug options must be off by default"; exit 1; fi; \
+		echo "helm: picker deploys no routing objects; debug options off"
 	@if $(HELM) template graybench $(CHART) --set profile=product >/dev/null 2>&1; then \
 		echo "helm: profile=product rendered (must fail until P-M7.5)"; exit 1; fi
 
@@ -235,9 +240,10 @@ images:
 	for c in $(IMAGES); do \
 		ctx="$(IMAGE_DIR)/$$c"; ref="graybench/$$c:$$tag"; \
 		rm -rf "$$ctx" && mkdir -p "$$ctx" || exit 1; \
-		echo "go build linux/$$arch ./cmd/$$c (version $$tag)"; \
-		CGO_ENABLED=0 GOOS=linux GOARCH="$$arch" $(GO) build -trimpath -ldflags "-s -w -X main.version=$$tag" \
-			-o "$$ctx/$$c" ./cmd/$$c || exit 1; \
+		echo "go build linux/$$arch ./cmd/$$c (version $$tag$$( [ "$$c" = picker ] && echo ", tags $(TESTBED_TAG)"))"; \
+		tags=""; if [ "$$c" = picker ]; then tags="$(TESTBED_TAG)"; fi; \
+		CGO_ENABLED=0 GOOS=linux GOARCH="$$arch" $(GO) build -trimpath -tags "$$tags" \
+			-ldflags "-s -w -X main.version=$$tag" -o "$$ctx/$$c" ./cmd/$$c || exit 1; \
 		docker build --platform "linux/$$arch" -f deploy/images/go-static.Dockerfile --build-arg BIN=$$c \
 			-t "$$ref" "$$ctx" || exit 1; \
 		$(KIND) load docker-image "$$ref" --name $(KIND_CLUSTER) || exit 1; \

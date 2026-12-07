@@ -6,8 +6,9 @@
 #   2. Objects that tools/kind-up.sh applied before P-M1.3 (Deployments/Services postgres and toxiproxy, not owned by
 #      Helm) are deleted: Postgres now comes from the chart and Toxiproxy is a sidecar per svc pod (W9).
 #   3. helm upgrade --install graybench deploy/helm/graybench, profile testbed (values-testbed.yaml), classes.yaml via
-#      --set-file, the svc image from bin/image/svc.ref; --wait, so the migration Job (post-install/upgrade hook)
-#      has completed when helm returns.
+#      --set-file, the svc and picker images from bin/image/{svc,picker}.ref; --wait, so the migration Job
+#      (post-install/upgrade hook) has completed when helm returns. The namespaces (graybench, graybench-system for the
+#      picker, P-M5.1) are applied first from deploy/testbed/00-namespace.yaml. The picker changes no routing.
 #   4. Routes: `graybench routes render` | kubectl apply; waits until every HTTPRoute is Accepted with ResolvedRefs
 #      and the ClientTrafficPolicy is Accepted.
 # Needs `make kind-up` (cluster, Envoy Gateway, namespace, Gateway) and `make images`.
@@ -21,16 +22,23 @@ CTX=kind-graybench
 NS=graybench
 CHART="$ROOT/deploy/helm/graybench"
 REF_FILE="$ROOT/bin/image/svc.ref"
+PICKER_REF_FILE="$ROOT/bin/image/picker.ref"
 
 k() { "$KUBECTL" --context "$CTX" "$@"; }
 
 for t in "$KUBECTL" "$HELM" "$PY"; do
   [[ -x "$t" ]] || { echo "missing $t — run: make tools (and create .venv)" >&2; exit 1; }
 done
-[[ -f "$REF_FILE" ]] || { echo "missing $REF_FILE — run: make images" >&2; exit 1; }
+for f in "$REF_FILE" "$PICKER_REF_FILE"; do
+  [[ -f "$f" ]] || { echo "missing $f — run: make images" >&2; exit 1; }
+done
 k get --raw /readyz >/dev/null 2>&1 || { echo "cluster '$CTX' not reachable — run: make kind-up" >&2; exit 1; }
 k get namespace "$NS" >/dev/null || { echo "namespace $NS missing — run: make kind-up" >&2; exit 1; }
 read -r IMAGE IMAGE_ID <"$REF_FILE"
+read -r PICKER_IMAGE PICKER_IMAGE_ID <"$PICKER_REF_FILE"
+
+echo "== namespaces"
+k apply -f "$ROOT/deploy/testbed/00-namespace.yaml"
 
 echo "== secret $NS/postgres-auth"
 dsn_for() { printf 'postgres://graybench:%s@postgres.%s.svc:5432/graybench?sslmode=disable' "$1" "$NS"; }
@@ -63,13 +71,15 @@ for obj in deployment/postgres service/postgres deployment/toxiproxy service/tox
   fi
 done
 
-echo "== helm upgrade --install graybench (profile testbed, image $IMAGE)"
+echo "== helm upgrade --install graybench (profile testbed, svc $IMAGE, picker $PICKER_IMAGE)"
 "$HELM" upgrade --install graybench "$CHART" --kube-context "$CTX" -n "$NS" \
   -f "$CHART/values-testbed.yaml" \
   --set-file classesYaml="$ROOT/deploy/classes.yaml" \
   --set images.svc="$IMAGE" --set imageIDs.svc="$IMAGE_ID" \
+  --set images.picker="$PICKER_IMAGE" --set imageIDs.picker="$PICKER_IMAGE_ID" \
   --wait --timeout 6m
 k -n "$NS" rollout status deployment/svc --timeout=300s
+k -n graybench-system rollout status deployment/picker --timeout=300s
 k -n "$NS" rollout status deployment/depstub --timeout=300s
 echo "-- migration Job log"
 k -n "$NS" logs job/postgres-migrate | sed 's/^/  /'

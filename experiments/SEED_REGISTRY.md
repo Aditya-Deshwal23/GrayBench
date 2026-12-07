@@ -77,3 +77,11 @@ OU noise recovery (8 (σ, θ) pairs × 10 runs, in σ-major order), 91580–9158
 streams, 91590–91593 the `runner/tests/test_noise.py` dense-cell recovery check, 91599 the selftest/test bootstrap
 seed; the rest is spare. All `SIM`. The selftest's EST-2 reproduction uses EST-2's own seeds 75000–75417
 (`sim/audit6/PREREG_AUDIT6.md`), not this block.
+
+| Range | Use | Source | Registered |
+|---|---|---|---|
+| 91600–91699 | P-M5.1 integration spike (`PROXY` + `K8S-dev`, functional only, D-042; no measured claim): 91600 the picker's default draw seed in the testbed profile (`values-testbed.yaml` `picker.seed`); 91601 `picker_echo` loadgen schedule; 91602 `picker_echo` picker draw seed; 91603 `header_order` picker draw seed; 91604–91699 spare | user, 2026-12-07 (P-M5.1 task prompt: "seeded RNG (I10); seed is a flag and is logged"); `tools/it/test_picker_echo.sh`, `tools/it/test_header_order.sh` | 2026-12-07 (P-M5.1 Phase 2) |
+
+Usage note (2026-12-07, P-M5.1): seed 91600 was first used by a development deploy of the picker (`tools/deploy-testbed.sh`,
+18:25 IST) shortly before this row was committed in the same phase, and served 6 manual smoke requests through the arm;
+nothing was recorded (no decision log, no run). The IT seeds 91601–91603 are used only after this row is committed.

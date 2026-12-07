@@ -34,6 +34,14 @@ svc:
   resources: {cpu: 670m, memory: 256Mi}
   toxiproxyResources: {cpu: 50m, memory: 64Mi}
 
+# Picker stub (P-M5.1): 1 replica (HA is M7.5). requests = limits 250m / 128Mi taken from the 0.5 CPU system reserve of
+# D-039 (deploy/TESTBED.md "P-M5.1 picker budget"). Default draw seed 91600 (experiments/SEED_REGISTRY.md); ITs set
+# their own.
+picker:
+  enabled: true
+  seed: 91600
+  resources: {cpu: 250m, memory: 128Mi}
+
 depstub:
   replicas: 1
   resources: {cpu: 100m, memory: 64Mi}

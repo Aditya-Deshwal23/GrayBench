@@ -369,3 +369,8 @@ tree `fc0022ff31f08522e5e84f0f74a995e8a13c80e1` at both; the imported `config/co
 generated types equal the API of the Envoy it talks to. (`gh api repos/envoyproxy/envoy/contents/<path>?ref=<ref>` and
 `repos/envoyproxy/go-control-plane/git/tags/…`.)
 
+
+**Picker image.** `make images` builds `graybench/picker:<git describe>` with the build tag `graybench_testbed` (the
+testbed-only flags `--inject-delay-ms` and `--debug-received-headers`) on the existing distroless/static base
+(`deploy/images/go-static.Dockerfile`). The default `go build ./cmd/picker` (`make build`) has neither flag; a test
+builds that binary and checks it (D-037).

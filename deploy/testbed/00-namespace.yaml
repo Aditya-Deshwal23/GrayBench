@@ -4,3 +4,12 @@ metadata:
   name: graybench
   labels:
     app.kubernetes.io/part-of: graybench
+---
+# Picker stub (P-M5.1): its Deployment, Service, ServiceAccount and ReferenceGrant live here (Helm chart, testbed
+# profile); brief §S5 "its own Deployment in graybench-system".
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: graybench-system
+  labels:
+    app.kubernetes.io/part-of: graybench
