@@ -24,6 +24,11 @@ smoke runs (`console/api`, `UNIT` + `K8S-dev`); anything without a source yet is
 **2026-12-06 (task C2):** the web console (`console/web`) is built with the shell, every state and the Overview and Picker
 screens (Picker planned until M7.4); the other sections show the planned state. Next: task C3 (Experiments, Results,
 Run monitor, Testbed).
+**2026-12-07 (P-M5.1):** the picker stub ran behind Envoy Gateway v1.9.4 on P2 (ext_proc + Endpoint Override, arm
+`c3cg_pergw`) on the D-042 development host — functional only (`PROXY` + `K8S-dev`): AT-I01 9 990 / 10 000 = 99.90 %,
+AT-I07 and AT-I09 passed (`deploy/TESTBED.md` §11.2; D-049). This supersedes "No picker has run" above; no latency or
+overhead number exists (Gate C0, P-M5.3). The console is paused after task C2 (D-047).
+
 Live status: `progress-tracker.md` Status log (D-029) and `docs/agent/HANDOFF.md`.
 
 ## Starting a session

@@ -26,6 +26,7 @@
 `v1.23 · 2026-12-06 · C1 (P-M12.0): §U1 dated note (D-045 console now, planned state; D-046 fonts and icons); §U2 approved (UI-A1)`
 `v1.24 · 2026-12-06 · C1 (P-M12.1 adapted by D-045): §U1 console API as built (endpoints, sources[], planned/sealed/not_measured, SSE heartbeat; live bins deferred; TS client → P-M12.2)`
 `v1.25 · 2026-12-06 · C2 (P-M12.2, P-M12.4 Overview + Picker): §U1 dated note — API corrections (H8/H9, seven gates, GET /, chain endpoint, SSE ?last_event_id=, run dirty flag) and console/web as built`
+`v1.26 · 2026-12-07 · P-M5.1: §S5 picker stub as built and the ext_proc stream/connection model (D-050); §S6 P2 functional on EG v1.9.4, ReferenceGrant, Accepted vs xDS convergence (D-049, D-051)`
 
 **What this is.** A dense digest so that any coding agent, in any account or tool, can work on GrayBench without chat
 history. It is **not an authority**: if it disagrees with a source document (§A1), the source wins. Report the
@@ -812,6 +813,18 @@ I/O on the request path; drops and write errors are counted and exposed at the d
 - Fleet-wide slowdown: nobody is accused; util_high blocks exclusions and probes.
 - New mode: applied atomically at the next decision and audited.
 
+**2026-12-07 (P-M5.1, `UNIT` + `K8S-dev`, D-049/D-050).** The picker **stub** exists (`internal/picker`, `cmd/picker`):
+class from method + path, uniform random Ready endpoint with a seeded source (I10), 5 ms budget wrapper; fail-open
+reasons = the catalog's six, counted in `graybench_failopen_total{reason}` (the only metric exported so far, R-021);
+allow-list = Ready endpoints of the slice port backing Service `graybench/svc:8080`, stale after 30 s without a watch
+event or a successful 10 s API probe; readiness = allow-list synced and fresh; optional HMAC decision log
+`{picker_mono_ns, rid_hash, gateway, class, chosen, reason}` (testbed). Deployment `graybench-system/picker`, 1 replica,
+250m (D-039 reserve). Testbed-only `--inject-delay-ms` and `--debug-received-headers` exist only in builds with tag
+`graybench_testbed`. **Observed on EG v1.9.4:** Envoy opens one ext_proc stream per request and, with one
+EnvoyExtensionPolicy per class route, one connection per class per Envoy replica — so the peer **ip:port is a
+(replica, class) connection, the peer IP is the gateway**; the per-gateway key above is open until M7.1 (D-050; index §3
+row 30).
+
 ### S6 Integration (Gate C0 decides; R-014)
 
 **Paths:**
@@ -848,6 +861,17 @@ EG defaults if these are unset: `failOpen` false (5xx), `messageTimeout` 200 ms,
 
 **override_host posture.** Envoy describes it as functional without substantial production burn time, for trusted
 downstream and upstream only. GrayBench therefore stays a staging/testbed tool until the AT-X07 security review.
+
+**2026-12-07 (P-M5.1, `PROXY` + `K8S-dev`, functional only, D-042; D-049, D-051).** P2 works on EG v1.9.4 with the
+settings above, rendered by `graybench arms render c3cg_pergw` (per class route: EnvoyExtensionPolicy ext_proc →
+`graybench-system/picker:9002`, `failOpen: true`, `messageTimeout: 10ms`, `processingMode.request: {}`;
+BackendTrafficPolicy Endpoint Override header + LeastRequest fallback). Additions: the cross-namespace backendRef needs a
+**ReferenceGrant** in `graybench-system` (shipped by the chart); `Accepted` precedes the Envoy configuration by up to
+~30 s, so arm switching waits for config-dump convergence (D-051). Functional results: AT-I07 24/24 on both replicas;
+AT-I09 0 forged headers in the ext_proc request or upstream; AT-I01 99.90 % (9 990 / 10 000), 0 true misroutes, every
+mismatch an Envoy fail-open at 10 ms. Of the "verify on the pinned version" list: early removal before routing and the
+override header reaching only the picker's value are now functionally shown (AT-I09); `selected_host_key`,
+response headers/flags to ext_proc, `lateResponseHeaders` order and the slow/killed-picker tests remain for P-M5.2/P-M5.3.
 
 ### S7 Security (threats T1–T19, report §5)
 

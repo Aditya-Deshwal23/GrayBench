@@ -820,3 +820,27 @@ Every other row of §9.3 is unchanged; the total stays 8.0 CPU, Guaranteed QoS. 
 (`graybench arms apply c3cg_pergw`); without an arm, routing is exactly as before (the chart renders no
 EnvoyExtensionPolicy, BackendTrafficPolicy or HTTPRoute; `make lint` checks this). The picker image is built with the
 build tag `graybench_testbed` (`deploy/VERSIONS.md` "M5.1").
+
+### 11.2 Integration tests (2026-12-07; `PROXY` + `K8S-dev`, functional only, D-042)
+
+Images `graybench/{svc,picker,loadgen}:7e9b9e70f17b-dirty` (built on top of `7e9b9e7` from the Go sources
+that were then committed in `b5783bb`); arm `c3cg_pergw`; CPU budget §9.3 with the picker row of §11.1. Each IT
+applies the arm, waits for config-dump convergence on both Envoy replicas (D-051), rolls back and restores the testbed
+defaults before its last line. Raw data: `.graybench-data/it/<name>/<run>/` (git-ignored); the per-run HMAC key is
+deleted at the end of each run.
+
+| IT (AT) | Run | Result |
+|---|---|---|
+| `config_dump` (AT-I07) | it-config-dump-20261207t130818z | **PASS 24/24** on both replicas: per class ext_proc `failure_mode_allow: true`, `message_timeout: 0.010s`, `processing_mode` request headers SEND / rest SKIP, filter disabled at the listener and enabled only by its route; class clusters `override_host` (header `x-gateway-destination-endpoint`) with `least_request` fallback. (A first run without the convergence wait, it-config-dump-20261207t130507z, saw `least_request` on the class clusters right after `Accepted`; D-051) |
+| `header_order` (AT-I09) | it-header-order-20261207t130919z, picker seed 91603 | **PASS**: 200 requests (25 per class per replica, sequential) with a forged `x-gateway-destination-endpoint` naming a real svc pod and forged `x-graybench-class/-feedback/-pod`; all 200 answered 200. ext_proc request names seen (199 messages): `:authority :method :path :scheme accept-encoding x-envoy-external-address x-forwarded-for x-forwarded-proto x-loadgen-id x-request-id` — no forged name. Upstream: the override value equals the picker's own choice for that request (HMAC) in 196, no override (Envoy fail-open) in 4, violations 0; the picker independently chose the forged pod in 33 of the 196 |
+| `picker_echo` (AT-I01) | it-picker-echo-20261207t131112z, loadgen seed 91601, picker seed 91602, 40 req/s, 260 s | **PASS at the threshold: 9 990 / 10 000 = 99.90 %** (first 10 000 of 10 403 by loadgen sequence; criterion ≥ 99.9 %, fixed before the run). 0 true misroutes, 0 invalid endpoints, 0 picker budget overruns, 0 foreign headers; 10 mismatches = Envoy fail-open: 8 the picker decided but the header was not delivered (reply after the 10 ms messageTimeout), 2 no picker decision. Envoy ext_proc deltas: replica `…9578n` streams_started 5 122, message_timeouts 4, failure_mode_allowed 4, streams_failed 0; replica `…t6hwv` 5 281 / 6 / 6 / 0. Join path verified: loadgen `x-graybench-pod` echo = svc header-log pod UID for all evaluated requests |
+
+Observations (P-M5.1 "record what you observe"): **one ext_proc stream per HTTP request** (10 403 streams for 10 403
+requests); **connections are reused** — the picker saw 8 peer addresses for the whole run, **4 per Envoy pod IP, one per
+class** (EG creates one ext_proc cluster per EnvoyExtensionPolicy; requests per peer follow the class mix at the last stats
+line: per Envoy pod two peers with 1 872–1 970 (read and list, mix 0.38 each), one with 1 114 / 1 176 (search, 0.22) and
+one with 91 / 93 (export, 0.02)), so the gateway id is the
+peer IP, not ip:port (D-050). The 10 ms messageTimeout was exceeded on 10 of 10 403 requests on this host; whether that
+comes from the picker, the gRPC path or host stalls (D-042) is not separated here — Gate C0 (AT-I03, AT-I08) measures it
+on a measurement host. After the ITs: `graybench arms rollback` baseline verified (0 arm objects; Gateway and the four
+HTTPRoutes Accepted/ResolvedRefs) and `make it TEST=kind_up` **PASS 7/7**.

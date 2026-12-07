@@ -2,6 +2,62 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-07 — P-M5.1 integration spike (picker stub on P2) with the post-C2 sequencing records — Claude Code / Opus 5.5 (`claude-opus-5-5`)
+
+State before: `de9dc74` = origin/main, clean tree, `make verify-frozen` ALL OK, `make it TEST=kind_up` PASS 7/7, svc 5/5
+Ready (no redeploy needed).
+State after: **M5.1 done functionally on the D-042 development host** (`PROXY` + `K8S-dev`, not a measured result);
+M12 paused (D-047). Nothing under `sim/` or the read-only docs trees changed.
+
+Commits (each: `make check` exit 0, `git push origin main`, `gh run watch`):
+1. `9c99364` docs: D-047 console paused, D-048 spike before M4.1, console backlog (Phase 0) — CI 47818518923 success.
+2. `7e9b9e7` picker: ext_proc stub, allow-list, fail-safe wrapper, pins (Phase 1) — CI 47822024887 success.
+3. `b5783bb` deploy: picker chart, P2 arm c3cg_pergw, graybench arms CLI (Phase 2) — CI 47826159987: attempt 1 failed in
+   `internal/loadgen` `TestErrorClasses/timeout` (795 131 µs < 800 000 µs lower bound; package untouched by this task);
+   attempt 2 success. Test not changed.
+4. `b695c35` it: config_dump, header_order, picker_echo (Phase 3) — CI 47829342169 success.
+5. this commit: records (Phase 4) — CI in the final report.
+
+Done (evidence):
+- Records: D-047 (user's words verbatim), D-048, D-049 (outcome: P2 on EG v1.9.4), D-050 (finding: one ext_proc stream
+  per request, one connection per class policy per Envoy replica → the peer IP, not ip:port, identifies a gateway),
+  D-051 (finding: `Accepted` precedes the Envoy config by 0–32 s; arm switching must wait for the config dump).
+  `docs/design/CONSOLE_BACKLOG.md` (C2 limitations + review findings a–e; a, c, d checked in the repo).
+- Pins (`deploy/VERSIONS.md` "M5.1"): go-control-plane/envoy v1.39.0 (ext_proc API trees byte-identical to Envoy
+  v1.39.6; mirror commit c7c7b0d), grpc v1.84.0 (v1.85.0 would raise the envoy module by MVS), client-go/api/apimachinery
+  v0.36.7, client_golang v1.25.0; golang.org/x/text moved v0.41.0 → v0.44.0 (indirect).
+- Picker stub (`UNIT`): `internal/picker`, `cmd/picker`; tests (-race, both build variants): every fail-open reason over
+  bufconn incl. recovered panic and budget overrun, rapid property I1 under churn, forged headers I2, fake-clientset
+  watcher, catalog-only metrics, default binary without the testbed flags.
+- svc `--debug-header-log` (testbed, off by default): header names + HMAC values.
+- Chart: picker in graybench-system (Role get/list/watch EndpointSlices + Services in graybench only; 250m/128Mi from
+  the D-039 reserve; ReferenceGrant — needed, cluster-verified); the chart renders no routing objects (`make lint`).
+- `graybench arms list|render|apply|rollback`, arm `c3cg_pergw` (golden render; `deploy/arms/c3cg_pergw/README.md`).
+- ITs (`K8S-dev`, `deploy/TESTBED.md` §11.2): AT-I07 PASS 24/24 both replicas; AT-I09 PASS (0 forged names in 199
+  ext_proc messages; upstream override = picker's own in 196/200, fail-open 4, 0 violations); **AT-I01 PASS at the
+  threshold, 9 990 / 10 000 = 99.90 %**, 0 true misroutes, 10 mismatches all Envoy fail-open at the 10 ms messageTimeout
+  (8 late picker reply, 2 no decision; `message_timeouts` 4 + 6). After the ITs: baseline verified, `kind_up` PASS 7/7.
+- P1: not a candidate (D-033); 0 of 21 CRDs match infer/pool on the live cluster; no `c3cg_p1` arm. P3 not started.
+- Context sync: tracker (Status log M12/M5.1, Appendix AT I01/I07/I09, D-047–D-051), `CLAUDE.md` §1 status line,
+  README (folder rows, dated status), PROJECT_FILE_INDEX (rows + §3 row 30), VERSIONS, TESTBED §11, EG doc check §4
+  (F1–F12), SEED_REGISTRY 91600–91699, brief §S5/§S6 (v1.26).
+
+Open / blocked:
+- **Decision needed before M7.1 (index §3 row 30, D-050):** the per-gateway key — peer IP, or one EnvoyExtensionPolicy
+  targeting all class routes (one ext_proc cluster) — instead of the peer address in architecture §8 / brief §S5.
+- AT-I01 margin is zero on this host (10 Envoy-side timeouts in 10 403 at 10 ms); cause not separated (picker, gRPC
+  path or host stalls, D-042). Gate C0 (AT-I03/AT-I08) on a measurement host decides; messageTimeout unchanged.
+- `CLAUDE.md` §1 "Evidence so far" bullet still says "No picker has run on Envoy, Envoy Gateway or Kubernetes" — out of
+  date; not edited (only the status line was authorised). Needs the user's OK.
+- Flaky `internal/loadgen` `TestErrorClasses/timeout` lower bound on CI runners (once in CI 47826159987; also a local
+  pre-push failure before the Phase 3 push, which passed on retry — cause not recorded). Not changed.
+- Seed 91600 was used by a development deploy minutes before its registry row was committed (usage note in the
+  registry; nothing recorded).
+
+Next prompt: **P-M4.1** (native arms into the same `graybench arms` registry; supervisor to confirm). Notes: arm
+switching must wait for config-dump convergence (D-051; `tools/it/picker_it_lib.sh` `wait_converged`); run ITs with
+`make it TEST=config_dump|header_order|picker_echo`; the picker image needs `make images` (testbed tag).
+
 ## 2026-12-06 — Task C2: API corrections (C1 review), console web foundation (P-M12.2), Overview and Picker screens (P-M12.4 parts) — Claude Code / Opus 5.5 (`claude-opus-5-5`)
 
 State before: `25d50ac` (C1), clean tree, `make verify-frozen` ALL OK, CI green; no `console/web`; Node.js not pinned.
