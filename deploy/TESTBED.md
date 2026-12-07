@@ -939,3 +939,107 @@ reported beside c_w for every run anyway. **Verdict = PASS iff (a) and (b).** Th
 - per class: sample sd (n − 1) of ln(p99 in ms) over the 20 runs, with median, min and max;
 - first 10 vs last 10 runs: PASS count, c_w mean / min / max, per-class median p99, thermal levels, mean residency;
 - macOS load1 (before each run and the sampler's median during it).
+
+### 12.1 Opening state and images (2026-12-07 23:41 – 2026-12-08 00:05 IST)
+
+HEAD = origin/main = `6a524d9`, clean tree, `make verify-frozen` ALL OK. `docker info`: NCPU 4, MemTotal 10 419 503 104
+bytes (9.704 GiB; §6 recorded 10 418 937 856 bytes with 8 CPUs: memory effectively unchanged). `pmset -g batt`: AC
+Power, 90 %; `pmset -g` lowpowermode 0; lid open (`AppleClamshellState` = No). powermetrics: at 23:41–23:42 the file
+held only its 96-byte header (written 23:13) and no powermetrics process ran — reported as a failed opening check; the
+user restarted it with `-b 1` (D-053) and it grew ≈ 7 KB every 5 s; every sample has `Current pressure level` and
+`E-Cluster` / `S-Cluster` `HW active residency` lines (this Mac17,3 names its non-efficiency cluster "S": CPU 6–9; E:
+CPU 0–5). `make it TEST=kind_up` PASS 7/7, but under budget v2 only 4 of 5 svc pods ran (one Pending, one `OutOfcpu`:
+budget v2's 8.0 CPU of requests does not fit nodes that each report 4 allocatable CPUs); `kind_up` does not count svc
+pods. After the first M4 deploy the leftover `OutOfcpu` pod of the old ReplicaSet (scaled to 0, phase Failed) was
+deleted so that the IT sees 5 svc pods.
+
+Images: `make images` on the clean Phase 1 commit `47d601f` (no `-dirty`): `graybench/svc:47d601fafa3a`
+(`sha256:e52c0dc8…`), `graybench/loadgen:47d601fafa3a` (`sha256:5066adf1…`), `graybench/picker:47d601fafa3a`
+(`sha256:cea87f69…`). Every M4 deploy used `TESTBED_PROFILE=m4 tools/deploy-testbed.sh` (no rebuild); svc logged
+version `47d601fafa3a`, `gomaxprocs` 2 (Go default under a 220m and a 210m limit). No arm object existed (0
+EnvoyExtensionPolicy / BackendTrafficPolicy in `graybench`) during any run.
+
+### 12.2 Budget v3 and calibration v3 (seeds 91700–91703; `K8S-dev`, qualification, not B0)
+
+All runs: calibration mode, 90 s with a 30 s warm-up (measured window [30, 90) s), sampler v2 on, images of §12.1.
+Raw data `.graybench-data/stability/p-m1.7c/{provisional,calibration}/` (each run also has `budget_use.json` from
+`tools/it/qualification_report.py use`).
+
+**Provisional run 91700** (svc 220m, Postgres 900m, calibration v2 35 000 / 850 000 / 257; 50 req/s): job and rate
+PASS (achieved 50.32 req/s), so its CPU use counts (§12.0); its SLO checks failed (below). Mean CPU over the measured
+window: five svc containers **u_svc = 0.6231** cores, Postgres container **u_pg = 0.5212** cores (svc share 0.5445),
+Toxiproxy containers 0.0010. Small rows, 2 × p99 of 1 s pod samples vs the kept value: Envoy 2 × 0.0129 vs 250m,
+loadgen 2 × 0.0072 vs 250m, depstub 2 × 0.0010 vs 100m, picker 2 × 0.0047 vs 100m, EG controller 2 × 0.0196 vs a 0.2
+budget — all kept.
+
+| Pod | CPU each (requests = limits) | Total | Set in |
+|---|---|---|---|
+| Envoy ×2 (envoy + shutdown-manager) | 0.25 + 0.10 | 0.70 | `deploy/testbed/10-gateway.yaml` (shared with v2) |
+| loadgen Job | 0.25 | 0.25 | IT template (shared with v2) |
+| depstub | 0.10 | 0.10 | `values-testbed.yaml` |
+| EG controller (no CPU limit) | budget 0.2 | 0.20 | EG chart default |
+| picker ×1 (no traffic without an arm) | **0.10** | 0.10 | `values-testbed-m4.yaml` |
+| svc ×5 (svc + Toxiproxy) | **0.21** + 0.05 | 1.30 | `values-testbed-m4.yaml` (svc), `values-testbed.yaml` (sidecar) |
+| Postgres | **0.95** | 0.95 | `values-testbed-m4.yaml` |
+| **Total** | | **3.60** + 0.4 reserve = 4.0 | Guaranteed QoS (IT `svc_pods`) |
+
+**Calibration v3** (budget v3, 50 req/s; constants list rows / search rounds / depstub ms):
+
+| Seed | Constants | Means read / list / search / export (ms) | list / search / export vs 35 / 70 / 260 | p99 (ms) | non-2xx | svc CPU per request, IT (window) ms | svc ctrs: cores; throttled periods, s | Postgres ctr: cores; throttled periods, s | r50 (req/s) | VM busy med / max | IT |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 91700 (provisional) | 35 000 / 850 000 / 257 | 13.82 / 64.86 / 249.75 / 281.63 | +85.3 % / +256.8 % / +8.3 % | 182.6 / 279.1 / 720.4 / 488.5 | 5 (504) | 12.266 (12.405) | 0.623; 1356/2667, 126.6 s | 0.521; 87/593, 2.7 s | 55.0 | 1.29 / 1.79 | FAIL (slo non2xx pod_echo) |
+| 91701 | 20 000 / 300 000 / 257 | 0.84 / 19.05 / 30.09 / 258.51 | −45.6 % / −57.0 % / −0.6 % | 15.3 / 75.5 / 141.5 / 543.4 | 0 | 4.828 (4.860) | 0.243; 190/2307, 7.7 s | 0.335; 6/588, 0.2 s | 134.6 | 0.71 / 1.02 | PASS |
+| 91702 | 27 000 / 460 000 / 257 | 2.64 / 28.68 / 78.24 / 266.37 | −18.1 % / +11.8 % / +2.4 % | 59.5 / 118.9 / 295.3 / 649.9 | 0 | 6.916 (7.086) | 0.338; 549/2419, 30.2 s | 0.400; 29/586, 1.0 s | 94.0 | 0.87 / 1.20 | PASS |
+| **91703** | **31 000 / 440 000 / 257** | 2.77 / 35.37 / 75.78 / 266.02 | **+1.1 % / +8.3 % / +2.3 %** | 67.7 / 137.9 / 254.9 / 762.7 | 0 | **6.983** (6.829) | 0.333; 523/2410, 27.6 s | 0.468; 55/595, 3.1 s | **93.1** | 0.91 / 1.52 | PASS |
+
+**Calibration v3 = list 31 000 rows, search 440 000 rounds, depstub 257 ms** (run 91703; read not calibrated, 2.77 ms).
+Under budget v3 the class means are reached with ≈ half the svc CPU per request of calibration v2 (6.98 vs 12.27 ms in
+91700 / 13.72 ms in D-040): with a 210m quota and 2 Go threads a CPU-bound request exhausts the 21 ms per 100 ms
+period quickly, so throttling waits make up a larger part of each mean (the effect D-040 described for v1, stronger).
+
+### 12.3 R_q and the calibration re-check (seed 91704) — STOP
+
+r50 of run 91703 = 0.5 × 1.30 cores ÷ 6.983 ms = **93.08 req/s → R_q = 90**. |90 − 50| = 40 > 10, so calibration was
+re-checked once at R_q with the v3 constants (§12.0):
+
+| Seed | Rate | Means read / list / search / export (ms) | list / search / export vs target | p99 (ms) | non-2xx | svc CPU per request | svc ctrs: cores; throttled | Postgres ctr: cores; throttled | VM busy med / max | IT |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 91704 | 90 (achieved 93.55) | 16.85 / 180.32 / 104.07 / 275.58 | **+415.2 % / +48.7 %** / +6.0 % | 199.1 / 705.1 / 376.8 / 523.4 | 171 (143 × 504, 28 × 503) | 6.620 (6.649) | 0.620 of 1.05; 1199/2947, 80.4 s | **0.867 of 0.95; 452/599, 79.8 s** | 1.65 / 1.97 | FAIL (slo non2xx pod_echo) |
+
+List and search are outside ±15 % ⇒ **STOP** (§12.0: "otherwise STOP (no further tuning)"). The ceiling check (91710,
+91711) and the qualification series (91720–91739) were **NOT RUN**; D-053's verdict rule was not reached; nothing was
+re-tuned after 91704. Seeds 91705–91799 are unused.
+
+**Observation (not a decision).** The binding role at R_q is Postgres, not svc: at 90 req/s the Postgres container
+used 0.867 of its 0.95 CPU and was throttled in 75 % of its periods, while the svc containers were at 59 % of their
+quota and the VM had ≥ 2 of 4 CPUs idle (busy max 1.97). At 50 req/s (91703) Postgres used 0.468 (49 % of its limit)
+and the svc pods 0.333 + sidecars (26 % of 1.30). D-053's R_q reads B0's load rule as "svc pods at ≈ 50 % of their CPU
+limit"; calibration v3 cut the svc work per request much more than the Postgres work (search −48 %, list −11 % vs
+calibration v2), so the svc-only rule lands at a rate where Postgres saturates. The B0 prereg words the rule as
+"baseline pod CPU utilisation is about 0.5" (§6) without naming the pods. Index §3 row 31; decision for the user.
+
+### 12.4 B0 parameters whose meaning changes under M4 (report only; no B0 value changed)
+
+- **F-CPU** (prereg §13.4: "2 busy goroutines per CPU of the pod's CPU limit"): faultd starts k = ⌈2 × quota / period⌉
+  burners (min 1) and sets GOMAXPROCS to ⌈limit⌉ (`internal/faultd/faultd.go` `CPUFault.Start`). svc container 670m
+  (budget v2): k = 2 = 2.99 × the limit; 210m (budget v3): k = **1 = 4.76 × the limit** — the fault is relatively
+  stronger under M4, and "per CPU" of a sub-1-CPU limit is decided by the rounding.
+- **R_B0 load rule** (prereg §6, "baseline pod CPU ≈ 0.5"): under budget v3 the svc-pod reading gives ≈ 90 req/s, where
+  Postgres saturates (§12.3); a reading over all quota-bound pods would give ≈ 50 req/s (91703: Postgres 49 %).
+- **Export p99 sample size** (prereg §13.6: n = 0.02 × R_B0 × 180 s): 180 export samples per run at 50 req/s (324 at
+  90), i.e. the nearest-rank p99 rests on the top 2 (4) values; the prereg's illustration used the simulator's 200 req/s
+  (720 samples).
+- **Latency composition of the calibrated means**: the same targets (35 / 70 / 260 ms) are met with 31 000 / 440 000
+  work units instead of 35 000 / 850 000, so more of each mean is quota waiting; fault multipliers that act on work
+  (F-CPU, F-CACHE via the DB path) act on a smaller share of the baseline latency than under budget v2.
+- **Unchanged in meaning**: F-POOL (6 of 8 connections; `db_pool` 8), F-LOCK (75 of 100 ms), F-DEP (3 × the depstub
+  delay, 257 ms unchanged → 771 ms), F-CACHE (cache off), F-MEM (90 % of the unchanged 256Mi svc memory limit), svc
+  `--concurrency=8`, run length 60 + 180 s.
+
+### 12.5 Host observations during §12.2–§12.3 (report only)
+
+powermetrics (`cpu_power,thermal`, 5 s): 440 samples from 23:51:08 to 00:27:48 IST, **every one "Nominal"**; per run
+(12 samples each in the measured window) E-Cluster HW active residency 46.5–50.8 % in the budget v3 runs (92.7 % in
+91700), S-Cluster 64.0–81.0 % (81.5 % in 91700). VM busy cores (`/proc/stat`, 1 s) median 0.71–1.65, max ≤ 1.97 of 4.
+macOS 1-min load average before the runs 2.19–3.14. No thermal pressure other than Nominal was seen, so nothing here separates
+host heat from the quota effect of §12.3; that question stays open (D-042).

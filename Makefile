@@ -75,7 +75,8 @@ help:
 	@echo "kind-up / kind-down (aliases up / down) - idempotent testbed bring-up / tear-down (need Docker)"
 	@echo "it TEST=<name> - run tools/it/test_<name>.sh on kind"
 	@echo "images         - build the images ($(IMAGES)) on distroless/static and load them into kind $(KIND_CLUSTER)"
-	@echo "deploy-testbed - images + helm upgrade --install (profile testbed) + generated routes (needs kind-up)"
+	@echo "deploy-testbed - images + helm upgrade --install (profile testbed) + generated routes (needs kind-up);"
+	@echo "                 TESTBED_PROFILE=m4 adds the 4-CPU overlay values-testbed-m4.yaml (D-053)"
 	@echo "clean          - remove $(BIN_DIR)/ and runner bytecode"
 
 tools:
@@ -122,6 +123,9 @@ lint: venv-check
 	$(RUFF) check .
 	$(PY) -m mypy
 	$(HELM) lint $(CHART) $(CHART_ARGS)
+	$(HELM) lint $(CHART) $(CHART_ARGS) -f $(CHART)/values-testbed-m4.yaml
+	@$(HELM) template graybench $(CHART) -n graybench $(CHART_ARGS) -f $(CHART)/values-testbed-m4.yaml >/dev/null && \
+		echo "helm: profile M4 overlay renders (values-testbed-m4.yaml)"
 	@rendered="$$($(HELM) template graybench $(CHART) -n graybench $(CHART_ARGS))" || exit; \
 		printf '%s\n' "$$rendered" | grep -Fq 'mountPath: /graybench-data' || { \
 			echo "helm: testbed svc is missing its /graybench-data mount"; exit 1; }; \
@@ -254,8 +258,10 @@ images:
 
 # Testbed workloads (P-M1.3): svc (+ Toxiproxy sidecar), depstub, Postgres + migration Job, HTTPRoutes and the
 # early-header-removal ClientTrafficPolicy (tools/deploy-testbed.sh; deploy/TESTBED.md §8).
+# TESTBED_PROFILE=m4: 4-CPU profile M4 overlay (values-testbed-m4.yaml; P-M1.7c, D-053); empty = budget v2.
+TESTBED_PROFILE ?=
 deploy-testbed: images venv-check
-	./tools/deploy-testbed.sh
+	TESTBED_PROFILE=$(TESTBED_PROFILE) ./tools/deploy-testbed.sh
 
 clean:
 	rm -rf $(BIN_DIR)

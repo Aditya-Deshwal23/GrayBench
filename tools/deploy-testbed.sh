@@ -12,6 +12,9 @@
 #   4. Routes: `graybench routes render` | kubectl apply; waits until every HTTPRoute is Accepted with ResolvedRefs
 #      and the ClientTrafficPolicy is Accepted.
 # Needs `make kind-up` (cluster, Envoy Gateway, namespace, Gateway) and `make images`.
+# TESTBED_PROFILE (P-M1.7c, D-053): empty = budget v2 for 8-CPU hosts (values-testbed.yaml only); m4 = also
+# values-testbed-m4.yaml (4-CPU profile M4: budget v3 + calibration v3, deploy/TESTBED.md §12). Running this script
+# directly (not through `make deploy-testbed`) deploys the images already in bin/image/*.ref without rebuilding.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -35,6 +38,12 @@ done
 k get --raw /readyz >/dev/null 2>&1 || { echo "cluster '$CTX' not reachable — run: make kind-up" >&2; exit 1; }
 k get namespace "$NS" >/dev/null || { echo "namespace $NS missing — run: make kind-up" >&2; exit 1; }
 read -r IMAGE IMAGE_ID <"$REF_FILE"
+PROFILE_ARGS=()
+case "${TESTBED_PROFILE:-}" in
+  "") ;;
+  m4) PROFILE_ARGS=(-f "$CHART/values-testbed-m4.yaml") ;;
+  *) echo "TESTBED_PROFILE must be empty or m4, not '$TESTBED_PROFILE'" >&2; exit 2 ;;
+esac
 read -r PICKER_IMAGE PICKER_IMAGE_ID <"$PICKER_REF_FILE"
 
 echo "== namespaces"
@@ -71,9 +80,9 @@ for obj in deployment/postgres service/postgres deployment/toxiproxy service/tox
   fi
 done
 
-echo "== helm upgrade --install graybench (profile testbed, svc $IMAGE, picker $PICKER_IMAGE)"
+echo "== helm upgrade --install graybench (profile testbed${TESTBED_PROFILE:+ + $TESTBED_PROFILE}, svc $IMAGE, picker $PICKER_IMAGE)"
 "$HELM" upgrade --install graybench "$CHART" --kube-context "$CTX" -n "$NS" \
-  -f "$CHART/values-testbed.yaml" \
+  -f "$CHART/values-testbed.yaml" ${PROFILE_ARGS[@]+"${PROFILE_ARGS[@]}"} \
   --set-file classesYaml="$ROOT/deploy/classes.yaml" \
   --set images.svc="$IMAGE" --set imageIDs.svc="$IMAGE_ID" \
   --set images.picker="$PICKER_IMAGE" --set imageIDs.picker="$PICKER_IMAGE_ID" \

@@ -28,6 +28,7 @@
 `v1.25 · 2026-12-06 · C2 (P-M12.2, P-M12.4 Overview + Picker): §U1 dated note — API corrections (H8/H9, seven gates, GET /, chain endpoint, SSE ?last_event_id=, run dirty flag) and console/web as built`
 `v1.26 · 2026-12-07 · P-M5.1: §S5 picker stub as built and the ext_proc stream/connection model (D-050); §S6 P2 functional on EG v1.9.4, ReferenceGrant, Accepted vs xDS convergence (D-049, D-051)`
 `v1.27 · 2026-12-08 · P-M1.7c Phase 0: §S5 per-gateway key = Envoy pod IP (D-052)`
+`v1.28 · 2026-12-08 · P-M1.7c Phase 2: §S2 profile M4 (overlay, budget v3, calibration v3; trial stopped at the R_q re-check)`
 
 **What this is.** A dense digest so that any coding agent, in any account or tool, can work on GrayBench without chat
 history. It is **not an authority**: if it disagrees with a source document (§A1), the source wins. Report the
@@ -641,6 +642,14 @@ say C1 is not met; never hide it. Optional Linux host: prompt P-OPS1.
 Status (2026-12-03, D-032): C1 binds the machine → **C1 met** (10 cores, `hw.memsize` 17179869184 bytes). Docker VM =
 effective testbed resources, not C1: `docker info` NCPU 10 (user-set 8), MemTotal 12528381952 bytes (11.668 GiB);
 revisit via P-OPS1 on CPU throttling or memory pressure.
+
+**2026-12-08 (P-M1.7c, D-053; `K8S-dev`, qualification, not B0).** Profile **M4** for a 4-CPU Docker VM: overlay
+`deploy/helm/graybench/values-testbed-m4.yaml`, deployed with `make deploy-testbed TESTBED_PROFILE=m4` (or
+`TESTBED_PROFILE=m4 tools/deploy-testbed.sh` to keep the already built images); budget v2 stays the default. CPU
+budget v3: svc 210m (+ 50m sidecar) × 5, Postgres 950m, picker 100m, other rows as v2 (3.6 + 0.4 reserve);
+calibration v3: list 31 000, search 440 000, depstub 257 ms (means within ±15 % at 50 req/s). The qualification trial
+stopped before its series: R_q by the svc-only load rule = 90 req/s, where Postgres saturates and the calibration
+re-check failed (`deploy/TESTBED.md` §12.3; index §3 row 31). M4 is recorded, not qualified; D-042 stands.
 
 ### S3 Request classes
 

@@ -6,6 +6,8 @@
 #
 # <arms> (P-M1.7b): comma-separated stall-sampler settings used in turn, one per seed (e.g. "off,on" = OFF, LIGHT,
 # OFF, LIGHT …); default "on". STABILITY_BASE sets the data folder below .graybench-data (default stability/p-m1.7).
+# STABILITY_COOLDOWN_S (P-M1.7c, D-053): idle seconds after every run but the last (default 0 = back to back, as before);
+# the IT's own SVC_IT_RATE / SVC_IT_DURATION_S / SVC_IT_WARMUP_S pass through the environment.
 #
 # Before every run: asserts `select count(*) from items` = 200 000 (a Postgres restart without the migration empties
 # the table; deploy/TESTBED.md §8.8) and stops the series otherwise. If the IT's quiet-machine guard trips ("FAIL not
@@ -23,6 +25,8 @@ LAST="${3:?last seed}"
 IFS=, read -r -a ARMS <<<"${4:-on}"
 for a in "${ARMS[@]}"; do [[ "$a" == on || "$a" == off ]] || { echo "arm must be on or off: $a"; exit 2; }; done
 SUB="${STABILITY_BASE:-stability/p-m1.7}/$SERIES"
+COOLDOWN_S="${STABILITY_COOLDOWN_S:-0}"
+[[ "$COOLDOWN_S" =~ ^[0-9]+$ ]] || { echo "STABILITY_COOLDOWN_S must be a whole number of seconds: $COOLDOWN_S"; exit 2; }
 DIR="$ROOT/.graybench-data/$SUB"
 mkdir -p "$DIR"
 LOG="$DIR/series.log"
@@ -60,5 +64,9 @@ for seed in $(seq "$FIRST" "$LAST"); do
   result="$(printf '%s\n' "$out" | grep -E '^IT svc_healthy' | tail -1)"
   printf '%s\t%s\t%s\t%s\t%s\n' "$seed" "$rc" "$result" "$run_dir" "$arm" >>"$TSV"
   printf '%s\n' "$out" | grep -E '^check |^IT svc_healthy|stall timeline|  episode|sampler graybench' | sed "s/^/  [$seed $arm] /"
+  if [[ "$COOLDOWN_S" -gt 0 && "$seed" -lt "$LAST" ]]; then
+    echo "cool-down ${COOLDOWN_S} s after seed $seed ($(date -u +%FT%TZ))" | tee -a "$LOG"
+    sleep "$COOLDOWN_S"
+  fi
 done
 python3 -I "$ROOT/tools/it/stall_series_report.py" "$DIR"
