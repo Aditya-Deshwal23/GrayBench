@@ -91,7 +91,8 @@ SIM_ARMS: dict[str, str] = {
     "peakpc": "Per-class Peak-EWMA",
 }
 # Plain-words reading of sim/gb5/scen5.py SC5 (PRIMARY family). Fault multiplier = 1 + sigma at
-# full ramp
+# full ramp; the faulted pod is drawn per seed unless the scenario names it; capacity = per-pod
+# concurrency (default 4)
 # (sim/frozen/gripsim2/engine.py); default fault window 40-75 s of a 100 s run; 5 pods.
 SIM_SCENARIOS: dict[str, tuple[str, str]] = {
     "h2": ("control", "2 gateways, equal shares; no fault"),
@@ -102,14 +103,17 @@ SIM_SCENARIOS: dict[str, tuple[str, str]] = {
     "classw2": ("control", "2 gateways; complex requests 3x slower on every pod"),
     "burst2u": ("control", "2 gateways, unequal shares; load doubles for 25 s"),
     "bypass2": ("fault", "3 gateways, one without the picker; list requests 8x slower on one pod"),
-    "capdrop2": ("control", "2 gateways; capacity drops to 3 pods for 30 s"),
+    "capdrop2": (
+        "control",
+        "2 gateways; per-pod concurrency drops from 4 to 3 at 50 s, unannounced",
+    ),
     "cell4e": ("fault", "4 gateways, equal shares; list requests 8x slower on one pod"),
     "cell8z": ("fault", "8 gateways, skewed shares; list requests 8x slower on one pod"),
     "mild2": ("fault", "2 gateways; list requests 2x slower on one pod"),
     "two4u": ("fault", "4 gateways, unequal shares; list requests 6x slower on two pods"),
     "multi4u": ("fault", "4 gateways; list and complex requests 6x slower on one pod"),
     "shift4": ("fault", "4 gateways whose shares reverse mid-run; list 8x slower on one pod"),
-    "inter4u": ("fault", "4 gateways; list requests 8x slower on one pod, on and off every 8 s"),
+    "inter4u": ("fault", "4 gateways; list requests 8x slower on one pod, 4 s on in every 8 s"),
     "cpu4u": ("fault", "4 gateways; CPU contention on one pod (all classes, by CPU use)"),
     "pool2": ("fault", "2 gateways; starved database pool on one pod (database-heavy classes)"),
 }
