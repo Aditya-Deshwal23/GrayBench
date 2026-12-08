@@ -30,6 +30,7 @@
 `v1.27 · 2026-12-08 · P-M1.7c Phase 0: §S5 per-gateway key = Envoy pod IP (D-052)`
 `v1.28 · 2026-12-08 · P-M1.7c Phase 2: §S2 profile M4 (overlay, budget v3, calibration v3; trial stopped at the R_q re-check)`
 `v1.29 · 2026-12-08 · P-OPS1a: §S2 second host (4-core codespace), calibration on that host, busiest-pod R_q (D-054), qualification PASS under M4 at 55 req/s (D-055)`
+`v1.30 · 2026-12-08 · C3 stage 1: §U dated note — console = product interface (D-056, ui-context Amendment UI-A2), demo-data contract v1, three design explorations awaiting the user's pick`
 
 **What this is.** A dense digest so that any coding agent, in any account or tool, can work on GrayBench without chat
 history. It is **not an authority**: if it disagrees with a source document (§A1), the source wins. Report the
@@ -1606,6 +1607,14 @@ Go 1.24.7.
 ---
 
 ## U · Console
+
+**Dated note 2026-12-08 (task C3 stage 1; D-056, `ui-context.md` Amendment 2026-12-08-UI-A2).** The console is the
+GrayBench product interface: a developer-tool workspace that shows real recorded runs and labels every future capability
+"Coming later" (no numbers, no controls). Evidence codes, gates, decision rows, milestone and task codes leave the UI
+(labels: "Recorded run" with date, machine and run id; "Simulation"; "Coming later"); no real fault-effect numbers before
+Gate B0. D-047 and the D-045 (2) planned-state content are superseded for the console; D-046 stays until the user picks a
+direction. Demo data: `console/demo-data/` (contract `graybench.console.demo-data/1`, extracted by
+`tools/console/demo_data.py`). Directions: `docs/design/EXPLORATIONS.md`. §U1–§U2 below are kept as written.
 
 ### U1 Frozen rules (`ui-context.md` and its amendment)
 

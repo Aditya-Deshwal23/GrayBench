@@ -2,6 +2,51 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-08 — C3 stage 1: console re-scope (D-056, UI-A2), real demo data, three design directions — Claude Code / Opus 5.5 (`claude-opus-5-5`)
+
+State before: `d0377eb` = origin/main, clean, `make verify-frozen` ALL OK. User decision 2026-12-08: research work
+(P-OPS1b, B0 preparation) is paused until the console stages are done.
+State after: **console stage 1 done**; stage 2 waits for the user to pick one direction. The production console
+(`console/api`, `console/web`) is unchanged.
+
+Commits (each: `make check` exit 0, `git push origin main`, `gh run watch` success):
+1. `1bf3b18` D-056 + Amendment 2026-12-08-UI-A2 + Status-log row (Phase 0) — CI 48034280593.
+2. `acdde5f` `tools/console/demo_data.py`, contract `console/demo-data/CONTRACT.md`, unit tests (Phase 1) — CI 48037087290.
+3. `7621ddb` manifest reads the tree state before writing (Phase 1 fix) — CI 48038979871.
+4. `0512430` scenario wording checked against the frozen engine (capdrop2, inter4u) — CI 48041177473.
+5. `acc8356` fixtures `console/demo-data/v1` from a clean tree + fixture tests — CI 48042779473.
+6. `bfc1c87` three design directions, screenshots, index, EXPLORATIONS.md, tests (Phase 2) — CI 48044370729.
+7. this commit: records (Phase 3).
+
+Done (evidence):
+- Phase 0 (`SRC`): D-056; ui-context Amendment UI-A2 (purpose, plain labels, "Coming later" state, real-data meaning,
+  research-integrity rule; supersedes D-047 and the D-045 (2) placeholder content for the console; D-046 stays).
+- Phase 1 (`UNIT` over recorded `K8S` / `PROXY` + `K8S-dev` / `SIM` data; no new run): archive
+  `.graybench-data/archive/p-ops1a.tar.gz` present, 24 617 731 bytes, 505 entries, SHA-256 `3b8675f4…c50609` = the
+  HANDOFF record (TESTBED §13 holds no hash: index §3 row 34). Selected run by the stated rule (c_w sorted, lower median,
+  10th of 20): `it-svc-healthy-20261208t072308z`, seed 91830, c_w 6.884 ms, PASS 6/6; 13 029 requests; per-second
+  p50/p99 recomputed (nearest rank) and equal to the IT timeline in all 876 non-empty class-seconds; CPU per pod per
+  second from the timeline; 530 KB (≤ 2 MB). Routing proof from the local P-M5.1 reports (run ids of TESTBED §11.2).
+  Simulation from the frozen `sim/gb5/results` CSVs (SHA-256 = `sim/PROVENANCE.json`): 18 PRIMARY scenarios, c3cg2_pg vs
+  lor, rr, envoy_od, orca_cls, peakpc; worst-case regret table T-B. No simulator output was produced (no time-series view
+  in stage 1). Manifest: script commit `0512430`, tree clean. Tests: tools/console 13 passed locally (2 reproduction tests
+  skip in CI).
+- Phase 2 (`UNIT`): `docs/design/explorations/2026-12-08/` — Switchyard (dark-first, track map), Ledger (light
+  notebook, figures + margin), Plotter (bold instrument, patch bay + strip-chart recorder); each: Traffic replay + Fault
+  lab (Coming later), light/dark, keyboard, OFL fonts self-hosted with SHA-256; contrast.py 60 gated pairs, 0 failures
+  each; 15 screenshots; `index.html`; 4.0 MB; `tools/design/tests/test_explorations.py` 21 passed; no new npm dependency.
+
+Open / blocked:
+- **User:** pick one direction (Switchyard, Ledger or Plotter; or a named mix) → stage 2 records the choice (a D-row
+  superseding D-046's design language) and rebuilds the production console in it.
+- Index §3 row 35: the production console still shows codes, gates, milestone chains and the F-CPU smoke-run series,
+  which UI-A2 excludes — to be removed in stage 2 (not changed now: non-goal).
+- Index §3 row 34: archive hash not in TESTBED §13 (only HANDOFF and now the demo-data manifest).
+- Fonts of the directions are exploration assets; the picked direction's fonts go into `deploy/VERSIONS.md` in stage 2.
+- Research items stay as in the P-OPS1a entry (supervisor confirmations, index §3 row 32), paused by the user.
+
+Next prompt: C3 stage 2 after the user picks a direction.
+
 ## 2026-12-08 — P-OPS1a codespace qualification under profile M4 (D-054, D-055) — Claude Code / Opus 5.5 (`claude-opus-5-5`)
 
 State before: `16f0b99` = origin/main, clean. Host: GitHub Codespace `redesigned-giggle-wr5g67qgpgqp2vvqg`, 4-core

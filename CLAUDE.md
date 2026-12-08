@@ -21,7 +21,9 @@ passage now lives: `docs/history/GRAYBENCH_RECOVERY_CHECKPOINT.md`, addendum "Ph
   healthy runs PASS at 80 req/s (20/20 needed); P-M2.1 runner core done with a functional-only smoke on the D-042
   development host (`K8S-dev`, not a measured result); M2.2 done; M2.3a done with a known limitation (AT-R03 v1, `SIM`);
   M3 in progress (Gate A: 0 of 8 interviews); M12.0–M12.2 done, M12.4 in part (console API and web, D-045, D-046);
-  console paused after task C2 (D-047); M5.1 done functionally on the D-042 development host (picker stub on P2,
+  console paused after task C2 (D-047), then made the product interface by D-056 (2026-12-08;
+  stage 1 done: demo-data fixtures `console/demo-data/v1`, three design directions in `docs/design/EXPLORATIONS.md`
+  awaiting the user's pick; research work paused until the console stages are done); M5.1 done functionally on the D-042 development host (picker stub on P2,
   `PROXY` + `K8S-dev`: AT-I01 99.90 %, AT-I07, AT-I09; D-048, D-049); per-gateway key = Envoy pod IP (D-052);
   P-M1.7c (Mac qualification trial, 4-CPU profile M4, D-053) stopped before its series: R_q = 90 by the svc-only
   load rule, where Postgres saturates and the calibration re-check failed (TESTBED §12.3); P-OPS1a (2026-12-08,
