@@ -182,3 +182,45 @@ neutral). Shape and text differ, not only colour.
 - `SSE /v1/stream/run`: until loadgen `--live-bins` exists (D-045 (5)) the stream carries `run_state`, `fault` and a
   `heartbeat` every 2 s, with monotonic event IDs and `Last-Event-ID` resume; `bin`, `share` and `picker_transition`
   are planned.
+
+## Amendment 2026-12-08-UI-A2 (console becomes the product interface; append-only)
+
+Decision D-056 (user decision 2026-12-08), recorded in `progress-tracker.md` "Decision log continuation". This block
+changes only the items named below; no earlier text of this file is rewritten. §7 (API contracts), §8 (charts and
+tables), §9 (responsive, accessibility, performance), §10 (stack) and Amendment 2026-11-29-R1 stay in force unless named.
+
+**§1 Product identity — purpose added.** The console is the GrayBench product interface: an application in the style of
+professional developer tools (a workspace, not a marketing page). It demonstrates, with real recorded runs, what
+GrayBench does today, and shows every future capability as a plain "Coming later" placeholder. "Calm, exact,
+evidence-first" stays.
+
+**§2 item 3 and Amendment UI-A1 "Evidence pills" — plain labels.** Evidence codes (`SRC`, `UNIT`, `SIM`, `K8S`,
+`K8S-dev`, …), gates, decision rows, milestone and task codes and progress tracking leave the UI; they stay in the
+repository documents. The UI uses three plain labels:
+- **Recorded run** — always with its date, the machine it ran on and its run id; a development-machine run also says
+  that it is a functional check, not a measurement;
+- **Simulation** — results of the frozen simulator (never mixed with recorded runs in one table without the label per
+  row, as §11);
+- **Coming later** — a capability that has no source yet.
+
+**§6 States — `planned` replaced by `coming later`.** A "Coming later" area shows its title and, in plain words, what it
+will show and what it needs before it can exist. It carries **no numbers and no controls** (not even disabled ones), no
+sample rows and no skeletons; milestone codes and prerequisite chains are not shown (they stay in the tracker). This
+supersedes the planned-state display of Amendment UI-A1 (D-045 (2)).
+
+**§2 item 7 — read-only, sharpened.** No routing controls of any kind, not even disabled ones.
+
+**§11 Strict rules — what "real data" means for the product.** Demo data are fixtures extracted from real recorded runs
+and from the frozen simulator results by a documented, tested tool (`tools/console/`) with a provenance manifest
+(source file and SHA-256, run id, seed, machine, commit and image tags, extraction-script commit). Nothing is invented,
+sampled, interpolated or decorative. Every number shows its unit and source.
+
+**Research integrity (new).** No real fault-effect numbers appear in the console before Gate B0 has run (its
+pre-registration must stay clean). Fault scenarios appear only from the simulator, labelled "Simulation".
+
+**Kept unchanged:** WCAG 2.2 AA contrast (`tools/design/contrast.py`), keyboard navigation, light and dark themes,
+calm motion (§2 item 8; animation only for replays and state changes, under user control).
+
+**Design language.** D-046 ("Instrument", Amendment UI-A1 §3) stays in force until the user picks one of the stage-1
+design directions (`docs/design/EXPLORATIONS.md`); stage 2 records that choice. Sequencing: D-047 (console waits until the
+end of the plan) is superseded for the console; §4 information architecture is re-decided in stage 2.
