@@ -36,6 +36,11 @@ Research work is paused until the console stages are done.
 `values-testbed-m4.yaml`, `make deploy-testbed TESTBED_PROFILE=m4`) stopped before its series: the svc-only load rule
 gave R_q = 90 req/s, where Postgres saturates (`deploy/TESTBED.md` §12.3). The Mac stays a development host (D-042);
 a user decision is pending.
+**2026-12-08 (P-OPS1b, D-057, D-058):** the frontend is frozen after C3 stage 1 (prototypes and demo data are the
+demo; stages 2–3 wait until the user asks) and research work goes on. Campaign protocol for the qualified codespace
+(`deploy/TESTBED.md` §13.8): profile M4 deploys need a host overlay
+(`make deploy-testbed TESTBED_PROFILE=m4 TESTBED_HOST=cs-epyc7763`), every deploy writes a record, and each codespace
+session is admitted by `tools/it/host_admission.py` before any measured run.
 
 Live status: `progress-tracker.md` Status log (D-029) and `docs/agent/HANDOFF.md`.
 

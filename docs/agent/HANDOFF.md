@@ -2,6 +2,49 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-08 — P-OPS1b: frontend freeze (D-057) and the codespace campaign protocol (D-058) — Claude Code / Opus 5.5 (`claude-opus-5-5`)
+
+State before: `3390c7a` = origin/main, clean, `make verify-frozen` ALL OK. Run on the Mac (D-042); no codespace used,
+no measured run.
+State after: D-057 and D-058 recorded; protocol tooling in place (`UNIT`); TESTBED §13.8 written.
+
+Commits (each: `make check` exit 0, `git push origin main`, `gh run watch` success):
+1. `fd89368` D-057, D-058, Status-log row, P-OPS1a archive record in TESTBED §13 (Phase 0) — CI 48055857974.
+2. `2fddaee` host calibration overlays, `TESTBED_HOST`, deploy record, session admission, IO/memory PSI, `kind_up`
+   `svc_pods` (Phase 1) — CI 48057393426.
+3. this commit: records (Phase 2).
+
+Done (evidence):
+- Phase 0 (`SRC`): D-057 (user, verbatim quote; supersedes D-056 (6) only as far as it held research behind console
+  stages 2–3); D-058 (a)–(h) (user; D-055 had left these rules to the supervisor: index §3 row 36). Archive
+  `.graybench-data/archive/p-ops1a.tar.gz` re-checked: 24 617 731 bytes, 505 entries, SHA-256 `3b8675f4…c50609` =
+  demo-data manifest; recorded in TESTBED §13 (note after §13.7); index §3 row 34 closed, row 35 note (stays open).
+- Phase 1 (`UNIT`): `values-testbed-m4.yaml` = budget v3 only; `values-host-mac-m5.yaml` (31 000 / 440 000 / 257),
+  `values-host-cs-epyc7763.yaml` (7 000 / 240 000 / 257); m4 without `TESTBED_HOST` refused (exit 2), host without m4
+  refused, unknown host refused. Rendering proof via `TESTBED_RENDER=1 tools/deploy-testbed.sh`: m4 + mac-m5 =
+  previous m4 (`60fb8de7…d18f`), m4 + cs-epyc7763 = previous m4 + `TESTBED_CALIBRATION="7000 240000 257"`
+  (`a78c30ee…95bb`), budget v2 unchanged; `make lint` renders both hosts and checks the refusal. Deploy record
+  (`tools/it/deploy_record.py`, `.graybench-data/deploy-records/`). `tools/it/host_admission.py`: six stages, STOP at
+  the first failure, JSON result; 30 refusal reasons, one fixture each. Host sampler logs IO and memory PSI;
+  `qualification_report.py series` reports them. `kind_up` check `svc_pods` (5/5 Ready; 8 checks). tools/it tests 62
+  passed, 1 skipped (Linux-only).
+- Mac negative test: admission **refused at `host_facts`, first reason `cpu_model: 'Apple M5'`**; stages 2–6 NOT RUN.
+- **Skipped:** Docker Desktop was not running, so the kind cluster was down: no redeploy with
+  `TESTBED_PROFILE=m4 TESTBED_HOST=mac-m5`, no `make it TEST=kind_up`. The new `svc_pods` check, the deploy record and
+  admission stages 2–6 have no `K8S-dev` evidence yet.
+- Phase 2: TESTBED §13.8, index rows (files; §3 row 36), `LOCAL_PATHS.md` archive entry (local only), brief v1.31,
+  `CLAUDE.md` status line, README, Status log.
+
+Open / blocked:
+- **Supervisor to confirm D-058** (index §3 row 36).
+- First codespace use of the protocol: the first campaign session's admission (stages 2–6 exercised there first).
+- `kind_up` now fails right after `make kind-up` until `make deploy-testbed` (by design; TESTBED §13.8).
+- On the codespace, the cluster from P-OPS1a (if it still exists) was deployed with `TESTBED_CALIBRATION` and has no
+  deploy record: redeploy with `TESTBED_PROFILE=m4 TESTBED_HOST=cs-epyc7763` before an admission.
+- Index §3 row 32 (R_B0) open for P-M2.3b; row 35 open (frontend frozen, D-057).
+
+Next prompt: AT-R03 v2 (supervisor to confirm).
+
 ## 2026-12-08 — C3 stage 1: console re-scope (D-056, UI-A2), real demo data, three design directions — Claude Code / Opus 5.5 (`claude-opus-5-5`)
 
 State before: `d0377eb` = origin/main, clean, `make verify-frozen` ALL OK. User decision 2026-12-08: research work

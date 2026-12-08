@@ -31,6 +31,7 @@
 `v1.28 · 2026-12-08 · P-M1.7c Phase 2: §S2 profile M4 (overlay, budget v3, calibration v3; trial stopped at the R_q re-check)`
 `v1.29 · 2026-12-08 · P-OPS1a: §S2 second host (4-core codespace), calibration on that host, busiest-pod R_q (D-054), qualification PASS under M4 at 55 req/s (D-055)`
 `v1.30 · 2026-12-08 · C3 stage 1: §U dated note — console = product interface (D-056, ui-context Amendment UI-A2), demo-data contract v1, three design explorations awaiting the user's pick`
+`v1.31 · 2026-12-08 · P-OPS1b: §U dated note — frontend frozen after C3 stage 1 (D-057); §S2 dated note — codespace campaign protocol (D-058): host calibration overlays, TESTBED_HOST, deploy record, session admission`
 
 **What this is.** A dense digest so that any coding agent, in any account or tool, can work on GrayBench without chat
 history. It is **not an authority**: if it disagrees with a source document (§A1), the source wins. Report the
@@ -661,6 +662,17 @@ busiest-pod rule (D-054; `qualification_report.py rq`): Postgres 0.42 of its lim
 of 20 × (60 + 180 s) at 55 req/s: 20/20 PASS 6/6, c_w max/min 1.051, steal 0 % → **D-055: this codespace type
 qualifies under M4 at 55 req/s for the recorded CPU model** (D-042 superseded for exactly that host and profile; the
 Mac stays a development host). Campaign record/re-check rules: supervisor. Linux host sampler `tools/it/host_sampler.py`.
+
+**2026-12-08 (P-OPS1b, D-058; `UNIT`).** Campaign protocol for profile M4 on the admitted codespace host
+(`deploy/TESTBED.md` §13.8; user decision, supervisor to confirm). Deploy M4 only with a host:
+`make deploy-testbed TESTBED_PROFILE=m4 TESTBED_HOST=cs-epyc7763` (or `mac-m5` on the Mac); `values-testbed-m4.yaml`
+= budget v3, `values-host-<host>.yaml` = that host's calibration; m4 without `TESTBED_HOST` is refused;
+`TESTBED_CALIBRATION` = calibration work only (deploy marked calibration-only). Every deploy writes
+`.graybench-data/deploy-records/latest.json`. Before a session's first measured run:
+`tools/it/host_admission.py` (host facts, deploy record, images, `kind_up` incl. 5/5 svc pods, host sampler, a 90 s
+calibration-check run at the campaign rate within ±15 %); any refusal ⇒ STOP, never recalibrate inside a campaign.
+One session = one segment = one boot_id; quiet conditions; per-run steal, CPU/IO/memory PSI, busy cores, load1; c_w
+max/min > 1.15 warns; each session's raw data archived with SHA-256 and copied to the laptop.
 
 ### S3 Request classes
 
@@ -1615,6 +1627,11 @@ GrayBench product interface: a developer-tool workspace that shows real recorded
 Gate B0. D-047 and the D-045 (2) planned-state content are superseded for the console; D-046 stays until the user picks a
 direction. Demo data: `console/demo-data/` (contract `graybench.console.demo-data/1`, extracted by
 `tools/console/demo_data.py`). Directions: `docs/design/EXPLORATIONS.md`. §U1–§U2 below are kept as written.
+
+**Dated note 2026-12-08 (P-OPS1b; D-057).** Frontend frozen after C3 stage 1 (user decision): the three static
+prototypes and the demo-data fixtures are the demo; no direction is picked (D-046 stays); C3 stages 2–3 wait until the
+user asks, under D-056's rules. Until then the production console is not used for demos and gets only changes that
+keep `make check` and CI green (index §3 row 35 stays open). Research work goes on (D-056 (6) no longer holds it).
 
 ### U1 Frozen rules (`ui-context.md` and its amendment)
 

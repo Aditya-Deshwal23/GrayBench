@@ -1297,3 +1297,87 @@ every run window inside the sampled span).
 **24 617 731 bytes, 505 entries, SHA-256 `3b8675f45a54493bc62034e25d1179692b4e5d824e1152313b61e5ac04c50609`** — the
 value in `console/demo-data/v1/manifest.json` (`archive.sha256`) and in the P-OPS1a HANDOFF entry. Re-checked on the
 Mac on 2026-12-08 (`shasum -a 256`; `tar -tzf … | wc -l`). Its laptop path is in `LOCAL_PATHS.md`.
+
+### 13.8 Campaign protocol (D-058; P-OPS1b, 2026-12-08) — profile M4 campaigns on the admitted codespace host
+
+Operational text of D-058 (user decision 2026-12-08). It makes D-058 executable and changes none of it; it sets no
+campaign, no R_B0 (index §3 row 32) and no budget, calibration, target, prereg or B0 value. Tools: `UNIT`; no run on a
+codespace was made in P-OPS1b.
+
+**(a) Admitted host.** D-055's host: GitHub Codespace 4-core; `lscpu` model name `AMD EPYC 7763 64-Core Processor`,
+1 socket × 2 cores × 2 threads; `nproc` 4; cgroup v2; `docker info` NCPU 4; free quota only; idle timeout 240 min.
+Kernel and Docker versions are recorded, not gated (§13.1 values: 6.8.0-1070-azure, 29.9.2-2). The idle timeout and
+the billing are not readable from inside the codespace: the user declares them and the admission refuses any other
+value. A host that differs in any gated fact is not admitted: re-qualification per D-054, or the user's decision.
+
+**(b) Host calibration in tracked files.** `deploy/helm/graybench/values-testbed-m4.yaml` holds budget v3 only (the
+profile); the calibration lives in one overlay per host: `values-host-mac-m5.yaml` (31 000 / 440 000 / 257, calibration
+v3 of §12.2, recorded, not qualified) and `values-host-cs-epyc7763.yaml` (7 000 / 240 000 / 257, §13.5). Deploy:
+`make deploy-testbed TESTBED_PROFILE=m4 TESTBED_HOST=cs-epyc7763` (or `TESTBED_PROFILE=m4 TESTBED_HOST=cs-epyc7763
+tools/deploy-testbed.sh` to keep the built images); helm applies `values-testbed.yaml`, then `values-testbed-m4.yaml`,
+then `values-host-<host>.yaml`. Refused (exit 2): `TESTBED_PROFILE=m4` without `TESTBED_HOST`; `TESTBED_HOST` without
+`TESTBED_PROFILE=m4`; a host without an overlay file. `TESTBED_CALIBRATION` still overrides the three constants, for
+calibration work only; the deploy record marks such a deploy calibration-only and the admission refuses it.
+Rendering proof (`TESTBED_RENDER=1 tools/deploy-testbed.sh`, which prints `helm template` and touches no cluster;
+images of `bin/image/*.ref`, `47d601fafa3a`; before = the overlay of `fd89368`): m4 + `mac-m5` is byte-identical to the
+previous m4 rendering (SHA-256 `60fb8de7…d18f` both); m4 + `cs-epyc7763` is byte-identical to the previous m4 with
+`TESTBED_CALIBRATION="7000 240000 257"` (`a78c30ee…95bb` both); budget v2 (no profile) is unchanged (`a0f352aa…e1a3d`).
+`make lint` renders both hosts and checks the m4-without-host refusal.
+
+**(c) Deploy record.** After every successful deploy, `tools/it/deploy_record.py` writes
+`.graybench-data/deploy-records/deploy-<UTC>.json` and `latest.json`: profile, host, calibration-only flag, env
+overrides (`TESTBED_CALIBRATION` when set), the values files and `--set-file` files in helm order with SHA-256, the
+image refs and IDs with the time `make images` wrote each `bin/image/<name>.ref`, git HEAD and dirty flag (tracked files,
+as `git describe --dirty`), the helm revision, the host facts (boot_id, CPU model, topology, kernel, Docker) and the
+time.
+
+**(d) Session admission.** Before the first measured run of every codespace session:
+`python3 -I tools/it/host_admission.py --campaign-dir .graybench-data/<campaign> --rate <campaign rate> --seed <seed
+from the campaign's registered block> --idle-timeout-min 240 --billing free --host-sampler-out <host.jsonl>`.
+Stages, in order; the first failing stage refuses the session and the later stages are NOT RUN:
+1. `host_facts`: the gated facts of (a);
+2. `deploy_record`: `latest.json` says profile m4, host `cs-epyc7763`, no override, git clean, the live helm revision
+   (`helm status`), the current boot_id;
+3. `images`: the recorded refs and IDs are the live `bin/image/*.ref`, none ends in `-dirty`, and each ref file was
+   written after this boot (reading of "built in this session": `make images` ran in this boot; it rewrites the ref
+   files even when the build cache is used);
+4. `kind_up`: `tools/it/test_kind_up.sh` PASS, including its new check `svc_pods` "5/5 svc pods Ready" (8 checks since
+   P-OPS1b; right after `make kind-up`, before `make deploy-testbed`, that check fails by design);
+5. `host_sampler`: the newest start record in the sampler file has this boot_id, no stop record follows it, and the
+   newest sample is at most 5 s old;
+6. `calibration_check`: one `test_svc_healthy.sh` run in calibration mode, 90 s with a 30 s warm-up, sampler on, at
+   the campaign's rate, output under `<campaign>/admission/`: "PASS 6/6 checks" and list / search / export means within
+   ±15 % of 35 / 70 / 260 ms.
+The JSON result (`<campaign>/admission-<UTC>.json`: facts, declarations, every stage with its reasons) stays with the
+campaign's data. Exit 0 = admitted; 1 = refused ⇒ **STOP**: no measured run in that session; never recalibrate inside
+a campaign. Refusal reasons (one unit-test fixture each, `tools/it/tests/test_host_admission.py`): `cpu_model`,
+`topology`, `nproc`, `cgroup`, `codespace`, `docker_ncpu`, `psi`, `idle_timeout`, `billing`; `record_missing`,
+`record_format`, `profile`, `host`, `override`, `git_dirty`, `helm_revision`, `session`; `image_missing`,
+`image_dirty`, `image_mismatch`, `image_session`; `kind_up`, `svc_pods`; `sampler_missing`, `sampler_session`,
+`sampler_stopped`, `sampler_stale`; `calibration_verdict`, `calibration_report`, `calibration_mean`.
+Negative test on the Mac (2026-12-08 12:11 UTC, P-OPS1b Phase 1): **refused at `host_facts`, first reason `cpu_model:
+'Apple M5' is not 'AMD EPYC 7763 64-Core Processor'`** (also topology 1 × 10 × 1, nproc 10, cgroup none, no
+codespace, no Docker, no PSI); stages 2–6 NOT RUN. Docker Desktop was not running, so the kind cluster was down: the
+planned redeploy with `TESTBED_PROFILE=m4 TESTBED_HOST=mac-m5` and `make it TEST=kind_up` were **skipped** (no
+`K8S-dev` evidence for the new `svc_pods` check or the deploy record on a live cluster yet).
+
+**(e) Segments.** A campaign may span sessions; one session = one segment = one boot_id (the host sampler's start
+record of that segment). Every segment begins with its own admission. A block that the campaign's design keeps
+together (e.g. one seed's baseline and fault runs) never spans a boot change; the campaign's prereg says how an
+interrupted block is handled — default: void, repeated in full in the next segment, recorded in TESTBED.
+
+**(f) Quiet conditions during measured runs.** No builds, tests, image pulls or editor work in the codespace; the
+editor window is closed once the campaign job runs (detached, as §13.6); the agent polls at most every 5 minutes, with
+read-only commands only.
+
+**(g) Per-run host record.** From the host sampler, which since P-OPS1b also logs `/proc/pressure/io` and
+`/proc/pressure/memory`: CPU model and boot_id (its facts records), and per run window, by
+`qualification_report.py series`, steal % and cores (kept; it read 0 % throughout P-OPS1a, so it is not evidence of
+a quiet host), CPU / IO / memory PSI some and full, host busy cores, load1. Per campaign: c_w of its baseline runs
+(rule (b) of §12.0) with max/min; above 1.15 is a **warning**, unless the campaign's prereg makes it a rule.
+
+**(h) Data and quota.** At the end of each session: pack its raw data (`tar czf
+.graybench-data/archive/<campaign>-seg<k>.tar.gz …`), record size, entry count and SHA-256 here, copy the archive to
+the laptop (for example `gh codespace cp -c <codespace> 'remote:<path>' <laptop dir>`) and check the hash there
+before the codespace is deleted; the laptop path goes in `LOCAL_PATHS.md`. Record each session's start and end (UTC)
+and its core-hours (4 × hours).
