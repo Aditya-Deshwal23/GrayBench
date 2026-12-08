@@ -1291,3 +1291,9 @@ every run window inside the sampled span).
   sizing decision; export p99 rests on ≈ 2 % × 55 × 180 ≈ 200 samples per run).
 - **load1:** 0.54–2.11 before the runs; median during the window 1.33–3.07, except 91832 (median 8.36, max 13.34 —
   passed; not examined further).
+
+**Raw-data archive** (dated note 2026-12-08, P-OPS1b Phase 0; closes index §3 row 34). The raw data of §13.4–§13.6
+(28 runs and the host sampler log) are packed in `.graybench-data/archive/p-ops1a.tar.gz` (git-ignored, never pushed):
+**24 617 731 bytes, 505 entries, SHA-256 `3b8675f45a54493bc62034e25d1179692b4e5d824e1152313b61e5ac04c50609`** — the
+value in `console/demo-data/v1/manifest.json` (`archive.sha256`) and in the P-OPS1a HANDOFF entry. Re-checked on the
+Mac on 2026-12-08 (`shasum -a 256`; `tar -tzf … | wc -l`). Its laptop path is in `LOCAL_PATHS.md`.
