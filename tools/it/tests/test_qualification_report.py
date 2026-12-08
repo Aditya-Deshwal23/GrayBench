@@ -414,3 +414,46 @@ def test_series_linux_end_to_end(
     qr.cmd_series([str(s), str(h)], expected_runs=2)
     rep = json.loads((s / "qualification_report.json").read_text(encoding="utf-8"))
     assert rep["verdict"]["verdict"] == "VOID" and rep["one_sitting"]["status"] == "not held"
+
+
+def test_host_window_io_and_memory_psi(tmp_path: pathlib.Path) -> None:
+    """P-OPS1b (D-058 (g)): IO and memory PSI as the stalled fraction of the window; files of
+    the P-OPS1a sampler (CPU PSI only) give NaN for them."""
+    lines = []
+    for i in range(10):
+        lines.append(
+            json.dumps(
+                {
+                    "kind": "sample",
+                    "t": T0_VM + i,
+                    "cpu": [100 * i, 0, 0, 250 * i, 0, 0, 0, 0, 0, 0],
+                    "psi_cpu": {"some": {"total": 100_000 * i}, "full": {"total": 0}},
+                    "psi_io": {"some": {"total": 50_000 * i}, "full": {"total": 20_000 * i}},
+                    "psi_memory": {"some": {"total": 10_000 * i}, "full": {"total": 0}},
+                    "loadavg": [1.0, 1, 1],
+                }
+            )
+        )
+    p = tmp_path / "host.jsonl"
+    p.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    samples, _ = qr.parse_host_samples(str(p))
+    w = qr.host_window(samples, T0_VM + 2.5, T0_VM + 6.5)
+    assert w["psi_io_some"] == pytest.approx(0.05) and w["psi_io_full"] == pytest.approx(0.02)
+    assert w["psi_mem_some"] == pytest.approx(0.01) and w["psi_mem_full"] == pytest.approx(0.0)
+    p.write_text(host_jsonl(), encoding="utf-8")
+    old = qr.host_window(qr.parse_host_samples(str(p))[0], T0_VM + 2.5, T0_VM + 6.5)
+    assert math.isnan(old["psi_io_some"]) and math.isnan(old["psi_mem_full"])
+    assert old["psi_some"] == pytest.approx(0.1)
+    half = qr.half_summary(
+        [
+            {
+                "c_w_ms": None,
+                "thermal": {"pressure": {}, "residency": {}},
+                "p99_ms": {},
+                "pass": True,
+                "host": w,
+            }
+        ]
+    )
+    assert half["psi_io_some_mean"] == pytest.approx(0.05)
+    assert half["psi_mem_some_mean"] == pytest.approx(0.01)

@@ -11,6 +11,10 @@
 #   node_image       every kind node container (docker inspect) uses the pinned node image reference
 #   run_data_mount   a pod on each worker writes through hostPath /graybench-data as root and as UID 65532; the host
 #                    sees each file with the expected content (owner printed)
+#   svc_pods         (P-OPS1b, D-058 (d)) exactly 5 svc pods in graybench (any phase, not terminating), all Ready;
+#                    the detail starts "5/5 svc pods Ready". Needs the deployed testbed (make deploy-testbed): right
+#                    after `make kind-up` this check FAILS. A leftover pod of an old ReplicaSet (e.g. phase Failed,
+#                    OutOfcpu; deploy/TESTBED.md §12.1) counts, as in the svc_healthy IT
 #   cleanup          the test pods and .graybench-data/_it are gone again
 # Prints "check <name>: PASS|FAIL <detail>" per check and finally "IT kind_up: PASS|FAIL <details>"; exit 0 only on
 # PASS. Runs no workload: the only pods it starts write one small file each and exit. Never edits VERSIONS.md.
@@ -286,6 +290,25 @@ if [[ ${#mount_ok[@]} -eq 4 && ${#mount_bad[@]} -eq 0 ]]; then
 else
   report run_data_mount FAIL "ok: ${mount_ok[*]:-none}; failed: ${mount_bad[*]:-none}"
 fi
+
+# --- svc_pods (P-OPS1b, D-058 (d)) -----------------------------------------------------------------------------
+k -n "$NS" get pods -l app.kubernetes.io/name=svc -o json >"$TMP/svc_pods.json"
+svc_out="$(python3 -I - "$TMP/svc_pods.json" 2>&1 <<'PY'
+import json, sys
+pods = json.load(open(sys.argv[1], encoding="utf-8"))["items"]
+live = [p for p in pods if not p["metadata"].get("deletionTimestamp")]
+def ready(p):
+    return any(c["type"] == "Ready" and c["status"] == "True" for c in p.get("status", {}).get("conditions", []))
+n_ready = sum(1 for p in live if ready(p))
+desc = ", ".join(f"{p['metadata']['name']} {p.get('status', {}).get('phase', '?')}"
+                 f"{' Ready' if ready(p) else ' not Ready'}" + (f" ({p['status']['reason']})" if p.get("status", {}).get("reason") else "")
+                 for p in sorted(live, key=lambda p: p["metadata"]["name"]))
+ok = len(live) == 5 and n_ready == 5
+print(("PASS\t" if ok else "FAIL\t") + f"{n_ready}/{len(live)} svc pods Ready (want 5/5): {desc or 'none (make deploy-testbed)'}")
+PY
+)" || svc_out="FAIL	svc pod script failed: ${svc_out//$'\n'/ }"
+IFS=$'\t' read -r st detail <<<"$svc_out"
+report svc_pods "$st" "$detail"
 
 # --- cleanup ----------------------------------------------------------------------------------------------------
 cleanup

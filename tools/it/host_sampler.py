@@ -12,9 +12,10 @@ flushed after each line:
       once at start and once at stop (the one-sitting check of D-054: same boot_id and CPU model);
   {"kind": "sample", "t": …, "cpu": [user, nice, system, idle, iowait, irq, softirq, steal,
    guest, guest_nice], "psi_cpu": {"some": {"avg10", "avg60", "avg300", "total"}, "full": {…}},
-   "loadavg": [l1, l5, l15], "procs": "running/total"}
+   "psi_io": {…}, "psi_memory": {…}, "loadavg": [l1, l5, l15], "procs": "running/total"}
       every --interval-s seconds: the aggregate "cpu" line of /proc/stat (USER_HZ ticks, incl.
-      steal), /proc/pressure/cpu (total in µs) and /proc/loadavg.
+      steal), /proc/pressure/cpu, /proc/pressure/io and /proc/pressure/memory (total in µs; an
+      absent file gives {}; io and memory since P-OPS1b, D-058 (g)) and /proc/loadavg.
 
 "t" is time.time() (CLOCK_REALTIME of this kernel). The kind nodes are containers on the same
 kernel and CLOCK_REALTIME is not namespaced, so "t" and the sampler v2 node blocks' VM time
@@ -45,7 +46,7 @@ def read_cpu(text: str) -> list[int]:
 
 
 def read_psi(text: str) -> dict[str, dict[str, float]]:
-    """/proc/pressure/cpu → {"some": {...}, "full": {...}} (the kernel may omit "full")."""
+    """/proc/pressure/{cpu,io,memory} → {"some": {...}, "full": {...}} (cpu may omit "full")."""
     out: dict[str, dict[str, float]] = {}
     for line in text.splitlines():
         kind, *kv = line.split()
@@ -109,10 +110,11 @@ def facts(when: str) -> dict[str, Any]:
 def sample() -> dict[str, Any]:
     t = time.time()
     rec: dict[str, Any] = {"kind": "sample", "t": t, "cpu": read_cpu(_read("/proc/stat"))}
-    try:
-        rec["psi_cpu"] = read_psi(_read("/proc/pressure/cpu"))
-    except OSError:
-        rec["psi_cpu"] = {}
+    for res in ("cpu", "io", "memory"):
+        try:
+            rec[f"psi_{res}"] = read_psi(_read(f"/proc/pressure/{res}"))
+        except OSError:
+            rec[f"psi_{res}"] = {}
     rec["loadavg"], rec["procs"] = read_loadavg(_read("/proc/loadavg"))
     return rec
 

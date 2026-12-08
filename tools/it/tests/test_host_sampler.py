@@ -50,6 +50,11 @@ def test_read_psi_and_loadavg() -> None:
         "some": {"avg10": 1.0, "avg60": 0.0, "avg300": 0.0, "total": 5.0}
     }
     assert hs.read_loadavg("0.51 0.75 0.59 5/532 7675\n") == ([0.51, 0.75, 0.59], "5/532")
+    io = hs.read_psi(  # /proc/pressure/io and /proc/pressure/memory have the same format
+        "some avg10=0.00 avg60=0.12 avg300=0.08 total=2117731\n"
+        "full avg10=0.00 avg60=0.05 avg300=0.03 total=1003320\n"
+    )
+    assert io["some"]["total"] == 2117731 and io["full"]["avg60"] == pytest.approx(0.05)
 
 
 @pytest.mark.skipif(not os.path.exists("/proc/stat"), reason="Linux /proc only")
@@ -81,3 +86,5 @@ def test_runs_and_stops(tmp_path: pathlib.Path) -> None:
     assert 4 <= len(samples) <= 6
     ts = [x["t"] for x in samples]
     assert ts == sorted(ts) and len(samples[0]["cpu"]) == 10 and len(samples[0]["loadavg"]) == 3
+    for res in ("cpu", "io", "memory"):  # {} where the kernel has no PSI file
+        assert isinstance(samples[0][f"psi_{res}"], dict)

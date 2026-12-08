@@ -1,0 +1,13 @@
+# Host calibration overlay `cs-epyc7763` (D-058 (b)): GitHub Codespace 4-core, AMD EPYC 7763 64-Core Processor,
+# 1 socket × 2 cores × 2 threads (the host admitted by D-055 / D-058 (a)) under profile M4. Selected by
+# TESTBED_HOST=cs-epyc7763 together with TESTBED_PROFILE=m4 (tools/deploy-testbed.sh). Testbed settings, not frozen
+# values.
+#
+# Calibration on this host (D-055; D-040 method at 50 req/s from 31 000 / 440 000 / 257, run 91805; deploy/TESTBED.md
+# §13.5): list 7 000 rows, search 240 000 rounds, depstub 257 ms — means list −7.5 %, search −0.4 %, export +3.4 % vs
+# 35 / 70 / 260 ms; qualified under profile M4 at R_q = 55 req/s (series 91820–91839, §13.6). In P-OPS1a these values
+# were passed with TESTBED_CALIBRATION="7000 240000 257".
+calibration:
+  listBaseRows: 7000
+  searchBaseIters: 240000
+  depBaseDelayMs: 257

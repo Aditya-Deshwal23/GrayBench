@@ -1,0 +1,12 @@
+# Host calibration overlay `mac-m5` (D-058 (b)): the development Mac (Apple M5, Docker Desktop VM) under profile M4.
+# Selected by TESTBED_HOST=mac-m5 together with TESTBED_PROFILE=m4 (tools/deploy-testbed.sh). Testbed settings, not
+# frozen values.
+#
+# Calibration v3 (D-053; D-040 method at 50 req/s, run 91703; deploy/TESTBED.md §12.2): list 31 000 rows, search
+# 440 000 rounds, depstub 257 ms — means list +1.1 %, search +8.3 %, export +2.3 % vs 35 / 70 / 260 ms. Recorded, not
+# qualified: P-M1.7c stopped at the calibration re-check at R_q = 90 req/s (TESTBED §12.3); the Mac stays a development
+# host (D-042). Moved unchanged from values-testbed-m4.yaml in P-OPS1b.
+calibration:
+  listBaseRows: 31000
+  searchBaseIters: 440000
+  depBaseDelayMs: 257

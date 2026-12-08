@@ -18,6 +18,15 @@
 # TESTBED_CALIBRATION (P-OPS1a, D-054): "<list base rows> <search base iters> <depstub delay ms>" overrides only the
 # three calibration constants (helm --set calibration.*), for calibration runs on a new host without editing a tracked
 # values file; empty = the values files. Nothing else (no CPU or memory value) can be set this way.
+# TESTBED_HOST (P-OPS1b, D-058 (b)): host calibration lives in tracked files: with TESTBED_PROFILE=m4 the overlay
+# values-testbed-m4.yaml holds budget v3 only and values-host-<TESTBED_HOST>.yaml the host's calibration (mac-m5,
+# cs-epyc7763). TESTBED_PROFILE=m4 without TESTBED_HOST is refused, and TESTBED_HOST without TESTBED_PROFILE=m4 too.
+# TESTBED_CALIBRATION stays for calibration work only: it marks the deploy "calibration-only" in its record.
+# Deploy record (D-058 (c)): after a successful deploy, tools/it/deploy_record.py writes profile, host, values files
+# with SHA-256, env overrides, image refs, git HEAD and dirty flag, helm revision and time to
+# .graybench-data/deploy-records/ (deploy-<UTC>.json and latest.json).
+# TESTBED_RENDER=1: print `helm template` for the selected profile, host and calibration (the images of bin/image/*.ref,
+# placeholders if absent) and exit; no cluster access, no record (rendering proofs, make lint).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -32,22 +41,27 @@ PICKER_REF_FILE="$ROOT/bin/image/picker.ref"
 
 k() { "$KUBECTL" --context "$CTX" "$@"; }
 
-for t in "$KUBECTL" "$HELM" "$PY"; do
-  [[ -x "$t" ]] || { echo "missing $t — run: make tools (and create .venv)" >&2; exit 1; }
-done
-for f in "$REF_FILE" "$PICKER_REF_FILE"; do
-  [[ -f "$f" ]] || { echo "missing $f — run: make images" >&2; exit 1; }
-done
-k get --raw /readyz >/dev/null 2>&1 || { echo "cluster '$CTX' not reachable — run: make kind-up" >&2; exit 1; }
-k get namespace "$NS" >/dev/null || { echo "namespace $NS missing — run: make kind-up" >&2; exit 1; }
-read -r IMAGE IMAGE_ID <"$REF_FILE"
-PROFILE_ARGS=()
+VALUES_FILES=("$CHART/values-testbed.yaml")
 case "${TESTBED_PROFILE:-}" in
-  "") ;;
-  m4) PROFILE_ARGS=(-f "$CHART/values-testbed-m4.yaml") ;;
+  "")
+    [[ -z "${TESTBED_HOST:-}" ]] || {
+      echo "TESTBED_HOST='$TESTBED_HOST' needs TESTBED_PROFILE=m4 (host overlays exist for profile M4 only, D-058)" >&2
+      exit 2
+    } ;;
+  m4)
+    [[ -n "${TESTBED_HOST:-}" ]] || {
+      echo "TESTBED_PROFILE=m4 needs TESTBED_HOST (mac-m5 or cs-epyc7763): host calibration lives in tracked files (D-058)" >&2
+      exit 2
+    }
+    [[ "$TESTBED_HOST" =~ ^[a-z0-9][a-z0-9-]*$ && -f "$CHART/values-host-$TESTBED_HOST.yaml" ]] || {
+      echo "TESTBED_HOST='$TESTBED_HOST' has no overlay $CHART/values-host-$TESTBED_HOST.yaml" >&2
+      exit 2
+    }
+    VALUES_FILES+=("$CHART/values-testbed-m4.yaml" "$CHART/values-host-$TESTBED_HOST.yaml") ;;
   *) echo "TESTBED_PROFILE must be empty or m4, not '$TESTBED_PROFILE'" >&2; exit 2 ;;
 esac
-read -r PICKER_IMAGE PICKER_IMAGE_ID <"$PICKER_REF_FILE"
+VALUES_ARGS=()
+for f in "${VALUES_FILES[@]}"; do VALUES_ARGS+=(-f "$f"); done
 CAL_ARGS=()
 if [[ -n "${TESTBED_CALIBRATION:-}" ]]; then
   read -r cal_rows cal_iters cal_delay cal_extra <<<"$TESTBED_CALIBRATION"
@@ -58,6 +72,28 @@ if [[ -n "${TESTBED_CALIBRATION:-}" ]]; then
   CAL_ARGS=(--set calibration.listBaseRows="$cal_rows" --set calibration.searchBaseIters="$cal_iters"
     --set calibration.depBaseDelayMs="$cal_delay")
 fi
+
+if [[ "${TESTBED_RENDER:-}" == 1 ]]; then
+  IMAGE=graybench/svc:render IMAGE_ID=render PICKER_IMAGE=graybench/picker:render PICKER_IMAGE_ID=render
+  [[ -f "$REF_FILE" ]] && read -r IMAGE IMAGE_ID <"$REF_FILE"
+  [[ -f "$PICKER_REF_FILE" ]] && read -r PICKER_IMAGE PICKER_IMAGE_ID <"$PICKER_REF_FILE"
+  exec "$HELM" template graybench "$CHART" -n "$NS" "${VALUES_ARGS[@]}" \
+    --set-file classesYaml="$ROOT/deploy/classes.yaml" \
+    --set images.svc="$IMAGE" --set imageIDs.svc="$IMAGE_ID" \
+    --set images.picker="$PICKER_IMAGE" --set imageIDs.picker="$PICKER_IMAGE_ID" \
+    ${CAL_ARGS[@]+"${CAL_ARGS[@]}"}
+fi
+
+for t in "$KUBECTL" "$HELM" "$PY"; do
+  [[ -x "$t" ]] || { echo "missing $t — run: make tools (and create .venv)" >&2; exit 1; }
+done
+for f in "$REF_FILE" "$PICKER_REF_FILE"; do
+  [[ -f "$f" ]] || { echo "missing $f — run: make images" >&2; exit 1; }
+done
+k get --raw /readyz >/dev/null 2>&1 || { echo "cluster '$CTX' not reachable — run: make kind-up" >&2; exit 1; }
+k get namespace "$NS" >/dev/null || { echo "namespace $NS missing — run: make kind-up" >&2; exit 1; }
+read -r IMAGE IMAGE_ID <"$REF_FILE"
+read -r PICKER_IMAGE PICKER_IMAGE_ID <"$PICKER_REF_FILE"
 
 echo "== namespaces"
 k apply -f "$ROOT/deploy/testbed/00-namespace.yaml"
@@ -93,9 +129,9 @@ for obj in deployment/postgres service/postgres deployment/toxiproxy service/tox
   fi
 done
 
-echo "== helm upgrade --install graybench (profile testbed${TESTBED_PROFILE:+ + $TESTBED_PROFILE}${TESTBED_CALIBRATION:+, calibration $TESTBED_CALIBRATION}, svc $IMAGE, picker $PICKER_IMAGE)"
+echo "== helm upgrade --install graybench (profile testbed${TESTBED_PROFILE:+ + $TESTBED_PROFILE}${TESTBED_HOST:+, host $TESTBED_HOST}${TESTBED_CALIBRATION:+, calibration-only $TESTBED_CALIBRATION}, svc $IMAGE, picker $PICKER_IMAGE)"
 "$HELM" upgrade --install graybench "$CHART" --kube-context "$CTX" -n "$NS" \
-  -f "$CHART/values-testbed.yaml" ${PROFILE_ARGS[@]+"${PROFILE_ARGS[@]}"} \
+  "${VALUES_ARGS[@]}" \
   --set-file classesYaml="$ROOT/deploy/classes.yaml" \
   --set images.svc="$IMAGE" --set imageIDs.svc="$IMAGE_ID" \
   --set images.picker="$PICKER_IMAGE" --set imageIDs.picker="$PICKER_IMAGE_ID" \
@@ -119,5 +155,17 @@ done
 k -n "$NS" wait clienttrafficpolicy/graybench-early-header-removal --timeout=120s \
   --for=jsonpath='{.status.ancestors[0].conditions[?(@.type=="Accepted")].status}'=True >/dev/null
 echo "clienttrafficpolicy/graybench-early-header-removal: Accepted"
+
+echo "== deploy record (D-058 (c))"
+revision="$("$HELM" status graybench --kube-context "$CTX" -n "$NS" -o json \
+  | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["version"])')"
+REC_ARGS=()
+for f in "${VALUES_FILES[@]}"; do REC_ARGS+=(--values "$f"); done
+for n in svc picker loadgen; do
+  [[ -f "$ROOT/bin/image/$n.ref" ]] && REC_ARGS+=(--image "$n=$ROOT/bin/image/$n.ref")
+done
+python3 -I "$ROOT/tools/it/deploy_record.py" --root "$ROOT" --profile "${TESTBED_PROFILE:-}" \
+  --host "${TESTBED_HOST:-}" --calibration "${TESTBED_CALIBRATION:-}" "${REC_ARGS[@]}" \
+  --set-file "$ROOT/deploy/classes.yaml" --helm-revision "$revision"
 
 echo "deploy-testbed: done"

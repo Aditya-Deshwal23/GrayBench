@@ -1,6 +1,8 @@
-# Profile M4 overlay (P-M1.7c, D-053): the 4-CPU Docker VM quiet profile. Applied on top of values-testbed.yaml by
-# `make deploy-testbed TESTBED_PROFILE=m4` (tools/deploy-testbed.sh); budget v2 (values-testbed.yaml) stays the default
-# for 8-CPU hosts. Testbed settings, not frozen values; the rule and every number are in deploy/TESTBED.md §12.
+# Profile M4 overlay (P-M1.7c, D-053): the 4-CPU quiet profile, CPU budget v3 only. Applied on top of
+# values-testbed.yaml by `make deploy-testbed TESTBED_PROFILE=m4 TESTBED_HOST=<host>` (tools/deploy-testbed.sh), followed
+# by the host's calibration overlay values-host-<host>.yaml (D-058 (b): host calibration lives in tracked files; m4
+# without TESTBED_HOST is refused). Budget v2 (values-testbed.yaml) stays the default for 8-CPU hosts. Testbed settings,
+# not frozen values; the rule and every number are in deploy/TESTBED.md §12.
 #
 # CPU budget v3 (requests = limits, Guaranteed QoS; 3.6 CPU + 0.4 reserve = 4.0): fixed rows Envoy 2 × (250m + 100m
 # shutdown-manager, deploy/testbed/10-gateway.yaml), loadgen Job 250m (IT template), depstub 100m, EG controller budget
@@ -8,14 +10,8 @@
 # containers and Postgres in proportion to their measured mean CPU use at 50 req/s (TESTBED §12.0). Provisional run
 # 91700 (svc 220m, Postgres 900m, calibration v2): u_svc 0.6231, u_pg 0.5212 cores → svc 210m, Postgres 950m.
 #
-# Calibration v3 (D-040 method at 50 req/s, run 91703; TESTBED §12.2): list 31 000 rows, search 440 000 rounds, depstub
-# 257 ms — means list +1.1 %, search +8.3 %, export +2.3 % vs 35 / 70 / 260 ms. P-M1.7c stopped at the calibration
-# re-check at R_q = 90 req/s (TESTBED §12.3): these values are recorded, not qualified.
-calibration:
-  listBaseRows: 31000
-  searchBaseIters: 440000
-  depBaseDelayMs: 257
-
+# Until P-OPS1b (D-058) this file also held calibration v3 (31 000 / 440 000 / 257); it moved unchanged to
+# values-host-mac-m5.yaml.
 svc:
   resources: {cpu: 210m, memory: 256Mi}
 

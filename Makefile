@@ -78,7 +78,8 @@ help:
 	@echo "it TEST=<name> - run tools/it/test_<name>.sh on kind"
 	@echo "images         - build the images ($(IMAGES)) on distroless/static and load them into kind $(KIND_CLUSTER)"
 	@echo "deploy-testbed - images + helm upgrade --install (profile testbed) + generated routes (needs kind-up);"
-	@echo "                 TESTBED_PROFILE=m4 adds the 4-CPU overlay values-testbed-m4.yaml (D-053)"
+	@echo "                 TESTBED_PROFILE=m4 TESTBED_HOST=<mac-m5|cs-epyc7763> adds the 4-CPU overlay"
+	@echo "                 values-testbed-m4.yaml and the host calibration values-host-<host>.yaml (D-053, D-058)"
 	@echo "clean          - remove $(BIN_DIR)/ and runner bytecode"
 
 tools:
@@ -126,9 +127,13 @@ lint: venv-check
 	$(RUFF) check .
 	$(PY) -m mypy
 	$(HELM) lint $(CHART) $(CHART_ARGS)
-	$(HELM) lint $(CHART) $(CHART_ARGS) -f $(CHART)/values-testbed-m4.yaml
-	@$(HELM) template graybench $(CHART) -n graybench $(CHART_ARGS) -f $(CHART)/values-testbed-m4.yaml >/dev/null && \
-		echo "helm: profile M4 overlay renders (values-testbed-m4.yaml)"
+	$(HELM) lint $(CHART) $(CHART_ARGS) -f $(CHART)/values-testbed-m4.yaml -f $(CHART)/values-host-mac-m5.yaml
+	$(HELM) lint $(CHART) $(CHART_ARGS) -f $(CHART)/values-testbed-m4.yaml -f $(CHART)/values-host-cs-epyc7763.yaml
+	@for h in mac-m5 cs-epyc7763; do \
+		TESTBED_PROFILE=m4 TESTBED_HOST=$$h TESTBED_RENDER=1 ./tools/deploy-testbed.sh >/dev/null || exit 1; done; \
+	if TESTBED_PROFILE=m4 TESTBED_RENDER=1 ./tools/deploy-testbed.sh >/dev/null 2>&1; then \
+		echo "helm: TESTBED_PROFILE=m4 without TESTBED_HOST must be refused (D-058)"; exit 1; fi; \
+	echo "helm: profile M4 renders with host overlays mac-m5, cs-epyc7763; m4 without TESTBED_HOST refused (D-058)"
 	@rendered="$$($(HELM) template graybench $(CHART) -n graybench $(CHART_ARGS))" || exit; \
 		printf '%s\n' "$$rendered" | grep -Fq 'mountPath: /graybench-data' || { \
 			echo "helm: testbed svc is missing its /graybench-data mount"; exit 1; }; \
@@ -277,9 +282,11 @@ images:
 # Testbed workloads (P-M1.3): svc (+ Toxiproxy sidecar), depstub, Postgres + migration Job, HTTPRoutes and the
 # early-header-removal ClientTrafficPolicy (tools/deploy-testbed.sh; deploy/TESTBED.md §8).
 # TESTBED_PROFILE=m4: 4-CPU profile M4 overlay (values-testbed-m4.yaml; P-M1.7c, D-053); empty = budget v2.
+# TESTBED_HOST: host calibration overlay values-host-<host>.yaml, required with m4 (D-058); the deploy writes a record.
 TESTBED_PROFILE ?=
+TESTBED_HOST ?=
 deploy-testbed: images venv-check
-	TESTBED_PROFILE=$(TESTBED_PROFILE) ./tools/deploy-testbed.sh
+	TESTBED_PROFILE=$(TESTBED_PROFILE) TESTBED_HOST=$(TESTBED_HOST) ./tools/deploy-testbed.sh
 
 clean:
 	rm -rf $(BIN_DIR)

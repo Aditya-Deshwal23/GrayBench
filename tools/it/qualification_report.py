@@ -28,10 +28,11 @@ Linux hosts (P-OPS1a, D-054): when the second argument of `series` is a tools/it
 JSONL file (name ends in .jsonl) it replaces powermetrics. Report-only per run, over [t_s, t_e]
 (counters interpolated like c_w; the sampler's time.time() and the node VM time are one clock,
 host_sampler.py): steal % of all CPU time and steal cores, host busy cores, CPU PSI some/full as
-the fraction of the window stalled (Δ total µs ÷ window), load1 median and max; the quiet-machine
-record's load1 and steal % before each run. The one-sitting check of D-054: the sampler's start
-and stop "facts" show one boot_id and one CPU model, and every run window lies inside the sampled
-span; "not held" makes the verdict VOID (no verdict).
+the fraction of the window stalled (Δ total µs ÷ window), IO and memory PSI some/full the same
+way (P-OPS1b, D-058 (g); "—" for sampler files without them), load1 median and max; the
+quiet-machine record's load1 and steal % before each run. The one-sitting check of D-054: the
+sampler's start and stop "facts" show one boot_id and one CPU model, and every run window lies
+inside the sampled span; "not held" makes the verdict VOID (no verdict).
 
 `rq` (D-054, R_q rule; resolves index §3 row 31): over every pod of the run whose every container
 (native sidecars included) has CPU requests = limits, use ÷ limit over the measured window (pod
@@ -414,8 +415,8 @@ def host_window(samples: list[dict[str, Any]], t_s: float, t_e: float) -> dict[s
     total = sum(d)
     ok = all(math.isfinite(x) for x in d) and total > 0 and dt > 0
 
-    def psi(kind: str) -> float:
-        x = delta(lambda s: s.get("psi_cpu", {}).get(kind, {}).get("total"))
+    def psi(kind: str, res: str = "cpu") -> float:
+        x = delta(lambda s: s.get(f"psi_{res}", {}).get(kind, {}).get("total"))
         return x / 1e6 / dt if dt > 0 else math.nan
 
     load = [float(s["loadavg"][0]) for s in sel]
@@ -426,6 +427,10 @@ def host_window(samples: list[dict[str, Any]], t_s: float, t_e: float) -> dict[s
         "busy_cores": (total - d[3] - d[4]) / st.USER_HZ / dt if ok else math.nan,
         "psi_some": psi("some"),
         "psi_full": psi("full"),
+        "psi_io_some": psi("some", "io"),
+        "psi_io_full": psi("full", "io"),
+        "psi_mem_some": psi("some", "memory"),
+        "psi_mem_full": psi("full", "memory"),
         "load1_median": statistics.median(load) if load else math.nan,
         "load1_max": max(load) if load else math.nan,
     }
@@ -647,6 +652,8 @@ def half_summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "pass": sum(1 for r in rows if r["pass"]),
         "steal_pct_mean": hmean("steal_pct"),
         "psi_some_mean": hmean("psi_some"),
+        "psi_io_some_mean": hmean("psi_io_some"),
+        "psi_mem_some_mean": hmean("psi_mem_some"),
         "busy_cores_mean": hmean("busy_cores"),
         "c_w_mean": statistics.fmean(cw) if cw else math.nan,
         "c_w_min": min(cw) if cw else math.nan,
@@ -762,11 +769,12 @@ def print_linux(rep: dict[str, Any]) -> None:
     rows, v = rep["runs"], rep["verdict"]
     print(
         "| seed | result | p99 read / list / search / export (ms) | non-2xx | c_w (ms) | "
-        "c_run (ms) | steal % (cores) | CPU PSI some / full | host busy cores | "
+        "c_run (ms) | steal % (cores) | CPU PSI some / full | IO PSI some / full | "
+        "mem PSI some / full | host busy cores | "
         "VM busy med / max | svc ctr thr. periods, s | pg ctr thr. periods, s | "
         "load1 before / med / max | steal % before |"
     )
-    print("|" + "---|" * 14)
+    print("|" + "---|" * 16)
     for r in rows:
         p, h = r["p99_ms"], r.get("host", {})
         sv, pg = r["svc_ctr"], r["pg_ctr"]
@@ -776,6 +784,8 @@ def print_linux(rep: dict[str, Any]) -> None:
             + f" | {r['non2xx']} | {fmt(r['c_w_ms'])} | {fmt(r['c_run_ms'])} | "
             f"{fmt(h.get('steal_pct'), 3)} ({fmt(h.get('steal_cores'), 3)}) | "
             f"{fmt(h.get('psi_some'), 3)} / {fmt(h.get('psi_full'), 3)} | "
+            f"{fmt(h.get('psi_io_some'), 3)} / {fmt(h.get('psi_io_full'), 3)} | "
+            f"{fmt(h.get('psi_mem_some'), 3)} / {fmt(h.get('psi_mem_full'), 3)} | "
             f"{fmt(h.get('busy_cores'))} | "
             f"{fmt(r['vm_busy_median'])} / {fmt(r['vm_busy_max'])} | "
             f"{fmt(sv['throttled'], 0)}/{fmt(sv['periods'], 0)}, {fmt(sv['throttled_s'], 1)} | "
@@ -791,16 +801,17 @@ def print_linux(rep: dict[str, Any]) -> None:
         )
     print(
         "\n| half | runs | PASS | c_w mean (min–max) | median p99 r/l/s/e | steal % mean | "
-        "PSI some mean | host busy cores mean |"
+        "PSI some mean | IO PSI some mean | mem PSI some mean | host busy cores mean |"
     )
-    print("|---|---|---|---|---|---|---|---|")
+    print("|---|---|---|---|---|---|---|---|---|---|")
     for name in ("first_half", "second_half"):
         h = rep[name]
         med = " / ".join(fmt(h["median_p99_ms"].get(c), 1) for c in CLASSES)
         print(
             f"| {name} | {h['runs']} | {h['pass']} | {fmt(h['c_w_mean'])} "
             f"({fmt(h['c_w_min'])}–{fmt(h['c_w_max'])}) | {med} | {fmt(h['steal_pct_mean'], 3)} | "
-            f"{fmt(h['psi_some_mean'], 3)} | {fmt(h['busy_cores_mean'])} |"
+            f"{fmt(h['psi_some_mean'], 3)} | {fmt(h['psi_io_some_mean'], 3)} | "
+            f"{fmt(h['psi_mem_some_mean'], 3)} | {fmt(h['busy_cores_mean'])} |"
         )
     s = rep["one_sitting"]
     print(
