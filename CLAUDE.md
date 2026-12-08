@@ -34,7 +34,9 @@ passage now lives: `docs/history/GRAYBENCH_RECOVERY_CHECKPOINT.md`, addendum "Ph
   that host type and profile, the Mac stays a development host; P-OPS1b (2026-12-08): campaign protocol D-058 (user
   decision, supervisor to confirm; TESTBED §13.8): host calibration overlays selected by `TESTBED_HOST` (m4 without it
   refused), deploy record, scripted session admission (`tools/it/host_admission.py`; `UNIT`, Mac negative test only,
-  not yet run on a codespace); next AT-R03 v2 (supervisor to confirm); no B0, A/A or pilot run exists. Details:
+  not yet run on a codespace; D-058 confirmed by the supervisor); AT-R03 v2 (D-059, 2026-12-08): estimator built (`UNIT`),
+  final `SIM` validation FAIL on interval coverage (bias met, σ = 0 clean) — user decision pending; no B0, A/A or pilot
+  run exists. Details:
   `progress-tracker.md` §2 + Status log (D-029) and HANDOFF.
 - Evidence so far: `SRC`, `UNIT` and `SIM`; `K8S` for the testbed infrastructure (kind + EG v1.9.4 + 2 Envoy
   replicas, M1.1), for loadgen at 1 000 req/s against the two Envoy pods (no backend, all 404; M1.6) and for svc behind

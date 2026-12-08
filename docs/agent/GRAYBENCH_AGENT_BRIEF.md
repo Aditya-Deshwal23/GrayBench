@@ -32,6 +32,7 @@
 `v1.29 · 2026-12-08 · P-OPS1a: §S2 second host (4-core codespace), calibration on that host, busiest-pod R_q (D-054), qualification PASS under M4 at 55 req/s (D-055)`
 `v1.30 · 2026-12-08 · C3 stage 1: §U dated note — console = product interface (D-056, ui-context Amendment UI-A2), demo-data contract v1, three design explorations awaiting the user's pick`
 `v1.31 · 2026-12-08 · P-OPS1b: §U dated note — frontend frozen after C3 stage 1 (D-057); §S2 dated note — codespace campaign protocol (D-058): host calibration overlays, TESTBED_HOST, deploy record, session admission`
+`v1.32 · 2026-12-08 · AT-R03 v2: §E9 dated note — D-059 estimator (pooled centring, total variance with 1/(1 − Q̄), jackknife over runs), slow_noise_v2.csv, final SIM validation FAIL on coverage (bias met); user decision pending`
 
 **What this is.** A dense digest so that any coding agent, in any account or tool, can work on GrayBench without chat
 history. It is **not an authority**: if it disagrees with a source document (§A1), the source wins. Report the
@@ -1382,6 +1383,18 @@ residuals alike); `calibrate.FROZEN_FLOOR_MS` and `calibrate.log_service_ms` are
 calibration and replay. The frozen `cal.pkl` is still reproduced within 1e-9 (its sample never goes below 0.5 ms).
 AT-R03 v1 (D-044) is a known limitation (`SIM`: biased ≈ −3 %, coverage 0.70); AT-R03 v2 is required before the
 PREREG-B0 freeze (P-M2.3b; HANDOFF 2026-12-06 P-M3).
+
+**Amendment 2026-12-08 (AT-R03 v2, D-059).** D-059 (pre-declared before any v2 code) defines AT-R03 v2 over one
+deployment's A/A runs (same svc pods, no restart between): per cell, V̂ = mean_r w_r + s²_b(m̄_r) (deviations from the
+pooled cell mean, analysis-of-variance form), Ŝ² likewise for the per-request residuals, excess = (V̂ − Ŝ²·Q̄)/(1 − Q̄)
+with Q̄ = mean Σw²/W², sd = sqrt(max(0, excess)); a cell needs ≥ 2 usable runs (density rule of D-044 per run), an
+interval ≥ 3 (delete-one-run jackknife t-interval); groups average cells with ≥ 3 runs. `graybench replay` writes
+`slow_noise_v2.csv` beside v1's `slow_noise.csv` and treats its runs as one deployment;
+`graybench replay --selftest-v2 development|final` runs the D-059 validation (`experiments/at-r03-v2/`). Final `SIM`
+validation (seeds 92000–92033, run once): **FAIL** by D-059's rule — |median bias| ≤ 3.8 % and σ = 0 clean in every
+condition, but interval coverage 0.842–0.935, below 0.90 in 4 of 12 (N 20) and 12 of 12 (N 10) σ > 0 conditions; v1
+on the same streams is biased −7 % to −32 %. Nothing has run on real data; the next step is a user decision (HANDOFF
+2026-12-08 AT-R03 v2).
 
 ---
 

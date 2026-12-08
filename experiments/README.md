@@ -2,7 +2,8 @@
 
 One folder per experiment: `experiments/<id>/` (decision D-023, brief §R1). Seeds: `SEED_REGISTRY.md` (register a
 block before its first use). Current experiments: `b0-realism/` (Gate B0 draft pre-registration; no B0 data exists),
-`smoke/` (P-M2.1 runner functional check on the D-042 development host; not a measured result) and `gate-a/` (Gate A
+`smoke/` (P-M2.1 runner functional check on the D-042 development host; not a measured result), `at-r03-v2/` (AT-R03 v2
+validation on synthetic B0-shaped streams, `SIM`, D-059; final validation FAIL on coverage) and `gate-a/` (Gate A
 interview kit, P-M3: recruiting, consent, guide, notes template, `tally.py`; 0 of 8 interviews held; private contact
 material only in the git-ignored `gate-a/private/`).
 

@@ -1,0 +1,49 @@
+AT-R03 v2 validation [SIM], D-059: B0-shaped streams (R 5, 55 req/s, 60 s + 180 s), 20 replicate deployments per (N, theta, sigma)
+N theta_s sigma truth | class: bias coverage assessed | ALL: bias coverage | verdict | v1: bias coverage
+20 2 0.00 0.0000 | read: +nan 98/100 100/100; list: +nan 97/100 100/100; search: +nan 88/98 98/100; export: - -/- 0/100 | includes 0 463/478 = 0.969; median 0.0000; max 0.0343 | PASS | v1 +nan 477/480
+20 2 0.10 0.0577 | read: -0.014 95/100 100/100; list: -0.011 91/100 100/100; search: -0.027 86/97 97/100; export: - -/- 0/100 | bias -0.0141 coverage 442/477 = 0.927 | PASS | v1 -0.085 223/479
+20 2 0.15 0.0866 | read: -0.011 96/100 100/100; list: -0.011 97/100 100/100; search: -0.028 83/97 97/100; export: - -/- 0/100 | bias -0.0120 coverage 434/477 = 0.910 | PASS | v1 -0.076 196/480
+20 2 0.30 0.1732 | read: -0.016 87/100 100/100; list: -0.017 93/100 100/100; search: -0.018 83/96 96/100; export: - -/- 0/100 | bias -0.0163 coverage 428/476 = 0.899 | FAIL | v1 -0.069 164/480
+20 5 0.00 0.0000 | read: +nan 99/100 100/100; list: +nan 98/100 100/100; search: +nan 89/98 98/100; export: - -/- 0/100 | includes 0 463/478 = 0.969; median 0.0022; max 0.0429 | PASS | v1 +nan 473/479
+20 5 0.10 0.0745 | read: -0.010 93/100 100/100; list: -0.009 96/100 100/100; search: -0.020 85/96 96/100; export: - -/- 0/100 | bias -0.0116 coverage 437/476 = 0.918 | PASS | v1 -0.091 203/478
+20 5 0.15 0.1118 | read: -0.006 92/100 100/100; list: -0.011 91/100 100/100; search: -0.007 83/97 97/100; export: - -/- 0/100 | bias -0.0087 coverage 434/477 = 0.910 | PASS | v1 -0.083 189/479
+20 5 0.30 0.2236 | read: -0.012 95/100 100/100; list: -0.007 95/100 100/100; search: -0.014 81/98 98/100; export: - -/- 0/100 | bias -0.0077 coverage 443/478 = 0.927 | PASS | v1 -0.078 180/479
+20 30 0.00 0.0000 | read: +nan 100/100 100/100; list: +nan 98/100 100/100; search: +nan 90/97 97/100; export: - -/- 0/100 | includes 0 466/477 = 0.977; median 0.0000; max 0.0376 | PASS | v1 +nan 473/480
+20 30 0.10 0.0939 | read: -0.011 91/100 100/100; list: -0.010 94/100 100/100; search: -0.031 71/93 93/100; export: - -/- 0/100 | bias -0.0138 coverage 417/473 = 0.882 | FAIL | v1 -0.207 62/479
+20 30 0.15 0.1409 | read: -0.019 92/100 100/100; list: -0.015 95/100 100/100; search: -0.035 81/97 97/100; export: - -/- 0/100 | bias -0.0196 coverage 434/477 = 0.910 | PASS | v1 -0.204 59/480
+20 30 0.30 0.2818 | read: -0.012 93/100 100/100; list: -0.015 90/100 100/100; search: -0.055 83/97 97/100; export: - -/- 0/100 | bias -0.0211 coverage 432/477 = 0.906 | PASS | v1 -0.202 53/480
+20 60 0.00 0.0000 | read: +nan 98/100 100/100; list: +nan 100/100 100/100; search: +nan 85/95 95/100; export: - -/- 0/100 | includes 0 461/475 = 0.971; median 0.0000; max 0.0362 | PASS | v1 +nan 470/480
+20 60 0.10 0.0968 | read: -0.021 97/100 100/100; list: -0.028 93/100 100/100; search: -0.080 83/98 98/100; export: - -/- 0/100 | bias -0.0311 coverage 447/478 = 0.935 | PASS | v1 -0.319 21/480
+20 60 0.15 0.1452 | read: +0.004 91/100 100/100; list: +0.008 94/100 100/100; search: -0.060 75/96 96/100; export: - -/- 0/100 | bias -0.0057 coverage 426/476 = 0.895 | FAIL | v1 -0.312 17/480
+20 60 0.30 0.2905 | read: -0.009 93/100 100/100; list: +0.004 90/100 100/100; search: -0.029 77/98 98/100; export: - -/- 0/100 | bias -0.0093 coverage 426/478 = 0.891 | FAIL | v1 -0.299 22/480
+10 2 0.00 0.0000 | read: +nan 100/100 100/100; list: +nan 100/100 100/100; search: +nan 51/77 77/100; export: - -/- 0/100 | includes 0 430/457 = 0.941; median 0.0000; max 0.0420 | PASS | v1 +nan 449/476
+10 2 0.10 0.0577 | read: -0.009 97/100 100/100; list: -0.029 96/100 100/100; search: -0.016 48/83 83/100; export: - -/- 0/100 | bias -0.0201 coverage 414/463 = 0.894 | FAIL | v1 -0.094 253/475
+10 2 0.15 0.0866 | read: -0.014 86/100 100/100; list: -0.015 93/100 100/100; search: -0.031 44/69 69/100; export: - -/- 0/100 | bias -0.0167 coverage 382/449 = 0.851 | FAIL | v1 -0.074 234/472
+10 2 0.30 0.1732 | read: -0.016 89/100 100/100; list: -0.019 96/100 100/100; search: -0.018 45/72 72/100; export: - -/- 0/100 | bias -0.0176 coverage 386/452 = 0.854 | FAIL | v1 -0.072 212/474
+10 5 0.00 0.0000 | read: +nan 99/100 100/100; list: +nan 97/100 100/100; search: +nan 47/72 72/100; export: - -/- 0/100 | includes 0 420/452 = 0.929; median 0.0000; max 0.0408 | PASS | v1 +nan 444/475
+10 5 0.10 0.0745 | read: -0.005 95/100 100/100; list: -0.005 92/100 100/100; search: -0.019 39/71 71/100; export: - -/- 0/100 | bias -0.0054 coverage 390/450 = 0.867 | FAIL | v1 -0.086 233/471
+10 5 0.15 0.1118 | read: -0.005 94/100 100/100; list: -0.008 93/100 100/100; search: -0.014 55/82 82/100; export: - -/- 0/100 | bias -0.0076 coverage 414/462 = 0.896 | FAIL | v1 -0.078 240/477
+10 5 0.30 0.2236 | read: -0.012 89/100 100/100; list: -0.013 93/100 100/100; search: -0.028 40/72 72/100; export: - -/- 0/100 | bias -0.0158 coverage 388/450 = 0.862 | FAIL | v1 -0.075 214/469
+10 30 0.00 0.0000 | read: +nan 99/100 100/100; list: +nan 99/100 100/100; search: +nan 33/72 72/100; export: - -/- 0/100 | includes 0 406/449 = 0.904; median 0.0039; max 0.0586 | PASS | v1 +nan 444/470
+10 30 0.10 0.0939 | read: -0.030 91/100 100/100; list: +0.013 95/100 100/100; search: -0.034 35/69 69/100; export: - -/- 0/100 | bias -0.0106 coverage 380/446 = 0.852 | FAIL | v1 -0.206 95/478
+10 30 0.15 0.1409 | read: +0.016 93/100 100/100; list: -0.008 92/100 100/100; search: -0.042 37/73 73/100; export: - -/- 0/100 | bias -0.0034 coverage 387/451 = 0.858 | FAIL | v1 -0.192 129/475
+10 30 0.30 0.2818 | read: +0.006 91/100 100/100; list: -0.016 89/100 100/100; search: -0.062 40/75 75/100; export: - -/- 0/100 | bias -0.0033 coverage 385/455 = 0.846 | FAIL | v1 -0.196 100/476
+10 60 0.00 0.0000 | read: +nan 99/100 100/100; list: +nan 100/100 100/100; search: +nan 44/80 80/100; export: - -/- 0/100 | includes 0 417/458 = 0.910; median 0.0000; max 0.0530 | PASS | v1 +nan 450/476
+10 60 0.10 0.0968 | read: -0.024 93/100 100/100; list: +0.010 94/100 100/100; search: -0.133 44/76 76/100; export: - -/- 0/100 | bias -0.0249 coverage 398/456 = 0.873 | FAIL | v1 -0.318 36/475
+10 60 0.15 0.1452 | read: -0.027 91/100 100/100; list: -0.010 88/100 100/100; search: -0.119 39/76 76/100; export: - -/- 0/100 | bias -0.0381 coverage 389/455 = 0.855 | FAIL | v1 -0.321 26/475
+10 60 0.30 0.2905 | read: -0.032 89/100 100/100; list: -0.036 89/100 100/100; search: -0.049 41/75 75/100; export: - -/- 0/100 | bias -0.0359 coverage 383/455 = 0.842 | FAIL | v1 -0.310 26/469
+density (mean W over the window's ticks; usable = W ≥ 10, ≥ 20 ticks, ≥ 2 residuals)
+55 req/s read: expected W 16.72, observed mean W 16.70, usable run-cells 8000/8000, assessed cells 400/400
+55 req/s list: expected W 16.72, observed mean W 16.71, usable run-cells 8000/8000, assessed cells 400/400
+55 req/s search: expected W 9.68, observed mean W 9.68, usable run-cells 1952/8000, assessed cells 388/400
+55 req/s export: expected W 0.88, observed mean W 0.88, usable run-cells 0/8000, assessed cells 0/400
+60 req/s read: expected W 18.24, observed mean W 18.26, usable run-cells 2000/2000, assessed cells 100/100
+60 req/s list: expected W 18.24, observed mean W 18.24, usable run-cells 2000/2000, assessed cells 100/100
+60 req/s search: expected W 10.56, observed mean W 10.54, usable run-cells 1762/2000, assessed cells 100/100
+60 req/s export: expected W 0.96, observed mean W 0.96, usable run-cells 0/2000, assessed cells 0/100
+65 req/s read: expected W 19.76, observed mean W 19.72, usable run-cells 2000/2000, assessed cells 100/100
+65 req/s list: expected W 19.76, observed mean W 19.71, usable run-cells 2000/2000, assessed cells 100/100
+65 req/s search: expected W 11.44, observed mean W 11.43, usable run-cells 1997/2000, assessed cells 100/100
+65 req/s export: expected W 1.04, observed mean W 1.04, usable run-cells 0/2000, assessed cells 0/100
+AT-R03 v2 validation: FAIL (D-059 rule)
+selftest-v2 block final (92000…) runtime 301 s, 6 workers

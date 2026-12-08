@@ -41,6 +41,10 @@ demo; stages 2–3 wait until the user asks) and research work goes on. Campaign
 (`deploy/TESTBED.md` §13.8): profile M4 deploys need a host overlay
 (`make deploy-testbed TESTBED_PROFILE=m4 TESTBED_HOST=cs-epyc7763`), every deploy writes a record, and each codespace
 session is admitted by `tools/it/host_admission.py` before any measured run.
+**2026-12-08 (AT-R03 v2, D-059):** the slow-noise estimator v2 (pooled centring over a deployment's A/A runs,
+`slow_noise_v2.csv`) was validated on synthetic B0-shaped streams (`SIM`): bias within 3.8 % and σ = 0 clean, but
+interval coverage below the pre-declared 0.90 in 16 of 24 σ > 0 conditions, so the final validation FAILS by D-059's rule
+(`experiments/at-r03-v2/`). A user decision is pending before the B0 freeze; nothing has run on real data.
 
 Live status: `progress-tracker.md` Status log (D-029) and `docs/agent/HANDOFF.md`.
 

@@ -2,6 +2,77 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-08 — AT-R03 v2 (D-059): estimator built, final SIM validation FAIL on coverage — STOPPED (decision needed) — Claude Code / Opus 5.5 (`claude-opus-5-5`)
+
+State before: `c7470f1` = origin/main, clean, `make verify-frozen` ALL OK. Mac only, `SIM` / `UNIT`; no cluster, no
+codespace, no measured run.
+State after: AT-R03 v2 implemented beside v1; **final validation FAIL by D-059's rule** → task stopped at Phase 3 as
+D-059 requires (no tuning on 92000–92099). Records committed locally, **not pushed** (CLAUDE.md rule 1: push after
+acceptance; precedent P-M2.3a stop).
+
+Commits (each: `make check` exit 0; Phases 0–2 pushed with `git push origin main` and watched with `gh run watch`):
+1. `c26bce2` D-059, seed blocks 91900–91999 / 92000–92099, index §3 row 36 closed, Status-log row (Phase 0) — CI
+   48077522707 success.
+2. `b8149d1` `noise_v2.py`, `noise_v2_selftest.py`, B0-shaped streams in `replay_synth`, `slow_noise_v2.csv`,
+   `--selftest-v2`, tests (Phase 1) — CI 48078919103 success.
+3. `b10c0d1` development run record (Phase 2) — CI 48080696624 success. Correction: its message says the development run
+   missed 0.90 in "11 of 24" σ > 0 conditions; the count is **12 of 24** (2 at N 20, 10 at N 10).
+4. this commit: final validation output and records (Phases 3–4), local only.
+
+Done (evidence):
+- Phase 0 (`SRC`): index §3 row 36 closed (supervisor confirms D-058 as written, user report). **D-059** written before
+  any v2 code. Two user answers in this task, both recorded in D-059: (1) Change 2 is **not** the nugget estimator. Each
+  request's own deviation, slow part included, enters the decayed mean with weight w_i², so
+  Var(m) = σ²θ/(θ+τ)(1 − Q) + (s² + σ²)Q. The i.i.d. part is therefore the pooled total per-request variance × Q̄, and
+  the excess is divided by (1 − Q̄); the nugget would over-estimate by σ²Qτ/θ. (2) σ = 0 rule: ≥ 90 % of
+  intervals include 0, median ≤ 0.02, and no cell, class or pod estimate ≥ 0.10 (quoted in D-059).
+- Phase 1 (`UNIT`): `runner/graybench_runner/noise_v2.py` per D-059 (pooled ANOVA centring, Ŝ²·Q̄ with 1/(1 − Q̄),
+  delete-one-run jackknife t-interval, per-cell status: insufficient density / too few ticks / fewer than 2 runs / no
+  interval with 2 runs); `graybench replay` writes `slow_noise_v2.csv` beside v1 (all runs = one deployment); v1
+  unchanged (`replay_with_noise` now wraps `replay_with_collector`). 13 new tests (`test_noise_v2.py`); runner 222
+  passed.
+- Phase 2 (`SIM`, 91900–91933, full layout, 20 replicates): no bug found, no code change. Diagnostic (development
+  seeds only): mean excess / truth² 0.94–1.06 per class; pooled rows 0.96–0.98 at θ 2 s and 0.98–1.03 at θ 60 s; misses are
+  almost all on the low side (interval below the truth: skew of a symmetric jackknife-t on the variance scale); search
+  cells assessed from ≈ 5 (N 20) or ≈ 3 (N 10) usable runs, many with 2 runs and no interval (counted as not covering).
+- Phase 3 (`SIM`, **final, 92000–92033, run once on clean `b10c0d1`**, 301 s, 6 workers;
+  `experiments/at-r03-v2/results/validation-final.{txt,json}`, SHA-256 txt `b078ae2d…5eba2`, json `002dc284…10ca9`):
+
+  | N | σ > 0 conditions passing | coverage (all rows) | median bias | σ = 0 (4 θ) | v1 median bias |
+  |---|---|---|---|---|---|
+  | 20 | 8 / 12 (fail: θ 2 s σ 0.30; θ 30 s σ 0.10; θ 60 s σ 0.15, 0.30) | 0.882–0.935 | −3.1 … −0.6 % | 4/4 PASS (includes 0: 0.969–0.977; median ≤ 0.0022; max 0.043) | −32 … −7 % |
+  | 10 | 0 / 12 | 0.842–0.896 | −3.8 … −0.3 % | 4/4 PASS (0.904–0.941; median ≤ 0.0039; max 0.059) | −32 … −7 % |
+
+  Per-class cell coverage, σ > 0: read 0.87–0.97 (N 20) / 0.86–0.97 (N 10); list 0.90–0.97 / 0.88–0.96; search
+  0.76–0.89 / 0.51–0.67; export never assessed. The bias criterion (≤ 5 %) is met everywhere; the coverage criterion
+  (≥ 90 %) fails in 16 of 24 σ > 0 conditions. **Verdict: FAIL (D-059).**
+- Density (B0 rate input; per-run rule mean W ≥ 10; expected W = rate/5 × mix × τ):
+
+  | rate | read | list | search | export |
+  |---|---|---|---|---|
+  | 55 req/s | W 16.7, usable 100 % | W 16.7, 100 % | W 9.68, usable 24.4 % of runs (cell assessed in 388/400 deployments, ≈ 5 of 20 runs) | W 0.88, never |
+  | 60 req/s | W 18.2, 100 % | W 18.2, 100 % | W 10.5, usable 88.1 % | W 0.96, never |
+  | 65 req/s | W 19.7, 100 % | W 19.7, 100 % | W 11.4, usable 99.9 % | W 1.04, never |
+
+Open / blocked:
+- **Pending user decision — AT-R03 after the v2 FAIL.** Which of these? (a) Use v2's point estimate for the R-009 gate
+  (bias ≤ 3.8 % in `SIM`) and report its interval as approximate (coverage 0.84–0.94), recorded as a D-row, with no
+  re-validation. (b) Pre-declare a v2.1 in a new D-row and validate it once on a new block, 92100–92199, after
+  development on the spare 91934–91989. v2.1 would use a skew-aware interval (for example a scaled-χ² or log-scale
+  jackknife interval with a rule for estimates ≤ 0) and/or count cells without an interval separately instead of as
+  misses. (c) Settle R_B0 first (index §3 row 32): at 60 req/s search is usable in 88 % of runs, at 55 in 24 %.
+  Recommendation: (c), then (b) for N 20 only (the B0 A/A plan).
+- HANDOFF 2026-12-06 open items updated: **(c)** not-assessed cells are now handled per run (density, ticks, residuals),
+  per deployment (≥ 2 runs, interval ≥ 3) and per group (cells with ≥ 3 runs); at B0's mix export is never assessed
+  at 55–65 req/s and search is borderline at 55; the B0 verdict rule for not-assessed cells stays open for PREREG-B0
+  Revision 6. **(d)** superseded: at the B0 run length v1 is biased −7 … −32 % (unfit for B0); v2's bias is within
+  3.8 %; its interval coverage is the open question above.
+- Still open: index §3 row 32 (R_B0); A/A sizing for AT-R04 (HANDOFF 2026-12-06); P-M2.3a (a) pod-UID match (v2
+  assumes one deployment; `graybench replay` cannot check pod UIDs, receipts carry pod names only).
+- Push of this records commit: waits for the user (rule 1).
+
+Next prompt: user decision on AT-R03 (above); then the B0 pilot and freeze (P-M2.3b, supervisor to confirm).
+
 ## 2026-12-08 — P-OPS1b: frontend freeze (D-057) and the codespace campaign protocol (D-058) — Claude Code / Opus 5.5 (`claude-opus-5-5`)
 
 State before: `3390c7a` = origin/main, clean, `make verify-frozen` ALL OK. Run on the Mac (D-042); no codespace used,
