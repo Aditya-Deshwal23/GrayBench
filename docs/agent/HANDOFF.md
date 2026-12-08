@@ -2,6 +2,50 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-08 — P-OPS1a codespace qualification under profile M4 (D-054, D-055) — Claude Code / Opus 5.5 (`claude-opus-5-5`)
+
+State before: `16f0b99` = origin/main, clean. Host: GitHub Codespace `redesigned-giggle-wr5g67qgpgqp2vvqg`, 4-core
+(AMD EPYC 7763, 2 cores × 2 SMT threads), 16 GB, kernel 6.8.0-1070-azure, cgroup v2, Docker 29.9.2-2 (DinD), boot_id
+`8bc5d044-9fa4-4bb1-b067-3cde86cf5254`; free quota only (user).
+State after: **P-OPS1a done — D-054 verdict PASS** (D-055). The kind cluster on the codespace runs profile M4 with
+`TESTBED_CALIBRATION="7000 240000 257"`, images `1653dbb39bc6`.
+
+Commits (each: `make check` exit 0, `git push origin main`, `gh run watch`):
+1. `f8ffab6` picker tests independent of wall-clock budget overruns (index §3 row 33; entry below) — CI 47993058861 success.
+2. `acc3d65` D-054 pre-declared; codespace setup; Linux host support (Phase 0–1) — CI 47994350485 success.
+3. `1653dbb` kind_up GNU stat first (Phase 2 fix) — CI 47996655826 success.
+4. this commit: records (Phase 5).
+
+Done (evidence):
+- Phase 0: `tools/codespace-setup.sh` (Go 1.27.3 and Python 3.13.18 from official archives, SHA-256 pinned in
+  `deploy/VERSIONS.md`; `.venv` as CI; `make tools`), idempotent (second run 0.8 s); `make check` exit 0; verify-frozen
+  ALL OK (`UNIT`).
+- Phase 1 (`SRC` + `UNIT`): D-054 and TESTBED §13.1–§13.3 before any run; index §3 row 31 resolved, row 32 (R_B0 load
+  rule) open; seeds 91800–91899; `tools/it/host_sampler.py`; `qualification_report.py rq` + host-sampler `series` +
+  one-sitting check; Linux quiet-machine record; `TESTBED_CALIBRATION` (calibration constants only); 28 tools/it tests.
+- Phase 2 (`K8S-dev`): kind-up 160 s, `kind_up` PASS 7/7 (fix 1: GNU stat first), 5/5 svc pods; smoke 91800 job + rate
+  PASS. `/workspaces` default ACL lets UID 65532 write the run-data folder (no fix needed).
+- Phase 3 (`K8S`, qualification): calibration from 31 000 / 440 000 / 257 in 5 runs → **7 000 / 240 000 / 257**
+  (91805: −7.5 / −0.4 / +3.4 %). R_q (busiest pod = Postgres, 0.4203 of 950m) r50 59.64 → **R_q = 55**, no re-check.
+  Ceiling 91810 (55) PASS 6/6; 91811 (65) PASS 6/6, report only.
+- Phase 4: one detached series 91820–91839, 06:19:46–08:24:34 UTC: **20/20 PASS 6/6; c_w max/min 7.021 / 6.682 =
+  1.051; one sitting held** (same boot_id and CPU model at both ends). Steal 0 % throughout; CPU PSI some 0.28–0.54;
+  sd ln p99 0.063–0.081; first vs last 10: c_w 6.90 vs 6.86 ms.
+- Phase 5: TESTBED §13.4–§13.7, D-055, Status log, index rows 31–33, PROJECT_FILE_INDEX, brief v1.29, `CLAUDE.md` status
+  line. Raw data: `.graybench-data/archive/p-ops1a.tar.gz`, 24 617 731 bytes, SHA-256 `3b8675f4…c50609`, 505 entries
+  (28 runs + host sampler log); git-ignored, not pushed.
+
+Open / blocked:
+- **Supervisor to confirm** what later campaigns on this host type must record and re-check (D-054/D-055): CPU model and
+  SMT topology, steal, the calibration re-check on each new codespace (constants differ from the Mac's: 7 000 / 240 000
+  vs 31 000 / 440 000), the 240-minute idle timeout, and whether the codespace constants get their own values overlay.
+- Index §3 row 32 (R_B0 load rule) stays open for P-M2.3b; no prereg or B0 value changed.
+- The codespace cluster is left up on profile M4 + `TESTBED_CALIBRATION`; a plain redeploy without that variable
+  reverts the constants to calibration v3.
+- `make check` on this host: the `internal/picker` timing flake is fixed (row 33); watch for other wall-clock tests.
+
+Next prompt: supervisor to confirm the campaign conditions (D-055), then P-M4.1 (supervisor to confirm).
+
 ## 2026-12-08 — P-OPS1a (in progress): picker unit-test timing fix before Phase 1 — Claude Code / Opus 5.5 (`claude-opus-5-5`)
 
 Context: P-OPS1a runs inside a 4-core GitHub Codespace (`deploy/TESTBED.md` §13). Phase 0 `make check` passed once;

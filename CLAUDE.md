@@ -24,9 +24,12 @@ passage now lives: `docs/history/GRAYBENCH_RECOVERY_CHECKPOINT.md`, addendum "Ph
   console paused after task C2 (D-047); M5.1 done functionally on the D-042 development host (picker stub on P2,
   `PROXY` + `K8S-dev`: AT-I01 99.90 %, AT-I07, AT-I09; D-048, D-049); per-gateway key = Envoy pod IP (D-052);
   P-M1.7c (Mac qualification trial, 4-CPU profile M4, D-053) stopped before its series: R_q = 90 by the svc-only
-  load rule, where Postgres saturates and the calibration re-check failed (TESTBED §12.3; index §3 row 31: user
-  decision needed); D-042 stands; then P-M4.1 (supervisor to confirm); measured work waits for a measurement host
-  (D-042). Details:
+  load rule, where Postgres saturates and the calibration re-check failed (TESTBED §12.3); P-OPS1a (2026-12-08,
+  D-054, D-055; resolves index §3 row 31): a 4-core GitHub Codespace (AMD EPYC 7763, 2 cores × 2 SMT threads)
+  **qualifies under profile M4 at R_q = 55 req/s** (busiest-pod rule; calibration on that host 7 000 / 240 000 / 257;
+  series 20/20 PASS 6/6, c_w max/min 1.051; `K8S`, qualification, not B0; TESTBED §13); D-042 superseded for exactly
+  that host type and profile, the Mac stays a development host; campaign record/re-check rules and the next step
+  (P-M4.1) for the supervisor to confirm; no B0, A/A or pilot run exists. Details:
   `progress-tracker.md` §2 + Status log (D-029) and HANDOFF.
 - Evidence so far: `SRC`, `UNIT` and `SIM`; `K8S` for the testbed infrastructure (kind + EG v1.9.4 + 2 Envoy
   replicas, M1.1), for loadgen at 1 000 req/s against the two Envoy pods (no backend, all 404; M1.6) and for svc behind

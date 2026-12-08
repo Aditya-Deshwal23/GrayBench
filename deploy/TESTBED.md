@@ -1147,3 +1147,147 @@ busy cores, CPU PSI some/full as the fraction of the window stalled (Δ total µ
 as §12.0: VM busy cores (`timeline.json`), CFS throttling of the svc containers and the Postgres container, per-class
 sample sd of ln p99 over the 20 runs, first 10 vs last 10 (PASS, c_w, median p99, steal, PSI, busy cores), load1 and
 steal % before each run.
+
+### 13.4 Bring-up (Phase 2, 2026-12-08; `K8S-dev`, functional, not measured)
+
+- `make kind-up` on a fresh host: 160 s (node image pulled for the first time). `make it TEST=kind_up` **PASS 7/7**. The
+  `run_data_mount` check passed, but its detail text showed a file-system stat dump: the IT tried BSD `stat -f` first,
+  which GNU coreutils reads as a file-system stat. **Fix 1** (commit `1653dbb`): GNU `stat -c` first, BSD form second;
+  no criterion changed; after the fix the detail reads `host owner 0:0` / `65532:65532`.
+- Non-root writes need no fix here: `/workspaces` carries a default POSIX ACL (user/group/other rwx) that every new
+  directory inherits (`drwxrwxrwx+`), so pods running as UID 65532 write into `.graybench-data`; the host shows the
+  writing UID (65532), unlike Docker Desktop (§3.1).
+- Unit-test timing on this host (not a testbed fix): `internal/picker` `TestPropertyChoiceInCurrentAllowList` failed
+  in 2 of 3 full `go test ./... -race` runs (5 ms budget overrun under parallel load); test-only fix `f8ffab6` (user
+  decision; index §3 row 33).
+- Images: `make images` from the clean commit `1653dbb` (no `-dirty`): `graybench/svc:1653dbb39bc6`
+  (`sha256:d8339ac7…`), `graybench/loadgen:1653dbb39bc6` (`sha256:5a7effcf…`), `graybench/picker:1653dbb39bc6`
+  (`sha256:0c7f084b…`). Deployed with `TESTBED_PROFILE=m4 tools/deploy-testbed.sh`; `kind_up` PASS 7/7 again; 5/5 svc
+  pods Ready 2/2, Guaranteed, image `1653dbb39bc6`, 3 + 2 over the workers (counted with `kubectl`); 0
+  EnvoyExtensionPolicy / BackendTrafficPolicy in `graybench`; `items` = 200 000. Every later run used these images.
+- Smoke run 91800 (50 req/s × 60 s, `it` mode, images of `acc3d65`, before fix 1): job PASS, rate PASS (50.67 req/s);
+  slo, non2xx (1 434 of 3 040, 504/503) and pod_echo failed — not required before calibration. Postgres 0.835 of 0.95
+  cores (throttled 606/629 periods), svc CPU 13.03 ms per request with the calibration v3 constants (Mac: 6.98 ms).
+  Sampler v2, timeline and the Linux quiet-machine record worked (sampler errors `[]`, 0 host processes spawned).
+
+### 13.5 Calibration on this host, R_q and the ceiling check (Phase 3, seeds 91801–91805, 91810–91811; `K8S`, qualification, not B0)
+
+Phase 3 began 2026-12-08 05:53:37 UTC: boot_id `8bc5d044-9fa4-4bb1-b067-3cde86cf5254`, AMD EPYC 7763 64-Core Processor,
+kernel 6.8.0-1070-azure, Docker 29.9.2-2 (by hand and in the host sampler's start record); host sampler
+(`.graybench-data/host/p-ops1a-host.jsonl`, 1 s) started before the first run. All runs: calibration mode, 90 s with a
+30 s warm-up (measured window [30, 90) s), sampler v2 on, budget v3, images of §13.4; constants other than the overlay
+via `TESTBED_CALIBRATION` (§13.3). Columns: requests sent | seed | achieved req/s (window) | means read / list / search
+/ export (ms) | list / search / export vs 35 / 70 / 260 | p99 (ms) | non-2xx | svc CPU per request, IT (window) ms | svc
+ctrs: cores; throttled periods, s | Postgres ctr: cores; throttled periods, s | busiest pod (requests = limits) use ÷
+limit → r50 (req/s) | VM busy med / max | steal % | CPU PSI some.
+
+| Constants (rows / rounds / ms) | Sent | Seed | Rate | Means (ms) | vs target | p99 (ms) | non-2xx | svc CPU/req | svc ctrs | Postgres ctr | Busiest → r50 | VM busy | Steal | PSI | IT |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 31 000 / 440 000 / 257 (calibration v3) | 4 591 | 91801 | 51.83 | 56.12 / 657.71 / 246.92 / 316.89 | +1779.2 % / +252.7 % / +21.9 % | 282.9 / 738.8 / 666.3 / 768.1 | 1 990 | 12.830 (12.488) | 0.644; 1309/2997, 115.1 s | 0.949; 594/600, 49.6 s | postgres 0.9990 → 25.94 | 2.53 / 3.14 | 0.000 | 0.994 | FAIL (slo non2xx pod_echo) |
+| 17 000 / 240 000 / 257 | 4 368 | 91802 | 48.42 | 44.73 / 449.58 / 88.70 / 274.90 | +1184.5 % / +26.7 % / +5.7 % | 285.9 / 746.9 / 313.2 / 653.9 | 1 485 | 9.258 (9.222) | 0.443; 597/2982, 33.5 s | 0.946; 593/601, 41.9 s | postgres 0.9958 → 24.31 | 2.42 / 3.50 | 0.000 | 0.974 | FAIL (slo non2xx pod_echo) |
+| 8 000 / 200 000 / 257 | 4 542 | 91803 | 49.25 | 2.81 / 35.66 / 49.09 / 278.51 | +1.9 % / −29.9 % / +7.1 % | 44.7 / 121.9 / 185.0 / 556.0 | 0 | 6.335 (6.331) | 0.309; 382/2535, 17.8 s | 0.438; 51/596, 2.4 s | postgres 0.4607 → 53.45 | 1.62 / 2.33 | 0.000 | 0.453 | PASS |
+| 8 000 / 240 000 / 257 | 4 574 | 91804 | 51.52 | 4.66 / 42.44 / 76.29 / 265.12 | +21.3 % / +9.0 % / +2.0 % | 67.3 / 172.0 / 241.8 / 475.3 | 0 | 7.303 (7.312) | 0.373; 599/2622, 34.1 s | 0.480; 63/595, 2.0 s | postgres 0.5050 → 51.00 | 1.84 / 2.44 | 0.000 | 0.514 | PASS |
+| **7 000 / 240 000 / 257** | 4 474 | **91805** | 50.13 | 3.48 / 32.37 / 69.74 / 268.93 | **−7.5 % / −0.4 % / +3.4 %** | 54.9 / 151.0 / 214.3 / 667.3 | 0 | 6.881 (6.859) | 0.341; 510/2592, 26.9 s | 0.399; 32/592, 0.9 s | **postgres 0.4203 → 59.64** | 1.68 / 2.33 | 0.000 | 0.487 | **PASS, all within ±15 %** |
+
+Steps (D-035/D-040 style, each chosen from the previous runs and stated before the run): 91801 → 91802 list and search ×
+0.544 (= 6.983 / 12.830, the Mac's svc CPU per request ÷ this host's at the same constants); depstub kept (export's
++21.9 % came with the overload, p50 296 ms). 91802 → 91803 list 8 000 (Postgres still pinned at 17 000 rows, so its
+CPU per row here is ≥ 3× the Mac's), search 200 000 (189 000 proportional, raised because less contention speeds search
+up). 91803 → 91804 search 240 000 (between the Mac's superlinear fit, 232 000, and linear, 285 000). 91804 → 91805 list
+7 000 (the extra search CPU had raised list from 35.66 to 42.44 ms on the same rows).
+
+**Calibration on this host = list 7 000 rows, search 240 000 rounds, depstub 257 ms** (run 91805, 5 of at most 9 runs;
+read not calibrated, 3.48 ms). These values are passed with `TESTBED_CALIBRATION="7000 240000 257"`; the overlay file
+keeps calibration v3 (the Mac's), unchanged.
+
+**R_q** (`tools/it/qualification_report.py rq`, run 91805, `rq.json`): busiest pod with requests = limits = Postgres at
+0.3993 cores of 950m = **0.4203** of its limit (next: svc pods 0.259–0.272 of 260m; loadgen 0.075; Envoy 0.044–0.048;
+depstub 0.010; picker 0.004) → r50 = 50.13 × 0.5 ÷ 0.4203 = **59.64 req/s → R_q = 55**. |55 − 50| = 5 ≤ 10 ⇒ no
+re-check. The svc-only reading of D-053 on the same run gives r50 = 94.46 (R_q would be 90).
+
+**Ceiling check** (D-041 method; same deployment, no redeploy):
+
+| Constants | Sent | Seed | Rate | Means (ms) | vs target | p99 (ms) | non-2xx | svc CPU/req | svc ctrs | Postgres ctr | Busiest → r50 | VM busy | Steal | PSI | IT |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 7 000 / 240 000 / 257 | 4 887 | 91810 | 54.52 (R_q 55) | 3.36 / 33.27 / 72.90 / 269.52 | −5.0 % / +4.1 % / +3.7 % | 57.4 / 122.6 / 244.4 / 585.6 | 0 | 6.799 (6.820) | 0.368; 567/2639, 29.4 s | 0.434; 41/597, 1.3 s | postgres 0.4564 → 59.72 | 1.74 / 2.63 | 0.000 | 0.505 | **PASS 6/6** |
+| 7 000 / 240 000 / 257 | 5 900 | 91811 | 65.85 (R_q + 10, report only) | 4.87 / 40.90 / 82.50 / 265.71 | +16.8 % / +17.9 % / +2.2 % | 70.8 / 177.6 / 290.5 / 683.7 | 0 | 6.970 (6.938) | 0.453; 755/2778, 44.0 s | 0.543; 70/595, 2.9 s | postgres 0.5715 → 57.61 | 1.92 / 2.69 | 0.000 | 0.547 | PASS 6/6 |
+
+R_q = 55 PASSED, so the series ran; R_q + 10 also passed (reported only; no higher rate was tried). Seeds 91806–91809
+and 91812–91819 are unused.
+
+### 13.6 Qualification series (Phase 4, seeds 91820–91839; `K8S`, qualification, not B0) — verdict PASS
+
+One detached job (`setsid nohup tools/it/stability_series.sh p-ops1a-series 91820 91839 on`, `SVC_IT_RATE=55`,
+`SVC_IT_DURATION_S=240`, `SVC_IT_WARMUP_S=60`, `STABILITY_BASE=stability/p-ops1a`, `STABILITY_COOLDOWN_S=120`; PID
+227974, own session): **SERIES STARTED 2026-12-08 06:19:46 UTC**, last run started 08:19:59, process exited 08:24:34
+(expected end 08:26:06). 20 rows, no retry (the Linux record has no guard), `items` = 200 000 before every run. Constants
+7 000 / 240 000 / 257, images `1653dbb39bc6`, baseline routing. Phase 4 ended 08:24:38 UTC with boot_id
+`8bc5d044-9fa4-4bb1-b067-3cde86cf5254`, AMD EPYC 7763 64-Core Processor, kernel 6.8.0-1070-azure, Docker 29.9.2-2
+(by hand and in the sampler's stop record); host sampler stopped by SIGTERM: 9 062 samples, largest gap 1.01 s.
+
+`python3 -I tools/it/qualification_report.py series .graybench-data/stability/p-ops1a/p-ops1a-series
+.graybench-data/host/p-ops1a-host.jsonl` (verbatim tables; c_w = window svc pod CPU per request, rule (b); c_run = the
+IT's whole-run value; steal, PSI, host busy cores over [t_s, t_e] from the host sampler; load1 before = the IT's Linux
+record):
+
+| seed | result | p99 read / list / search / export (ms) | non-2xx | c_w (ms) | c_run (ms) | steal % (cores) | CPU PSI some / full | host busy cores | VM busy med / max | svc ctr thr. periods, s | pg ctr thr. periods, s | load1 before / med / max | steal % before |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 91820 | PASS | 58.9 / 162.1 / 258.3 / 611.7 | 0 | 6.86 | 6.83 | 0.000 (0.000) | 0.502 / 0.000 | 1.68 | 1.66 / 2.51 | 1754/7917, 98.0 | 129/1785, 5.5 | 2.05 / 2.64 / 5.05 | 0.000 |
+| 91821 | PASS | 48.6 / 164.0 / 225.3 / 535.0 | 0 | 6.91 | 6.95 | 0.000 (0.000) | 0.506 / 0.000 | 1.65 | 1.62 / 2.55 | 1720/7862, 94.9 | 127/1784, 4.6 | 0.66 / 2.41 / 3.82 | 0.000 |
+| 91822 | PASS | 63.7 / 140.7 / 250.0 / 545.3 | 0 | 6.98 | 6.97 | 0.000 (0.000) | 0.506 / 0.000 | 1.66 | 1.63 / 2.37 | 1861/7925, 103.6 | 110/1783, 3.8 | 0.73 / 2.16 / 3.09 | 0.000 |
+| 91823 | PASS | 59.2 / 137.8 / 266.7 / 550.7 | 0 | 6.88 | 6.92 | 0.000 (0.000) | 0.499 / 0.000 | 1.61 | 1.57 / 2.51 | 1824/7921, 103.3 | 99/1787, 4.1 | 1.33 / 1.77 / 3.19 | 0.000 |
+| 91824 | PASS | 52.0 / 151.5 / 237.8 / 549.8 | 0 | 6.90 | 6.90 | 0.000 (0.000) | 0.501 / 0.000 | 1.64 | 1.61 / 2.49 | 1825/7930, 102.4 | 134/1785, 5.1 | 1.44 / 1.82 / 2.39 | 0.000 |
+| 91825 | PASS | 58.1 / 151.2 / 220.5 / 580.5 | 0 | 6.84 | 6.79 | 0.000 (0.000) | 0.489 / 0.000 | 1.58 | 1.58 / 2.20 | 1760/7912, 97.3 | 104/1784, 4.6 | 0.54 / 2.32 / 3.00 | 0.000 |
+| 91826 | PASS | 57.2 / 133.1 / 257.8 / 527.3 | 0 | 7.02 | 7.00 | 0.000 (0.000) | 0.496 / 0.000 | 1.59 | 1.58 / 2.29 | 1815/7912, 102.7 | 94/1788, 3.2 | 0.68 / 1.91 / 2.38 | 0.000 |
+| 91827 | PASS | 53.3 / 151.7 / 258.9 / 547.7 | 0 | 6.81 | 6.87 | 0.000 (0.000) | 0.500 / 0.000 | 1.61 | 1.61 / 2.59 | 1745/7914, 98.9 | 120/1784, 4.1 | 0.92 / 1.92 / 2.58 | 0.000 |
+| 91828 | PASS | 55.5 / 165.4 / 224.4 / 597.0 | 0 | 6.82 | 6.80 | 0.000 (0.000) | 0.507 / 0.000 | 1.63 | 1.62 / 2.50 | 1815/7873, 102.7 | 112/1780, 3.9 | 1.38 / 3.07 / 4.06 | 0.000 |
+| 91829 | PASS | 60.6 / 128.7 / 241.0 / 577.1 | 0 | 6.95 | 6.98 | 0.000 (0.000) | 0.497 / 0.000 | 1.61 | 1.62 / 2.27 | 1810/7914, 101.0 | 120/1784, 4.1 | 1.19 / 2.76 / 3.96 | 0.000 |
+| 91830 | PASS | 59.1 / 144.6 / 284.9 / 511.8 | 0 | 6.88 | 6.96 | 0.000 (0.000) | 0.507 / 0.000 | 1.69 | 1.64 / 3.57 | 1773/7833, 99.3 | 77/1778, 2.5 | 0.69 / 2.21 / 3.63 | 0.000 |
+| 91831 | PASS | 61.4 / 134.6 / 227.1 / 593.3 | 0 | 6.77 | 6.77 | 0.000 (0.000) | 0.503 / 0.000 | 1.60 | 1.58 / 2.20 | 1721/7901, 98.4 | 123/1779, 4.9 | 1.31 / 1.33 / 2.19 | 0.000 |
+| 91832 | PASS | 52.5 / 140.0 / 242.2 / 542.8 | 0 | 6.94 | 6.80 | 0.000 (0.000) | 0.495 / 0.000 | 1.61 | 1.59 / 2.39 | 1808/7962, 102.4 | 129/1783, 4.9 | 1.36 / 8.36 / 13.34 | 0.000 |
+| 91833 | PASS | 52.4 / 149.0 / 235.0 / 608.9 | 0 | 6.76 | 6.75 | 0.000 (0.000) | 0.494 / 0.000 | 1.64 | 1.61 / 2.47 | 1762/7879, 95.7 | 116/1783, 4.1 | 1.90 / 2.99 / 3.96 | 0.000 |
+| 91834 | PASS | 66.3 / 145.9 / 259.0 / 570.2 | 0 | 6.76 | 6.79 | 0.000 (0.000) | 0.514 / 0.000 | 1.63 | 1.58 / 2.77 | 1795/7833, 102.9 | 109/1773, 3.5 | 0.67 / 2.23 / 3.04 | 0.000 |
+| 91835 | PASS | 50.9 / 133.5 / 217.3 / 655.9 | 0 | 6.91 | 6.88 | 0.000 (0.000) | 0.535 / 0.000 | 1.62 | 1.60 / 2.40 | 1731/7853, 93.2 | 121/1782, 4.0 | 2.11 / 1.81 / 2.42 | 0.000 |
+| 91836 | PASS | 53.2 / 137.6 / 264.4 / 600.6 | 0 | 6.89 | 6.92 | 0.000 (0.000) | 0.531 / 0.000 | 1.63 | 1.58 / 2.33 | 1792/7855, 98.8 | 102/1786, 3.7 | 1.39 / 2.35 / 5.09 | 0.000 |
+| 91837 | PASS | 60.5 / 142.3 / 239.6 / 534.8 | 0 | 6.97 | 7.00 | 0.000 (0.000) | 0.518 / 0.000 | 1.63 | 1.62 / 2.35 | 1767/7847, 97.6 | 113/1788, 4.9 | 0.63 / 3.10 / 5.07 | 0.000 |
+| 91838 | PASS | 57.4 / 135.0 / 241.4 / 533.3 | 0 | 6.68 | 6.72 | 0.000 (0.000) | 0.278 / 0.000 | 1.44 | 1.44 / 2.58 | 1691/7860, 94.0 | 118/1780, 4.1 | 0.72 / 2.33 / 3.07 | 0.000 |
+| 91839 | PASS | 56.0 / 121.6 / 248.3 / 538.6 | 0 | 7.01 | 6.95 | 0.000 (0.000) | 0.283 / 0.000 | 1.41 | 1.38 / 2.19 | 1824/7927, 100.6 | 97/1778, 3.8 | 0.57 / 1.85 / 2.67 | 0.000 |
+
+| class | median ln p99 (ms) | min | max | sd |
+|---|---|---|---|---|
+| read | 4.048 (57.3) | 3.885 | 4.194 | 0.080 |
+| list | 4.952 (141.5) | 4.800 | 5.108 | 0.081 |
+| search | 5.488 (241.8) | 5.381 | 5.652 | 0.072 |
+| export | 6.310 (550.2) | 6.238 | 6.486 | 0.063 |
+
+| half | runs | PASS | c_w mean (min–max) | median p99 r/l/s/e | steal % mean | PSI some mean | host busy cores mean |
+|---|---|---|---|---|---|---|---|
+| first_half | 10 | 10 | 6.90 (6.81–7.02) | 57.7 / 151.3 / 245.5 / 550.2 | 0.000 | 0.500 | 1.63 |
+| second_half | 10 | 10 | 6.86 (6.68–7.01) | 56.7 / 138.8 / 241.8 / 556.5 | 0.000 | 0.466 | 1.59 |
+
+one sitting: held (boot_id 8bc5d044-9fa4-4bb1-b067-3cde86cf5254; CPU model AMD EPYC 7763 64-Core Processor; run windows inside the sampled span: True; largest sample gap 1.01 s)
+verdict: (a) 20/20 PASS → met; (b) c_w_ms max/min = 7.021 / 6.682 = 1.051 (≤ 1.15) → met; D-054 verdict PASS
+
+**Verdict (D-054): PASS** — (a) 20/20 runs "PASS 6/6 checks"; (b) c_w max/min = 7.021 / 6.682 = **1.051** ≤ 1.15
+(mean 6.878 ms, sd 0.090; N_w 9 742–10 091 per run); one sitting **held** (one boot_id and one CPU model at both ends,
+every run window inside the sampled span).
+
+### 13.7 Host observations during §13.5–§13.6 (report only)
+
+- **SMT:** `lscpu`: 1 socket, 2 cores, 2 threads per core — the 4 vCPUs are 2 physical Zen 3 cores with their SMT
+  siblings (Hypervisor Microsoft). CPU time on a contended hyperthread buys less work, so per-request CPU here is not
+  comparable with the Mac's at the same constants (svc 12.83 vs 6.98 ms in 91801; Postgres ≥ 3× per list row).
+- **Steal:** 0.000 % in every calibration, ceiling and series window and in every 5 s pre-run record.
+- **CPU PSI some** (fraction of the window with a runnable task waiting, VM-wide): 0.97–0.99 in the overloaded runs
+  91801/91802, 0.45–0.55 in the passing calibration and ceiling runs, 0.28–0.54 in the series (0.28 in the last two
+  runs; first half mean 0.500, second half 0.466). PSI full 0.
+- **Busy cores:** VM (node `/proc/stat`) median 1.38–1.66, max 3.57 (91830) in the series; host sampler 1.41–1.69.
+- **Roles in the series:** Postgres container 0.412–0.440 cores (median 0.426 = 45 % of 950m; throttled 77–134 of
+  ≈ 1 780 periods per run); five svc containers 0.362–0.388 cores in total (throttled ≈ 22 % of periods, 93–104 s per
+  run summed over five containers).
+- **First 10 vs last 10:** 10/10 and 10/10 PASS; c_w mean 6.90 vs 6.86 ms; median p99 read / list / search / export
+  57.7 / 151.3 / 245.5 / 550.2 vs 56.7 / 138.8 / 241.8 / 556.5 ms. No drift of the D-042 kind (Mac: 12.0 → 17–22 ms).
+- **Per-class sd of ln p99** over the 20 runs: read 0.080, list 0.081, search 0.072, export 0.063 (input to the A/A
+  sizing decision; export p99 rests on ≈ 2 % × 55 × 180 ≈ 200 samples per run).
+- **load1:** 0.54–2.11 before the runs; median during the window 1.33–3.07, except 91832 (median 8.36, max 13.34 —
+  passed; not examined further).

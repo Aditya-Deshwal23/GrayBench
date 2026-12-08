@@ -29,6 +29,7 @@
 `v1.26 · 2026-12-07 · P-M5.1: §S5 picker stub as built and the ext_proc stream/connection model (D-050); §S6 P2 functional on EG v1.9.4, ReferenceGrant, Accepted vs xDS convergence (D-049, D-051)`
 `v1.27 · 2026-12-08 · P-M1.7c Phase 0: §S5 per-gateway key = Envoy pod IP (D-052)`
 `v1.28 · 2026-12-08 · P-M1.7c Phase 2: §S2 profile M4 (overlay, budget v3, calibration v3; trial stopped at the R_q re-check)`
+`v1.29 · 2026-12-08 · P-OPS1a: §S2 second host (4-core codespace), calibration on that host, busiest-pod R_q (D-054), qualification PASS under M4 at 55 req/s (D-055)`
 
 **What this is.** A dense digest so that any coding agent, in any account or tool, can work on GrayBench without chat
 history. It is **not an authority**: if it disagrees with a source document (§A1), the source wins. Report the
@@ -650,6 +651,15 @@ budget v3: svc 210m (+ 50m sidecar) × 5, Postgres 950m, picker 100m, other rows
 calibration v3: list 31 000, search 440 000, depstub 257 ms (means within ±15 % at 50 req/s). The qualification trial
 stopped before its series: R_q by the svc-only load rule = 90 req/s, where Postgres saturates and the calibration
 re-check failed (`deploy/TESTBED.md` §12.3; index §3 row 31). M4 is recorded, not qualified; D-042 stands.
+
+**2026-12-08 (P-OPS1a, D-054, D-055; `K8S`, qualification, not B0).** Second host: a 4-core GitHub Codespace (AMD EPYC
+7763, 2 cores × 2 SMT threads, 16 GB; Docker-in-Docker, kind on the codespace kernel; setup `tools/codespace-setup.sh`;
+`deploy/TESTBED.md` §13). Profile M4 with budget v3 unchanged; calibration redone on this host: list 7 000, search
+240 000, depstub 257 ms, deployed with `TESTBED_CALIBRATION="7000 240000 257"` (overlay unchanged). R_q by the
+busiest-pod rule (D-054; `qualification_report.py rq`): Postgres 0.42 of its limit at 50 req/s → **R_q = 55**. Series
+of 20 × (60 + 180 s) at 55 req/s: 20/20 PASS 6/6, c_w max/min 1.051, steal 0 % → **D-055: this codespace type
+qualifies under M4 at 55 req/s for the recorded CPU model** (D-042 superseded for exactly that host and profile; the
+Mac stays a development host). Campaign record/re-check rules: supervisor. Linux host sampler `tools/it/host_sampler.py`.
 
 ### S3 Request classes
 
