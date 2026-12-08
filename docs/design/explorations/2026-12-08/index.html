@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GrayBench console: three design directions (2026-12-08)</title>
+<style>
+  :root { color-scheme: light dark; --bg: #F4F5F6; --fg: #17191C; --mute: #4B5058; --line: #CDD1D6; --card: #FFFFFF; --link: #1F4FB0; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #17191C; --fg: #E9EBEE; --mute: #AEB4BC; --line: #343940; --card: #1E2125; --link: #8FB2FF; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, sans-serif; }
+  header { padding: 28px 32px 8px; max-width: 1500px; margin: 0 auto; }
+  h1 { font-size: 24px; margin: 0 0 6px; }
+  header p { margin: 0 0 6px; color: var(--mute); max-width: 90ch; }
+  a { color: var(--link); }
+  :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; padding: 16px 32px 40px; max-width: 1500px; margin: 0 auto; }
+  article { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  h2 { font-size: 19px; margin: 0; }
+  article p { margin: 0; }
+  dl { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 4px 10px; margin: 0; font-size: 14px; }
+  dt { color: var(--mute); }
+  dd { margin: 0; }
+  figure { margin: 0; }
+  figure img { width: 100%; display: block; border: 1px solid var(--line); border-radius: 4px; }
+  figcaption { font-size: 13px; color: var(--mute); margin-top: 3px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .open { display: flex; gap: 14px; flex-wrap: wrap; font-weight: 600; }
+  @media (max-width: 1100px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>GrayBench console: three design directions</h1>
+  <p>Stage 1 of the console redesign (8 December 2026). Each direction draws the same two screens from the same data: the traffic replay of one recorded run, and the Fault lab as a "Coming later" area. Pick one; stage 2 builds the production app in it. Until then the approved design language stays in force.</p>
+  <p>Every number comes from <code>data/demo-data.js</code>, generated from <code>console/demo-data/v1</code> (one recorded healthy run on a 4-vCPU GitHub Codespace, 8 Dec 2026, Envoy's own balancing, no picker). Prototypes open straight from disk. Keys: Space plays or pauses, arrows step, [ and ] change speed, J and K step through requests.</p>
+</header>
+<main class="grid">
+  <article aria-labelledby="sw">
+    <h2 id="sw">Switchyard</h2>
+    <p>A dark-first control room. The traffic map is a rail-yard track diagram: gateways are junctions and pods are sidings. Requests run along the tracks and answered requests trail back from each pod. It is dense and fits one screen, with an inspector always open on the right, for people who keep the workspace open beside a terminal.</p>
+    <dl>
+      <dt>Type</dt><dd>Atkinson Hyperlegible Next with Atkinson Hyperlegible Mono (OFL)</dd>
+      <dt>Colour</dt><dd>Petrol night blue with signal amber; light theme in cool grey</dd>
+      <dt>Data</dt><dd>Line strips per class with the target as a dashed rule; a load table with share-of-limit bars</dd>
+    </dl>
+    <figure><img src="switchyard/screens/replay-dark.png" alt="Switchyard traffic replay, dark theme"><figcaption>Traffic replay, dark (default)</figcaption></figure>
+    <div class="pair">
+      <figure><img src="switchyard/screens/replay-light.png" alt="Switchyard traffic replay, light theme"><figcaption>Light</figcaption></figure>
+      <figure><img src="switchyard/screens/fault-lab-dark.png" alt="Switchyard Fault lab placeholder"><figcaption>Fault lab, coming later</figcaption></figure>
+    </div>
+    <p class="open"><a href="switchyard/index.html">Open the replay</a><a href="switchyard/fault-lab.html">Open the Fault lab</a><a href="switchyard/screens/replay-390.png">Phone width</a></p>
+  </article>
+
+  <article aria-labelledby="le">
+    <h2 id="le">Ledger</h2>
+    <p>A light lab notebook. The run is written up as a short paragraph, then numbered figures with captions that say what each mark means. Sources, the selected request and the key list sit in the margin, like notes beside a figure. It is calm and readable for committees, reviewers and new readers.</p>
+    <dl>
+      <dt>Type</dt><dd>Newsreader (text and headings) with Red Hat Mono for number columns only (OFL)</dd>
+      <dt>Colour</dt><dd>Cool paper grey, blue-black ink, violet for selection; dark theme in deep ink blue</dd>
+      <dt>Data</dt><dd>Small multiples per class with axes and targets; CPU lines per pod against the limit</dd>
+    </dl>
+    <figure><img src="ledger/screens/replay-light.png" alt="Ledger traffic replay, light theme"><figcaption>Traffic replay, light (default)</figcaption></figure>
+    <div class="pair">
+      <figure><img src="ledger/screens/replay-dark.png" alt="Ledger traffic replay, dark theme"><figcaption>Dark</figcaption></figure>
+      <figure><img src="ledger/screens/fault-lab-light.png" alt="Ledger Fault lab placeholder"><figcaption>Fault lab, coming later</figcaption></figure>
+    </div>
+    <p class="open"><a href="ledger/index.html">Open the replay</a><a href="ledger/fault-lab.html">Open the Fault lab</a><a href="ledger/screens/replay-390.png">Phone width</a></p>
+  </article>
+
+  <article aria-labelledby="pl">
+    <h2 id="pl">Plotter</h2>
+    <p>A bold bench instrument. Large readouts show p99 per class at the playhead. The topology is a patch bay, with cables from gateway jacks to pod jacks. A strip-chart recorder shares the scrubber's time axis: one row per class and one per pod, so a slow second lines up with the pod that was busy.</p>
+    <dl>
+      <dt>Type</dt><dd>Chivo (900 for readouts) with Chivo Mono (OFL)</dd>
+      <dt>Colour</dt><dd>Panel grey chassis, white screens, cobalt data, signal yellow for the playhead and the current mode</dd>
+      <dt>Data</dt><dd>Table-heatmaps: p99 as a share of target, CPU as a share of limit; hover reads a cell</dd>
+    </dl>
+    <figure><img src="plotter/screens/replay-light.png" alt="Plotter traffic replay, light theme"><figcaption>Traffic replay, light (default)</figcaption></figure>
+    <div class="pair">
+      <figure><img src="plotter/screens/replay-dark.png" alt="Plotter traffic replay, dark theme"><figcaption>Dark</figcaption></figure>
+      <figure><img src="plotter/screens/fault-lab-light.png" alt="Plotter Fault lab placeholder"><figcaption>Fault lab, coming later</figcaption></figure>
+    </div>
+    <p class="open"><a href="plotter/index.html">Open the replay</a><a href="plotter/fault-lab.html">Open the Fault lab</a><a href="plotter/screens/replay-390.png">Phone width</a></p>
+  </article>
+</main>
+</body>
+</html>

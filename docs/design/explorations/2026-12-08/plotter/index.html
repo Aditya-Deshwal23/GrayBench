@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Traffic replay — GrayBench (exploration: Plotter)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the replay</a>
+<header class="top">
+  <span class="wordmark">GrayBench</span>
+  <nav class="modes" aria-label="Workspace">
+    <a href="index.html" aria-current="page">Traffic replay<small>Recorded run</small></a>
+    <span>Routing check<small>Recorded run</small></span>
+    <span>Simulated faults<small>Simulation</small></span>
+    <span class="gap" aria-hidden="true"></span>
+    <a href="fault-lab.html">Fault lab<small>Coming later</small></a>
+    <span>Picker inspector<small>Coming later</small></span>
+  </nav>
+  <button id="theme" class="theme" type="button">Theme</button>
+</header>
+
+<main id="main" class="bench">
+  <section class="screen plate" aria-labelledby="title">
+    <div class="plate-id">
+      <h1 id="title">Traffic replay <span class="badge">Recorded run</span></h1>
+      <p class="mono" id="runid"></p>
+      <p id="runfacts"></p>
+    </div>
+    <div class="readouts" id="readouts" aria-live="off"></div>
+  </section>
+
+  <div class="middle">
+    <section class="screen" aria-labelledby="bay-h">
+      <div class="screen-h"><h2 id="bay-h">Patch bay: gateway to pod</h2><p id="bay-src"></p></div>
+      <div class="bay" id="bay">
+        <canvas id="bay-c" role="img" aria-label="Two gateway jacks on the left are cabled to five pod jacks on the right; squares on the cables are requests in flight, coloured by class."></canvas>
+      </div>
+      <p class="bay-note">A square is one request between send and answer; how far it has run along its cable is the share of its own recorded latency that has passed, not its position on the network. Numbers at each pod: CPU this second and requests answered in the last second. Envoy chose every pod; no picker was in the path.</p>
+    </section>
+    <aside class="screen probe" aria-labelledby="probe-h">
+      <div class="screen-h"><h2 id="probe-h">Probe: selected request</h2><p>click a square</p></div>
+      <div id="probe"></div>
+      <div class="pick"><span>Step through requests</span><button type="button" id="prev">Previous</button><button type="button" id="next">Next</button></div>
+    </aside>
+  </div>
+
+  <section class="screen recorder" aria-labelledby="rec-h">
+    <h2 id="rec-h" class="sr">Recorder</h2>
+    <div class="transport" role="group" aria-label="Replay controls">
+      <div class="left"><button id="play" type="button" aria-pressed="false">Play</button><span class="timecode mono" id="clock"></span></div>
+      <div class="track-in"><label class="sr" for="seek">Replay position in seconds</label><input id="seek" type="range" min="0" step="0.1"></div>
+      <label class="speeds"><span class="sr">Replay speed</span><select id="speed" class="mono"></select></label>
+    </div>
+    <div class="rows-l" id="rows-l"></div>
+    <div class="strip"><canvas id="strip" role="img" aria-label="Recorder: per second, p99 latency of each class as a share of its target, and CPU of each pod as a share of its limit"></canvas></div>
+    <div class="rows-r" id="rows-r"></div>
+    <div class="legend"><span>Shade: 0 <span class="ramp" id="ramp"></span> 100 % of the class target or pod limit</span><span><span class="hatch"></span> above 100 %</span><span>Warm-up: first 60 s, outlined</span><span>Blank: no request of that class, or no CPU sample, in that second</span><span id="hover"></span></div>
+    <p class="sr" aria-live="polite" id="announce"></p>
+  </section>
+</main>
+<script src="../data/demo-data.js"></script>
+<script src="../shared/replay-core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

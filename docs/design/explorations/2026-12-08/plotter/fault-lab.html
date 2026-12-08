@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fault lab — GrayBench (exploration: Plotter)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <span class="wordmark">GrayBench</span>
+  <nav class="modes" aria-label="Workspace">
+    <a href="index.html">Traffic replay<small>Recorded run</small></a>
+    <span>Routing check<small>Recorded run</small></span>
+    <span>Simulated faults<small>Simulation</small></span>
+    <span class="gap" aria-hidden="true"></span>
+    <a href="fault-lab.html" aria-current="page">Fault lab<small>Coming later</small></a>
+    <span>Picker inspector<small>Coming later</small></span>
+  </nav>
+  <button id="theme" class="theme" type="button">Theme</button>
+</header>
+<main id="main" class="bench">
+  <section class="screen plate" aria-labelledby="title">
+    <div class="plate-id">
+      <h1 id="title">Fault lab <span class="badge later">Coming later</span></h1>
+      <p>No recorded data yet, so no readouts and no controls.</p>
+    </div>
+    <div class="dead" aria-hidden="true">Nothing connected</div>
+  </section>
+  <div class="later">
+    <section class="screen body" aria-labelledby="what-h">
+      <p class="lede">Replays of recorded runs in which one pod was made slow for one kind of request: which requests slowed down, on which pod, and how traffic was moved off that pod and back.</p>
+      <h2 id="what-h">What it will show</h2>
+      <ul>
+        <li>The patch bay with the slowed pod and request class marked for as long as the fault lasted.</li>
+        <li>The recorder rows before, during and after the fault, against each class target.</li>
+        <li>Each kind of fault the testbed can produce: CPU contention, a starved database pool, a hot lock, a slow dependency, a cold cache and memory pressure.</li>
+        <li>A recorded run next to the simulator's result for the same fault, each with its own label.</li>
+      </ul>
+      <h2>What has to happen first</h2>
+      <ul>
+        <li>The pre-registered study of how real faults behave on the testbed has to run. Until then, fault effects appear only from the simulator, labelled Simulation.</li>
+        <li>The GrayBench picker has to carry traffic on the testbed. So far only a stand-in that picks a random pod has done so.</li>
+      </ul>
+    </section>
+    <aside class="screen body" aria-labelledby="never-h">
+      <h2 id="never-h" style="border-top:0;padding-top:0;margin-top:0">What it will not do</h2>
+      <ul>
+        <li>Start, stop or change a fault.</li>
+        <li>Change routing in any way.</li>
+      </ul>
+      <p style="color:var(--text-2)">Faults are started from the command line. This workspace only shows what was recorded.</p>
+    </aside>
+  </div>
+</main>
+<script src="../data/demo-data.js"></script>
+<script src="../shared/replay-core.js"></script>
+<script>Replay.initTheme(document.getElementById("theme"));</script>
+</body>
+</html>

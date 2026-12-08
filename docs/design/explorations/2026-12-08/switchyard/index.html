@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Traffic replay — GrayBench (exploration: Switchyard)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the replay</a>
+<header class="top">
+  <span class="wordmark">GrayBench</span>
+  <nav class="crumbs" aria-label="Location"><span>Recorded runs</span><span aria-hidden="true">/</span><span id="crumb-run"></span></nav>
+  <button id="theme" class="btn ghost" type="button">Theme</button>
+</header>
+<div class="shell">
+  <nav class="rail" aria-label="Workspace">
+    <p class="rail-h">Available now</p>
+    <ul>
+      <li><a href="index.html" aria-current="page">Traffic replay <small>Recorded run</small></a></li>
+      <li><span class="off">Routing check <small>Recorded run</small></span></li>
+      <li><span class="off">Simulated faults <small>Simulation</small></span></li>
+    </ul>
+    <p class="rail-h">Coming later</p>
+    <ul>
+      <li><a href="fault-lab.html">Fault lab</a></li>
+      <li><span class="off">Picker inspector</span></li>
+      <li><span class="off">Experiments</span></li>
+    </ul>
+    <p class="rail-note">Dimmed items are not drawn in this exploration.</p>
+  </nav>
+
+  <main id="main">
+    <div class="head">
+      <h1>Traffic replay</h1>
+      <span class="tag rec">Recorded run</span>
+      <dl class="facts" id="facts"></dl>
+    </div>
+
+    <section class="panel yard" aria-labelledby="yard-h">
+      <div class="panel-h">
+        <h2 id="yard-h">Where each request went</h2>
+        <p class="source" id="yard-source"></p>
+      </div>
+      <div class="yard-stage" id="stage">
+        <canvas id="yard" role="img" aria-label="Track map: the load generator feeds two gateways, each gateway sends requests to five pods. Dots are requests in flight, coloured by request class."></canvas>
+      </div>
+      <p class="caption">A dot is one request between being sent and being answered; its place along the track is the share of its own recorded latency that has passed, not a network position. The ticks at each pod are requests that pod answered in the last second. Click a dot to inspect it.</p>
+    </section>
+
+    <div class="transport" role="group" aria-label="Replay controls">
+      <button id="play" class="btn" type="button">Play</button>
+      <div class="clock num" id="clock" aria-live="off"></div>
+      <div class="scrub">
+        <div class="band" id="band"></div>
+        <label class="sr" for="seek">Replay position in seconds</label>
+        <input id="seek" type="range" min="0" step="0.1">
+      </div>
+      <div class="speeds" role="group" aria-label="Replay speed" id="speeds"></div>
+    </div>
+    <p class="sr" aria-live="polite" id="announce"></p>
+
+    <div class="lower">
+      <section class="panel" aria-labelledby="lat-h">
+        <div class="panel-h">
+          <h2 id="lat-h">Latency per class against its target</h2>
+          <p class="source">p99 and p50 per second, ms</p>
+        </div>
+        <div class="strips" id="strips"></div>
+        <p class="caption">Solid line p99, faint line p50, dashed line the class target. Per second of send time; nearest-rank over answered requests. Click a chart to move the replay there.</p>
+      </section>
+      <section class="panel" aria-labelledby="load-h">
+        <div class="panel-h">
+          <h2 id="load-h">Load per pod in this second</h2>
+          <p class="source">pod CPU, 1 s samples</p>
+        </div>
+        <table class="load-table">
+          <thead><tr><th scope="col">Pod</th><th scope="col" class="num">CPU, millicores of limit</th><th scope="col" class="num">In flight</th></tr></thead>
+          <tbody id="load"></tbody>
+        </table>
+        <p class="caption" id="load-note"></p>
+      </section>
+    </div>
+  </main>
+
+  <aside class="inspector" aria-labelledby="insp-h">
+    <h2 id="insp-h">Selected request</h2>
+    <div id="inspect"></div>
+    <h2 id="recent-h">Sent just before this moment</h2>
+    <ul class="recent" id="recent" aria-labelledby="recent-h"></ul>
+    <p class="hint"><kbd>Space</kbd> play or pause, <kbd>←</kbd> <kbd>→</kbd> one second (with <kbd>Shift</kbd> ten), <kbd>[</kbd> <kbd>]</kbd> speed, <kbd>J</kbd> <kbd>K</kbd> next or previous request.</p>
+  </aside>
+</div>
+<script src="../data/demo-data.js"></script>
+<script src="../shared/replay-core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

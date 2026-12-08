@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fault lab — GrayBench (exploration: Switchyard)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <span class="wordmark">GrayBench</span>
+  <nav class="crumbs" aria-label="Location"><span>Coming later</span><span aria-hidden="true">/</span><span>Fault lab</span></nav>
+  <button id="theme" class="btn ghost" type="button">Theme</button>
+</header>
+<div class="shell">
+  <nav class="rail" aria-label="Workspace">
+    <p class="rail-h">Available now</p>
+    <ul>
+      <li><a href="index.html">Traffic replay <small>Recorded run</small></a></li>
+      <li><span class="off">Routing check <small>Recorded run</small></span></li>
+      <li><span class="off">Simulated faults <small>Simulation</small></span></li>
+    </ul>
+    <p class="rail-h">Coming later</p>
+    <ul>
+      <li><a href="fault-lab.html" aria-current="page">Fault lab</a></li>
+      <li><span class="off">Picker inspector</span></li>
+      <li><span class="off">Experiments</span></li>
+    </ul>
+    <p class="rail-note">Dimmed items are not drawn in this exploration.</p>
+  </nav>
+
+  <main id="main">
+    <div class="head">
+      <h1>Fault lab</h1>
+      <span class="tag later">Coming later</span>
+    </div>
+    <section class="panel" aria-labelledby="what-h">
+      <div class="later-body">
+        <p>Replays of recorded runs in which one pod was made slow for one kind of request, so you can see which requests slowed down, on which pod, and how traffic was routed away from it and back.</p>
+        <h2 id="what-h">What this area will show</h2>
+        <ul>
+          <li>The same track map as the traffic replay, with the slowed pod and request class marked for the length of the fault.</li>
+          <li>Latency per class before, during and after the fault, against each class target.</li>
+          <li>Every kind of fault the testbed can produce: CPU contention, a starved database pool, a hot lock, a slow dependency, a cold cache and memory pressure.</li>
+          <li>A recorded run next to the simulator's result for the same fault, each with its own label.</li>
+        </ul>
+        <h2>What has to happen first</h2>
+        <ul>
+          <li>The pre-registered study of how real faults behave on the testbed has to run. Until it has, fault effects appear only from the simulator, labelled Simulation.</li>
+          <li>The GrayBench picker has to carry traffic on the testbed. So far only a stand-in that picks a random pod has done so.</li>
+        </ul>
+        <h2>What it will never do</h2>
+        <ul>
+          <li>Start, stop or change a fault, or change routing. Faults are started from the command line; this workspace only shows what was recorded.</li>
+        </ul>
+      </div>
+      <div class="later-track" aria-hidden="true"></div>
+    </section>
+  </main>
+
+  <aside class="inspector" aria-label="About this area">
+    <h2>Why it is empty</h2>
+    <p>Nothing here is drawn from data yet, so this area shows no numbers and no controls.</p>
+  </aside>
+</div>
+<script src="../data/demo-data.js"></script>
+<script src="../shared/replay-core.js"></script>
+<script>Replay.initTheme(document.getElementById("theme"));</script>
+</body>
+</html>

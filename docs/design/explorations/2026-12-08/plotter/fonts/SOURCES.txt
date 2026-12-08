@@ -1,0 +1,5 @@
+chivo-latin-400-normal.woff2  sha256 e0d2fe7ce671a90326e0bc1a17c9fd8450cd9c7a56baaccf693abe3fb1e7cbae  https://cdn.jsdelivr.net/npm/@fontsource/chivo@5.3.1/files/chivo-latin-400-normal.woff2
+chivo-latin-700-normal.woff2  sha256 f02d0229588e8d5fe6670bb34215b75b19e2cd6ff1779fa2dabe7970fe3292a1  https://cdn.jsdelivr.net/npm/@fontsource/chivo@5.3.1/files/chivo-latin-700-normal.woff2
+chivo-latin-900-normal.woff2  sha256 d648bc146847c08e581cc50372dfdd3c47918ce19570b7ae08f8db0230274ba5  https://cdn.jsdelivr.net/npm/@fontsource/chivo@5.3.1/files/chivo-latin-900-normal.woff2
+chivo-mono-latin-400-normal.woff2  sha256 d103882f9a90474f378c4fb156276e7f430602f6283ef75c2f00e354dae0be45  https://cdn.jsdelivr.net/npm/@fontsource/chivo-mono@5.3.1/files/chivo-mono-latin-400-normal.woff2
+Licence: SIL Open Font License 1.1 (see the *-LICENSE files, from the same packages). Downloaded 2026-12-08.

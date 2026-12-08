@@ -49,7 +49,7 @@ GO_FMT_PKGS := $(foreach d,$(GO_OWN_DIRS),./$(d)/...)
 # The frozen suites must not leave bytecode or caches inside sim/.
 SIM_ENV     := PYTHONDONTWRITEBYTECODE=1
 
-.PHONY: help tools tool-versions build test lint fmt fmt-check golden verify-frozen design-check demo-data sim-test sim-parity \
+.PHONY: help tools tool-versions build test lint fmt fmt-check golden verify-frozen design-check demo-data design-explorations sim-test sim-parity \
 	check console-api console-openapi web-deps web-check console-web console console-e2e console-screens \
 	kind-up kind-down up down it images deploy-testbed clean venv-check
 
@@ -62,6 +62,7 @@ help:
 	@echo "fmt / fmt-check - format / check formatting of own code only (cmd, internal, ruff include list)"
 	@echo "golden         - regenerate the C3-CG2.1 golden vectors in a temp dir, compare with sim/golden/vectors; Go parity"
 	@echo "verify-frozen  - check every frozen file (sim/PROVENANCE.json, PREREG5, FREEZE5, FREEZE3, PREREG4, AUDIT6)"
+	@echo "design-explorations - stage-1 design prototypes: embed demo data, take screenshots (D-056)"
 	@echo "demo-data      - console demo fixtures from the recorded runs and sim/gb5 (needs .graybench-data; D-056)"
 	@echo "sim-test       - frozen suites in .venv: sim/frozen (unittest), sim/gb5 and sim/audit6 (pytest); sim/golden tests"
 	@echo "design-check   - WCAG 2.2 contrast of docs/design/tokens.json (tools/design/contrast.py; D-046)"
@@ -170,6 +171,13 @@ DEMO_DATA := console/demo-data/v1
 demo-data:
 	python3 -I tools/console/demo_data.py extract --archive .graybench-data/archive/p-ops1a.tar.gz \
 		--it-dir .graybench-data/it --sim-results sim/gb5/results --out $(DEMO_DATA)
+
+# Stage-1 design explorations (task C3, D-056; docs/design/EXPLORATIONS.md): embed the demo fixtures and take the
+# Playwright screenshots (Chromium of console/web; pages open from disk). Checked by tools/design/tests in make test.
+EXPLORATIONS := docs/design/explorations/2026-12-08
+design-explorations: web-deps
+	python3 -I tools/console/demo_data.py bundle --fixtures $(DEMO_DATA) --out $(EXPLORATIONS)/data/demo-data.js
+	$(NODE_BIN)/node tools/design/shoot_explorations.mjs $(EXPLORATIONS)
 
 # Console design tokens (D-046): every text pair >= 4.5:1 and every UI boundary >= 3:1 on the backgrounds it is used
 # on; chart colours are reported, not gated. Standard library only; reads docs/design/tokens.json.

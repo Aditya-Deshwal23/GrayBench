@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Traffic replay — GrayBench (exploration: Ledger)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the replay</a>
+<header class="top">
+  <span class="wordmark">GrayBench <i>workspace</i></span>
+  <span class="where" id="where"></span>
+  <button id="theme" class="text" type="button">Theme</button>
+</header>
+<div class="page">
+  <nav class="toc" aria-label="Workspace">
+    <h2>Available now</h2>
+    <ol>
+      <li><a href="index.html" aria-current="page">Traffic replay <span class="kind">Recorded run</span></a></li>
+      <li><span class="off">Routing check <span class="kind">Recorded run</span></span></li>
+      <li><span class="off">Simulated faults <span class="kind">Simulation</span></span></li>
+    </ol>
+    <h2>Coming later</h2>
+    <ol>
+      <li><a href="fault-lab.html">Fault lab</a></li>
+      <li><span class="off">Picker inspector</span></li>
+      <li><span class="off">Experiments</span></li>
+    </ol>
+    <p>Grey entries are not drawn in this exploration.</p>
+  </nav>
+
+  <article id="main">
+    <h1>Traffic replay <span class="stamp">Recorded run</span></h1>
+    <p class="standfirst" id="standfirst"></p>
+
+    <figure>
+      <div class="frame fan" id="stage">
+        <canvas id="fan" role="img" aria-label="Figure 1: two gateways fan out to five service pods; moving dots are requests in flight, coloured by request class."></canvas>
+      </div>
+      <div class="ruler" role="group" aria-label="Replay controls">
+        <div class="controls">
+          <button id="play" class="text" type="button">Play</button>
+          <span class="clock n" id="clock"></span>
+        </div>
+        <div class="scale">
+          <label class="sr" for="seek">Replay position in seconds</label>
+          <input id="seek" type="range" min="0" step="0.1">
+          <svg id="scale" aria-hidden="true"></svg>
+        </div>
+      </div>
+      <div class="speed" role="group" aria-label="Replay speed" id="speeds"><span>Speed</span></div>
+      <p class="sr" aria-live="polite" id="announce"></p>
+      <figcaption><b>Figure 1.</b> Every request of the run, replayed at its recorded timing. A dot travels from its gateway to the pod that answered it over the request's own latency, so its position shows how much of that latency has passed, not where it is on the network. The short marks before each pod are the requests it answered in the last second. Select a dot, or a request in the margin, to read it.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="frame multiples" id="multiples"></div>
+      <figcaption id="cap2"><b>Figure 2.</b> Latency per request class, per second of send time: p99 (solid) and p50 (faint) against the class target (dashed), in milliseconds; nearest rank over answered requests. The shaded start is the warm-up. Hover to read a second, click to move the replay there.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="frame" style="padding:12px 14px 4px">
+        <svg id="cpu" style="width:100%;height:150px;display:block" role="img" aria-label="Figure 3: CPU use per service pod over the run against the pod limit."></svg>
+        <table>
+          <thead><tr><th scope="col">Pod</th><th scope="col" class="hide-s">Node</th><th scope="col" class="r">CPU now</th><th scope="col" class="r">Limit, m</th><th scope="col" class="r">In flight</th></tr></thead>
+          <tbody id="pods"></tbody>
+        </table>
+      </div>
+      <figcaption id="cap3"></figcaption>
+    </figure>
+  </article>
+
+  <aside class="margin" aria-label="Margin notes">
+    <section class="note" aria-labelledby="sel-h">
+      <h2 id="sel-h">Selected request</h2>
+      <div id="inspect"></div>
+    </section>
+    <section class="note quiet" aria-labelledby="rec-h">
+      <h2 id="rec-h">Sent just before this moment</h2>
+      <ul class="list" id="recent"></ul>
+      <p class="keys"><kbd>Space</kbd> plays or pauses, <kbd>←</kbd> <kbd>→</kbd> step a second, <kbd>[</kbd> <kbd>]</kbd> change speed, <kbd>J</kbd> <kbd>K</kbd> step through requests.</p>
+    </section>
+    <section class="note quiet" aria-labelledby="src-h">
+      <h2 id="src-h">Where these numbers come from</h2>
+      <div id="sources"></div>
+    </section>
+  </aside>
+</div>
+<script src="../data/demo-data.js"></script>
+<script src="../shared/replay-core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

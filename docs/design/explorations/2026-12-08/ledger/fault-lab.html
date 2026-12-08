@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fault lab — GrayBench (exploration: Ledger)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <span class="wordmark">GrayBench <i>workspace</i></span>
+  <span class="where">Coming later, Fault lab</span>
+  <button id="theme" class="text" type="button">Theme</button>
+</header>
+<div class="page">
+  <nav class="toc" aria-label="Workspace">
+    <h2>Available now</h2>
+    <ol>
+      <li><a href="index.html">Traffic replay <span class="kind">Recorded run</span></a></li>
+      <li><span class="off">Routing check <span class="kind">Recorded run</span></span></li>
+      <li><span class="off">Simulated faults <span class="kind">Simulation</span></span></li>
+    </ol>
+    <h2>Coming later</h2>
+    <ol>
+      <li><a href="fault-lab.html" aria-current="page">Fault lab</a></li>
+      <li><span class="off">Picker inspector</span></li>
+      <li><span class="off">Experiments</span></li>
+    </ol>
+    <p>Grey entries are not drawn in this exploration.</p>
+  </nav>
+
+  <article id="main" class="plan">
+    <h1>Fault lab <span class="stamp later">Coming later</span></h1>
+    <p class="standfirst">This page will replay recorded runs in which one pod was made slow for one kind of request: which requests slowed down, on which pod, and how traffic was routed away from that pod and back again.</p>
+    <div class="blank" aria-hidden="true">No figure yet</div>
+
+    <h2>What it will show</h2>
+    <ul>
+      <li>The fan figure from the traffic replay, with the slowed pod and request class marked for as long as the fault lasted.</li>
+      <li>Latency per request class before, during and after the fault, against each class target.</li>
+      <li>Each kind of fault the testbed can produce: CPU contention, a starved database pool, a hot lock, a slow dependency, a cold cache and memory pressure.</li>
+      <li>A recorded run beside the simulator's result for the same fault, each with its own label.</li>
+    </ul>
+
+    <h2>What has to happen first</h2>
+    <ul>
+      <li>The pre-registered study of how real faults behave on the testbed has to run. Until then, fault effects appear only from the simulator, labelled Simulation.</li>
+      <li>The GrayBench picker has to carry traffic on the testbed. So far only a stand-in that chooses a random pod has done so.</li>
+    </ul>
+
+    <h2>What it will not do</h2>
+    <ul>
+      <li>Start, stop or change a fault, or change routing. Faults are started from the command line; this workspace shows only what was recorded.</li>
+    </ul>
+  </article>
+
+  <aside class="margin" aria-label="Margin notes">
+    <section class="note quiet">
+      <h2>Why the page is empty</h2>
+      <p>Nothing here can be drawn from recorded data yet, so the page carries no numbers and no controls.</p>
+    </section>
+  </aside>
+</div>
+<script src="../data/demo-data.js"></script>
+<script src="../shared/replay-core.js"></script>
+<script>Replay.initTheme(document.getElementById("theme"));</script>
+</body>
+</html>
