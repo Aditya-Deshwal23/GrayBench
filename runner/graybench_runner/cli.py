@@ -82,6 +82,18 @@ def build_parser() -> argparse.ArgumentParser:
     rp_replay.add_argument("--bootstrap-seed", type=int, help="seed of the slow-noise bootstrap")
     rp_replay.add_argument("--selftest", action="store_true", help="SIM validation (P-M2.3a)")
     rp_replay.add_argument("--workers", type=int, default=4, help="selftest worker processes")
+    rp_replay.add_argument(
+        "--selftest-v2",
+        choices=("development", "final"),
+        help="AT-R03 v2 SIM validation (D-059) on the development or the final seed block",
+    )
+    rp_replay.add_argument(
+        "--replicates", type=int, default=20, help="selftest-v2 replicate deployments (development)"
+    )
+    rp_replay.add_argument(
+        "--only", help="selftest-v2: comma-separated condition indices (development only)"
+    )
+    rp_replay.add_argument("--results-dir", type=Path, help="selftest-v2: write the report here")
     seeds_parser = sub.add_parser("seeds", help="check or allocate registered seed blocks")
     seeds_sub = seeds_parser.add_subparsers(dest="seeds_command", required=True)
     seeds_sub.add_parser("check", help="validate and list the seed registry")
@@ -236,6 +248,17 @@ def _replay(ns: argparse.Namespace) -> int:
         from graybench_runner import replay_selftest
 
         return replay_selftest.selftest(ns.workers)
+    if ns.selftest_v2:
+        from graybench_runner import noise_v2_selftest
+
+        only = [int(v) for v in ns.only.split(",")] if ns.only else None
+        try:
+            return noise_v2_selftest.selftest_v2(
+                ns.selftest_v2, ns.replicates, ns.workers, ns.results_dir, only
+            )
+        except ValueError as error:
+            print(f"graybench replay: {error}", file=sys.stderr)
+            return ERROR_EXIT
     if not ns.runs or not ns.calibration_runs or ns.out is None or ns.bootstrap_seed is None:
         print(
             "graybench replay: needs RUN_DIR..., --calibration-runs, --out and --bootstrap-seed",

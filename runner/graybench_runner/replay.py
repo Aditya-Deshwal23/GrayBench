@@ -36,7 +36,7 @@ from pathlib import Path
 import numpy as np
 from scipy.stats import chi2  # type: ignore[import-untyped]
 
-from graybench_runner import calibrate, noise, replay_adapter, runjoin
+from graybench_runner import calibrate, noise, noise_v2, replay_adapter, runjoin
 
 CLIP_LOW, CLIP_HIGH = -1.2, 2.5
 CSV_NAME = "replay_false_accusations.csv"
@@ -208,6 +208,10 @@ def summary(
         "rate_hi95": round(hi, 9) if hours > 0 else None,
         "at_r04_threshold_per_cell_hour": 0.02,
         "slow_noise": "slow_noise.csv (AT-R03, D-044; threshold 0.10 per class and per pod)",
+        "slow_noise_v2": (
+            "slow_noise_v2.csv (AT-R03 v2, D-059; all runs = one deployment; threshold 0.10 per "
+            "class and per pod)"
+        ),
         "svc_us_nonpositive_by_class": {
             "calibration": calibration_nonpositive or {},
             "replay": _sum_by_class([r.svc_nonpositive for r in results]),
@@ -243,10 +247,10 @@ def write_outputs(
     return paths
 
 
-def replay_with_noise(
+def replay_with_collector(
     run: runjoin.RunData, cal: calibrate.Calibration
-) -> tuple[RunReplay, list[noise.CellNoise | None]]:
-    """One pass: accusations (AT-R04) and the D-044 slow-noise statistics (AT-R03)."""
+) -> tuple[RunReplay, noise.NoiseCollector]:
+    """One pass: accusations (AT-R04) and the slow-noise collector (AT-R03 v1 and v2 inputs)."""
     constants = replay_adapter.frozen_constants()
     collector = noise.NoiseCollector(
         len(cal.pods),
@@ -257,13 +261,26 @@ def replay_with_noise(
         run.window_end_s * 1000.0,
     )
     result = replay_run(run, cal, collector.on_tick, collector.on_event)
+    return result, collector
+
+
+def replay_with_noise(
+    run: runjoin.RunData, cal: calibrate.Calibration
+) -> tuple[RunReplay, list[noise.CellNoise | None]]:
+    """One pass: accusations (AT-R04) and the D-044 slow-noise statistics (AT-R03 v1)."""
+    result, collector = replay_with_collector(run, cal)
     return result, collector.cells()
 
 
 def run_replay(
     run_dirs: Sequence[Path], calibration_dirs: Sequence[Path], out_dir: Path, bootstrap_seed: int
 ) -> list[Path]:
-    """``graybench replay``: fit on calibration runs, replay the healthy runs, write the outputs."""
+    """``graybench replay``: fit on calibration runs, replay the healthy runs, write the outputs.
+
+    ``slow_noise.csv`` is AT-R03 v1 (D-044, for comparison); ``slow_noise_v2.csv`` is AT-R03 v2
+    (D-059), which treats ``run_dirs`` as the A/A runs of ONE deployment (same svc pods, no restart
+    between them): the caller passes exactly those runs.
+    """
     calibration_runs = []
     for directory in calibration_dirs:
         run = runjoin.load_run(directory)
@@ -271,11 +288,13 @@ def run_replay(
         calibration_runs.append(run)
     cal = calibrate.fit_runs(calibration_runs)
     cal_nonpositive = _sum_by_class([svc_counts(run)[0] for run in calibration_runs])
-    results, cells = [], []
+    results, cells, cells_v2 = [], [], []
     for directory in sorted(run_dirs):
-        result, run_cells = replay_with_noise(runjoin.load_run(directory), cal)
+        result, collector = replay_with_collector(runjoin.load_run(directory), cal)
         results.append(result)
-        cells.append(run_cells)
+        cells.append(collector.cells())
+        cells_v2.append(noise_v2.run_cells(collector))
     rows = noise.aggregate(cells, cal.pods, cal.classes, np.random.default_rng(bootstrap_seed))
-    extra = {noise.CSV_NAME: noise.table(rows)}
+    rows_v2 = noise_v2.aggregate(cells_v2, cal.pods, cal.classes)
+    extra = {noise.CSV_NAME: noise.table(rows), noise_v2.CSV_NAME: noise_v2.table(rows_v2)}
     return write_outputs(out_dir, results, cal, extra, bootstrap_seed, cal_nonpositive)

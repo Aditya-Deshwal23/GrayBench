@@ -9,7 +9,7 @@ import random
 from pathlib import Path
 
 import pytest
-from graybench_runner import calibrate, cli, noise, replay, runjoin
+from graybench_runner import calibrate, cli, noise, noise_v2, replay, runjoin
 
 from tests.test_runjoin import receipt, request, write_run
 
@@ -107,6 +107,7 @@ def test_outputs_are_byte_identical_across_runs(
     assert cli.main([*args, str(tmp_path / "two")]) == 0
     names = sorted(p.name for p in (tmp_path / "one").iterdir())
     expected = [replay.CSV_NAME, replay.SUMMARY_NAME, replay.CALIBRATION_NAME, noise.CSV_NAME]
+    expected.append(noise_v2.CSV_NAME)  # AT-R03 v2 (D-059) beside v1
     assert names == sorted(expected)
     for name in names:
         assert (tmp_path / "one" / name).read_bytes() == (tmp_path / "two" / name).read_bytes()
