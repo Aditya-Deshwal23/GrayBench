@@ -2,6 +2,25 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-08 — P-OPS1a (in progress): picker unit-test timing fix before Phase 1 — Claude Code / Opus 5.5 (`claude-opus-5-5`)
+
+Context: P-OPS1a runs inside a 4-core GitHub Codespace (`deploy/TESTBED.md` §13). Phase 0 `make check` passed once;
+the Phase 1 `make check` then failed in `internal/picker` `TestPropertyChoiceInCurrentAllowList` although no Go code had
+changed.
+Cause (`UNIT`): with every Go package testing in parallel under `-race` on 4 vCPU, the picker stub's 5 ms
+`DefaultBudget` overran in `withBudget`; the picker failed open (no header, allowed by I9) and the I1 property test
+counted the empty header as a violation. Isolated 3/3 pass; full `go test ./... -race` failed in 2 of 3 runs; GitHub CI
+had passed on every commit.
+Fix (user decision 2026-12-08; test-only, `internal/picker/server_test.go`, `internal/picker/testbed_on_test.go`, own
+commit): `newHarness` takes a budget; tests that need the decision step to finish use `testBudget` = 2 s (I1 checked on
+every draw; an empty header with a non-empty allow-list stays a failure); only the budget case keeps `DefaultBudget`,
+now against a 2 s injected stall with the reply required within 1 s (mutation: a 3 s budget makes it fail);
+`TestTestbedDelayIsOutsideTheBudget` uses a 500 ms budget against a 1.5 s delay. `DefaultBudget`, production code,
+I1/I9 unchanged.
+Evidence: `go test ./... -race -count=1` three times in a row, all ok (05:12–05:13 UTC); testbed-tag picker tests ok;
+`make check` exit 0 on the tree that also holds the uncommitted Phase 1 changes. Index §3 row 33.
+Next: P-OPS1a Phase 1 commit (D-054, Linux host support), then Phase 2.
+
 ## 2026-12-08 — P-M1.7c Mac qualification under profile M4 (D-053), D-052 and the loadgen t_send fix — Claude Code / Opus 5.5 (`claude-opus-5-5`)
 
 State before: `6a524d9` = origin/main, clean tree, `make verify-frozen` ALL OK; Docker NCPU 4 (user change), MemTotal

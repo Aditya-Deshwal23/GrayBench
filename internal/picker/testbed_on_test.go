@@ -15,15 +15,19 @@ func TestTestbedDelayIsOutsideTheBudget(t *testing.T) {
 	if !TestbedBuild {
 		t.Fatal("TestbedBuild is false with the graybench_testbed tag")
 	}
-	h := newHarness(t, ModeEnforce, nil)
+	// The injected delay (1.5 s) is three times the budget (500 ms): if it were slept inside the budget, the budget
+	// would cut the reply and no header would be set; the decision step alone fits 500 ms even under -race on a
+	// loaded host (the 5 ms DefaultBudget did not, P-OPS1a 2026-12-08).
+	const budget, delay = 500 * time.Millisecond, 1500 * time.Millisecond
+	h := newHarness(t, ModeEnforce, nil, budget)
 	h.allow.Replace(eps5)
-	if err := h.srv.EnableTestbed(60*time.Millisecond, nil); err != nil {
+	if err := h.srv.EnableTestbed(delay, nil); err != nil {
 		t.Fatal(err)
 	}
 	start := time.Now()
 	d := destination(t, h.roundTrip(t, reqHeaders("GET", "/api/read", "r"))[0])
-	if el := time.Since(start); el < 60*time.Millisecond {
-		t.Fatalf("reply after %v, want ≥ 60 ms", el)
+	if el := time.Since(start); el < delay {
+		t.Fatalf("reply after %v, want ≥ %v", el, delay)
 	}
 	// The decision itself was within budget: the header is set and no fail-open was counted (Envoy's messageTimeout,
 	// not the picker, decides what happens to a late reply).
@@ -41,7 +45,7 @@ func TestReceivedHeaderLogHasNamesAndHashesOnly(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	h := newHarness(t, ModeEnforce, nil)
+	h := newHarness(t, ModeEnforce, nil, testBudget)
 	h.allow.Replace(eps5)
 	if err := h.srv.EnableTestbed(0, w); err != nil {
 		t.Fatal(err)

@@ -34,12 +34,19 @@ type harness struct {
 	conn   *grpc.ClientConn
 }
 
-func newHarness(t *testing.T, mode Mode, decisions *JSONLWriter) *harness {
+// testBudget is the harness's decision budget wherever a test needs the decision step itself to finish: generous, so
+// that scheduler delays under -race on a loaded host cannot turn a decision into a budget fail-open. On a 4-vCPU
+// GitHub Codespace the 5 ms DefaultBudget overran while all packages ran their tests in parallel and
+// TestPropertyChoiceInCurrentAllowList saw no header (P-OPS1a, 2026-12-08). Only the budget case of
+// TestEveryFailOpenReason runs with DefaultBudget.
+const testBudget = 2 * time.Second
+
+func newHarness(t *testing.T, mode Mode, decisions *JSONLWriter, budget time.Duration) *harness {
 	t.Helper()
 	clk := &fakeClock{t: time.Unix(5000, 0)}
 	allow := NewAllowList(clk.now, StaleAfterS*time.Second)
 	srv, err := NewServer(ServerConfig{Classes: loadTable(t), Allow: allow, Chooser: NewChooser(7), Mode: mode,
-		Metrics: NewMetrics(), Decisions: decisions, Hasher: NewHasher(testKey),
+		Metrics: NewMetrics(), Decisions: decisions, Hasher: NewHasher(testKey), Budget: budget,
 		Log: slog.New(slog.NewTextHandler(io.Discard, nil))})
 	if err != nil {
 		t.Fatal(err)
@@ -125,7 +132,7 @@ func failOpenCount(h *harness, r Reason) float64 {
 var eps5 = []string{"10.244.1.2:8080", "10.244.1.3:8080", "10.244.2.2:8080", "10.244.2.3:8080", "10.244.2.4:8080"}
 
 func TestOverrideSetsAnAllowListedEndpoint(t *testing.T) {
-	h := newHarness(t, ModeEnforce, nil)
+	h := newHarness(t, ModeEnforce, nil, testBudget)
 	h.allow.Replace(eps5)
 	for i := 0; i < 50; i++ {
 		d := destination(t, h.roundTrip(t, reqHeaders("GET", "/api/search?size=1", "rid"))[0])
@@ -159,7 +166,7 @@ func TestEveryFailOpenReason(t *testing.T) {
 		{ReasonBudget, func(h *harness) {
 			h.allow.Replace(eps5)
 			h.srv.decide = func(Request, Snapshot) Decision {
-				time.Sleep(50 * time.Millisecond)
+				time.Sleep(2 * time.Second) // far beyond the budget; the reply must not wait for it
 				return Decision{Class: "read", Chosen: eps5[0], Reason: ReasonOverride}
 			}
 		}, reqHeaders("GET", "/api/read", "r")},
@@ -176,14 +183,19 @@ func TestEveryFailOpenReason(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(string(c.reason), func(t *testing.T) {
-			h := newHarness(t, ModeEnforce, nil)
+			budget := testBudget
+			if c.reason == ReasonBudget {
+				budget = DefaultBudget // the production budget, against a 2 s stall
+			}
+			h := newHarness(t, ModeEnforce, nil, budget)
 			c.setup(h)
 			start := time.Now()
 			if d := destination(t, h.roundTrip(t, c.req)[0]); d != "" {
 				t.Fatalf("fail-open reply set %q", d)
 			}
-			if c.reason == ReasonBudget && time.Since(start) > 40*time.Millisecond {
-				t.Fatalf("budget overrun reply took %v (the 5 ms budget must cut it)", time.Since(start))
+			if c.reason == ReasonBudget && time.Since(start) > time.Second {
+				t.Fatalf("budget overrun reply took %v (the %v budget must cut the 2 s stall)", time.Since(start),
+					DefaultBudget)
 			}
 			if n := failOpenCount(h, c.reason); n != 1 {
 				t.Fatalf("failopen{%s} = %v", c.reason, n)
@@ -191,7 +203,7 @@ func TestEveryFailOpenReason(t *testing.T) {
 		})
 	}
 	t.Run("mode", func(t *testing.T) {
-		h := newHarness(t, ModeBaseline, nil)
+		h := newHarness(t, ModeBaseline, nil, testBudget)
 		h.allow.Replace(eps5)
 		if d := destination(t, h.roundTrip(t, reqHeaders("GET", "/api/read", "r"))[0]); d != "" {
 			t.Fatalf("baseline set %q", d)
@@ -203,7 +215,7 @@ func TestEveryFailOpenReason(t *testing.T) {
 }
 
 func TestStreamSurvivesAPanicAndAnswersOtherPhases(t *testing.T) {
-	h := newHarness(t, ModeEnforce, nil)
+	h := newHarness(t, ModeEnforce, nil, testBudget)
 	h.allow.Replace(eps5)
 	calls := 0
 	h.srv.decide = func(r Request, s Snapshot) Decision {
@@ -231,8 +243,8 @@ func TestForgedHeadersChangeNothing(t *testing.T) {
 		hv(feedback.HeaderName, "v=2;svc_us=1"), hv(feedback.HeaderPod, "forged-pod"),
 		hv("x-graybench-anything", "x"), hv("x-loadgen-id", "1-1"),
 	}
-	clean := newHarness(t, ModeEnforce, nil)
-	dirty := newHarness(t, ModeEnforce, nil)
+	clean := newHarness(t, ModeEnforce, nil, testBudget)
+	dirty := newHarness(t, ModeEnforce, nil, testBudget)
 	clean.allow.Replace(eps5)
 	dirty.allow.Replace(eps5)
 	for i, path := range []string{"/api/read", "/api/list", "/api/search", "/api/export", "/api/read?size=1&key=0"} {
@@ -254,7 +266,7 @@ func TestForgedHeadersChangeNothing(t *testing.T) {
 // I1 (rapid property): under random allow-list churn every returned endpoint is in the allow-list current at the
 // reply, and an empty allow-list never yields a header.
 func TestPropertyChoiceInCurrentAllowList(t *testing.T) {
-	h := newHarness(t, ModeEnforce, nil)
+	h := newHarness(t, ModeEnforce, nil, testBudget)
 	rapid.Check(t, func(rt *rapid.T) {
 		pool := []string{"10.0.0.1:8080", "10.0.0.2:8080", "10.0.0.3:8080", "10.0.0.4:8080", "10.0.0.5:8080",
 			"10.0.0.6:8080", "[fd00::1]:8080"}
@@ -290,7 +302,7 @@ func TestDecisionLogHasHashesOnly(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	h := newHarness(t, ModeEnforce, w)
+	h := newHarness(t, ModeEnforce, w, testBudget)
 	h.allow.Replace(eps5)
 	const rid = "3f1c8a52-raw-request-id"
 	h.roundTrip(t, reqHeaders("GET", "/api/search?size=1&secret=q", rid, hv("authorization", "Bearer s3cr3t")))
