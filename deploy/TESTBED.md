@@ -1370,6 +1370,20 @@ interrupted block is handled — default: void, repeated in full in the next seg
 editor window is closed once the campaign job runs (detached, as §13.6); the agent polls at most every 5 minutes, with
 read-only commands only.
 
+**(f) amendment note, 2026-12-08 (D-062, P-M2.3b Phase 0; amends D-058 (f), whose row stays as written).** The VS Code
+window may stay connected during measured runs, **untouched** (the user only watches or scrolls the Claude Code
+terminal); the rest of (f) is unchanged (no builds, tests or image pulls; the agent polls at most every 5 minutes with
+read-only commands). Its load is measured: editor CPU = the VS Code server tree (server main and every descendant:
+extension hosts, file watcher, language servers, pty host) minus everything below the pty host; agent CPU = the Claude
+Code CLI process running the task, without its children; per-pid deltas of utime + stime + cutime + cstime between
+samples, a vanished member never counted again through its parent's cutime/cstime. Cap per run's measured window:
+editor mean ≤ 0.05 cores and no 5 s interval above 0.25 cores; agent reported, not capped. Over the cap ⇒ noise-void
+(kept, listed, excluded from every analysis, repeated at once with the same seed and arm); STOP if the repeat is also
+noise-void or a session's noise-void count reaches max(3, 10 % of its planned runs). Readings: the pty host's own
+utime + stime count, its cutime/cstime do not (they hold reaped processes below it); the agent is the `claude`
+process's own utime + stime (its cutime/cstime reported separately); a window without editor records is "no data" and
+stops the job. Tools and the measured editor check: P-M2.3b Phase 1 (this section, below).
+
 **(g) Per-run host record.** From the host sampler, which since P-OPS1b also logs `/proc/pressure/io` and
 `/proc/pressure/memory`: CPU model and boot_id (its facts records), and per run window, by
 `qualification_report.py series`, steal % and cores (kept; it read 0 % throughout P-OPS1a, so it is not evidence of

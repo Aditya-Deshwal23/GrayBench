@@ -104,3 +104,13 @@ Registration (2026-12-08, AT-R03 v2 Phase 0, before first use; D-059):
 |---|---|---|---|
 | 91900–91999 | AT-R03 v2 **development** (`SIM` only; may be run repeatedly while the code is developed; never the final verdict). Layout (D-059): 91900 + c for condition c = (N-major: N 20 then 10; θ 2, 5, 30, 60 s ascending; σ 0, 0.10, 0.15, 0.30 ascending), c = 0…31; 91932 / 91933 σ 0, N 20 at 60 / 65 req/s (density report); run i of replicate deployment d of seed s draws from `random.Random(f"{s}/{d}/{i}")`; 91934–91999 spare (unit tests of the v2 estimator use 91990–91999) | user, 2026-12-08 (AT-R03 v2 task prompt, Phase 0 item 3); D-059 | 2026-12-08 (AT-R03 v2 Phase 0), before first use |
 | 92000–92099 | AT-R03 v2 **final validation** (`SIM`; run once on committed code; no tuning on these seeds). Layout as 91900–91999: 92000 + c, c = 0…31; 92032 / 92033 the 60 / 65 req/s density report; 92034–92099 spare, never used for development | user, 2026-12-08 (AT-R03 v2 task prompt, Phase 0 item 3); D-059 | 2026-12-08 (AT-R03 v2 Phase 0), before first use |
+
+Registration (2026-12-08, P-M2.3b Phase 0, before first use; D-063):
+
+| Range | Use | Source | Registered |
+|---|---|---|---|
+| 92200–92299 | Gate B0 **session admissions** (D-058 (d)): the calibration-check run of each B0 session's admission only (healthy, calibration mode, 90 s, at the campaign rate), used in order from 92200; 92200 = the P-M2.3b pilot session's admission; never B0 data, never pilot data. (92100–92199 stays reserved for the AT-R03 v2.1 validation, D-060.) | user, 2026-12-08 (P-M2.3b task prompt, Phase 2: "a newly registered admission seed block"); D-063 | 2026-12-08 (P-M2.3b Phase 0), before first use |
+
+Usage note (2026-12-08, P-M2.3b Phase 0, D-063): within the registered pilot block 90900–90909, seeds 90900–90908 are the
+nine pilot runs (rates 55, 60, 65 interleaved; a noise-void run is repeated with the same seed, D-062) and 90909 seeds
+the target-pod draw (no run). Pilot data are labelled "pilot, not B0" and never enter B0.
