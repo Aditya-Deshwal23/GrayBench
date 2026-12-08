@@ -97,3 +97,10 @@ Registration (2026-12-08, P-OPS1a Phase 1, before first use):
 | Range | Use | Source | Registered |
 |---|---|---|---|
 | 91800–91899 | P-OPS1a codespace qualification trial under profile M4 (D-054): healthy `svc_healthy` runs only (no faults, no arm) on a 4-core GitHub Codespace, testbed stability / host qualification — not B0, not A/A, no hypothesis test. Sub-allocation: 91800 functional smoke at 50 req/s (Phase 2 bring-up, `K8S-dev`); 91801–91809 calibration on this host (D-040 method, at most 9 runs) incl. the one re-check at R_q, if needed; 91810 ceiling check at R_q, 91811 at R_q + 10; 91812–91819 spare; **91820–91839 the qualification series** (20 runs, in order); 91840–91899 spare. A seed is never reused for another run | user, 2026-12-08 (P-OPS1a task prompt, Phase 1 item 4); D-054; `deploy/TESTBED.md` §13 | 2026-12-08 (P-OPS1a Phase 1), before first use |
+
+Registration (2026-12-08, AT-R03 v2 Phase 0, before first use; D-059):
+
+| Range | Use | Source | Registered |
+|---|---|---|---|
+| 91900–91999 | AT-R03 v2 **development** (`SIM` only; may be run repeatedly while the code is developed; never the final verdict). Layout (D-059): 91900 + c for condition c = (N-major: N 20 then 10; θ 2, 5, 30, 60 s ascending; σ 0, 0.10, 0.15, 0.30 ascending), c = 0…31; 91932 / 91933 σ 0, N 20 at 60 / 65 req/s (density report); run i of replicate deployment d of seed s draws from `random.Random(f"{s}/{d}/{i}")`; 91934–91999 spare (unit tests of the v2 estimator use 91990–91999) | user, 2026-12-08 (AT-R03 v2 task prompt, Phase 0 item 3); D-059 | 2026-12-08 (AT-R03 v2 Phase 0), before first use |
+| 92000–92099 | AT-R03 v2 **final validation** (`SIM`; run once on committed code; no tuning on these seeds). Layout as 91900–91999: 92000 + c, c = 0…31; 92032 / 92033 the 60 / 65 req/s density report; 92034–92099 spare, never used for development | user, 2026-12-08 (AT-R03 v2 task prompt, Phase 0 item 3); D-059 | 2026-12-08 (AT-R03 v2 Phase 0), before first use |
