@@ -33,6 +33,7 @@
 `v1.30 · 2026-12-08 · C3 stage 1: §U dated note — console = product interface (D-056, ui-context Amendment UI-A2), demo-data contract v1, three design explorations awaiting the user's pick`
 `v1.31 · 2026-12-08 · P-OPS1b: §U dated note — frontend frozen after C3 stage 1 (D-057); §S2 dated note — codespace campaign protocol (D-058): host calibration overlays, TESTBED_HOST, deploy record, session admission`
 `v1.32 · 2026-12-08 · AT-R03 v2: §E9 dated note — D-059 estimator (pooled centring, total variance with 1/(1 − Q̄), jackknife over runs), slow_noise_v2.csv, final SIM validation FAIL on coverage (bias met); user decision pending`
+`v1.33 · 2026-12-08 · D-060: §E9 dated note — AT-R03 at B0 = v2 point estimate reported (interval approximate, too-few-runs cells "not assessed"); v2.1 with a skew-aware interval required before any AT-R03 gate`
 
 **What this is.** A dense digest so that any coding agent, in any account or tool, can work on GrayBench without chat
 history. It is **not an authority**: if it disagrees with a source document (§A1), the source wins. Report the
@@ -1395,6 +1396,12 @@ validation (seeds 92000–92033, run once): **FAIL** by D-059's rule — |median
 condition, but interval coverage 0.842–0.935, below 0.90 in 4 of 12 (N 20) and 12 of 12 (N 10) σ > 0 conditions; v1
 on the same streams is biased −7 % to −32 %. Nothing has run on real data; the next step is a user decision (HANDOFF
 2026-12-08 AT-R03 v2).
+
+**Amendment 2026-12-08 (D-060).** AT-R03 does not gate B0 (prereg §3, C1). At B0 it is reported as the v2 point
+estimate per class and per pod against 0.10; the interval is labelled "approximate (undercovers in SIM: 0.84–0.94)";
+cells with too few runs are "not assessed (too few runs)". v1 is not used for B0. Before AT-R03 gates enforce mode, a
+v2.1 with a skew-aware interval is pre-declared, developed on 91934–91989 and validated once on 92100–92199 (index §3
+row 37). R-009, the thresholds and D-059 are unchanged.
 
 ---
 

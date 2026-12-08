@@ -45,6 +45,8 @@ session is admitted by `tools/it/host_admission.py` before any measured run.
 `slow_noise_v2.csv`) was validated on synthetic B0-shaped streams (`SIM`): bias within 3.8 % and σ = 0 clean, but
 interval coverage below the pre-declared 0.90 in 16 of 24 σ > 0 conditions, so the final validation FAILS by D-059's rule
 (`experiments/at-r03-v2/`). A user decision is pending before the B0 freeze; nothing has run on real data.
+**2026-12-08 (D-060):** at B0, AT-R03 is reported as the v2 point estimate against 0.10 with an approximate interval
+(it does not gate B0); a v2.1 interval is required before AT-R03 gates enforce mode. Next: P-M2.3b (B0 pilot and freeze).
 
 Live status: `progress-tracker.md` Status log (D-029) and `docs/agent/HANDOFF.md`.
 

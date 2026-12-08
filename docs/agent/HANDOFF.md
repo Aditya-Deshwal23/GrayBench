@@ -2,6 +2,33 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-08 — D-060: AT-R03 at B0 after the v2 FAIL (option (a), scoped to B0) — Claude Code / Opus 5.5 (`claude-opus-5-5`)
+
+State before: `be82ca8` (local, unpushed stop records of AT-R03 v2), clean tree, `make verify-frozen` ALL OK.
+User decision 2026-12-08: option (a) scoped to B0.
+
+Done (`SRC`): **D-060** recorded. (1) The D-059 final validation outcome: FAIL on the interval criterion (coverage
+0.842–0.935, below 0.90 in 16 of 24 σ > 0 conditions), PASS on bias (median within ±3.8 %) and σ = 0. (2) For B0
+only (AT-R03 does not gate B0; prereg §3, C1): the v2 point estimate is reported per class and per pod against 0.10,
+the interval is labelled "approximate (undercovers in SIM: 0.84–0.94)", and cells with too few runs are "not assessed
+(too few runs)", not misses. v1 is not used for B0. (3) Before AT-R03 gates enforce mode: a v2.1 with a skew-aware
+interval, pre-declared in its own D-row, developed on 91934–91989 and validated once on 92100–92199 (registered before
+first use) at the A/A design then in force. Unchanged: R-009, 0.10 / 0.02, D-059's estimator, the validation results
+and the stop records (entry below).
+Context sync: Status-log row; Appendix AT AT-R03 status phrase "user decision pending …" replaced by the D-060 rule
+(in-place status per D-026; evidence unchanged); index §3 row 37 (open); brief v1.33 + §E9 dated note; `CLAUDE.md`
+and README status lines.
+
+Commits: `be82ca8` (stop records, now pushed) and this commit; `make check` exit 0; pushed with
+`git push origin main`; CI in the final report.
+
+Open / blocked:
+- **AT-R03 v2.1** (index §3 row 37): skew-aware interval before any AT-R03 gate; not started.
+- PREREG-B0 Revision 6 must write the D-060 reporting rule; R_B0 (index §3 row 32; search is usable in 24 % of runs at
+  55 req/s, 88 % at 60, 99.9 % at 65; export never); A/A sizing for AT-R04; pod-UID match (P-M2.3a (a)).
+
+Next prompt: P-M2.3b (B0 pilot and freeze), supervisor to confirm.
+
 ## 2026-12-08 — AT-R03 v2 (D-059): estimator built, final SIM validation FAIL on coverage — STOPPED (decision needed) — Claude Code / Opus 5.5 (`claude-opus-5-5`)
 
 State before: `c7470f1` = origin/main, clean, `make verify-frozen` ALL OK. Mac only, `SIM` / `UNIT`; no cluster, no
