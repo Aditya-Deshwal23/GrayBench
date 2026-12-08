@@ -59,7 +59,7 @@ arm {value, lo, hi (95 % bootstrap interval), scenario} from `results_tables.md`
 ## `manifest.json`
 
 `contract`; `generated_by` {script, script_sha256, script_commit (last commit touching the script), repo_head,
-tree_clean}; `fixtures[]` {file, label, bytes, sha256, sources[] {path, sha256}, and per fixture: run id(s), seed,
+tree_clean — read when the extraction starts, before anything is written}; `fixtures[]` {file, label, bytes, sha256, sources[] {path, sha256}, and per fixture: run id(s), seed,
 machine, host facts, image tags, selection rule, record reference, archive path and SHA-256}.
 
 ## Rules checked by `demo_data.py validate` (and `tools/console/tests/`)

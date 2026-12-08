@@ -141,7 +141,7 @@ def _git(*args: str) -> str:
 
 def script_provenance() -> Json:
     """The extraction script's own commit (last commit touching it), HEAD, and whether the tree
-    was clean."""
+    was clean when the extraction started (read before any output is written)."""
     script = (ROOT / SCRIPT_REL).read_bytes()
     status = _git("status", "--porcelain")
     return {
@@ -727,6 +727,7 @@ def dumps(obj: Any, compact: bool) -> bytes:
 def extract(archive_p: Path, it_dir: Path, sim_results: Path, out: Path) -> Json:
     if not archive_p.is_file():
         raise DemoDataError(f"missing archive {archive_p}")
+    generated_by = script_provenance()  # the tree state before anything is written
     provenance = json.loads((ROOT / "sim" / "PROVENANCE.json").read_text(encoding="utf-8"))
     built = [
         build_recorded_run(Archive(archive_p)),
@@ -741,7 +742,7 @@ def extract(archive_p: Path, it_dir: Path, sim_results: Path, out: Path) -> Json
         entries.append({**entry, "bytes": len(data), "sha256": sha256(data)})
     manifest: Json = {
         "contract": CONTRACT,
-        "generated_by": script_provenance(),
+        "generated_by": generated_by,
         "fixtures": entries,
     }
     (out / "manifest.json").write_bytes(dumps(manifest, compact=False))
