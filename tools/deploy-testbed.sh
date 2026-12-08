@@ -22,6 +22,9 @@
 # values-testbed-m4.yaml holds budget v3 only and values-host-<TESTBED_HOST>.yaml the host's calibration (mac-m5,
 # cs-epyc7763). TESTBED_PROFILE=m4 without TESTBED_HOST is refused, and TESTBED_HOST without TESTBED_PROFILE=m4 too.
 # TESTBED_CALIBRATION stays for calibration work only: it marks the deploy "calibration-only" in its record.
+# TESTBED_EXPERIMENT (P-M2.3b, D-064): empty = none; b0 = also values-exp-b0.yaml (Gate B0's configuration: svc
+# receipts logged, svc.feedback=log with the deploy run ID b0-idle), applied last. A tracked values file, recorded with
+# its SHA-256 in the deploy record like the others; not an override.
 # Deploy record (D-058 (c)): after a successful deploy, tools/it/deploy_record.py writes profile, host, values files
 # with SHA-256, env overrides, image refs, git HEAD and dirty flag, helm revision and time to
 # .graybench-data/deploy-records/ (deploy-<UTC>.json and latest.json).
@@ -60,6 +63,13 @@ case "${TESTBED_PROFILE:-}" in
     VALUES_FILES+=("$CHART/values-testbed-m4.yaml" "$CHART/values-host-$TESTBED_HOST.yaml") ;;
   *) echo "TESTBED_PROFILE must be empty or m4, not '$TESTBED_PROFILE'" >&2; exit 2 ;;
 esac
+if [[ -n "${TESTBED_EXPERIMENT:-}" ]]; then
+  [[ "$TESTBED_EXPERIMENT" =~ ^[a-z0-9][a-z0-9-]*$ && -f "$CHART/values-exp-$TESTBED_EXPERIMENT.yaml" ]] || {
+    echo "TESTBED_EXPERIMENT='$TESTBED_EXPERIMENT' has no overlay $CHART/values-exp-$TESTBED_EXPERIMENT.yaml" >&2
+    exit 2
+  }
+  VALUES_FILES+=("$CHART/values-exp-$TESTBED_EXPERIMENT.yaml")
+fi
 VALUES_ARGS=()
 for f in "${VALUES_FILES[@]}"; do VALUES_ARGS+=(-f "$f"); done
 CAL_ARGS=()
@@ -129,7 +139,7 @@ for obj in deployment/postgres service/postgres deployment/toxiproxy service/tox
   fi
 done
 
-echo "== helm upgrade --install graybench (profile testbed${TESTBED_PROFILE:+ + $TESTBED_PROFILE}${TESTBED_HOST:+, host $TESTBED_HOST}${TESTBED_CALIBRATION:+, calibration-only $TESTBED_CALIBRATION}, svc $IMAGE, picker $PICKER_IMAGE)"
+echo "== helm upgrade --install graybench (profile testbed${TESTBED_PROFILE:+ + $TESTBED_PROFILE}${TESTBED_HOST:+, host $TESTBED_HOST}${TESTBED_EXPERIMENT:+, experiment $TESTBED_EXPERIMENT}${TESTBED_CALIBRATION:+, calibration-only $TESTBED_CALIBRATION}, svc $IMAGE, picker $PICKER_IMAGE)"
 "$HELM" upgrade --install graybench "$CHART" --kube-context "$CTX" -n "$NS" \
   "${VALUES_ARGS[@]}" \
   --set-file classesYaml="$ROOT/deploy/classes.yaml" \
@@ -165,7 +175,8 @@ for n in svc picker loadgen; do
   [[ -f "$ROOT/bin/image/$n.ref" ]] && REC_ARGS+=(--image "$n=$ROOT/bin/image/$n.ref")
 done
 python3 -I "$ROOT/tools/it/deploy_record.py" --root "$ROOT" --profile "${TESTBED_PROFILE:-}" \
-  --host "${TESTBED_HOST:-}" --calibration "${TESTBED_CALIBRATION:-}" "${REC_ARGS[@]}" \
+  --host "${TESTBED_HOST:-}" --calibration "${TESTBED_CALIBRATION:-}" --experiment "${TESTBED_EXPERIMENT:-}" \
+  "${REC_ARGS[@]}" \
   --set-file "$ROOT/deploy/classes.yaml" --helm-revision "$revision"
 
 echo "deploy-testbed: done"

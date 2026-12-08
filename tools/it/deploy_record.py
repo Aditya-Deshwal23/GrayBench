@@ -1,6 +1,7 @@
 """Deploy record (P-OPS1b, D-058 (c); deploy/TESTBED.md §13.8).
 
   deploy_record.py --root <repo> --profile <""|m4> --host <""|host> --calibration <""|"r i d">
+                   [--experiment <""|name>]
                    --values <file> [--values …] --set-file <file> [--set-file …]
                    --image <name>=<ref file> [--image …] --helm-revision <n>
 
@@ -8,7 +9,7 @@ Called by tools/deploy-testbed.sh after a successful deploy. Writes
 <root>/.graybench-data/deploy-records/deploy-<UTC>.json and the same content to latest.json
 (git-ignored run data):
 
-  {"format": "graybench-deploy-record v1", "time_utc", "t", "profile", "host",
+  {"format": "graybench-deploy-record v1", "time_utc", "t", "profile", "host", "experiment",
    "calibration_only": bool, "env_overrides": {"TESTBED_CALIBRATION": …} (only those set),
    "values_files": [{"path", "sha256"}…] (in helm order), "set_files": [{"path", "sha256"}…],
    "images": {name: {"ref", "id", "ref_file_mtime"}}, "git": {"head", "dirty"},
@@ -16,7 +17,9 @@ Called by tools/deploy-testbed.sh after a successful deploy. Writes
 
 "dirty" follows `git describe --dirty` (the image tag rule, Makefile `images`): tracked files
 only. TESTBED_CALIBRATION marks the deploy "calibration-only" (D-058 (b)); host_admission.py
-refuses such a record. Standard library only (run with python3 -I).
+refuses such a record. "experiment" (P-M2.3b, D-064) names the tracked overlay
+values-exp-<name>.yaml selected by TESTBED_EXPERIMENT ("" = none); it is a values file, listed
+with its SHA-256 like the others, not an override. Standard library only (run with python3 -I).
 """
 
 from __future__ import annotations
@@ -58,6 +61,7 @@ def build_record(
     profile: str,
     host: str,
     calibration: str,
+    experiment: str = "",
     values_files: list[str],
     set_files: list[str],
     images: dict[str, dict[str, Any]],
@@ -74,6 +78,7 @@ def build_record(
         "t": now,
         "profile": profile,
         "host": host,
+        "experiment": experiment,
         "calibration_only": bool(calibration),
         "env_overrides": overrides,
         "values_files": [{"path": _rel(root, f), "sha256": sha256_file(f)} for f in values_files],
@@ -121,6 +126,7 @@ def main() -> None:
     ap.add_argument("--profile", default="")
     ap.add_argument("--host", default="")
     ap.add_argument("--calibration", default="")
+    ap.add_argument("--experiment", default="")
     ap.add_argument("--values", action="append", default=[])
     ap.add_argument("--set-file", action="append", default=[])
     ap.add_argument("--image", action="append", default=[])
@@ -137,6 +143,7 @@ def main() -> None:
         profile=a.profile,
         host=a.host,
         calibration=a.calibration,
+        experiment=a.experiment,
         values_files=a.values,
         set_files=a.set_file,
         images=images,
@@ -149,7 +156,8 @@ def main() -> None:
     path = write(a.root, rec)
     print(
         f"deploy record: {_rel(a.root, path)} (profile {a.profile or 'budget v2'}, host "
-        f"{a.host or '-'}{', calibration-only' if rec['calibration_only'] else ''}, git "
+        f"{a.host or '-'}{', experiment ' + a.experiment if a.experiment else ''}"
+        f"{', calibration-only' if rec['calibration_only'] else ''}, git "
         f"{head[:12]}{' dirty' if dirty else ''}, helm revision {a.helm_revision})"
     )
 

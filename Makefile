@@ -134,6 +134,16 @@ lint: venv-check
 	if TESTBED_PROFILE=m4 TESTBED_RENDER=1 ./tools/deploy-testbed.sh >/dev/null 2>&1; then \
 		echo "helm: TESTBED_PROFILE=m4 without TESTBED_HOST must be refused (D-058)"; exit 1; fi; \
 	echo "helm: profile M4 renders with host overlays mac-m5, cs-epyc7763; m4 without TESTBED_HOST refused (D-058)"
+	@$(HELM) lint $(CHART) $(CHART_ARGS) -f $(CHART)/values-testbed-m4.yaml -f $(CHART)/values-host-cs-epyc7763.yaml \
+		-f $(CHART)/values-exp-b0.yaml >/dev/null; \
+	b0="$$(TESTBED_PROFILE=m4 TESTBED_HOST=cs-epyc7763 TESTBED_EXPERIMENT=b0 TESTBED_RENDER=1 ./tools/deploy-testbed.sh)" \
+		|| exit 1; \
+	printf '%s\n' "$$b0" | grep -Fq -- '--feedback=log' && printf '%s\n' "$$b0" | grep -Fq '"b0-idle"' || { \
+		echo "helm: TESTBED_EXPERIMENT=b0 must render svc --feedback=log with run ID b0-idle (D-064)"; exit 1; }; \
+	if TESTBED_PROFILE=m4 TESTBED_HOST=cs-epyc7763 TESTBED_EXPERIMENT=nope TESTBED_RENDER=1 \
+		./tools/deploy-testbed.sh >/dev/null 2>&1; then \
+		echo "helm: an unknown TESTBED_EXPERIMENT must be refused"; exit 1; fi; \
+	echo "helm: experiment overlay b0 renders feedback=log, run ID b0-idle; unknown experiment refused (D-064)"
 	@rendered="$$($(HELM) template graybench $(CHART) -n graybench $(CHART_ARGS))" || exit; \
 		printf '%s\n' "$$rendered" | grep -Fq 'mountPath: /graybench-data' || { \
 			echo "helm: testbed svc is missing its /graybench-data mount"; exit 1; }; \

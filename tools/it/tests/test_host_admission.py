@@ -363,3 +363,20 @@ def test_admit_runs_stages_in_order(
     assert cal["env"]["SVC_IT_MODE"] == "calibration" and cal["env"]["SVC_IT_RATE"] == "55"
     assert cal["env"]["SVC_IT_DURATION_S"] == "90" and cal["env"]["SVC_IT_WARMUP_S"] == "30"
     assert cal["env"]["SVC_IT_OUT_SUBDIR"] == "campaign/admission"
+
+
+# --- P-M2.3b additions: experiment overlay (D-064) and the editor cap (D-062) ---------------------
+
+
+def test_deploy_record_experiment() -> None:
+    assert ha.evaluate_deploy_record(record(experiment="b0"), 7, cs_facts(), "b0") == []
+    assert codes(ha.evaluate_deploy_record(record(), 7, cs_facts(), "b0")) == ["experiment"]
+    assert codes(ha.evaluate_deploy_record(record(experiment="b0"), 7, cs_facts())) == [
+        "experiment"
+    ]
+
+
+def test_calibration_editor() -> None:
+    assert ha.evaluate_calibration_editor({"verdict": "within cap"}) == []
+    for ew in ({"verdict": "noise-void", "editor_mean_cores": 0.09}, {"verdict": "no data"}, None):
+        assert codes(ha.evaluate_calibration_editor(ew)) == ["calibration_editor"]

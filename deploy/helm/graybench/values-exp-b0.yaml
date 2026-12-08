@@ -1,0 +1,12 @@
+# Experiment overlay `b0` (P-M2.3b, D-064): Gate B0's configuration on top of the testbed profile and host overlay.
+# Selected by TESTBED_EXPERIMENT=b0 (tools/deploy-testbed.sh), applied after values-testbed.yaml, the profile overlay
+# and the host overlay; recorded with its SHA-256 in the deploy record (D-058 (c)); the session admission checks it
+# with --experiment b0. Testbed settings, not frozen values.
+#
+# Receipts are logged in every B0 arm (library P-M2.3b step 3; prereg §13.8): svc --feedback=log, no response header.
+# svc refuses log feedback without a run ID, so the deploy starts on the idle run ID below; the runner switches each
+# svc pod to its run's ID through the admin API and back to an idle ID afterwards (P-M2.1); the svc_healthy IT (pilot,
+# admission) leaves it at b0-idle, so those receipts land under <run-data>/b0-idle/.
+svc:
+  feedback: log
+  runId: b0-idle

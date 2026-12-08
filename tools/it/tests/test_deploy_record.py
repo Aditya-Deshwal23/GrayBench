@@ -31,13 +31,14 @@ def files(tmp_path: pathlib.Path) -> tuple[list[str], str, str]:
     return vals, str(classes), str(ref)
 
 
-def build(tmp_path: pathlib.Path, calibration: str = "") -> dict:
+def build(tmp_path: pathlib.Path, calibration: str = "", experiment: str = "") -> dict:
     vals, classes, ref = files(tmp_path)
     return dr.build_record(
         root=str(tmp_path),
         profile="m4",
         host="cs-epyc7763",
         calibration=calibration,
+        experiment=experiment,
         values_files=vals,
         set_files=[classes],
         images={"svc": dr.read_ref(ref)},
@@ -82,3 +83,11 @@ def test_write_keeps_history_and_latest(tmp_path: pathlib.Path) -> None:
     latest = tmp_path / ".graybench-data" / "deploy-records" / "latest.json"
     assert json.loads(latest.read_text(encoding="utf-8")) == rec
     assert json.loads(pathlib.Path(path).read_text(encoding="utf-8")) == rec
+
+
+def test_experiment_overlay_is_not_an_override(tmp_path: pathlib.Path) -> None:
+    rec = build(tmp_path, experiment="b0")  # P-M2.3b, D-064
+    assert rec["experiment"] == "b0"
+    assert rec["calibration_only"] is False and rec["env_overrides"] == {}
+    (tmp_path / "plain").mkdir()
+    assert build(tmp_path / "plain")["experiment"] == ""

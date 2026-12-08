@@ -457,3 +457,115 @@ def test_host_window_io_and_memory_psi(tmp_path: pathlib.Path) -> None:
     )
     assert half["psi_io_some_mean"] == pytest.approx(0.05)
     assert half["psi_mem_some_mean"] == pytest.approx(0.01)
+
+
+# --- editor rule (P-M2.3b, D-062) and the pilot's R_B0 rule (D-063) ------------------------------
+
+
+def editor_recs(rates: list[float], agent: float = 0.3, t0: float = 1000.0) -> list[dict[str, Any]]:
+    """Editor records every 5 s; rates[i] = editor cores over interval i."""
+    out, e, a = [], 0.0, 0.0
+    for i in range(len(rates) + 1):
+        out.append(
+            {
+                "kind": "editor",
+                "t": t0 + 5 * i,
+                "editor_cpu_s": e,
+                "agent_cpu_s": a,
+                "agent_child_cpu_s": 0.0,
+                "editor_procs": 7,
+                "ext_hosts": 1,
+                "agent_procs": 1,
+            }
+        )
+        if i < len(rates):
+            e += rates[i] * 5
+            a += agent * 5
+    return out
+
+
+def test_editor_window_verdicts() -> None:
+    w = qr.editor_window(editor_recs([0.02] * 40), 1010.0, 1190.0)
+    assert w["verdict"] == "within cap"
+    assert w["editor_mean_cores"] == pytest.approx(0.02) and w[
+        "editor_max_5s_cores"
+    ] == pytest.approx(0.02)
+    assert w["agent_mean_cores"] == pytest.approx(0.3) and w["agent_present"]
+    assert w["editor_procs_max"] == 7 and w["ext_hosts_max"] == 1
+    spike = [0.02] * 40
+    spike[10] = 0.30  # one 5 s interval above 0.25; mean (0.0270) still under 0.05
+    w = qr.editor_window(editor_recs(spike), 1010.0, 1190.0)
+    assert w["verdict"] == "noise-void" and w["editor_mean_cores"] < qr.EDITOR_MEAN_CAP
+    w = qr.editor_window(editor_recs([0.06] * 40), 1010.0, 1190.0)  # mean over 0.05
+    assert w["verdict"] == "noise-void" and w["editor_max_5s_cores"] < qr.EDITOR_5S_CAP
+    edge = qr.editor_window(editor_recs([0.05] * 40), 1010.0, 1190.0)  # inclusive bounds
+    assert edge["verdict"] == "within cap"
+    assert qr.editor_window(editor_recs([0.0] * 4), 1010.0, 1190.0)["verdict"] == "no data"
+    assert qr.editor_window([], 1010.0, 1190.0)["verdict"] == "no data"
+
+
+def test_parse_editor_records_skips_other_kinds(tmp_path: pathlib.Path) -> None:
+    p = tmp_path / "host.jsonl"
+    lines = [json.dumps(r, separators=(",", ":")) for r in editor_recs([0.01, 0.01])]
+    lines.insert(1, '{"kind":"editor_set","t":1001,"members":[]}')
+    lines.insert(2, '{"kind":"sample","t":1001.5,"cpu":[0,0,0,0,0,0,0,0,0,0]}')
+    lines.append('{"kind":"editor","t":10')  # cut-off line
+    p.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    recs = qr.parse_editor_records(str(p))
+    assert [r["t"] for r in recs] == [1000.0, 1005.0, 1010.0]
+
+
+def prow(
+    seed: int, rate: float, u: float, ok: bool = True, editor: str = "within cap"
+) -> dict[str, Any]:
+    return {
+        "seed": seed,
+        "rate": rate,
+        "busiest_fraction": u,
+        "pass": ok,
+        "editor": editor,
+        "busiest_pod": "graybench/postgres-0",
+    }
+
+
+def test_r_b0_rule() -> None:
+    rows = [
+        prow(1, 55, 0.47),
+        prow(2, 60, 0.51),
+        prow(3, 65, 0.56),
+        prow(4, 55, 0.46),
+        prow(5, 60, 0.52),
+        prow(6, 65, 0.57),
+        prow(7, 55, 0.48),
+        prow(8, 60, 0.50),
+        prow(9, 65, 0.55),
+    ]
+    r = qr.r_b0_rule(rows)
+    assert r["r_b0"] == 60
+    assert [x["qualifies"] for x in r["rates"]] == [True, True, True]
+    # a FAIL at 60 removes it; 55 (|0.47 − 0.5| = 0.03) beats 65 (0.06)
+    rows[4] = prow(5, 60, 0.52, ok=False)
+    assert qr.r_b0_rule(rows)["r_b0"] == 55
+    # a noise-void run is excluded and its valid repeat counts
+    base = [
+        prow(1, 55, 0.47),
+        prow(2, 60, 0.51),
+        prow(3, 65, 0.56),
+        prow(4, 55, 0.46),
+        prow(5, 60, 0.95, editor="noise-void"),
+        prow(5, 60, 0.52),
+        prow(6, 65, 0.57),
+        prow(7, 55, 0.48),
+        prow(8, 60, 0.50),
+        prow(9, 65, 0.55),
+    ]
+    r = qr.r_b0_rule(base)
+    assert r["r_b0"] == 60 and r["rates"][1]["valid_runs"] == 3
+    assert r["rates"][1]["mean_busiest_fraction"] == pytest.approx(0.51)
+    # tie ⇒ the lower rate
+    tie = [prow(i, 55, 0.45) for i in range(3)] + [prow(i, 60, 0.55) for i in range(3, 6)]
+    assert qr.r_b0_rule(tie)["r_b0"] == 55
+    # only 2 valid runs at a rate ⇒ it does not qualify; none ⇒ None
+    short = [prow(1, 55, 0.5), prow(2, 55, 0.5), prow(3, 55, 0.5, editor="noise-void")]
+    assert qr.r_b0_rule(short) == {"rates": qr.r_b0_rule(short)["rates"], "r_b0": None}
+    assert qr.r_b0_rule([prow(1, 55, math.nan)] * 3)["r_b0"] is None

@@ -3,6 +3,9 @@
   qualification_report.py use <run_dir> [<fixed_cpu> <shared_cpu>]
   qualification_report.py rq <run_dir>
   qualification_report.py series <series_dir> <powermetrics.txt | host.jsonl> [<out.json>]
+  qualification_report.py editor <host.jsonl> <t_s> <t_e>
+  qualification_report.py editor-run <run_dir> <host.jsonl>
+  qualification_report.py pilot <pilot_dir> <host.jsonl>
 
 `use` (budget v3 rule, §12.0): mean CPU use per role over the run's measured window from the
 sampler v2 node logs (container cgroups for svc / toxiproxy / postgres, pod cgroups for the
@@ -38,6 +41,21 @@ inside the sampled span; "not held" makes the verdict VOID (no verdict).
 (native sidecars included) has CPU requests = limits, use ÷ limit over the measured window (pod
 cgroup usage_usec interpolated at t_s and t_e, as c_w); the busiest pod sets
 r50 = achieved rate × 0.5 ÷ (use ÷ limit) and R_q = 5 × floor(r50 / 5). Writes <run_dir>/rq.json.
+
+Editor rule (P-M2.3b, D-062): from the host sampler's "editor" records (every 5 s, cumulative
+editor and agent CPU seconds), per window [t_s, t_e]: mean cores = Δ cumulative (interpolated at
+t_s and t_e) ÷ window, and the largest 5 s value = Δ ÷ Δt of consecutive records whose midpoint
+lies in [t_s, t_e). Verdict "within cap" iff editor mean ≤ 0.05 cores and no 5 s interval above
+0.25 cores, else "noise-void"; "no data" if the records do not cover the window. Agent cores are
+reported, not capped. `editor` prints the window's JSON; `editor-run` does the same for a run's
+measured window and exits 0 (within cap), 3 (noise-void) or 4 (no data); `series` adds the
+quantities to every run when the second argument is a host sampler file.
+
+`pilot` (P-M2.3b, D-063; "pilot, not B0"): reads <pilot_dir>/series.tsv (tools/it/b0_pilot.sh),
+per run the busiest pod with requests = limits and its use ÷ limit (the `rq` quantity, D-061),
+the PASS 6/6 verdict and the editor window; excludes noise-void runs; R_B0 = among rates whose 3
+valid runs all PASS, the rate whose mean busiest-pod use ÷ limit is closest to 0.50 (tie ⇒ lower).
+Writes <pilot_dir>/pilot_report.json.
 """
 
 from __future__ import annotations
@@ -56,6 +74,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stall_timeline as st  # noqa: E402
 
 RATIO_MAX = 1.15
+EDITOR_MEAN_CAP = 0.05  # cores, mean over a run's measured window (D-062)
+EDITOR_5S_CAP = 0.25  # cores, any 5 s interval in the window (D-062)
 RQ_STEP = 5
 RQ_RECHECK = 10  # |R_q − 50| > 10 ⇒ one calibration run at R_q (D-053, D-054)
 PASS_TEXT = "PASS 6/6 checks"
@@ -464,6 +484,213 @@ def one_sitting(
     }
 
 
+# --- editor rule (P-M2.3b, D-062) ---------------------------------------------------------------
+
+
+def parse_editor_records(path: str) -> list[dict[str, Any]]:
+    """The "editor" records of a host_sampler.py file, sorted by t; a cut-off line is skipped."""
+    out: list[dict[str, Any]] = []
+    if not os.path.exists(path):
+        return out
+    for line in open(path, encoding="utf-8"):
+        if '"kind":"editor"' not in line.replace(" ", ""):
+            continue
+        try:
+            r = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if r.get("kind") == "editor":
+            out.append(r)
+    out.sort(key=lambda r: float(r["t"]))
+    return out
+
+
+def editor_window(recs: list[dict[str, Any]], t_s: float, t_e: float) -> dict[str, Any]:
+    """Editor and agent cores over [t_s, t_e] and the D-062 verdict."""
+    dt = t_e - t_s
+
+    def series(field: str) -> list[tuple[float, float]]:
+        return [(float(r["t"]), float(r[field])) for r in recs if field in r]
+
+    def mean(field: str) -> float:
+        s = series(field)
+        a, b = interp(s, t_s), interp(s, t_e)
+        return math.nan if a is None or b is None or dt <= 0 else (b - a) / dt
+
+    def max5(field: str) -> float:
+        s = series(field)
+        xs = [
+            (v1 - v0) / (u1 - u0)
+            for (u0, v0), (u1, v1) in zip(s, s[1:], strict=False)
+            if u1 > u0 and t_s <= (u0 + u1) / 2 < t_e
+        ]
+        return max(xs) if xs else math.nan
+
+    inside = [r for r in recs if t_s <= float(r["t"]) <= t_e]
+    out: dict[str, Any] = {
+        "records": len(inside),
+        "editor_mean_cores": mean("editor_cpu_s"),
+        "editor_max_5s_cores": max5("editor_cpu_s"),
+        "agent_mean_cores": mean("agent_cpu_s"),
+        "agent_max_5s_cores": max5("agent_cpu_s"),
+        "agent_child_mean_cores": mean("agent_child_cpu_s"),
+        "editor_procs_max": max((int(r.get("editor_procs", 0)) for r in inside), default=0),
+        "ext_hosts_max": max((int(r.get("ext_hosts", 0)) for r in inside), default=0),
+        "agent_present": any(int(r.get("agent_procs", 0)) for r in inside),
+        "cap": {"editor_mean_cores": EDITOR_MEAN_CAP, "editor_max_5s_cores": EDITOR_5S_CAP},
+    }
+    em, e5 = out["editor_mean_cores"], out["editor_max_5s_cores"]
+    if not (math.isfinite(em) and math.isfinite(e5)):
+        out["verdict"] = "no data"
+    elif em <= EDITOR_MEAN_CAP and e5 <= EDITOR_5S_CAP:
+        out["verdict"] = "within cap"
+    else:
+        out["verdict"] = "noise-void"
+    return out
+
+
+EDITOR_EXIT = {"within cap": 0, "noise-void": 3, "no data": 4}
+
+
+def cmd_editor(argv: list[str]) -> None:
+    out = editor_window(parse_editor_records(argv[0]), float(argv[1]), float(argv[2]))
+    print(json.dumps(out, sort_keys=True))
+    raise SystemExit(EDITOR_EXIT[out["verdict"]])
+
+
+def cmd_editor_run(argv: list[str]) -> None:
+    run = load_run(argv[0])
+    out = editor_window(parse_editor_records(argv[1]), run["t_s"], run["t_e"])
+    out["run_dir"] = argv[0]
+    out["window_vm"] = [run["t_s"], run["t_e"]]
+    json.dump(out, open(f"{argv[0]}/editor.json", "w", encoding="utf-8"), indent=1, sort_keys=True)
+    print(
+        f"editor {out['verdict']}: editor mean {fmt(out['editor_mean_cores'], 4)} cores (cap "
+        f"{EDITOR_MEAN_CAP}), max 5 s {fmt(out['editor_max_5s_cores'], 4)} (cap {EDITOR_5S_CAP}); "
+        f"agent mean {fmt(out['agent_mean_cores'], 4)}, "
+        f"max 5 s {fmt(out['agent_max_5s_cores'], 4)}; "
+        f"{out['records']} records"
+    )
+    raise SystemExit(EDITOR_EXIT[out["verdict"]])
+
+
+# --- B0 pilot (P-M2.3b, D-063) -------------------------------------------------------------------
+
+R_B0_TARGET = 0.50  # busiest-pod use ÷ limit (D-061)
+PILOT_RUNS_PER_RATE = 3
+
+
+def r_b0_rule(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """D-063: among rates whose 3 valid runs all PASS 6/6, the rate whose mean busiest-pod
+    utilisation is closest to 0.50 (tie ⇒ lower rate); None if no rate qualifies. A row is valid
+    unless its editor verdict is "noise-void" (D-062)."""
+    by_rate: dict[float, list[dict[str, Any]]] = {}
+    for r in rows:
+        if r["editor"] != "noise-void":
+            by_rate.setdefault(float(r["rate"]), []).append(r)
+    rates: list[dict[str, Any]] = []
+    for rate in sorted(by_rate):
+        rs = by_rate[rate]
+        us = [r["busiest_fraction"] for r in rs]
+        ok_u = all(isinstance(u, float) and math.isfinite(u) for u in us)
+        qualifies = len(rs) == PILOT_RUNS_PER_RATE and all(r["pass"] for r in rs) and ok_u
+        mean_u = statistics.fmean(us) if ok_u and us else math.nan
+        rates.append(
+            {
+                "rate": rate,
+                "valid_runs": len(rs),
+                "pass_runs": sum(1 for r in rs if r["pass"]),
+                "mean_busiest_fraction": mean_u,
+                "busiest_pods": sorted({str(r["busiest_pod"]) for r in rs}),
+                "qualifies": qualifies,
+                "distance": abs(mean_u - R_B0_TARGET) if math.isfinite(mean_u) else math.nan,
+            }
+        )
+    cand = [x for x in rates if x["qualifies"]]
+    best = min(cand, key=lambda x: (x["distance"], x["rate"])) if cand else None
+    return {"rates": rates, "r_b0": best["rate"] if best else None}
+
+
+def cmd_pilot(argv: list[str]) -> None:
+    sdir, host = argv[0], argv[1]
+    out_p = f"{sdir}/pilot_report.json"
+    ed = parse_editor_records(host)
+    rows: list[dict[str, Any]] = []
+    for r in read_tsv(f"{sdir}/series.tsv"):
+        row: dict[str, Any] = {
+            "seed": int(r["seed"]),
+            "rate": float(r["rate"]),
+            "attempt": int(r["attempt"]),
+            "editor": r["editor"],
+            "result": r.get("result", ""),
+            "pass": PASS_TEXT in r.get("result", ""),
+            "run_dir": r.get("run_dir", ""),
+            "busiest_pod": "",
+            "busiest_fraction": math.nan,
+        }
+        if row["run_dir"] and os.path.isdir(row["run_dir"]):
+            try:
+                rq = rq_table(row["run_dir"])
+                row["busiest_pod"] = f"{rq['busiest']['ns']}/{rq['busiest']['name']}"
+                row["busiest_fraction"] = float(rq["busiest"]["fraction"])
+                row["achieved_rate_per_s"] = rq["achieved_rate_per_s"]
+                row["pods"] = rq["pods"]
+            except SystemExit as e:  # no sampler data: no utilisation for this run
+                row["rq_error"] = str(e)
+            run = load_run(row["run_dir"])
+            row["window_vm"] = [run["t_s"], run["t_e"]]
+            row["editor_window"] = editor_window(ed, run["t_s"], run["t_e"])
+            rep = json.load(open(f"{row['run_dir']}/svc_report.json", encoding="utf-8"))
+            row["p99_ms"] = {c["class"]: c["p99_ms"] for c in rep["classes"]}
+            row["non2xx"] = sum(c["non2xx"] for c in rep["classes"])
+        rows.append(row)
+    rule = r_b0_rule(rows)
+    rep_out = {
+        "format": "graybench-b0-pilot-report v1",
+        "label": "pilot, not B0",
+        "rule": "D-063: among rates whose 3 valid runs all PASS 6/6, mean busiest-pod use ÷ limit "
+        "closest to 0.50 (tie ⇒ lower rate)",
+        "runs": rows,
+        "noise_void_runs": [
+            {"seed": r["seed"], "rate": r["rate"], "attempt": r["attempt"]}
+            for r in rows
+            if r["editor"] == "noise-void"
+        ],
+        **rule,
+    }
+    json.dump(rep_out, open(out_p, "w", encoding="utf-8"), indent=1)
+    print(
+        "| seed | rate | attempt | result | busiest pod | use ÷ limit | p99 read / list / search / "
+        "export (ms) | editor mean / max 5 s | agent mean / max 5 s | editor rule |"
+    )
+    print("|" + "---|" * 10)
+    for r in rows:
+        e = r.get("editor_window") or {}
+        p = r.get("p99_ms") or {}
+        print(
+            f"| {r['seed']} | {r['rate']:g} | {r['attempt']} | {'PASS' if r['pass'] else 'FAIL'} | "
+            f"{r['busiest_pod'] or '—'} | {fmt(r['busiest_fraction'], 4)} | "
+            + " / ".join(fmt(p.get(c), 1) for c in CLASSES)
+            + f" | {fmt(e.get('editor_mean_cores'), 4)} / {fmt(e.get('editor_max_5s_cores'), 4)} | "
+            f"{fmt(e.get('agent_mean_cores'), 4)} / {fmt(e.get('agent_max_5s_cores'), 4)} | "
+            f"{r['editor']} |"
+        )
+    print(
+        "\n| rate | valid runs | PASS 6/6 | mean busiest use ÷ limit | |u − 0.50| | qualifies |"
+        "\n|---|---|---|---|---|---|"
+    )
+    for x in rule["rates"]:
+        print(
+            f"| {x['rate']:g} | {x['valid_runs']} | {x['pass_runs']} | "
+            f"{fmt(x['mean_busiest_fraction'], 4)} | {fmt(x['distance'], 4)} | "
+            f"{'yes' if x['qualifies'] else 'no'} |"
+        )
+    print(
+        f"\nR_B0 (D-063) = {rule['r_b0'] if rule['r_b0'] is not None else 'none — STOP'}; "
+        f"noise-void runs {len(rep_out['noise_void_runs'])}; report: {out_p}"
+    )
+
+
 # --- powermetrics -----------------------------------------------------------------------------
 
 _HDR = re.compile(r"^\*\*\* Sampled system activity \((.+?)\) \(([\d.]+)ms elapsed\) \*\*\*")
@@ -528,7 +755,10 @@ def read_tsv(path: str) -> list[dict[str, str]]:
 
 
 def run_row(
-    row: dict[str, str], pm: list[dict[str, Any]], hs: list[dict[str, Any]] | None = None
+    row: dict[str, str],
+    pm: list[dict[str, Any]],
+    hs: list[dict[str, Any]] | None = None,
+    ed: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     d = row["run_dir"]
     out: dict[str, Any] = {
@@ -586,6 +816,8 @@ def run_row(
     out["thermal"] = thermal_window(pm, run["t_s"], run["t_e"])
     if hs is not None:
         out["host"] = host_window(hs, run["t_s"], run["t_e"])
+    if ed:
+        out["editor"] = editor_window(ed, run["t_s"], run["t_e"])
     return out
 
 
@@ -681,11 +913,13 @@ def cmd_series(argv: list[str], expected_runs: int = 20) -> None:
     pm: list[dict[str, Any]] = []
     hs: list[dict[str, Any]] | None = None
     hfacts: list[dict[str, Any]] = []
+    ed: list[dict[str, Any]] = []
     if linux:
         hs, hfacts = parse_host_samples(pm_path) if os.path.exists(pm_path) else ([], [])
+        ed = parse_editor_records(pm_path)
     elif os.path.exists(pm_path):
         pm = parse_powermetrics(pm_path)
-    rows = [run_row(r, pm, hs) for r in read_tsv(f"{sdir}/series.tsv") if r.get("run_dir")]
+    rows = [run_row(r, pm, hs, ed) for r in read_tsv(f"{sdir}/series.tsv") if r.get("run_dir")]
     v = verdict(rows, expected_runs)
     sitting = None
     if linux:
@@ -813,6 +1047,21 @@ def print_linux(rep: dict[str, Any]) -> None:
             f"{fmt(h['psi_some_mean'], 3)} | {fmt(h['psi_io_some_mean'], 3)} | "
             f"{fmt(h['psi_mem_some_mean'], 3)} | {fmt(h['busy_cores_mean'])} |"
         )
+    if any("editor" in r for r in rows):
+        print(
+            "\n| seed | editor mean cores | editor max 5 s | agent mean cores | agent max 5 s | "
+            "editor procs max | editor rule (D-062) |\n|---|---|---|---|---|---|---|"
+        )
+        for r in rows:
+            e = r.get("editor")
+            if not e:
+                print(f"| {r['seed']} | — | — | — | — | — | no data |")
+                continue
+            print(
+                f"| {r['seed']} | {fmt(e['editor_mean_cores'], 4)} | "
+                f"{fmt(e['editor_max_5s_cores'], 4)} | {fmt(e['agent_mean_cores'], 4)} | "
+                f"{fmt(e['agent_max_5s_cores'], 4)} | {e['editor_procs_max']} | {e['verdict']} |"
+            )
     s = rep["one_sitting"]
     print(
         f"\none sitting: {s['status']} (boot_id {', '.join(s['boot_ids']) or '—'}; CPU model "
@@ -835,6 +1084,12 @@ def main() -> None:
         cmd_rq(sys.argv[2:])
     elif len(sys.argv) >= 4 and sys.argv[1] == "series":
         cmd_series(sys.argv[2:])
+    elif len(sys.argv) == 5 and sys.argv[1] == "editor":
+        cmd_editor(sys.argv[2:])
+    elif len(sys.argv) == 4 and sys.argv[1] == "editor-run":
+        cmd_editor_run(sys.argv[2:])
+    elif len(sys.argv) == 4 and sys.argv[1] == "pilot":
+        cmd_pilot(sys.argv[2:])
     else:
         raise SystemExit(__doc__)
 

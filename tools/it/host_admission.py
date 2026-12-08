@@ -3,6 +3,7 @@
   host_admission.py --campaign-dir <.graybench-data/…> --rate <req/s> --seed <seed>
                     --idle-timeout-min <min> --billing free|paid
                     [--host-sampler-out <host.jsonl>] [--out <admission.json>]
+                    [--experiment <name>]
 
 Operational text: deploy/TESTBED.md §13.8. Runs once per codespace session, before the session's
 first measured run. Six stages in order; the first failing stage refuses the session (STOP;
@@ -16,7 +17,9 @@ D-058 (d): never recalibrate inside a campaign) and the later stages are NOT RUN
                      (re-qualification per D-054, or the user's decision).
   deploy_record      .graybench-data/deploy-records/latest.json (tools/it/deploy_record.py):
                      profile m4, host cs-epyc7763, no override (not calibration-only), git clean,
-                     the live helm revision, deployed in this boot (same boot_id).
+                     the live helm revision, deployed in this boot (same boot_id); its
+                     experiment overlay (TESTBED_EXPERIMENT, a tracked values file, not an
+                     override) is the one given by --experiment (default none; P-M2.3b, D-064).
   images             the recorded image refs are the live bin/image/*.ref, none "-dirty", and
                      each ref file was written after this boot (make images ran this session).
   kind_up            tools/it/test_kind_up.sh: "IT kind_up: PASS" and "check svc_pods: PASS 5/5".
@@ -25,7 +28,9 @@ D-058 (d): never recalibrate inside a campaign) and the later stages are NOT RUN
   calibration_check  one tools/it/test_svc_healthy.sh run in calibration mode, 90 s with a 30 s
                      warm-up, sampler on, at the campaign's rate and the given seed, output under
                      <campaign-dir>/admission/: "PASS 6/6 checks" and list / search / export means
-                     within ±15 % of 35 / 70 / 260 ms.
+                     within ±15 % of 35 / 70 / 260 ms; and (P-M2.3b, D-062) the run's measured
+                     window within the editor cap (host sampler "editor" records: editor mean
+                     ≤ 0.05 cores, no 5 s interval above 0.25; "no data" refuses too).
 
 Writes the JSON result (default <campaign-dir>/admission-<UTC>.json) and prints one line per
 stage. Exit 0 = admitted, 1 = refused. The evaluate_* functions are pure (unit tests:
@@ -41,6 +46,7 @@ import os
 import platform
 import re
 import subprocess
+import sys
 import time
 from typing import Any
 
@@ -198,7 +204,10 @@ def evaluate_host_facts(f: dict[str, Any], idle_timeout_min: int, billing: str) 
 
 
 def evaluate_deploy_record(
-    rec: dict[str, Any] | None, live_revision: int | None, facts: dict[str, Any]
+    rec: dict[str, Any] | None,
+    live_revision: int | None,
+    facts: dict[str, Any],
+    experiment: str = "",
 ) -> list[str]:
     if rec is None:
         return [
@@ -214,6 +223,11 @@ def evaluate_deploy_record(
         r.append(f"host: '{rec.get('host')}' is not '{ADMITTED['host_id']}'")
     if rec.get("calibration_only") or rec.get("env_overrides"):
         r.append(f"override: calibration-only deploy, overrides {rec.get('env_overrides')}")
+    if (rec.get("experiment") or "") != experiment:
+        r.append(
+            f"experiment: deployed with overlay '{rec.get('experiment') or ''}', "
+            f"campaign needs '{experiment}'"
+        )
     if (rec.get("git") or {}).get("dirty") is not False:
         r.append(
             "git_dirty: deployed from a tree with uncommitted changes "
@@ -314,6 +328,18 @@ def evaluate_calibration(output: str, report: dict[str, Any] | None) -> list[str
     return r
 
 
+def evaluate_calibration_editor(ew: dict[str, Any] | None) -> list[str]:
+    """D-062: the calibration-check run's measured window must be within the editor cap."""
+    if ew is None:
+        return ["calibration_editor: no run window (no run directory)"]
+    if ew.get("verdict") == "within cap":
+        return []
+    return [
+        f"calibration_editor: {ew.get('verdict')} (editor mean "
+        f"{ew.get('editor_mean_cores')} cores, max 5 s {ew.get('editor_max_5s_cores')})"
+    ]
+
+
 # --- driver ---------------------------------------------------------------------------------------
 
 
@@ -373,6 +399,7 @@ def admit(a: argparse.Namespace, root: str) -> dict[str, Any]:
         "campaign_dir": a.campaign_dir,
         "rate": a.rate,
         "seed": a.seed,
+        "experiment": getattr(a, "experiment", ""),
         "declared": {"idle_timeout_min": a.idle_timeout_min, "billing": a.billing},
         "facts": facts,
         "checks": [],
@@ -387,7 +414,7 @@ def admit(a: argparse.Namespace, root: str) -> dict[str, Any]:
         if name == "deploy_record":
             rec = json.loads(_read(rec_path)) if os.path.exists(rec_path) else None
             live = _helm_revision(root)
-            return evaluate_deploy_record(rec, live, facts), {
+            return evaluate_deploy_record(rec, live, facts, getattr(a, "experiment", "")), {
                 "record": rec_path,
                 "live_revision": live,
             }
@@ -419,7 +446,21 @@ def admit(a: argparse.Namespace, root: str) -> dict[str, Any]:
         lines = [
             x for x in out.splitlines() if x.startswith(("check ", "IT svc_healthy", "report:"))
         ]
-        return evaluate_calibration(out, report), {"env": env, "lines": lines}
+        reasons = evaluate_calibration(out, report)
+        ew = None
+        if m and os.path.exists(m[-1]):
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import qualification_report as qr  # noqa: PLC0415
+
+            try:
+                run = qr.load_run(os.path.dirname(m[-1]))
+                ew = qr.editor_window(
+                    qr.parse_editor_records(a.host_sampler_out), run["t_s"], run["t_e"]
+                )
+            except (OSError, ValueError, KeyError) as e:
+                ew = {"verdict": "no data", "error": str(e)}
+        reasons += evaluate_calibration_editor(ew)
+        return reasons, {"env": env, "lines": lines, "editor": ew}
 
     failed = None
     for name in STAGES:
@@ -450,6 +491,7 @@ def main() -> None:
     ap.add_argument("--billing", choices=("free", "paid"), required=True)
     ap.add_argument("--host-sampler-out", default=".graybench-data/host/host.jsonl")
     ap.add_argument("--out", default="")
+    ap.add_argument("--experiment", default="", help="expected TESTBED_EXPERIMENT overlay")
     a = ap.parse_args()
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     data = os.path.join(root, ".graybench-data")
