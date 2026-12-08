@@ -268,7 +268,8 @@ EOF
     if k -n "$NS" wait --for=jsonpath='{.status.phase}'=Succeeded "pod/$pod" --timeout=120s >/dev/null 2>&1; then
       host_file="$IT_DIR/$file"
       if [[ -f "$host_file" && "$(cat "$host_file")" == "$content" ]]; then
-        owner="$(stat -f '%u:%g' "$host_file" 2>/dev/null || stat -c '%u:%g' "$host_file")"
+        # GNU stat first (Linux; BSD stat -c fails), then BSD stat (macOS; GNU stat -f is a file-system stat).
+        owner="$(stat -c '%u:%g' "$host_file" 2>/dev/null || stat -f '%u:%g' "$host_file")"
         mount_ok+=("$node/uid$uid(pod id -u=$(k -n "$NS" logs "$pod" | tr -d '\r\n'),host owner $owner)")
       else
         mount_bad+=("$node/uid$uid: host file missing or content differs")
