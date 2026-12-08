@@ -1,0 +1,141 @@
+{
+ "contract": "graybench.console.demo-data/1",
+ "generated_by": {
+  "script": "tools/console/demo_data.py",
+  "script_sha256": "93c59e606376a2bb4802439fb2c559733e1686d02ae986c8760214b8d46ba9d8",
+  "script_commit": "0512430187a2c55f13051fb9018fbe6ebc04b734",
+  "repo_head": "0512430187a2c55f13051fb9018fbe6ebc04b734",
+  "tree_clean": true
+ },
+ "fixtures": [
+  {
+   "file": "recorded-run.json",
+   "label": "Recorded run",
+   "run_id": "it-svc-healthy-20261208t072308z",
+   "seed": 91830,
+   "machine": "GitHub Codespace, 4 vCPU (AMD EPYC 7763 64-Core Processor), 16 GB",
+   "host_facts": {
+    "cpu_model": "AMD EPYC 7763 64-Core Processor",
+    "kernel": "6.8.0-1070-azure",
+    "nproc": 4,
+    "mem_total_kb": 16377412,
+    "docker_server": "29.9.2-2"
+   },
+   "images": [
+    "docker.io/envoyproxy/envoy:distroless-v1.39.6@sha256:1cac8b3a2f72d5a0918f54d7b49e68aae0b0ba325c2d50c8a9a3fff7a4d1f994",
+    "docker.io/envoyproxy/gateway:v1.9.4",
+    "docker.io/library/postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+    "ghcr.io/shopify/toxiproxy:2.13.0@sha256:5d3dae09bc185dcc5ff6cf43abf6062a4a720aff0c4306a471e773acdcd107aa",
+    "graybench/picker:1653dbb39bc6",
+    "graybench/svc:1653dbb39bc6"
+   ],
+   "loadgen_version": "1653dbb39bc6",
+   "image_tag_commit_prefix": "1653dbb39bc6",
+   "selection_rule": "P-OPS1a qualification series (20 runs, seeds 91820-91839): runs sorted by c_w_ms (window svc pod CPU per request, qualification_report.json; ties by seed); the lower median, index (n - 1) // 2 = the 10th of 20. No other selection.",
+   "checks": {
+    "per_second_vs_timeline_cells": 876,
+    "requests": 13029
+   },
+   "record": "deploy/TESTBED.md section 13.6 (series), D-055",
+   "archive": {
+    "path": ".graybench-data/archive/p-ops1a.tar.gz",
+    "sha256": "3b8675f45a54493bc62034e25d1179692b4e5d824e1152313b61e5ac04c50609"
+   },
+   "sources": [
+    {
+     "path": "host/p-ops1a-host.jsonl",
+     "sha256": "fed9cff2761f302b3c7837153077a65710e0ac513f493ed13f89f2a0be90add2"
+    },
+    {
+     "path": "stability/p-ops1a/p-ops1a-series/it-svc-healthy-20261208t072308z/loadgen_summary.json",
+     "sha256": "5ac7c02a60177b24d15a6c611da43966f9fb4fe93de10d391af0b6a4d10d2337"
+    },
+    {
+     "path": "stability/p-ops1a/p-ops1a-series/it-svc-healthy-20261208t072308z/pods_before.json",
+     "sha256": "b6f0eb2c4cbb84e735dc2c54c3aa10e9e8f92a35e111fea04258be9fce9a4409"
+    },
+    {
+     "path": "stability/p-ops1a/p-ops1a-series/it-svc-healthy-20261208t072308z/requests.jsonl.gz",
+     "sha256": "17269a6a3b97372f53b9071a88e5a1c4d8aa999d2bd3397237c39f56bab8df9a"
+    },
+    {
+     "path": "stability/p-ops1a/p-ops1a-series/it-svc-healthy-20261208t072308z/svc_report.json",
+     "sha256": "2d166c6c9b04c2418cd4024a433b682cec1aee61b7cf6cf248fa0a185ed42665"
+    },
+    {
+     "path": "stability/p-ops1a/p-ops1a-series/it-svc-healthy-20261208t072308z/timeline.json",
+     "sha256": "776f2f2c474f120797b3c02af83c1cbf9976d105df0889d60e5f63868a7e78a7"
+    },
+    {
+     "path": "stability/p-ops1a/p-ops1a-series/qualification_report.json",
+     "sha256": "541fbceb048329b1b993b9adc6d5b55783dd5f076dd94eaa35a760d29dc3d59c"
+    }
+   ],
+   "bytes": 529988,
+   "sha256": "2135953ace81c78867e6bab5e4cefcc1c1e8ad64424c54d0f338f56d1a0d9dc6"
+  },
+  {
+   "file": "routing-proof.json",
+   "label": "Recorded run",
+   "run_ids": [
+    "it-config-dump-20261207t130818z",
+    "it-header-order-20261207t130919z",
+    "it-picker-echo-20261207t131112z"
+   ],
+   "machine": "Development Mac (kind in Docker Desktop)",
+   "images": "graybench/{svc,picker,loadgen}:7e9b9e70f17b-dirty (deploy/TESTBED.md section 11.2)",
+   "record": "deploy/TESTBED.md section 11.2, D-049",
+   "selection_rule": "the run ids named in deploy/TESTBED.md section 11.2",
+   "sources": [
+    {
+     "path": ".graybench-data/it/config_dump/it-config-dump-20261207t130818z/report.txt",
+     "sha256": "ab54ede399cfb2952bbaf73b617ee283c51896dfcf8a979fed6a679456679f8d"
+    },
+    {
+     "path": ".graybench-data/it/header_order/it-header-order-20261207t130919z/report.txt",
+     "sha256": "4b008f0c09401dddd6dfbe2c0d75898d22e975c9704f3268ff7f1e45969e4956"
+    },
+    {
+     "path": ".graybench-data/it/picker_echo/it-picker-echo-20261207t131112z/report.txt",
+     "sha256": "d78a1aefd9731928bb808c8075fd446897d3c32b018474064d6b2e224552f20f"
+    },
+    {
+     "path": ".graybench-data/it/picker_echo/it-picker-echo-20261207t131112z/loadgen_summary.json",
+     "sha256": "aca894c0e73819a83d780e880a17fae28597c0805f969ece29c4dabb015bc3f0"
+    }
+   ],
+   "bytes": 10656,
+   "sha256": "1ab037a3b15d644b01872ad4c050606961bf1039c278b0f6cfbaddee0a258485"
+  },
+  {
+   "file": "simulation.json",
+   "label": "Simulation",
+   "record": "sim/gb5/PREREG5.md; results/tables/results_tables.md T-B",
+   "scenarios_from": "sim/gb5/scen5.py SC5 (PRIMARY), words written for the console",
+   "sources": [
+    {
+     "path": "sim/gb5/results/conf_means_np99_aff.csv",
+     "sha256": "f8a6c684508adcec6513c613fa2c4d47fee21614b2073d608a6cb9392f998f2c",
+     "provenance": "sim/PROVENANCE.json"
+    },
+    {
+     "path": "sim/gb5/results/conf_effects_v2_vs_all.csv",
+     "sha256": "4f3b44931113b12d722f9f1755c23e708d3086cb63be5d3c658f018a9a7bd640",
+     "provenance": "sim/PROVENANCE.json"
+    },
+    {
+     "path": "sim/gb5/results/conf_regret.csv",
+     "sha256": "06bebd3a2835b9e7399e9c2ca73a1b25731d1a30490bd7397cf4a8cd7ae2a643",
+     "provenance": "sim/PROVENANCE.json"
+    },
+    {
+     "path": "sim/gb5/results/tables/results_tables.md",
+     "sha256": "705161b91d0598503f87fdc415506b6ceb2e718eb42bb15aa82f3fb1065b173c",
+     "provenance": "sim/PROVENANCE.json"
+    }
+   ],
+   "bytes": 22937,
+   "sha256": "4be7940affd9f3240935e511da77c2ecb960d71fc1b40bc573c68e5533da88e8"
+  }
+ ]
+}

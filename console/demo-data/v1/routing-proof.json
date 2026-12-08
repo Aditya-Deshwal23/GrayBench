@@ -1,0 +1,222 @@
+{
+ "contract": "graybench.console.demo-data/1",
+ "kind": "routing_proof",
+ "label": "Recorded run",
+ "machine": "Development Mac (kind in Docker Desktop)",
+ "note": "Functional check on a development machine, not a measurement",
+ "picker": "stub: picks a uniformly random Ready pod (no GrayBench algorithm yet)",
+ "tests": [
+  {
+   "test": "config_dump",
+   "title": "Envoy configuration matches the routing design",
+   "run_id": "it-config-dump-20261207t130818z",
+   "date": "2026-12-07",
+   "passed": 24,
+   "checks": [
+    {
+     "name": "envoy-graybench-graybench-78cbb3a0-757768699c-9578n/read/ext_proc",
+     "result": "PASS",
+     "detail": "failure_mode_allow=True message_timeout=0.010s processing_mode={\"request_header_mode\": \"SEND\", \"request_trailer_mode\": \"SKIP\", \"response_header_mode\": \"SKIP\", \"response_trailer_mode\": \"SKIP\"}"
+    },
+    {
+     "name": "envoy-graybench-graybench-78cbb3a0-757768699c-9578n/read/route_enables_own_filter_only",
+     "result": "PASS",
+     "detail": "listener disabled=True route enables ['envoy.filters.http.ext_proc/envoyextensionpolicy/graybench/c3cg-pergw-extproc-read/extproc/0']"
+    },
+    {
+     "name": "envoy-graybench-graybench-78cbb3a0-757768699c-9578n/read/override_host",
+     "result": "PASS",
+     "detail": "policy=envoy.load_balancing_policies.override_host sources=[{'header': 'x-gateway-destination-endpoint'}] fallback=envoy.load_balancing_policies.least_request"
+    },
+    {
+     "name": "envoy-graybench-graybench-78cbb3a0-757768699c-9578n/list/ext_proc",
+     "result": "PASS",
+     "detail": "failure_mode_allow=True message_timeout=0.010s processing_mode={\"request_header_mode\": \"SEND\", \"request_trailer_mode\": \"SKIP\", \"response_header_mode\": \"SKIP\", \"response_trailer_mode\": \"SKIP\"}"
+    },
+    {
+     "name": "envoy-graybench-graybench-78cbb3a0-757768699c-9578n/list/route_enables_own_filter_only",
+     "result": "PASS",
+     "detail": "listener disabled=True route enables ['envoy.filters.http.ext_proc/envoyextensionpolicy/graybench/c3cg-pergw-extproc-list/extproc/0']"
+    },
+    {
+     "name": "envoy-graybench-graybench-78cbb3a0-757768699c-9578n/list/override_host",
+     "result": "PASS",
+     "detail": "policy=envoy.load_balancing_policies.override_host sources=[{'header': 'x-gateway-destination-endpoint'}] fallback=envoy.load_balancing_policies.least_request"
+    },
+    {
+     "name": "envoy-graybench-graybench-78cbb3a0-757768699c-9578n/search/ext_proc",
+     "result": "PASS",
+     "detail": "failure_mode_allow=True message_timeout=0.010s processing_mode={\"request_header_mode\": \"SEND\", \"request_trailer_mode\": \"SKIP\", \"response_header_mode\": \"SKIP\", \"response_trailer_mode\": \"SKIP\"}"
+    },
+    {
+     "name": "envoy-graybench-graybench-78cbb3a0-757768699c-9578n/search/route_enables_own_filter_only",
+     "result": "PASS",
+     "detail": "listener disabled=True route enables ['envoy.filters.http.ext_proc/envoyextensionpolicy/graybench/c3cg-pergw-extproc-search/extproc/0']"
+    },
+    {
+     "name": "envoy-graybench-graybench-78cbb3a0-757768699c-9578n/search/override_host",
+     "result": "PASS",
+     "detail": "policy=envoy.load_balancing_policies.override_host sources=[{'header': 'x-gateway-destination-endpoint'}] fallback=envoy.load_balancing_policies.least_request"
+    },
+    {
+     "name": "envoy-graybench-graybench-78cbb3a0-757768699c-9578n/export/ext_proc",
+     "result": "PASS",
+     "detail": "failure_mode_allow=True message_timeout=0.010s processing_mode={\"request_header_mode\": \"SEND\", \"request_trailer_mode\": \"SKIP\", \"response_header_mode\": \"SKIP\", \"response_trailer_mode\": \"SKIP\"}"
+    },
+    {
+     "name": "envoy-graybench-graybench-78cbb3a0-757768699c-9578n/export/route_enables_own_filter_only",
+     "result": "PASS",
+     "detail": "listener disabled=True route enables ['envoy.filters.http.ext_proc/envoyextensionpolicy/graybench/c3cg-pergw-extproc-export/extproc/0']"
+    },
+    {
+     "name": "envoy-graybench-graybench-78cbb3a0-757768699c-9578n/export/override_host",
+     "result": "PASS",
+     "detail": "policy=envoy.load_balancing_policies.override_host sources=[{'header': 'x-gateway-destination-endpoint'}] fallback=envoy.load_balancing_policies.least_request"
+    },
+    {
+     "name": "envoy-graybench-graybench-78cbb3a0-757768699c-t6hwv/read/ext_proc",
+     "result": "PASS",
+     "detail": "failure_mode_allow=True message_timeout=0.010s processing_mode={\"request_header_mode\": \"SEND\", \"request_trailer_mode\": \"SKIP\", \"response_header_mode\": \"SKIP\", \"response_trailer_mode\": \"SKIP\"}"
+    },
+    {
+     "name": "envoy-graybench-graybench-78cbb3a0-757768699c-t6hwv/read/route_enables_own_filter_only",
+     "result": "PASS",
+     "detail": "listener disabled=True route enables ['envoy.filters.http.ext_proc/envoyextensionpolicy/graybench/c3cg-pergw-extproc-read/extproc/0']"
+    },
+    {
+     "name": "envoy-graybench-graybench-78cbb3a0-757768699c-t6hwv/read/override_host",
+     "result": "PASS",
+     "detail": "policy=envoy.load_balancing_policies.override_host sources=[{'header': 'x-gateway-destination-endpoint'}] fallback=envoy.load_balancing_policies.least_request"
+    },
+    {
+     "name": "envoy-graybench-graybench-78cbb3a0-757768699c-t6hwv/list/ext_proc",
+     "result": "PASS",
+     "detail": "failure_mode_allow=True message_timeout=0.010s processing_mode={\"request_header_mode\": \"SEND\", \"request_trailer_mode\": \"SKIP\", \"response_header_mode\": \"SKIP\", \"response_trailer_mode\": \"SKIP\"}"
+    },
+    {
+     "name": "envoy-graybench-graybench-78cbb3a0-757768699c-t6hwv/list/route_enables_own_filter_only",
+     "result": "PASS",
+     "detail": "listener disabled=True route enables ['envoy.filters.http.ext_proc/envoyextensionpolicy/graybench/c3cg-pergw-extproc-list/extproc/0']"
+    },
+    {
+     "name": "envoy-graybench-graybench-78cbb3a0-757768699c-t6hwv/list/override_host",
+     "result": "PASS",
+     "detail": "policy=envoy.load_balancing_policies.override_host sources=[{'header': 'x-gateway-destination-endpoint'}] fallback=envoy.load_balancing_policies.least_request"
+    },
+    {
+     "name": "envoy-graybench-graybench-78cbb3a0-757768699c-t6hwv/search/ext_proc",
+     "result": "PASS",
+     "detail": "failure_mode_allow=True message_timeout=0.010s processing_mode={\"request_header_mode\": \"SEND\", \"request_trailer_mode\": \"SKIP\", \"response_header_mode\": \"SKIP\", \"response_trailer_mode\": \"SKIP\"}"
+    },
+    {
+     "name": "envoy-graybench-graybench-78cbb3a0-757768699c-t6hwv/search/route_enables_own_filter_only",
+     "result": "PASS",
+     "detail": "listener disabled=True route enables ['envoy.filters.http.ext_proc/envoyextensionpolicy/graybench/c3cg-pergw-extproc-search/extproc/0']"
+    },
+    {
+     "name": "envoy-graybench-graybench-78cbb3a0-757768699c-t6hwv/search/override_host",
+     "result": "PASS",
+     "detail": "policy=envoy.load_balancing_policies.override_host sources=[{'header': 'x-gateway-destination-endpoint'}] fallback=envoy.load_balancing_policies.least_request"
+    },
+    {
+     "name": "envoy-graybench-graybench-78cbb3a0-757768699c-t6hwv/export/ext_proc",
+     "result": "PASS",
+     "detail": "failure_mode_allow=True message_timeout=0.010s processing_mode={\"request_header_mode\": \"SEND\", \"request_trailer_mode\": \"SKIP\", \"response_header_mode\": \"SKIP\", \"response_trailer_mode\": \"SKIP\"}"
+    },
+    {
+     "name": "envoy-graybench-graybench-78cbb3a0-757768699c-t6hwv/export/route_enables_own_filter_only",
+     "result": "PASS",
+     "detail": "listener disabled=True route enables ['envoy.filters.http.ext_proc/envoyextensionpolicy/graybench/c3cg-pergw-extproc-export/extproc/0']"
+    },
+    {
+     "name": "envoy-graybench-graybench-78cbb3a0-757768699c-t6hwv/export/override_host",
+     "result": "PASS",
+     "detail": "policy=envoy.load_balancing_policies.override_host sources=[{'header': 'x-gateway-destination-endpoint'}] fallback=envoy.load_balancing_policies.least_request"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "test": "header_order",
+   "title": "Forged client headers never reach the picker or pod",
+   "run_id": "it-header-order-20261207t130919z",
+   "date": "2026-12-07",
+   "passed": 3,
+   "checks": [
+    {
+     "name": "extproc_request_forged_absent",
+     "result": "PASS",
+     "detail": "199 ext_proc request_headers messages; forged names present: none"
+    },
+    {
+     "name": "upstream_forged_absent",
+     "result": "PASS",
+     "detail": "200 requests; upstream override value = picker's own (HMAC) in 196, no override (fail-open) in 4, violations 0"
+    },
+    {
+     "name": "unique_rid_hash",
+     "result": "PASS",
+     "detail": "0 duplicate rid_hash in decisions"
+    }
+   ],
+   "notes": [
+    "ext_proc request header names seen (counts): {\":authority\": 199, \":method\": 199, \":path\": 199, \":scheme\": 199, \"accept-encoding\": 199, \"x-envoy-external-address\": 199, \"x-forwarded-for\": 199, \"x-forwarded-proto\": 199, \"x-loadgen-id\": 199, \"x-request-id\": 199}",
+    "upstream classification: {\"picker_chose_forged_pod_itself\": 33, \"upstream_no_override(fail-open)\": 4, \"upstream_override_is_pickers\": 196}"
+   ]
+  },
+  {
+   "test": "picker_echo",
+   "title": "Requests reach the pod the picker chose",
+   "run_id": "it-picker-echo-20261207t131112z",
+   "date": "2026-12-07",
+   "passed": 6,
+   "checks": [
+    {
+     "name": "enough_requests",
+     "result": "PASS",
+     "detail": "10000 of 10000 evaluated (10403 sent)"
+    },
+    {
+     "name": "join_path_echo",
+     "result": "PASS",
+     "detail": "0 loadgen pod echo != svc log pod"
+    },
+    {
+     "name": "unique_rid_hash",
+     "result": "PASS",
+     "detail": "0 duplicate rid_hash in decisions"
+    },
+    {
+     "name": "true_misroutes",
+     "result": "PASS",
+     "detail": "0"
+    },
+    {
+     "name": "foreign_header",
+     "result": "PASS",
+     "detail": "0"
+    },
+    {
+     "name": "dispatch_accuracy",
+     "result": "PASS",
+     "detail": "9990/10000 = 99.9000% (criterion ≥ 99.9 %)"
+    }
+   ],
+   "notes": [
+    "requests sent 10403; evaluated first 10000 by loadgen sequence; decisions logged 10401; matches 9990",
+    "mismatches by cause: {\"Envoy fail-open: no picker decision for this request\": 2, \"Envoy fail-open: picker decided, header not delivered (message timeout)\": 8}",
+    "picker peers (gateway ids): {\"10.244.1.2\": 4, \"10.244.2.3\": 4} distinct connections per Envoy pod IP"
+   ],
+   "loadgen": {
+    "seed": 91601,
+    "sent": 10403,
+    "rate_per_s": 40.0,
+    "image_tag": "7e9b9e70f17b-dirty"
+   },
+   "dispatch": {
+    "evaluated": 10000,
+    "matched": 9990
+   }
+  }
+ ]
+}
