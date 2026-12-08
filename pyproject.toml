@@ -62,6 +62,7 @@ files = [
   "tools/design/contrast.py",
   "tools/console/capture_fixtures.py",
   "tools/console/capture_web_fixtures.py",
+  "tools/console/demo_data.py",
   "console/api",
 ]
 plugins = ["pydantic.mypy"]

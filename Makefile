@@ -49,7 +49,7 @@ GO_FMT_PKGS := $(foreach d,$(GO_OWN_DIRS),./$(d)/...)
 # The frozen suites must not leave bytecode or caches inside sim/.
 SIM_ENV     := PYTHONDONTWRITEBYTECODE=1
 
-.PHONY: help tools tool-versions build test lint fmt fmt-check golden verify-frozen design-check sim-test sim-parity \
+.PHONY: help tools tool-versions build test lint fmt fmt-check golden verify-frozen design-check demo-data sim-test sim-parity \
 	check console-api console-openapi web-deps web-check console-web console console-e2e console-screens \
 	kind-up kind-down up down it images deploy-testbed clean venv-check
 
@@ -62,6 +62,7 @@ help:
 	@echo "fmt / fmt-check - format / check formatting of own code only (cmd, internal, ruff include list)"
 	@echo "golden         - regenerate the C3-CG2.1 golden vectors in a temp dir, compare with sim/golden/vectors; Go parity"
 	@echo "verify-frozen  - check every frozen file (sim/PROVENANCE.json, PREREG5, FREEZE5, FREEZE3, PREREG4, AUDIT6)"
+	@echo "demo-data      - console demo fixtures from the recorded runs and sim/gb5 (needs .graybench-data; D-056)"
 	@echo "sim-test       - frozen suites in .venv: sim/frozen (unittest), sim/gb5 and sim/audit6 (pytest); sim/golden tests"
 	@echo "design-check   - WCAG 2.2 contrast of docs/design/tokens.json (tools/design/contrast.py; D-046)"
 	@echo "check          - fmt-check lint test golden verify-frozen design-check"
@@ -108,6 +109,7 @@ test: venv-check
 	$(PY) -m pytest -q -p no:cacheprovider runner/tests
 	$(PY) -m pytest -q -p no:cacheprovider tools/it/tests
 	$(PY) -m pytest -q -p no:cacheprovider tools/design/tests
+	$(PY) -m pytest -q -p no:cacheprovider tools/console/tests
 	$(PY) -m pytest -q -p no:cacheprovider console/api/tests
 	cd $(B0_DIR) && $(PY) -m pytest -q -p no:cacheprovider tests
 	cd $(GATE_A_DIR) && $(PY) -m pytest -q -p no:cacheprovider tests
@@ -160,6 +162,14 @@ golden: venv-check
 # Frozen-file integrity (R1). Standard library only; exit code 0 only if every check passes.
 verify-frozen:
 	python3 -I tools/verify_frozen.py
+
+# Console demo data (task C3, D-056; console/demo-data/CONTRACT.md): extract the fixtures from the recorded run
+# archive, the P-M5.1 IT reports and the frozen sim/gb5 results. Needs the git-ignored raw data (.graybench-data);
+# the committed fixtures are validated by the tools/console tests in make test.
+DEMO_DATA := console/demo-data/v1
+demo-data:
+	python3 -I tools/console/demo_data.py extract --archive .graybench-data/archive/p-ops1a.tar.gz \
+		--it-dir .graybench-data/it --sim-results sim/gb5/results --out $(DEMO_DATA)
 
 # Console design tokens (D-046): every text pair >= 4.5:1 and every UI boundary >= 3:1 on the backgrounds it is used
 # on; chart colours are reported, not gated. Standard library only; reads docs/design/tokens.json.
