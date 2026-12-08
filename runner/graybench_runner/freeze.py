@@ -9,7 +9,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Protocol
 
-from graybench_runner import classes, kube, spec
+from graybench_runner import classes, groups, kube, spec
 
 ROOT = Path(__file__).resolve().parents[2]
 FROZEN_KINDS = frozenset({"realism", "calibration", "aa", "validation", "confirmatory", "c0", "ha"})
@@ -242,6 +242,21 @@ def _build_snapshot(
     if len(manifests) != len(arms):
         raise FreezeError("arms: invalid validated value")
 
+    files: dict[str, object] = {}
+    if "groups" in parsed:  # P-M2.3b, D-064: the plan file must equal a fresh plan, byte for byte
+        plan_path = directory / groups.PLAN_FILE
+        expected = groups.plan_tsv(groups.plan_entries(parsed))
+        try:
+            actual = plan_path.read_text(encoding="utf-8")
+        except OSError:
+            actual = None
+        if actual != expected:
+            raise FreezeError(
+                f"{plan_path}: missing or differs from the plan; run graybench run "
+                f"{directory.relative_to(root).as_posix()} --dry-run and commit it"
+            )
+        files["plan"] = _file_record(plan_path, root)
+
     return {
         "experiment_id": parsed["id"],
         "git_commit": commit,
@@ -254,6 +269,7 @@ def _build_snapshot(
             "classes_yaml": _file_record(classes_path, root),
             "classes_table_sha256": class_hash,
             "arm_manifests": manifests,
+            **files,
         },
         "image_digests": _image_digests(client),
         "tool_versions": _tool_versions(root),

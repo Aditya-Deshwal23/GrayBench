@@ -6,7 +6,7 @@ import math
 import re
 from pathlib import Path
 
-from graybench_runner import seeds
+from graybench_runner import groups, seeds
 from graybench_runner.strict_yaml import StrictYAMLError, parse_tree
 
 KINDS = frozenset(
@@ -168,6 +168,83 @@ def _registered_block(value: object, blocks: tuple[seeds.SeedBlock, ...]) -> see
     return block
 
 
+def _seed_list(value: object, where: str, registered: tuple[seeds.SeedBlock, ...]) -> list[int]:
+    seed_spec = _object(value, where, {"registry_block", "list"})
+    block = _registered_block(seed_spec["registry_block"], registered)
+    seed_list = _sequence(seed_spec["list"], f"{where}.list")
+    if not seed_list:
+        raise ExperimentSpecError(f"{where}.list: must not be empty")
+    seen: set[int] = set()
+    for index, value_ in enumerate(seed_list):
+        seed = _integer(value_, f"{where}.list[{index}]")
+        if not block.contains(seed):
+            raise ExperimentSpecError(
+                f"{where}.list[{index}]: {seed} is outside registered block {block}"
+            )
+        if seed in seen:
+            raise ExperimentSpecError(f"{where}.list[{index}]: duplicate seed {seed}")
+        seen.add(seed)
+    return [int(x) for x in seed_list if isinstance(x, int)]
+
+
+def _validate_groups(
+    value: object,
+    arms: dict[str, object],
+    scenarios: dict[str, object],
+    registered: tuple[seeds.SeedBlock, ...],
+) -> None:
+    """Seed groups (P-M2.3b, D-064; graybench_runner.groups)."""
+    items = _sequence(value, "groups")
+    if not items:
+        raise ExperimentSpecError("groups: must not be empty")
+    names: set[str] = set()
+    keys: set[tuple[str, str, int]] = set()
+    previous_segment = 0
+    for index, group in enumerate(items):
+        at = f"groups[{index}]"
+        item = _object(group, at, {"name", "segment", "seeds", "order", "runs"})
+        name = _string(item["name"], f"{at}.name")
+        if name in names:
+            raise ExperimentSpecError(f"{at}.name: duplicate group name {name!r}")
+        names.add(name)
+        segment = _integer(item["segment"], f"{at}.segment")
+        if segment not in {previous_segment, previous_segment + 1} or segment < 1:
+            raise ExperimentSpecError(
+                f"{at}.segment: segments start at 1, never decrease and have no gaps "
+                f"(previous {previous_segment}, got {segment})"
+            )
+        previous_segment = segment
+        order = _string(item["order"], f"{at}.order")
+        if order not in groups.ORDERS:
+            raise ExperimentSpecError(
+                f"{at}.order: unknown order rule {order!r} (one of {sorted(groups.ORDERS)})"
+            )
+        runs = _sequence(item["runs"], f"{at}.runs")
+        if not runs:
+            raise ExperimentSpecError(f"{at}.runs: must not be empty")
+        if order == "counterbalanced" and len(runs) != 2:
+            raise ExperimentSpecError(f"{at}: order counterbalanced needs exactly two runs")
+        if order == "b0-paired" and len(runs) < 2:
+            raise ExperimentSpecError(f"{at}: order b0-paired needs at least two runs")
+        pairs: list[tuple[str, str]] = []
+        for run_index, run in enumerate(runs):
+            r_at = f"{at}.runs[{run_index}]"
+            r = _object(run, r_at, {"arm", "scenario"})
+            arm = _string(r["arm"], f"{r_at}.arm")
+            scenario = _string(r["scenario"], f"{r_at}.scenario")
+            if arm not in arms:
+                raise ExperimentSpecError(f"{r_at}.arm: unknown arm {arm!r}")
+            if scenario not in scenarios:
+                raise ExperimentSpecError(f"{r_at}.scenario: unknown scenario {scenario!r}")
+            pairs.append((arm, scenario))
+        for seed in _seed_list(item["seeds"], f"{at}.seeds", registered):
+            for arm, scenario in pairs:
+                key = (scenario, arm, seed)
+                if key in keys:
+                    raise ExperimentSpecError(f"{at}: duplicate run {scenario}/{arm}/{seed}")
+                keys.add(key)
+
+
 def parse(
     data: bytes | str, registry_path: str | Path = seeds.DEFAULT_REGISTRY
 ) -> dict[str, object]:
@@ -186,13 +263,14 @@ def parse(
             "topology",
             "arms",
             "scenarios",
-            "seeds",
             "run",
             "order",
             "analysis",
         },
-        frozenset({"prereg"}),
+        frozenset({"prereg", "seeds", "groups"}),
     )
+    if ("seeds" in spec) == ("groups" in spec):
+        raise ExperimentSpecError("experiment: specify exactly one of seeds or groups")
     _string(spec["id"], "id")
     kind = _string(spec["kind"], "kind")
     if kind not in KINDS:
@@ -244,27 +322,18 @@ def parse(
         _validate_load(item["load"], f"scenarios.{name}.load")
         _validate_faults(item["faults"], f"scenarios.{name}.faults")
 
-    seed_spec = _object(spec["seeds"], "seeds", {"registry_block", "list"})
     try:
         registered = seeds.load_registry(registry_path)
     except seeds.SeedRegistryError as error:
         raise ExperimentSpecError(str(error)) from None
-    block = _registered_block(seed_spec["registry_block"], registered)
-    seed_list = _sequence(seed_spec["list"], "seeds.list")
-    if not seed_list:
-        raise ExperimentSpecError("seeds.list: must not be empty")
-    seen: set[int] = set()
-    for index, value in enumerate(seed_list):
-        seed = _integer(value, f"seeds.list[{index}]")
-        if not block.contains(seed):
-            raise ExperimentSpecError(
-                f"seeds.list[{index}]: {seed} is outside registered block {block}"
-            )
-        if seed in seen:
-            raise ExperimentSpecError(f"seeds.list[{index}]: duplicate seed {seed}")
-        seen.add(seed)
+    if "seeds" in spec:
+        _seed_list(spec["seeds"], "seeds", registered)
+    else:
+        _validate_groups(spec["groups"], arms, scenarios, registered)
 
-    run = _object(spec["run"], "run", {"warmup_s", "measure_s", "cooldown_s"})
+    run = _object(spec["run"], "run", {"warmup_s", "measure_s", "cooldown_s"}, {"idle_s"})
+    if "idle_s" in run:
+        _nonnegative(run["idle_s"], "run.idle_s")
     load_duration_s = 0.0
     for key in ("warmup_s", "measure_s", "cooldown_s"):
         number = _nonnegative(run[key], f"run.{key}")
@@ -272,7 +341,9 @@ def parse(
             raise ExperimentSpecError("run.measure_s: must be positive")
         load_duration_s += number
     _validate_fault_windows(scenarios, load_duration_s)
-    _string(spec["order"], "order")
+    order = _string(spec["order"], "order")
+    if "groups" in spec and order != "groups":
+        raise ExperimentSpecError("order: must be 'groups' when groups are declared")
     analysis = _object(spec["analysis"], "analysis", {"script", "config"})
     for key in ("script", "config"):
         _string(analysis[key], f"analysis.{key}")

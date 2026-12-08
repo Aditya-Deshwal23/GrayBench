@@ -11,6 +11,7 @@ printed and the exit code is 2, as before the layout migration (R3).
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from collections.abc import Sequence
@@ -22,6 +23,7 @@ from graybench_runner import (
     banner,
     classes,
     freeze,
+    groups,
     kube,
     orchestrate,
     replay,
@@ -71,6 +73,12 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--dry-run", action="store_true")
     run.add_argument("--only", metavar="SCENARIO/ARM/SEED")
     run.add_argument("--retry-failed", action="store_true")
+    run.add_argument(
+        "--overhead-s",
+        type=float,
+        default=0.0,
+        help="dry-run with seed groups: per-run overhead added to the runtime estimate",
+    )
     rp_report = sub.add_parser("report", help="render results/report.md from recorded run files")
     rp_report.add_argument("experiment", type=Path)
     rp_replay = sub.add_parser(
@@ -218,6 +226,8 @@ def _run(ns: argparse.Namespace) -> int:
     ) as error:
         print(f"graybench run: {error}", file=sys.stderr)
         return ERROR_EXIT
+    if ns.dry_run and "groups" in experiment:
+        return _print_group_plan(experiment, directory, ns.overhead_s)
     if ns.dry_run:
         for item in result:
             if not isinstance(item, orchestrate.RunKey):
@@ -231,6 +241,52 @@ def _run(ns: argparse.Namespace) -> int:
         print(f"{item.run_id} {item.status}")
         failures += item.status != "ok"
     return ERROR_EXIT if failures else 0
+
+
+def _hms(seconds: float) -> str:
+    s = int(round(seconds))
+    return f"{s // 3600} h {s % 3600 // 60:02d} min {s % 60:02d} s"
+
+
+def _print_group_plan(experiment: dict[str, object], directory: Path, overhead_s: float) -> int:
+    """Dry-run of an experiment with seed groups (P-M2.3b, D-064): writes the plan file and prints
+    the plan, the run count, the runtime estimate and the segment plan."""
+    entries = groups.plan_entries(experiment)
+    text = groups.plan_tsv(entries)
+    plan_path = directory / groups.PLAN_FILE
+    plan_path.write_text(text, encoding="utf-8")
+    run = experiment["run"]
+    if not isinstance(run, dict):
+        raise RuntimeError("validated experiment has an invalid run section")
+    run_s = float(run["warmup_s"]) + float(run["measure_s"]) + float(run["cooldown_s"])
+    idle_s = float(run.get("idle_s", 0))
+    digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
+    print(f"plan file: {plan_path.relative_to(ROOT)} (sha256 {digest}, {len(entries)} runs)")
+    print(
+        f"run: {run['warmup_s']} s warm-up + {run['measure_s']} s measured + "
+        f"{run['cooldown_s']} s cool-down = {run_s:g} s; idle {idle_s:g} s between runs; "
+        f"per-run overhead in the estimate {overhead_s:g} s"
+    )
+    total_load = total_est = 0.0
+    for seg in groups.segment_summary(entries, run_s, idle_s, overhead_s):
+        load, est = float(str(seg["load_idle_s"])), float(str(seg["estimate_s"]))
+        total_load += load
+        total_est += est
+        seeds_ = seg["seeds"]
+        seed_text = f"{seeds_[0]}–{seeds_[-1]}" if isinstance(seeds_, list) and seeds_ else "-"
+        names = seg["groups"]
+        group_text = ", ".join(str(n) for n in names) if isinstance(names, list) else "-"
+        print(
+            f"segment {seg['segment']}: {seg['runs']} runs, groups {group_text} "
+            f"(seeds {seed_text}); load + idle {_hms(load)}; estimate {_hms(est)}"
+        )
+    print(
+        f"total: {len(entries)} runs; load + idle {_hms(total_load)}; estimate {_hms(total_est)} "
+        "(admission, deploys and fault-removal checks not included)"
+    )
+    for e in entries:
+        print(f"{e.position:3d} s{e.segment} {e.group:12s} {e.seed} {e.arm:11s} {e.scenario}")
+    return 0
 
 
 def _report(ns: argparse.Namespace) -> int:

@@ -13,7 +13,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Protocol
 
-from graybench_runner import collect, freeze
+from graybench_runner import collect, freeze, groups
 
 
 class OrchestrationError(RuntimeError):
@@ -131,7 +131,13 @@ def fault_schedule_offsets(fault: Mapping[str, object]) -> tuple[float, float]:
 
 
 def plan(experiment: Mapping[str, object]) -> tuple[RunKey, ...]:
-    """Expand scenarios × arms × seeds in their declared mapping/list order."""
+    """Expand scenarios × arms × seeds in their declared mapping/list order; with seed groups
+    (P-M2.3b, D-064) the groups' ordered plan (graybench_runner.groups.plan_entries)."""
+    if "groups" in experiment:
+        arms_ = experiment.get("arms")
+        if not isinstance(arms_, dict) or not isinstance(arms_.get("baseline"), dict):
+            raise OrchestrationError("experiment must include the baseline arm")
+        return tuple(RunKey(e.scenario, e.arm, e.seed) for e in groups.plan_entries(experiment))
     scenarios, arms, seed_spec = (
         experiment.get("scenarios"),
         experiment.get("arms"),
@@ -524,6 +530,11 @@ def run(
             raise OrchestrationError(f"--only does not match the plan: {only}")
     if dry_run:
         return planned
+    if "groups" in experiment:
+        raise OrchestrationError(
+            "experiments with seed groups run only as --dry-run until P-M2.3c implements "
+            "segments, idle_s and noise-void repeats (D-064)"
+        )
     directory = Path(experiment_dir).resolve()
     if experiment.get("kind") != "smoke":
         freeze.verify(directory)
