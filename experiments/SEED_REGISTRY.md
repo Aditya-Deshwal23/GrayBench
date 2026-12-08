@@ -91,3 +91,9 @@ Registration (2026-12-08, P-M1.7c Phase 0, before first use):
 | Range | Use | Source | Registered |
 |---|---|---|---|
 | 91700–91799 | P-M1.7c Mac qualification trial under profile M4 (D-053): healthy `svc_healthy` runs only (no faults, no arm), testbed stability / host qualification — not B0, not A/A, no hypothesis test. Sub-allocation: 91700 provisional use measurement at 50 req/s (budget v3 derivation); 91701–91709 calibration v3 (incl. the one re-check at R_q, if needed); 91710 ceiling check at R_q, 91711 at R_q + 10; 91712–91719 spare; **91720–91739 the qualification series** (20 runs, in order); 91740–91799 spare. A seed whose quiet-machine guard trips is retried, never skipped; a seed is never reused for another run | user, 2026-12-07 (P-M1.7c task prompt: "seeds from a newly registered block"); D-053; `deploy/TESTBED.md` §12 | 2026-12-08 (P-M1.7c Phase 0), before first use |
+
+Registration (2026-12-08, P-OPS1a Phase 1, before first use):
+
+| Range | Use | Source | Registered |
+|---|---|---|---|
+| 91800–91899 | P-OPS1a codespace qualification trial under profile M4 (D-054): healthy `svc_healthy` runs only (no faults, no arm) on a 4-core GitHub Codespace, testbed stability / host qualification — not B0, not A/A, no hypothesis test. Sub-allocation: 91800 functional smoke at 50 req/s (Phase 2 bring-up, `K8S-dev`); 91801–91809 calibration on this host (D-040 method, at most 9 runs) incl. the one re-check at R_q, if needed; 91810 ceiling check at R_q, 91811 at R_q + 10; 91812–91819 spare; **91820–91839 the qualification series** (20 runs, in order); 91840–91899 spare. A seed is never reused for another run | user, 2026-12-08 (P-OPS1a task prompt, Phase 1 item 4); D-054; `deploy/TESTBED.md` §13 | 2026-12-08 (P-OPS1a Phase 1), before first use |

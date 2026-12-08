@@ -1,4 +1,5 @@
-"""Unit tests for tools/it/qualification_report.py (P-M1.7c, D-053; deploy/TESTBED.md §12.0).
+"""Unit tests for tools/it/qualification_report.py (P-M1.7c, D-053; deploy/TESTBED.md §12.0) and its
+Linux host additions (P-OPS1a, D-054; §13.3): host sampler windows, the one-sitting check, R_q.
 
 Synthetic run directories in the formats of the svc_healthy IT and stall_sampler.py v2: one node,
 one svc pod (svc + toxiproxy containers) and one postgres pod with known CPU rates, so the window
@@ -29,8 +30,14 @@ CID_PG = "e" * 64
 SVC_CORES, TOX_CORES, PG_CORES = 0.4, 0.1, 0.25
 
 
+# CPU limits (requests = limits): svc pod 900m + 100m (0.5 cores used → 0.5 of its limit);
+# postgres 300m (0.25 cores → 0.8333, the busiest pod).
+LIMITS = {"svc": "900m", "toxiproxy": "100m", "postgres": "300m"}
+
+
 def pods_json() -> dict[str, Any]:
     def pod(uid: str, name: str, app: str, ctrs: list[tuple[str, str]]) -> dict[str, Any]:
+        res = {n: {"requests": {"cpu": LIMITS[n]}, "limits": {"cpu": LIMITS[n]}} for n, _ in ctrs}
         return {
             "metadata": {
                 "uid": uid,
@@ -38,7 +45,10 @@ def pods_json() -> dict[str, Any]:
                 "name": name,
                 "labels": {"app.kubernetes.io/name": app},
             },
-            "spec": {"nodeName": "n1"},
+            "spec": {
+                "nodeName": "n1",
+                "containers": [{"name": n, "resources": res[n]} for n, _ in ctrs],
+            },
             "status": {
                 "containerStatuses": [
                     {"name": n, "containerID": f"containerd://{cid}"} for n, cid in ctrs
@@ -101,6 +111,7 @@ def make_run(
     p99: float = 50.0,
     c_run: float = 21.0,
     sampler: bool = True,
+    linux: bool = False,
 ) -> pathlib.Path:
     d = root / name
     (d / "sampler").mkdir(parents=True)
@@ -109,7 +120,9 @@ def make_run(
         '2026-12-08T00:00:00Z {"time":"1970-01-12T13:46:40.5Z","msg":"schedule ready"}\n',
         encoding="utf-8",
     )
-    summary = {"measured_window": {"start_s": 2, "end_s": 6, "sent": sent}}
+    summary = {
+        "measured_window": {"start_s": 2, "end_s": 6, "sent": sent, "achieved_rate_per_s": 50.0}
+    }
     (d / "loadgen_summary.json").write_text(json.dumps(summary), encoding="utf-8")
     for f in ("pods_before.json", "pods_after.json"):
         (d / f).write_text(json.dumps(pods_json()), encoding="utf-8")
@@ -124,8 +137,13 @@ def make_run(
     (d / "svc_report.json").write_text(json.dumps(rep), encoding="utf-8")
     bins = [{"k": k, "vm_busy_cores": 1.0 + k, "host_load1": 3.0} for k in range(8)]
     (d / "timeline.json").write_text(json.dumps({"bins": bins}), encoding="utf-8")
-    qm = {"macos_loadavg_before": "{ 2.50 2.40 2.30 }"}
+    qm: dict[str, Any] = {"macos_loadavg_before": "{ 2.50 2.40 2.30 }"}
+    if linux:
+        qm = {"linux_loadavg_before": "0.75 0.60 0.50", "linux_steal_pct_before": 0.125}
     (d / "quiet_machine.json").write_text(json.dumps(qm), encoding="utf-8")
+    rq = {"rate_for_50pct_svc_cpu": 93.08}
+    rep = json.loads((d / "svc_report.json").read_text(encoding="utf-8")) | rq
+    (d / "svc_report.json").write_text(json.dumps(rep), encoding="utf-8")
     return d
 
 
@@ -258,3 +276,141 @@ def test_series_end_to_end(tmp_path: pathlib.Path, capsys: pytest.CaptureFixture
     assert lp["n"] == 2 and lp["sd"] == pytest.approx(abs(math.log(50.0) - 4.0) / math.sqrt(2))
     assert rep["first_half"]["pass"] == 1 and rep["second_half"]["pass"] == 0
     assert "D-053 verdict FAIL" in capsys.readouterr().out
+
+
+# --- P-OPS1a (D-054): R_q, Linux host sampler, one sitting ------------------------------------
+
+
+def test_guaranteed_limit_m() -> None:
+    def item(
+        ctrs: list[dict[str, Any]], init: list[dict[str, Any]] | None = None
+    ) -> dict[str, Any]:
+        return {"spec": {"containers": ctrs, "initContainers": init or []}}
+
+    def c(req: str | None, lim: str | None) -> dict[str, Any]:
+        r: dict[str, Any] = {}
+        if req is not None:
+            r["requests"] = {"cpu": req}
+        if lim is not None:
+            r["limits"] = {"cpu": lim}
+        return {"resources": r}
+
+    assert qr.guaranteed_limit_m(item([c("250m", "250m"), c("0.1", "100m")])) == 350
+    assert qr.guaranteed_limit_m(item([c(None, "1")])) == 1000  # request defaults to the limit
+    assert qr.guaranteed_limit_m(item([c("100m", "200m")])) is None  # Burstable
+    assert qr.guaranteed_limit_m(item([c("100m", None)])) is None  # no limit (EG controller)
+    sidecar = {**c("50m", "50m"), "restartPolicy": "Always"}
+    plain_init = c("1", None)  # a run-to-completion init container does not count
+    assert qr.guaranteed_limit_m(item([c("210m", "210m")], [sidecar, plain_init])) == 260
+    assert (
+        qr.guaranteed_limit_m(
+            item([c("210m", "210m")], [{**c("10m", "50m"), "restartPolicy": "Always"}])
+        )
+        is None
+    )
+
+
+def test_rq_rule() -> None:
+    assert qr.rq_rule(50.0, 0.5) == (pytest.approx(50.0), 50)
+    r50, r_q = qr.rq_rule(50.32, 0.468 / 0.95)
+    assert r50 == pytest.approx(51.07, abs=0.01) and r_q == 50
+    assert qr.rq_rule(49.9, 0.5)[1] == 45  # rounded down to a multiple of 5
+
+
+def test_rq_table_busiest_pod(tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str]) -> None:
+    d = make_run(tmp_path, "cal")
+    out = qr.rq_table(str(d))
+    names = [r["name"] for r in out["pods"]]
+    assert names == ["postgres-0", "svc-0"]  # sorted by use ÷ limit
+    assert out["pods"][1]["fraction"] == pytest.approx(0.5)
+    b = out["busiest"]
+    assert b["name"] == "postgres-0" and b["fraction"] == pytest.approx(0.25 / 0.3)
+    assert out["r50"] == pytest.approx(50.0 * 0.5 / (0.25 / 0.3)) and out["r_q"] == 30
+    assert out["recheck_needed"] and out["svc_only_r50_d053"] == pytest.approx(93.08)
+    qr.cmd_rq([str(d)])
+    assert json.loads((d / "rq.json").read_text(encoding="utf-8"))["r_q"] == 30
+    assert "R_q = 30" in capsys.readouterr().out
+
+
+def host_jsonl(n: int = 10, boots: tuple[str, str] = ("b1", "b1"), stop: bool = True) -> str:
+    """Samples 1 s apart from T0_VM: user 100 ticks/s (1 core), idle 250/s, steal 10/s,
+    CPU PSI some 0.1 s per s; load1 1.5."""
+
+    def facts(when: str, boot: str, t: float) -> dict[str, Any]:
+        return {
+            "kind": "facts",
+            "when": when,
+            "t": t,
+            "boot_id": boot,
+            "cpu_model": "AMD EPYC 7763",
+        }
+
+    lines = [json.dumps(facts("start", boots[0], T0_VM - 1))]
+    for i in range(n):
+        cpu = [100 * i, 0, 0, 250 * i, 0, 0, 0, 10 * i, 0, 0]
+        psi = {"some": {"avg10": 10.0, "total": 100_000 * i}, "full": {"avg10": 0.0, "total": 0}}
+        rec = {"kind": "sample", "t": T0_VM + i, "cpu": cpu, "psi_cpu": psi, "loadavg": [1.5, 1, 1]}
+        lines.append(json.dumps(rec))
+    if stop:
+        lines.append(json.dumps(facts("stop", boots[1], T0_VM + n)))
+    return "\n".join(lines) + "\n" + '{"kind": "sample", "t": 12'  # cut-off last line
+
+
+def test_parse_host_samples_and_window(tmp_path: pathlib.Path) -> None:
+    p = tmp_path / "host.jsonl"
+    p.write_text(host_jsonl(), encoding="utf-8")
+    samples, facts = qr.parse_host_samples(str(p))
+    assert len(samples) == 10 and len(facts) == 2
+    w = qr.host_window(samples, T0_VM + 2.5, T0_VM + 6.5)
+    assert w["samples"] == 4
+    assert w["steal_pct"] == pytest.approx(100 * 10 / 360)
+    assert w["steal_cores"] == pytest.approx(0.1)
+    assert w["busy_cores"] == pytest.approx(1.1)
+    assert w["psi_some"] == pytest.approx(0.1) and w["psi_full"] == pytest.approx(0.0)
+    assert w["load1_median"] == 1.5 and w["load1_max"] == 1.5
+    out = qr.host_window(samples, T0_VM + 5, T0_VM + 20)  # beyond the samples
+    assert math.isnan(out["steal_pct"]) and math.isnan(out["psi_some"])
+
+
+def test_one_sitting(tmp_path: pathlib.Path) -> None:
+    def check(text: str, windows: list[list[float]]) -> str:
+        p = tmp_path / "h.jsonl"
+        p.write_text(text, encoding="utf-8")
+        samples, facts = qr.parse_host_samples(str(p))
+        return str(qr.one_sitting(facts, samples, windows)["status"])
+
+    inside = [[T0_VM + 2.5, T0_VM + 6.5]]
+    assert check(host_jsonl(), inside) == "held"
+    assert check(host_jsonl(boots=("b1", "b2")), inside) == "not held"  # restarted
+    assert check(host_jsonl(), [[T0_VM + 2.5, T0_VM + 30]]) == "not held"  # run after the samples
+    assert check(host_jsonl(stop=False), inside) == "unknown"
+
+
+def test_series_linux_end_to_end(
+    tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    s = tmp_path / "series"
+    s.mkdir()
+    r1 = make_run(s, "run1", sent=100, linux=True)
+    r2 = make_run(s, "run2", sent=105, linux=True)
+    tsv = "seed\trc\tresult\trun_dir\tarm\n"
+    tsv += f"91820\t0\tIT svc_healthy (it): PASS 6/6 checks\t{r1}\ton\n"
+    tsv += f"91821\t0\tIT svc_healthy (it): PASS 6/6 checks\t{r2}\ton\n"
+    (s / "series.tsv").write_text(tsv, encoding="utf-8")
+    h = tmp_path / "host.jsonl"
+    h.write_text(host_jsonl(), encoding="utf-8")
+    qr.cmd_series([str(s), str(h)], expected_runs=2)
+    rep = json.loads((s / "qualification_report.json").read_text(encoding="utf-8"))
+    v = rep["verdict"]
+    assert v["a"] and v["b"] and v["b_ratio"] == pytest.approx(1.05) and v["verdict"] == "PASS"
+    assert v["one_sitting"] == "held" and rep["host_sampler_samples"] == 10
+    r = rep["runs"][0]
+    assert r["host"]["steal_pct"] == pytest.approx(100 * 10 / 360)
+    assert r["host_load1_before"] == 0.75 and r["steal_pct_before"] == 0.125
+    assert rep["first_half"]["steal_pct_mean"] == pytest.approx(100 * 10 / 360)
+    out = capsys.readouterr().out
+    assert "one sitting: held" in out and "D-054 verdict PASS" in out
+    h.write_text(host_jsonl(boots=("b1", "b2")), encoding="utf-8")
+    qr.cmd_series([str(s), str(h)], expected_runs=2)
+    rep = json.loads((s / "qualification_report.json").read_text(encoding="utf-8"))
+    assert rep["verdict"]["verdict"] == "VOID" and rep["one_sitting"]["status"] == "not held"

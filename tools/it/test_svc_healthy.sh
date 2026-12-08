@@ -34,6 +34,9 @@
 #     p50/p99 per class, non-2xx; PSI, pod CPU and throttling, host load, Postgres checkpoints/activity) and prints
 #     the per-bin and stall-episode summary (with the sampler off: client-side bins and episodes only). Neither
 #     affects PASS/FAIL.
+# P-OPS1a addition (Linux hosts, D-054; report-only): the quiet-machine record without a gate — /proc/loadavg and the
+#   steal share of all CPU time over 5 s (/proc/stat) before the run, printed and stored in quiet_machine.json
+#   (linux_loadavg_before, linux_steal_pct_before).
 # Run data stays in .graybench-data (git-ignored, never committed); the Job and its ConfigMap are deleted at the end.
 set -euo pipefail
 
@@ -82,6 +85,17 @@ if [[ "$(uname -s)" == Darwin ]]; then
   [[ "$QUIET_BATT" == *"AC Power"* ]] || { echo "IT $NAME: FAIL not on charger ($QUIET_BATT)"; exit 1; }
   QUIET_LOAD="$(sysctl -n vm.loadavg)"
   echo "quiet-machine guard: caffeinate -dims; $QUIET_BATT; macOS load average $QUIET_LOAD"
+fi
+QUIET_STEAL=""
+if [[ "$(uname -s)" == Linux ]]; then
+  # Record only (D-054): nothing here can stop a run.
+  read -r _ a1 a2 a3 a4 a5 a6 a7 a8 _ </proc/stat
+  sleep 5
+  read -r _ b1 b2 b3 b4 b5 b6 b7 b8 _ </proc/stat
+  QUIET_LOAD="$(cut -d' ' -f1-3 /proc/loadavg)"
+  total=$(((b1 + b2 + b3 + b4 + b5 + b6 + b7 + b8) - (a1 + a2 + a3 + a4 + a5 + a6 + a7 + a8)))
+  QUIET_STEAL="$(awk -v s=$((b8 - a8)) -v t="$total" 'BEGIN { if (t > 0) printf "%.3f", 100 * s / t }')"
+  echo "quiet-machine record (Linux, no gate): load average $QUIET_LOAD; steal ${QUIET_STEAL:-?} % of CPU time over 5 s"
 fi
 
 FAILED=()
@@ -220,11 +234,17 @@ echo "run $RUN_ID ($MODE): loadgen $IMAGE, svc $SVC_IMAGE, seed $SEED, $RATE_PER
 k get pods -A -o json >"$TMP/all_pods.json"
 python3 -I "$REPORT" cpu-snapshot "$TMP/all_pods.json" "$TMP/cpu_before.json"
 mkdir -p "$HOST_OUT"
-python3 -I - "$HOST_OUT/quiet_machine.json" "$QUIET_BATT" "$QUIET_LOAD" "$SAMPLER" "${GRAYBENCH_CAFFEINATED:-}" <<'PY'
+python3 -I - "$HOST_OUT/quiet_machine.json" "$QUIET_BATT" "$QUIET_LOAD" "$SAMPLER" "${GRAYBENCH_CAFFEINATED:-}" \
+  "$(uname -s)" "$QUIET_STEAL" <<'PY'
 import json, sys
-out, batt, load, sampler, caf = sys.argv[1:6]
-json.dump({"pmset_batt": batt, "macos_loadavg_before": load, "sampler": sampler,
-           "caffeinate": "caffeinate -dims" if caf else ""}, open(out, "w", encoding="utf-8"), indent=1)
+out, batt, load, sampler, caf, system, steal = sys.argv[1:8]
+if system == "Linux":
+    rec = {"linux_loadavg_before": load, "linux_steal_pct_before": float(steal) if steal else None,
+           "sampler": sampler}
+else:
+    rec = {"pmset_batt": batt, "macos_loadavg_before": load, "sampler": sampler,
+           "caffeinate": "caffeinate -dims" if caf else ""}
+json.dump(rec, open(out, "w", encoding="utf-8"), indent=1)
 PY
 if [[ "$SAMPLER" == on ]]; then
   NODES="$(k get nodes -o jsonpath='{range .items[*]}{.metadata.name}{","}{end}')"

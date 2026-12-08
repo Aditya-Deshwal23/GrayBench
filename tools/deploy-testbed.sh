@@ -15,6 +15,9 @@
 # TESTBED_PROFILE (P-M1.7c, D-053): empty = budget v2 for 8-CPU hosts (values-testbed.yaml only); m4 = also
 # values-testbed-m4.yaml (4-CPU profile M4: budget v3 + calibration v3, deploy/TESTBED.md §12). Running this script
 # directly (not through `make deploy-testbed`) deploys the images already in bin/image/*.ref without rebuilding.
+# TESTBED_CALIBRATION (P-OPS1a, D-054): "<list base rows> <search base iters> <depstub delay ms>" overrides only the
+# three calibration constants (helm --set calibration.*), for calibration runs on a new host without editing a tracked
+# values file; empty = the values files. Nothing else (no CPU or memory value) can be set this way.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -45,6 +48,16 @@ case "${TESTBED_PROFILE:-}" in
   *) echo "TESTBED_PROFILE must be empty or m4, not '$TESTBED_PROFILE'" >&2; exit 2 ;;
 esac
 read -r PICKER_IMAGE PICKER_IMAGE_ID <"$PICKER_REF_FILE"
+CAL_ARGS=()
+if [[ -n "${TESTBED_CALIBRATION:-}" ]]; then
+  read -r cal_rows cal_iters cal_delay cal_extra <<<"$TESTBED_CALIBRATION"
+  for v in "${cal_rows:-}" "${cal_iters:-}" "${cal_delay:-}"; do
+    [[ "$v" =~ ^[1-9][0-9]*$ ]] || { echo "TESTBED_CALIBRATION must be three positive integers: '$TESTBED_CALIBRATION'" >&2; exit 2; }
+  done
+  [[ -z "${cal_extra:-}" ]] || { echo "TESTBED_CALIBRATION must be three positive integers: '$TESTBED_CALIBRATION'" >&2; exit 2; }
+  CAL_ARGS=(--set calibration.listBaseRows="$cal_rows" --set calibration.searchBaseIters="$cal_iters"
+    --set calibration.depBaseDelayMs="$cal_delay")
+fi
 
 echo "== namespaces"
 k apply -f "$ROOT/deploy/testbed/00-namespace.yaml"
@@ -80,12 +93,13 @@ for obj in deployment/postgres service/postgres deployment/toxiproxy service/tox
   fi
 done
 
-echo "== helm upgrade --install graybench (profile testbed${TESTBED_PROFILE:+ + $TESTBED_PROFILE}, svc $IMAGE, picker $PICKER_IMAGE)"
+echo "== helm upgrade --install graybench (profile testbed${TESTBED_PROFILE:+ + $TESTBED_PROFILE}${TESTBED_CALIBRATION:+, calibration $TESTBED_CALIBRATION}, svc $IMAGE, picker $PICKER_IMAGE)"
 "$HELM" upgrade --install graybench "$CHART" --kube-context "$CTX" -n "$NS" \
   -f "$CHART/values-testbed.yaml" ${PROFILE_ARGS[@]+"${PROFILE_ARGS[@]}"} \
   --set-file classesYaml="$ROOT/deploy/classes.yaml" \
   --set images.svc="$IMAGE" --set imageIDs.svc="$IMAGE_ID" \
   --set images.picker="$PICKER_IMAGE" --set imageIDs.picker="$PICKER_IMAGE_ID" \
+  ${CAL_ARGS[@]+"${CAL_ARGS[@]}"} \
   --wait --timeout 6m
 k -n "$NS" rollout status deployment/svc --timeout=300s
 k -n graybench-system rollout status deployment/picker --timeout=300s

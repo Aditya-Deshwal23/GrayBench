@@ -374,3 +374,17 @@ generated types equal the API of the Envoy it talks to. (`gh api repos/envoyprox
 testbed-only flags `--inject-delay-ms` and `--debug-received-headers`) on the existing distroless/static base
 (`deploy/images/go-static.Dockerfile`). The default `go build ./cmd/picker` (`make build`) has neither flag; a test
 builds that binary and checks it (D-037).
+
+## Codespace host (P-OPS1a, D-054) — 2026-12-08: Go and Python archives for `tools/codespace-setup.sh`
+
+Same versions as above (Go 1.27.3 from `go.mod`; Python 3.13.18, D-024); nothing re-pinned. The GitHub Codespace
+default image ships `/usr/local/go` go1.27.3 and Python 3.13.8 / 3.14.2, so the setup script installs the pins
+project-local (git-ignored `.tools/`) from official archives checked against these SHA-256 values:
+
+| File (linux/amd64) | SHA-256 | Source (accessed 2026-12-08) |
+|---|---|---|
+| `go1.27.3.linux-amd64.tar.gz` (70 588 678 bytes) | `65efbc80fdc1fa2cd2631cad5b481777a68e8725f34e89f50fc6ac714e379b40` | https://go.dev/dl/?mode=json&include=all (`sha256` field); download https://go.dev/dl/go1.27.3.linux-amd64.tar.gz |
+| `Python-3.13.18.tar.xz` (23 243 936 bytes; built with `./configure --prefix=.tools/python --with-ensurepip=install`) | `abb0102e6d4ae027509bcb82327d9dd85515b44a3ba8ad538cfc5e9847029f68` | https://www.python.org/api/v2/downloads/release_file/?release=1169 (`sha256_sum` of "XZ compressed source tarball"); download https://www.python.org/ftp/python/3.13.18/Python-3.13.18.tar.xz |
+
+Docker on the codespace is the image's own Docker-in-Docker (Engine 29.9.2-2, `docker version`, 2026-12-08); it is
+recorded, not pinned (`deploy/TESTBED.md` §13.1).

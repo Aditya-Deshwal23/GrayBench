@@ -1043,3 +1043,107 @@ powermetrics (`cpu_power,thermal`, 5 s): 440 samples from 23:51:08 to 00:27:48 I
 91700), S-Cluster 64.0–81.0 % (81.5 % in 91700). VM busy cores (`/proc/stat`, 1 s) median 0.71–1.65, max ≤ 1.97 of 4.
 macOS 1-min load average before the runs 2.19–3.14. No thermal pressure other than Nominal was seen, so nothing here separates
 host heat from the quota effect of §12.3; that question stays open (D-042).
+
+## 13. Second host: GitHub Codespace (4-core) — P-OPS1a qualification trial, profile M4 (D-054; testbed stability / host qualification — not B0, not A/A)
+
+Workspace task P-OPS1a (a variant of P-OPS1; resolves index §3 row 31): does a 4-core GitHub Codespace pass a
+pre-declared healthy series under profile M4 (D-053's budget v3), with R_q set by the busiest-pod rule of D-054?
+Healthy runs only; no fault, no arm. Seed block 91800–91899 (`experiments/SEED_REGISTRY.md`). Raw data in
+`.graybench-data/stability/p-ops1a/` and `.graybench-data/host/p-ops1a-host.jsonl` (git-ignored). Agent: Claude Code /
+Opus 5.5 (`claude-opus-5-5`), running inside the codespace.
+
+### 13.1 Host record (Phase 0, 2026-12-08 04:30 UTC)
+
+| Item | Value (command) |
+|---|---|
+| Machine | GitHub Codespace, **4-core** machine type, created by the user on `main` with a 240-minute idle timeout; default image; free included usage only (no payment method on the account) (user) |
+| `$CODESPACE_NAME` | `redesigned-giggle-wr5g67qgpgqp2vvqg` |
+| vCPU | `nproc` **4**; `lscpu` model name **AMD EPYC 7763 64-Core Processor** |
+| Memory | `MemTotal` **16 377 412 kB** (`/proc/meminfo`) |
+| OS, kernel | Ubuntu 24.04.5 LTS (the codespace container); kernel **6.8.0-1070-azure** (`uname -r`) |
+| cgroup | **v2** (`stat -fc %T /sys/fs/cgroup` = `cgroup2fs`); controllers cpuset cpu io memory hugetlb pids rdma misc |
+| Docker | Engine **29.9.2-2** (server and client, `docker version`); `docker info`: NCPU **4**, MemTotal 16 770 469 888 bytes, storage overlayfs, cgroup driver cgroupfs, cgroup v2, OperatingSystem "Ubuntu 24.04.5 LTS (containerized)" — Docker-in-Docker inside the codespace container, root `/var/lib/docker` |
+| Free disk | `/` and `/workspaces` (same 32 GB loop device): 19 GB free; `/tmp` 108 GB free |
+| boot_id | `8bc5d044-9fa4-4bb1-b067-3cde86cf5254` (`/proc/sys/kernel/random/boot_id`) |
+| PSI | `/proc/pressure/cpu` present (some + full) |
+
+C1 (≥ 8 vCPU, `deploy/TESTBED.md` §2) is **not met** (4 vCPU): profile M4 only (D-054). This host runs kind directly on
+the Linux kernel of the codespace VM (Docker-in-Docker), so the kind nodes, the host sampler and the IT scripts share
+one kernel and one `CLOCK_REALTIME`; there is no Docker Desktop VM in between. `/proc/stat` and `/proc/pressure/*` in the
+codespace container and in the kind nodes describe the same 4-vCPU VM.
+
+### 13.2 Setup steps (Phase 0)
+
+1. `tools/codespace-setup.sh` (idempotent; `source .tools/env.sh` afterwards): Go **1.27.3** from
+   `go1.27.3.linux-amd64.tar.gz` (SHA-256 `65efbc80…379b40`, https://go.dev/dl/?mode=json, accessed 2026-12-08) into
+   `.tools/go` — the image's own `/usr/local/go` (also go1.27.3) is not used; Python **3.13.18** (D-024) built from
+   `Python-3.13.18.tar.xz` (SHA-256 `abb0102e…029f68`, python.org release-file API, accessed 2026-12-08) into
+   `.tools/python` — the image ships 3.13.8 and 3.14.2; `.venv` as D-024 / CI (`pip install -e '.[dev,console]' -r
+   sim/requirements-frozen.txt`); `make tools` (linux/amd64 pins of `deploy/VERSIONS.md`, every SHA-256 ok). First run
+   4 min 1 s; a second run changes nothing (0.8 s, every step "present").
+2. `make tool-versions`: go1.27.3 linux/amd64, Python 3.13.18, golangci-lint 2.15.0, ruff 0.17.6, kind v0.33.0, kubectl
+   v1.36.4, helm v3.22.1.
+3. `make check` exit 0 (8 min 25 s); `make verify-frozen` ALL OK.
+
+### 13.3 Operational definitions (fixed 2026-12-08 in the Phase 1 commit, before any run on this host)
+
+These make D-054 executable; they do not change it. Where D-054 refers to §12.0, §12.0 applies with the substitutions
+below; where D-054 is terse, the reading chosen is stated.
+
+**Host conditions.** The facts of §13.1. CPU model, kernel, Docker version and boot_id are recorded by
+`tools/it/host_sampler.py` ("facts" records) when it starts (beginning of Phase 3, before the first calibration run) and
+when it stops (after the last series run); the agent also prints them by hand at both points. Per run the IT stores
+`quiet_machine.json` with the Linux record: `/proc/loadavg` and the steal share of all CPU time over 5 s
+(`/proc/stat`) before the run — **no gate** (nothing can stop or retry a run; the Mac's AC-power guard does not exist
+here).
+
+**Images and deploys.** `make images` from the clean commit after the last code change of Phase 2 (no `-dirty`); every
+later deploy uses `TESTBED_PROFILE=m4 tools/deploy-testbed.sh` (no rebuild). Budget v3 is unchanged
+(`values-testbed-m4.yaml`). Calibration constants other than those in the overlay are passed only through
+`TESTBED_CALIBRATION="<list rows> <search iters> <depstub ms>"` (helm `--set calibration.*`; nothing else can be set
+that way), so no tracked file changes during Phases 3–4. Baseline routing (0 EnvoyExtensionPolicy /
+BackendTrafficPolicy in `graybench`) is checked before Phase 3 and before the series.
+
+**Calibration (seeds 91801–91809).** `tools/it/test_svc_healthy.sh` with `SVC_IT_MODE=calibration`, `SVC_IT_RATE=50`,
+`SVC_IT_DURATION_S=90`, `SVC_IT_WARMUP_S=30` (measured window [30, 90) s), sampler on,
+`SVC_IT_OUT_SUBDIR=stability/p-ops1a/calibration`. The first run uses 31 000 / 440 000 / 257 (calibration v3, the
+overlay). If a run is outside ±15 % on list, search or export, the next run changes list base_rows and search
+base_iters (depstub delay only if export is outside ±15 %) as in D-035/D-040 (each step chosen from the previous runs'
+means, stated per run). The **first** run with list, search and export means all within ±15 % of 35 / 70 / 260 ms sets
+the constants ("the final calibration run"); its SLO checks are reported. None within 9 runs ⇒ STOP.
+
+**R_q.** `tools/it/qualification_report.py rq <final calibration run>`: over every pod in the run's pod snapshots
+(all namespaces) whose every container, native sidecars included, has CPU requests = limits, use ÷ limit over the
+measured window, where use = pod cgroup `cpu.stat usage_usec` from the sampler v2 node logs, linearly interpolated at
+t_s and t_e exactly as rule (b) of §12.0, ÷ the window length, and limit = Σ container CPU limits (svc pods: svc +
+Toxiproxy sidecar). The busiest such pod sets r50 = `measured_window.achieved_rate_per_s` × 0.5 ÷ (its use ÷ limit);
+R_q = 5 × ⌊r50 / 5⌋. Pods without a CPU limit (EG controller, kube-system control plane) are not candidates; the IT's
+svc-only `rate_for_50pct_svc_cpu` (D-053's reading) is reported beside it. If |R_q − 50| > 10: one calibration-mode run
+at R_q with the final constants (next unused seed of 91801–91809); list, search and export means within ±15 % ⇒ the
+constants and R_q stand; otherwise STOP (no further tuning).
+
+**Ceiling check (D-041 method).** Calibration mode, 90 s with a 30 s warm-up, sampler on, one run each: seed 91810 at
+R_q, 91811 at R_q + 10. Run PASS = "PASS 6/6 checks". R_q FAIL ⇒ STOP (no series); R_q + 10 is reported only.
+
+**Series.** Seeds 91820–91839 in order; `tools/it/stability_series.sh p-ops1a-series 91820 91839 on` with
+`SVC_IT_RATE`=R_q, `SVC_IT_DURATION_S=240`, `SVC_IT_WARMUP_S=60` (measured window [60, 240) s), mode `it`,
+`STABILITY_BASE=stability/p-ops1a`, `STABILITY_COOLDOWN_S=120`; started once as ONE detached background job
+(`setsid nohup`, output to `.graybench-data/stability/p-ops1a/`), so it survives a pause of the agent session.
+
+**One sitting.** From the first calibration run to the last series run within one codespace boot: the host sampler's
+start and stop facts show one boot_id and one CPU model, and every series run window lies inside the sampled span
+(`qualification_report.py series` prints "one sitting: held / not held / unknown"). "not held" ⇒ the attempt is void
+(verdict VOID, no verdict); a new attempt needs the user's decision.
+
+**Rules (a) and (b), verdict.** As §12.0, verbatim: (a) 20/20 runs "PASS 6/6 checks" (a run without a verdict line is
+a FAIL); (b) max c_w ÷ min c_w ≤ 1.15 (whole-run `svc_cpu_per_request_ms` for all 20 runs only if any run lacks usable
+sampler data, stated). Verdict = PASS iff (a) and (b) and the sitting held. Computed by
+`tools/it/qualification_report.py series .graybench-data/stability/p-ops1a/p-ops1a-series
+.graybench-data/host/p-ops1a-host.jsonl`. The series is never re-run.
+
+**Report only** (in place of §12.0's powermetrics items): `tools/it/host_sampler.py` (1 s; `/proc/stat` incl. steal,
+`/proc/pressure/cpu`, `/proc/loadavg`) gives per run over [t_s, t_e] the steal % of all CPU time and steal cores, host
+busy cores, CPU PSI some/full as the fraction of the window stalled (Δ total µs ÷ window), load1 median and max; plus,
+as §12.0: VM busy cores (`timeline.json`), CFS throttling of the svc containers and the Postgres container, per-class
+sample sd of ln p99 over the 20 runs, first 10 vs last 10 (PASS, c_w, median p99, steal, PSI, busy cores), load1 and
+steal % before each run.
