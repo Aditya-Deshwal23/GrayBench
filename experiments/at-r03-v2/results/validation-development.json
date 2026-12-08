@@ -1,0 +1,1570 @@
+{
+  "base_seed": 91900,
+  "block": "development",
+  "conditions": [
+    {
+      "classes": {
+        "export": {
+          "assessed": 0,
+          "bias": null,
+          "cells": 100,
+          "covered": 0,
+          "intervals": 0
+        },
+        "list": {
+          "assessed": 100,
+          "bias": null,
+          "cells": 100,
+          "covered": 98,
+          "intervals": 100
+        },
+        "read": {
+          "assessed": 100,
+          "bias": null,
+          "cells": 100,
+          "covered": 99,
+          "intervals": 100
+        },
+        "search": {
+          "assessed": 98,
+          "bias": null,
+          "cells": 100,
+          "covered": 85,
+          "intervals": 98
+        }
+      },
+      "n_runs": 20,
+      "pass": true,
+      "seed": 91900,
+      "sigma": 0.0,
+      "summary": "includes 0 460/478 = 0.962; median 0.0000; max 0.0406",
+      "theta_s": 2.0,
+      "truth": 0.0,
+      "v1": {
+        "bias": null,
+        "covered": 473,
+        "intervals": 480
+      },
+      "zero": {
+        "max_cell_class_pod": 0.04059168539280513,
+        "median": 0.0
+      }
+    },
+    {
+      "classes": {
+        "export": {
+          "assessed": 0,
+          "bias": null,
+          "cells": 100,
+          "covered": 0,
+          "intervals": 0
+        },
+        "list": {
+          "assessed": 100,
+          "bias": -0.01924148351328035,
+          "cells": 100,
+          "covered": 93,
+          "intervals": 100
+        },
+        "read": {
+          "assessed": 100,
+          "bias": -0.01914978406029632,
+          "cells": 100,
+          "covered": 95,
+          "intervals": 100
+        },
+        "search": {
+          "assessed": 97,
+          "bias": -0.06591621129376077,
+          "cells": 100,
+          "covered": 83,
+          "intervals": 97
+        }
+      },
+      "n_runs": 20,
+      "pass": true,
+      "seed": 91901,
+      "sigma": 0.1,
+      "summary": "bias -0.0223 coverage 433/477 = 0.908",
+      "theta_s": 2.0,
+      "truth": 0.057735026918962574,
+      "v1": {
+        "bias": -0.0912000047219535,
+        "covered": 208,
+        "intervals": 480
+      }
+    },
+    {
+      "classes": {
+        "export": {
+          "assessed": 0,
+          "bias": null,
+          "cells": 100,
+          "covered": 0,
+          "intervals": 0
+        },
+        "list": {
+          "assessed": 100,
+          "bias": -0.0176243894993178,
+          "cells": 100,
+          "covered": 94,
+          "intervals": 100
+        },
+        "read": {
+          "assessed": 100,
+          "bias": -0.01142475740585958,
+          "cells": 100,
+          "covered": 95,
+          "intervals": 100
+        },
+        "search": {
+          "assessed": 98,
+          "bias": -0.043287754593416466,
+          "cells": 100,
+          "covered": 84,
+          "intervals": 98
+        }
+      },
+      "n_runs": 20,
+      "pass": true,
+      "seed": 91902,
+      "sigma": 0.15,
+      "summary": "bias -0.0174 coverage 433/478 = 0.906",
+      "theta_s": 2.0,
+      "truth": 0.08660254037844385,
+      "v1": {
+        "bias": -0.07511183042432153,
+        "covered": 201,
+        "intervals": 479
+      }
+    },
+    {
+      "classes": {
+        "export": {
+          "assessed": 0,
+          "bias": null,
+          "cells": 100,
+          "covered": 0,
+          "intervals": 0
+        },
+        "list": {
+          "assessed": 100,
+          "bias": -0.01234643945179796,
+          "cells": 100,
+          "covered": 94,
+          "intervals": 100
+        },
+        "read": {
+          "assessed": 100,
+          "bias": -0.00748798048237216,
+          "cells": 100,
+          "covered": 93,
+          "intervals": 100
+        },
+        "search": {
+          "assessed": 99,
+          "bias": -0.01724290956315172,
+          "cells": 100,
+          "covered": 85,
+          "intervals": 99
+        }
+      },
+      "n_runs": 20,
+      "pass": true,
+      "seed": 91903,
+      "sigma": 0.3,
+      "summary": "bias -0.0124 coverage 441/479 = 0.921",
+      "theta_s": 2.0,
+      "truth": 0.1732050807568877,
+      "v1": {
+        "bias": -0.06758642513286307,
+        "covered": 188,
+        "intervals": 479
+      }
+    },
+    {
+      "classes": {
+        "export": {
+          "assessed": 0,
+          "bias": null,
+          "cells": 100,
+          "covered": 0,
+          "intervals": 0
+        },
+        "list": {
+          "assessed": 100,
+          "bias": null,
+          "cells": 100,
+          "covered": 99,
+          "intervals": 100
+        },
+        "read": {
+          "assessed": 100,
+          "bias": null,
+          "cells": 100,
+          "covered": 98,
+          "intervals": 100
+        },
+        "search": {
+          "assessed": 97,
+          "bias": null,
+          "cells": 100,
+          "covered": 85,
+          "intervals": 97
+        }
+      },
+      "n_runs": 20,
+      "pass": true,
+      "seed": 91904,
+      "sigma": 0.0,
+      "summary": "includes 0 456/477 = 0.956; median 0.0010; max 0.0403",
+      "theta_s": 5.0,
+      "truth": 0.0,
+      "v1": {
+        "bias": null,
+        "covered": 473,
+        "intervals": 480
+      },
+      "zero": {
+        "max_cell_class_pod": 0.040255969760835404,
+        "median": 0.0009985837990604068
+      }
+    },
+    {
+      "classes": {
+        "export": {
+          "assessed": 0,
+          "bias": null,
+          "cells": 100,
+          "covered": 0,
+          "intervals": 0
+        },
+        "list": {
+          "assessed": 100,
+          "bias": -0.002175897648282027,
+          "cells": 100,
+          "covered": 95,
+          "intervals": 100
+        },
+        "read": {
+          "assessed": 100,
+          "bias": -0.007243759091236491,
+          "cells": 100,
+          "covered": 95,
+          "intervals": 100
+        },
+        "search": {
+          "assessed": 97,
+          "bias": -0.006115493671740526,
+          "cells": 100,
+          "covered": 81,
+          "intervals": 97
+        }
+      },
+      "n_runs": 20,
+      "pass": true,
+      "seed": 91905,
+      "sigma": 0.1,
+      "summary": "bias -0.0058 coverage 434/477 = 0.910",
+      "theta_s": 5.0,
+      "truth": 0.07453559924999299,
+      "v1": {
+        "bias": -0.08806877963858081,
+        "covered": 214,
+        "intervals": 480
+      }
+    },
+    {
+      "classes": {
+        "export": {
+          "assessed": 0,
+          "bias": null,
+          "cells": 100,
+          "covered": 0,
+          "intervals": 0
+        },
+        "list": {
+          "assessed": 100,
+          "bias": -0.01762936509643938,
+          "cells": 100,
+          "covered": 94,
+          "intervals": 100
+        },
+        "read": {
+          "assessed": 100,
+          "bias": -0.009888313681199683,
+          "cells": 100,
+          "covered": 97,
+          "intervals": 100
+        },
+        "search": {
+          "assessed": 98,
+          "bias": -0.025756608856304115,
+          "cells": 100,
+          "covered": 80,
+          "intervals": 98
+        }
+      },
+      "n_runs": 20,
+      "pass": true,
+      "seed": 91906,
+      "sigma": 0.15,
+      "summary": "bias -0.0129 coverage 438/478 = 0.916",
+      "theta_s": 5.0,
+      "truth": 0.11180339887498948,
+      "v1": {
+        "bias": -0.08327330662913425,
+        "covered": 170,
+        "intervals": 480
+      }
+    },
+    {
+      "classes": {
+        "export": {
+          "assessed": 0,
+          "bias": null,
+          "cells": 100,
+          "covered": 0,
+          "intervals": 0
+        },
+        "list": {
+          "assessed": 100,
+          "bias": -0.0045535722901670845,
+          "cells": 100,
+          "covered": 92,
+          "intervals": 100
+        },
+        "read": {
+          "assessed": 100,
+          "bias": -0.010891604847771678,
+          "cells": 100,
+          "covered": 92,
+          "intervals": 100
+        },
+        "search": {
+          "assessed": 99,
+          "bias": -0.018120306799022018,
+          "cells": 100,
+          "covered": 85,
+          "intervals": 99
+        }
+      },
+      "n_runs": 20,
+      "pass": true,
+      "seed": 91907,
+      "sigma": 0.3,
+      "summary": "bias -0.0094 coverage 438/479 = 0.914",
+      "theta_s": 5.0,
+      "truth": 0.22360679774997896,
+      "v1": {
+        "bias": -0.07999740623087674,
+        "covered": 168,
+        "intervals": 480
+      }
+    },
+    {
+      "classes": {
+        "export": {
+          "assessed": 0,
+          "bias": null,
+          "cells": 100,
+          "covered": 0,
+          "intervals": 0
+        },
+        "list": {
+          "assessed": 100,
+          "bias": null,
+          "cells": 100,
+          "covered": 100,
+          "intervals": 100
+        },
+        "read": {
+          "assessed": 100,
+          "bias": null,
+          "cells": 100,
+          "covered": 99,
+          "intervals": 100
+        },
+        "search": {
+          "assessed": 99,
+          "bias": null,
+          "cells": 100,
+          "covered": 87,
+          "intervals": 99
+        }
+      },
+      "n_runs": 20,
+      "pass": true,
+      "seed": 91908,
+      "sigma": 0.0,
+      "summary": "includes 0 463/479 = 0.967; median 0.0022; max 0.0465",
+      "theta_s": 30.0,
+      "truth": 0.0,
+      "v1": {
+        "bias": null,
+        "covered": 477,
+        "intervals": 480
+      },
+      "zero": {
+        "max_cell_class_pod": 0.04652696768927982,
+        "median": 0.002227336497781879
+      }
+    },
+    {
+      "classes": {
+        "export": {
+          "assessed": 0,
+          "bias": null,
+          "cells": 100,
+          "covered": 0,
+          "intervals": 0
+        },
+        "list": {
+          "assessed": 100,
+          "bias": -0.0007411462741019211,
+          "cells": 100,
+          "covered": 93,
+          "intervals": 100
+        },
+        "read": {
+          "assessed": 100,
+          "bias": -0.008369610004166349,
+          "cells": 100,
+          "covered": 89,
+          "intervals": 100
+        },
+        "search": {
+          "assessed": 96,
+          "bias": -0.02007644435215851,
+          "cells": 100,
+          "covered": 86,
+          "intervals": 96
+        }
+      },
+      "n_runs": 20,
+      "pass": true,
+      "seed": 91909,
+      "sigma": 0.1,
+      "summary": "bias -0.0115 coverage 435/476 = 0.914",
+      "theta_s": 30.0,
+      "truth": 0.09393364366277243,
+      "v1": {
+        "bias": -0.20547408526552213,
+        "covered": 59,
+        "intervals": 480
+      }
+    },
+    {
+      "classes": {
+        "export": {
+          "assessed": 0,
+          "bias": null,
+          "cells": 100,
+          "covered": 0,
+          "intervals": 0
+        },
+        "list": {
+          "assessed": 100,
+          "bias": -0.0019633703315528822,
+          "cells": 100,
+          "covered": 95,
+          "intervals": 100
+        },
+        "read": {
+          "assessed": 100,
+          "bias": -0.005219894289619947,
+          "cells": 100,
+          "covered": 87,
+          "intervals": 100
+        },
+        "search": {
+          "assessed": 98,
+          "bias": -0.037678597114311874,
+          "cells": 100,
+          "covered": 80,
+          "intervals": 98
+        }
+      },
+      "n_runs": 20,
+      "pass": true,
+      "seed": 91910,
+      "sigma": 0.15,
+      "summary": "bias -0.0102 coverage 431/478 = 0.902",
+      "theta_s": 30.0,
+      "truth": 0.14090046549415863,
+      "v1": {
+        "bias": -0.1976700223898581,
+        "covered": 61,
+        "intervals": 479
+      }
+    },
+    {
+      "classes": {
+        "export": {
+          "assessed": 0,
+          "bias": null,
+          "cells": 100,
+          "covered": 0,
+          "intervals": 0
+        },
+        "list": {
+          "assessed": 100,
+          "bias": -0.007738168906820013,
+          "cells": 100,
+          "covered": 97,
+          "intervals": 100
+        },
+        "read": {
+          "assessed": 100,
+          "bias": -0.014777081428488138,
+          "cells": 100,
+          "covered": 92,
+          "intervals": 100
+        },
+        "search": {
+          "assessed": 97,
+          "bias": -0.041100632268115465,
+          "cells": 100,
+          "covered": 81,
+          "intervals": 97
+        }
+      },
+      "n_runs": 20,
+      "pass": true,
+      "seed": 91911,
+      "sigma": 0.3,
+      "summary": "bias -0.0141 coverage 440/477 = 0.922",
+      "theta_s": 30.0,
+      "truth": 0.28180093098831727,
+      "v1": {
+        "bias": -0.1869012274412319,
+        "covered": 52,
+        "intervals": 479
+      }
+    },
+    {
+      "classes": {
+        "export": {
+          "assessed": 0,
+          "bias": null,
+          "cells": 100,
+          "covered": 0,
+          "intervals": 0
+        },
+        "list": {
+          "assessed": 100,
+          "bias": null,
+          "cells": 100,
+          "covered": 98,
+          "intervals": 100
+        },
+        "read": {
+          "assessed": 100,
+          "bias": null,
+          "cells": 100,
+          "covered": 98,
+          "intervals": 100
+        },
+        "search": {
+          "assessed": 100,
+          "bias": null,
+          "cells": 100,
+          "covered": 95,
+          "intervals": 100
+        }
+      },
+      "n_runs": 20,
+      "pass": true,
+      "seed": 91912,
+      "sigma": 0.0,
+      "summary": "includes 0 468/480 = 0.975; median 0.0000; max 0.0368",
+      "theta_s": 60.0,
+      "truth": 0.0,
+      "v1": {
+        "bias": null,
+        "covered": 478,
+        "intervals": 480
+      },
+      "zero": {
+        "max_cell_class_pod": 0.03679593974859578,
+        "median": 0.0
+      }
+    },
+    {
+      "classes": {
+        "export": {
+          "assessed": 0,
+          "bias": null,
+          "cells": 100,
+          "covered": 0,
+          "intervals": 0
+        },
+        "list": {
+          "assessed": 100,
+          "bias": -0.014175128973683507,
+          "cells": 100,
+          "covered": 94,
+          "intervals": 100
+        },
+        "read": {
+          "assessed": 100,
+          "bias": -0.014053410870915776,
+          "cells": 100,
+          "covered": 93,
+          "intervals": 100
+        },
+        "search": {
+          "assessed": 95,
+          "bias": -0.06336662313849985,
+          "cells": 100,
+          "covered": 74,
+          "intervals": 95
+        }
+      },
+      "n_runs": 20,
+      "pass": false,
+      "seed": 91913,
+      "sigma": 0.1,
+      "summary": "bias -0.0208 coverage 426/475 = 0.897",
+      "theta_s": 60.0,
+      "truth": 0.09682458365518543,
+      "v1": {
+        "bias": -0.3133891938119417,
+        "covered": 27,
+        "intervals": 479
+      }
+    },
+    {
+      "classes": {
+        "export": {
+          "assessed": 0,
+          "bias": null,
+          "cells": 100,
+          "covered": 0,
+          "intervals": 0
+        },
+        "list": {
+          "assessed": 100,
+          "bias": -0.018539941164202427,
+          "cells": 100,
+          "covered": 93,
+          "intervals": 100
+        },
+        "read": {
+          "assessed": 100,
+          "bias": -0.009114740805530003,
+          "cells": 100,
+          "covered": 96,
+          "intervals": 100
+        },
+        "search": {
+          "assessed": 100,
+          "bias": -0.052578538637158466,
+          "cells": 100,
+          "covered": 84,
+          "intervals": 100
+        }
+      },
+      "n_runs": 20,
+      "pass": true,
+      "seed": 91914,
+      "sigma": 0.15,
+      "summary": "bias -0.0194 coverage 445/480 = 0.927",
+      "theta_s": 60.0,
+      "truth": 0.14523687548277814,
+      "v1": {
+        "bias": -0.3112562482303453,
+        "covered": 21,
+        "intervals": 480
+      }
+    },
+    {
+      "classes": {
+        "export": {
+          "assessed": 0,
+          "bias": null,
+          "cells": 100,
+          "covered": 0,
+          "intervals": 0
+        },
+        "list": {
+          "assessed": 100,
+          "bias": 0.0012539408116017828,
+          "cells": 100,
+          "covered": 84,
+          "intervals": 100
+        },
+        "read": {
+          "assessed": 100,
+          "bias": -0.017422900296274704,
+          "cells": 100,
+          "covered": 90,
+          "intervals": 100
+        },
+        "search": {
+          "assessed": 96,
+          "bias": -0.015082947965469124,
+          "cells": 100,
+          "covered": 85,
+          "intervals": 96
+        }
+      },
+      "n_runs": 20,
+      "pass": false,
+      "seed": 91915,
+      "sigma": 0.3,
+      "summary": "bias -0.0116 coverage 425/476 = 0.893",
+      "theta_s": 60.0,
+      "truth": 0.2904737509655563,
+      "v1": {
+        "bias": -0.30716721783250406,
+        "covered": 21,
+        "intervals": 480
+      }
+    },
+    {
+      "classes": {
+        "export": {
+          "assessed": 0,
+          "bias": null,
+          "cells": 100,
+          "covered": 0,
+          "intervals": 0
+        },
+        "list": {
+          "assessed": 100,
+          "bias": null,
+          "cells": 100,
+          "covered": 99,
+          "intervals": 100
+        },
+        "read": {
+          "assessed": 100,
+          "bias": null,
+          "cells": 100,
+          "covered": 97,
+          "intervals": 100
+        },
+        "search": {
+          "assessed": 75,
+          "bias": null,
+          "cells": 100,
+          "covered": 43,
+          "intervals": 75
+        }
+      },
+      "n_runs": 10,
+      "pass": true,
+      "seed": 91916,
+      "sigma": 0.0,
+      "summary": "includes 0 416/455 = 0.914; median 0.0012; max 0.0462",
+      "theta_s": 2.0,
+      "truth": 0.0,
+      "v1": {
+        "bias": null,
+        "covered": 444,
+        "intervals": 477
+      },
+      "zero": {
+        "max_cell_class_pod": 0.04616028013715324,
+        "median": 0.0011765069472954854
+      }
+    },
+    {
+      "classes": {
+        "export": {
+          "assessed": 0,
+          "bias": null,
+          "cells": 100,
+          "covered": 0,
+          "intervals": 0
+        },
+        "list": {
+          "assessed": 100,
+          "bias": -0.02767257166428762,
+          "cells": 100,
+          "covered": 91,
+          "intervals": 100
+        },
+        "read": {
+          "assessed": 100,
+          "bias": -0.01668133967374372,
+          "cells": 100,
+          "covered": 94,
+          "intervals": 100
+        },
+        "search": {
+          "assessed": 73,
+          "bias": 0.01455188837266692,
+          "cells": 100,
+          "covered": 41,
+          "intervals": 73
+        }
+      },
+      "n_runs": 10,
+      "pass": false,
+      "seed": 91917,
+      "sigma": 0.1,
+      "summary": "bias -0.0169 coverage 392/452 = 0.867",
+      "theta_s": 2.0,
+      "truth": 0.057735026918962574,
+      "v1": {
+        "bias": -0.08681258382585272,
+        "covered": 266,
+        "intervals": 474
+      }
+    },
+    {
+      "classes": {
+        "export": {
+          "assessed": 0,
+          "bias": null,
+          "cells": 100,
+          "covered": 0,
+          "intervals": 0
+        },
+        "list": {
+          "assessed": 100,
+          "bias": -0.008940603150353749,
+          "cells": 100,
+          "covered": 92,
+          "intervals": 100
+        },
+        "read": {
+          "assessed": 100,
+          "bias": -0.007777466103136975,
+          "cells": 100,
+          "covered": 96,
+          "intervals": 100
+        },
+        "search": {
+          "assessed": 76,
+          "bias": -0.027681825283320048,
+          "cells": 100,
+          "covered": 44,
+          "intervals": 76
+        }
+      },
+      "n_runs": 10,
+      "pass": false,
+      "seed": 91918,
+      "sigma": 0.15,
+      "summary": "bias -0.0105 coverage 398/454 = 0.877",
+      "theta_s": 2.0,
+      "truth": 0.08660254037844385,
+      "v1": {
+        "bias": -0.07436678053469847,
+        "covered": 260,
+        "intervals": 474
+      }
+    },
+    {
+      "classes": {
+        "export": {
+          "assessed": 0,
+          "bias": null,
+          "cells": 100,
+          "covered": 0,
+          "intervals": 0
+        },
+        "list": {
+          "assessed": 100,
+          "bias": -0.0037710031736422353,
+          "cells": 100,
+          "covered": 94,
+          "intervals": 100
+        },
+        "read": {
+          "assessed": 100,
+          "bias": -0.014185200818785364,
+          "cells": 100,
+          "covered": 96,
+          "intervals": 100
+        },
+        "search": {
+          "assessed": 79,
+          "bias": -0.02128158771282878,
+          "cells": 100,
+          "covered": 39,
+          "intervals": 79
+        }
+      },
+      "n_runs": 10,
+      "pass": false,
+      "seed": 91919,
+      "sigma": 0.3,
+      "summary": "bias -0.0132 coverage 394/458 = 0.860",
+      "theta_s": 2.0,
+      "truth": 0.1732050807568877,
+      "v1": {
+        "bias": -0.06514309471328354,
+        "covered": 228,
+        "intervals": 475
+      }
+    },
+    {
+      "classes": {
+        "export": {
+          "assessed": 0,
+          "bias": null,
+          "cells": 100,
+          "covered": 0,
+          "intervals": 0
+        },
+        "list": {
+          "assessed": 100,
+          "bias": null,
+          "cells": 100,
+          "covered": 100,
+          "intervals": 100
+        },
+        "read": {
+          "assessed": 100,
+          "bias": null,
+          "cells": 100,
+          "covered": 99,
+          "intervals": 100
+        },
+        "search": {
+          "assessed": 74,
+          "bias": null,
+          "cells": 100,
+          "covered": 46,
+          "intervals": 74
+        }
+      },
+      "n_runs": 10,
+      "pass": true,
+      "seed": 91920,
+      "sigma": 0.0,
+      "summary": "includes 0 417/454 = 0.919; median 0.0000; max 0.0486",
+      "theta_s": 5.0,
+      "truth": 0.0,
+      "v1": {
+        "bias": null,
+        "covered": 446,
+        "intervals": 473
+      },
+      "zero": {
+        "max_cell_class_pod": 0.04860662970971707,
+        "median": 0.0
+      }
+    },
+    {
+      "classes": {
+        "export": {
+          "assessed": 0,
+          "bias": null,
+          "cells": 100,
+          "covered": 0,
+          "intervals": 0
+        },
+        "list": {
+          "assessed": 100,
+          "bias": -0.011797664153135635,
+          "cells": 100,
+          "covered": 94,
+          "intervals": 100
+        },
+        "read": {
+          "assessed": 100,
+          "bias": -0.002392720891356948,
+          "cells": 100,
+          "covered": 90,
+          "intervals": 100
+        },
+        "search": {
+          "assessed": 83,
+          "bias": -0.053568211054779415,
+          "cells": 100,
+          "covered": 49,
+          "intervals": 83
+        }
+      },
+      "n_runs": 10,
+      "pass": false,
+      "seed": 91921,
+      "sigma": 0.1,
+      "summary": "bias -0.0129 coverage 402/463 = 0.868",
+      "theta_s": 5.0,
+      "truth": 0.07453559924999299,
+      "v1": {
+        "bias": -0.09560684893368392,
+        "covered": 234,
+        "intervals": 480
+      }
+    },
+    {
+      "classes": {
+        "export": {
+          "assessed": 0,
+          "bias": null,
+          "cells": 100,
+          "covered": 0,
+          "intervals": 0
+        },
+        "list": {
+          "assessed": 100,
+          "bias": -0.010557554930511857,
+          "cells": 100,
+          "covered": 95,
+          "intervals": 100
+        },
+        "read": {
+          "assessed": 100,
+          "bias": -0.007077925677134439,
+          "cells": 100,
+          "covered": 95,
+          "intervals": 100
+        },
+        "search": {
+          "assessed": 66,
+          "bias": -0.04359475922669038,
+          "cells": 100,
+          "covered": 38,
+          "intervals": 66
+        }
+      },
+      "n_runs": 10,
+      "pass": true,
+      "seed": 91922,
+      "sigma": 0.15,
+      "summary": "bias -0.0130 coverage 400/443 = 0.903",
+      "theta_s": 5.0,
+      "truth": 0.11180339887498948,
+      "v1": {
+        "bias": -0.08259758304884857,
+        "covered": 254,
+        "intervals": 472
+      }
+    },
+    {
+      "classes": {
+        "export": {
+          "assessed": 0,
+          "bias": null,
+          "cells": 100,
+          "covered": 0,
+          "intervals": 0
+        },
+        "list": {
+          "assessed": 100,
+          "bias": -0.009376868553158321,
+          "cells": 100,
+          "covered": 93,
+          "intervals": 100
+        },
+        "read": {
+          "assessed": 100,
+          "bias": -0.011091590643532797,
+          "cells": 100,
+          "covered": 90,
+          "intervals": 100
+        },
+        "search": {
+          "assessed": 70,
+          "bias": -0.027991878644122867,
+          "cells": 100,
+          "covered": 37,
+          "intervals": 70
+        }
+      },
+      "n_runs": 10,
+      "pass": false,
+      "seed": 91923,
+      "sigma": 0.3,
+      "summary": "bias -0.0109 coverage 386/449 = 0.860",
+      "theta_s": 5.0,
+      "truth": 0.22360679774997896,
+      "v1": {
+        "bias": -0.08026430592907349,
+        "covered": 222,
+        "intervals": 475
+      }
+    },
+    {
+      "classes": {
+        "export": {
+          "assessed": 0,
+          "bias": null,
+          "cells": 100,
+          "covered": 0,
+          "intervals": 0
+        },
+        "list": {
+          "assessed": 100,
+          "bias": null,
+          "cells": 100,
+          "covered": 99,
+          "intervals": 100
+        },
+        "read": {
+          "assessed": 100,
+          "bias": null,
+          "cells": 100,
+          "covered": 99,
+          "intervals": 100
+        },
+        "search": {
+          "assessed": 77,
+          "bias": null,
+          "cells": 100,
+          "covered": 49,
+          "intervals": 77
+        }
+      },
+      "n_runs": 10,
+      "pass": true,
+      "seed": 91924,
+      "sigma": 0.0,
+      "summary": "includes 0 425/456 = 0.932; median 0.0000; max 0.0434",
+      "theta_s": 30.0,
+      "truth": 0.0,
+      "v1": {
+        "bias": null,
+        "covered": 445,
+        "intervals": 475
+      },
+      "zero": {
+        "max_cell_class_pod": 0.04335647334781945,
+        "median": 0.0
+      }
+    },
+    {
+      "classes": {
+        "export": {
+          "assessed": 0,
+          "bias": null,
+          "cells": 100,
+          "covered": 0,
+          "intervals": 0
+        },
+        "list": {
+          "assessed": 100,
+          "bias": -0.008709197310877494,
+          "cells": 100,
+          "covered": 90,
+          "intervals": 100
+        },
+        "read": {
+          "assessed": 100,
+          "bias": 0.023357110805581033,
+          "cells": 100,
+          "covered": 96,
+          "intervals": 100
+        },
+        "search": {
+          "assessed": 69,
+          "bias": -0.00923791432384311,
+          "cells": 100,
+          "covered": 40,
+          "intervals": 69
+        }
+      },
+      "n_runs": 10,
+      "pass": false,
+      "seed": 91925,
+      "sigma": 0.1,
+      "summary": "bias +0.0031 coverage 395/446 = 0.886",
+      "theta_s": 30.0,
+      "truth": 0.09393364366277243,
+      "v1": {
+        "bias": -0.20946139616442572,
+        "covered": 103,
+        "intervals": 473
+      }
+    },
+    {
+      "classes": {
+        "export": {
+          "assessed": 0,
+          "bias": null,
+          "cells": 100,
+          "covered": 0,
+          "intervals": 0
+        },
+        "list": {
+          "assessed": 100,
+          "bias": -0.032100306622501996,
+          "cells": 100,
+          "covered": 90,
+          "intervals": 100
+        },
+        "read": {
+          "assessed": 100,
+          "bias": 0.003062077013930743,
+          "cells": 100,
+          "covered": 91,
+          "intervals": 100
+        },
+        "search": {
+          "assessed": 70,
+          "bias": -0.017807766983355625,
+          "cells": 100,
+          "covered": 41,
+          "intervals": 70
+        }
+      },
+      "n_runs": 10,
+      "pass": false,
+      "seed": 91926,
+      "sigma": 0.15,
+      "summary": "bias -0.0179 coverage 388/449 = 0.864",
+      "theta_s": 30.0,
+      "truth": 0.14090046549415863,
+      "v1": {
+        "bias": -0.2114060132653172,
+        "covered": 85,
+        "intervals": 470
+      }
+    },
+    {
+      "classes": {
+        "export": {
+          "assessed": 0,
+          "bias": null,
+          "cells": 100,
+          "covered": 0,
+          "intervals": 0
+        },
+        "list": {
+          "assessed": 100,
+          "bias": 0.007294459513376582,
+          "cells": 100,
+          "covered": 96,
+          "intervals": 100
+        },
+        "read": {
+          "assessed": 100,
+          "bias": -0.019231437263891624,
+          "cells": 100,
+          "covered": 92,
+          "intervals": 100
+        },
+        "search": {
+          "assessed": 69,
+          "bias": -0.07398255632610555,
+          "cells": 100,
+          "covered": 34,
+          "intervals": 69
+        }
+      },
+      "n_runs": 10,
+      "pass": false,
+      "seed": 91927,
+      "sigma": 0.3,
+      "summary": "bias -0.0127 coverage 392/447 = 0.877",
+      "theta_s": 30.0,
+      "truth": 0.28180093098831727,
+      "v1": {
+        "bias": -0.1863605802865371,
+        "covered": 92,
+        "intervals": 473
+      }
+    },
+    {
+      "classes": {
+        "export": {
+          "assessed": 0,
+          "bias": null,
+          "cells": 100,
+          "covered": 0,
+          "intervals": 0
+        },
+        "list": {
+          "assessed": 100,
+          "bias": null,
+          "cells": 100,
+          "covered": 96,
+          "intervals": 100
+        },
+        "read": {
+          "assessed": 100,
+          "bias": null,
+          "cells": 100,
+          "covered": 100,
+          "intervals": 100
+        },
+        "search": {
+          "assessed": 78,
+          "bias": null,
+          "cells": 100,
+          "covered": 41,
+          "intervals": 78
+        }
+      },
+      "n_runs": 10,
+      "pass": true,
+      "seed": 91928,
+      "sigma": 0.0,
+      "summary": "includes 0 410/454 = 0.903; median 0.0020; max 0.0469",
+      "theta_s": 60.0,
+      "truth": 0.0,
+      "v1": {
+        "bias": null,
+        "covered": 452,
+        "intervals": 473
+      },
+      "zero": {
+        "max_cell_class_pod": 0.04688141101457288,
+        "median": 0.001990520486966083
+      }
+    },
+    {
+      "classes": {
+        "export": {
+          "assessed": 0,
+          "bias": null,
+          "cells": 100,
+          "covered": 0,
+          "intervals": 0
+        },
+        "list": {
+          "assessed": 100,
+          "bias": -0.016527439310651808,
+          "cells": 100,
+          "covered": 95,
+          "intervals": 100
+        },
+        "read": {
+          "assessed": 100,
+          "bias": -0.011033557962416535,
+          "cells": 100,
+          "covered": 90,
+          "intervals": 100
+        },
+        "search": {
+          "assessed": 75,
+          "bias": 0.0006244753109798145,
+          "cells": 100,
+          "covered": 55,
+          "intervals": 75
+        }
+      },
+      "n_runs": 10,
+      "pass": true,
+      "seed": 91929,
+      "sigma": 0.1,
+      "summary": "bias -0.0121 coverage 412/455 = 0.905",
+      "theta_s": 60.0,
+      "truth": 0.09682458365518543,
+      "v1": {
+        "bias": -0.31874245346456687,
+        "covered": 46,
+        "intervals": 474
+      }
+    },
+    {
+      "classes": {
+        "export": {
+          "assessed": 0,
+          "bias": null,
+          "cells": 100,
+          "covered": 0,
+          "intervals": 0
+        },
+        "list": {
+          "assessed": 100,
+          "bias": -0.03422500325087027,
+          "cells": 100,
+          "covered": 89,
+          "intervals": 100
+        },
+        "read": {
+          "assessed": 100,
+          "bias": -0.03647282060294392,
+          "cells": 100,
+          "covered": 83,
+          "intervals": 100
+        },
+        "search": {
+          "assessed": 74,
+          "bias": -0.08947942594693965,
+          "cells": 100,
+          "covered": 41,
+          "intervals": 74
+        }
+      },
+      "n_runs": 10,
+      "pass": false,
+      "seed": 91930,
+      "sigma": 0.15,
+      "summary": "bias -0.0427 coverage 373/454 = 0.822",
+      "theta_s": 60.0,
+      "truth": 0.14523687548277814,
+      "v1": {
+        "bias": -0.3218903892673488,
+        "covered": 26,
+        "intervals": 475
+      }
+    },
+    {
+      "classes": {
+        "export": {
+          "assessed": 0,
+          "bias": null,
+          "cells": 100,
+          "covered": 0,
+          "intervals": 0
+        },
+        "list": {
+          "assessed": 100,
+          "bias": -0.030504810104565423,
+          "cells": 100,
+          "covered": 87,
+          "intervals": 100
+        },
+        "read": {
+          "assessed": 100,
+          "bias": -0.03209022061027707,
+          "cells": 100,
+          "covered": 86,
+          "intervals": 100
+        },
+        "search": {
+          "assessed": 72,
+          "bias": -0.06302429052520635,
+          "cells": 100,
+          "covered": 37,
+          "intervals": 72
+        }
+      },
+      "n_runs": 10,
+      "pass": false,
+      "seed": 91931,
+      "sigma": 0.3,
+      "summary": "bias -0.0326 coverage 379/452 = 0.838",
+      "theta_s": 60.0,
+      "truth": 0.2904737509655563,
+      "v1": {
+        "bias": -0.30422763184577595,
+        "covered": 29,
+        "intervals": 475
+      }
+    }
+  ],
+  "density": [
+    {
+      "assessed_cells": 400,
+      "cells": 400,
+      "class": "read",
+      "expected_mean_w": 16.72,
+      "mean_w": 16.721115842203613,
+      "rate_rps": 55.0,
+      "run_cells": 8000,
+      "usable_run_cells": 8000
+    },
+    {
+      "assessed_cells": 400,
+      "cells": 400,
+      "class": "list",
+      "expected_mean_w": 16.72,
+      "mean_w": 16.724950179079393,
+      "rate_rps": 55.0,
+      "run_cells": 8000,
+      "usable_run_cells": 8000
+    },
+    {
+      "assessed_cells": 394,
+      "cells": 400,
+      "class": "search",
+      "expected_mean_w": 9.68,
+      "mean_w": 9.676909749606525,
+      "rate_rps": 55.0,
+      "run_cells": 8000,
+      "usable_run_cells": 1935
+    },
+    {
+      "assessed_cells": 0,
+      "cells": 400,
+      "class": "export",
+      "expected_mean_w": 0.88,
+      "mean_w": 0.8793360021461513,
+      "rate_rps": 55.0,
+      "run_cells": 8000,
+      "usable_run_cells": 0
+    },
+    {
+      "assessed_cells": 100,
+      "cells": 100,
+      "class": "read",
+      "expected_mean_w": 18.240000000000002,
+      "mean_w": 18.246668103259914,
+      "rate_rps": 60.0,
+      "run_cells": 2000,
+      "usable_run_cells": 2000
+    },
+    {
+      "assessed_cells": 100,
+      "cells": 100,
+      "class": "list",
+      "expected_mean_w": 18.240000000000002,
+      "mean_w": 18.255115714257723,
+      "rate_rps": 60.0,
+      "run_cells": 2000,
+      "usable_run_cells": 2000
+    },
+    {
+      "assessed_cells": 100,
+      "cells": 100,
+      "class": "search",
+      "expected_mean_w": 10.56,
+      "mean_w": 10.559611473768955,
+      "rate_rps": 60.0,
+      "run_cells": 2000,
+      "usable_run_cells": 1747
+    },
+    {
+      "assessed_cells": 0,
+      "cells": 100,
+      "class": "export",
+      "expected_mean_w": 0.96,
+      "mean_w": 0.9639104544052688,
+      "rate_rps": 60.0,
+      "run_cells": 2000,
+      "usable_run_cells": 0
+    },
+    {
+      "assessed_cells": 100,
+      "cells": 100,
+      "class": "read",
+      "expected_mean_w": 19.76,
+      "mean_w": 19.732323361055197,
+      "rate_rps": 65.0,
+      "run_cells": 2000,
+      "usable_run_cells": 2000
+    },
+    {
+      "assessed_cells": 100,
+      "cells": 100,
+      "class": "list",
+      "expected_mean_w": 19.76,
+      "mean_w": 19.742967329377834,
+      "rate_rps": 65.0,
+      "run_cells": 2000,
+      "usable_run_cells": 2000
+    },
+    {
+      "assessed_cells": 100,
+      "cells": 100,
+      "class": "search",
+      "expected_mean_w": 11.44,
+      "mean_w": 11.445542349288361,
+      "rate_rps": 65.0,
+      "run_cells": 2000,
+      "usable_run_cells": 1996
+    },
+    {
+      "assessed_cells": 0,
+      "cells": 100,
+      "class": "export",
+      "expected_mean_w": 1.04,
+      "mean_w": 1.0417842707701133,
+      "rate_rps": 65.0,
+      "run_cells": 2000,
+      "usable_run_cells": 0
+    }
+  ],
+  "pass": false,
+  "replicates": 20
+}
