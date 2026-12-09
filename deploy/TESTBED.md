@@ -1596,3 +1596,15 @@ were never recorded. No calibration value changed; no admission retry; no pilot.
 SHA-256 `e726f7dcd3e8382b90077046e5d75e3cf0caf70bc27b5fc7d3f1256508b045a5` (runs, before/after facts, the five
 redeploy logs and deploy records, b0-idle logs, host sampler). Session total 2026-12-09 12:45:27 – ≈ 15:35 UTC
 (≈ 2.8 h ≈ 11.3 core-hours).
+
+**(d) amendment note, 2026-12-09 (D-066; amends D-058 (d) stage 6 and D-064's "admission at R_B0"; triggered by the
+failed admission 92200 above, which stays on record as REFUSED).** Stage 6 `calibration_check` now runs **one
+`test_svc_healthy.sh` run in mode `it`, 240 s with a 60 s warm-up, sampler on, always at 55 req/s** (whatever the
+campaign's rate; `--rate` is recorded only, as `campaign_rate`; `check_rate` 55) and compares list / search / export
+with **the qualified host's measured means at 55 req/s — 32.838 / 73.571 / 270.070 ms** (P-OPS1a series 91820–91839,
+§13.6, mean of the 20 runs' class means; archive SHA-256 checked 2026-12-09), tolerance ±15 % unchanged, plus "PASS 6/6
+checks" and the D-062 editor cap. The verdict line must read `IT svc_healthy (it): PASS 6/6 checks` (a calibration-mode
+run no longer counts). The admission JSON records the **host descriptors** of the check run (report-only): c_w and
+Postgres CPU per request, beside the series values 6.878 ms and 7.77 ms. Stages 1–5 and every refusal reason are
+unchanged. Code: `tools/it/host_admission.py` (`REFERENCE_MS`, `CHECK_RATE`, `CHECK_MODE`, `host_descriptors`); tests
+`tools/it/tests/test_host_admission.py` (34 passed).

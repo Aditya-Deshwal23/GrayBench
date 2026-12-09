@@ -1,7 +1,7 @@
 """Session admission before a measured campaign on the codespace host (P-OPS1b, D-058 (d)).
 
-  host_admission.py --campaign-dir <.graybench-data/…> --rate <req/s> --seed <seed>
-                    --idle-timeout-min <min> --billing free|paid
+  host_admission.py --campaign-dir <.graybench-data/…> --seed <seed>
+                    --idle-timeout-min <min> --billing free|paid [--rate <campaign req/s>]
                     [--host-sampler-out <host.jsonl>] [--out <admission.json>]
                     [--experiment <name>]
 
@@ -25,12 +25,17 @@ D-058 (d): never recalibrate inside a campaign) and the later stages are NOT RUN
   kind_up            tools/it/test_kind_up.sh: "IT kind_up: PASS" and "check svc_pods: PASS 5/5".
   host_sampler       tools/it/host_sampler.py is running: the newest start record in its file has
                      this boot_id, no stop record follows it, the newest sample is ≤ 5 s old.
-  calibration_check  one tools/it/test_svc_healthy.sh run in calibration mode, 90 s with a 30 s
-                     warm-up, sampler on, at the campaign's rate and the given seed, output under
-                     <campaign-dir>/admission/: "PASS 6/6 checks" and list / search / export means
-                     within ±15 % of 35 / 70 / 260 ms; and (P-M2.3b, D-062) the run's measured
-                     window within the editor cap (host sampler "editor" records: editor mean
-                     ≤ 0.05 cores, no 5 s interval above 0.25; "no data" refuses too).
+  calibration_check  (D-066, 2026-12-09; amends D-058 (d) stage 6) one tools/it/test_svc_healthy.sh
+                     run in mode it, 240 s with a 60 s warm-up, sampler on, always at 55 req/s
+                     (the reference's rate, whatever the campaign's rate; --rate is recorded
+                     only) and the given seed, output under <campaign-dir>/admission/: "PASS 6/6
+                     checks" and list / search / export means within ±15 % of the qualified
+                     host's measured means at 55 req/s (REFERENCE_MS: P-OPS1a series
+                     91820–91839, mean of the 20 run means; not the design targets 35 / 70 /
+                     260 ms); and (P-M2.3b, D-062) the run's measured window within the editor
+                     cap (host sampler "editor" records: editor mean ≤ 0.05 cores, no 5 s
+                     interval above 0.25; "no data" refuses too). Host descriptors (D-066 (3),
+                     report-only): c_w and Postgres CPU per request of the check run.
 
 Writes the JSON result (default <campaign-dir>/admission-<UTC>.json) and prints one line per
 stage. Exit 0 = admitted, 1 = refused. The evaluate_* functions are pure (unit tests:
@@ -64,10 +69,17 @@ ADMITTED = {
     "billing": "free",
 }
 PROFILE = "m4"
-TARGET_MS = {"list": 35.0, "search": 70.0, "export": 260.0}  # D-027 targets; D-058 (d)
+# D-066: the qualified host's measured class means at 55 req/s — P-OPS1a qualification series
+# 91820–91839 (deploy/TESTBED.md §13.6; archive p-ops1a.tar.gz, SHA-256 3b8675f4…c50609), mean
+# of the 20 runs' class means (mode it, 240 s, 60 s warm-up). Replaces D-058 (d)'s design
+# targets 35 / 70 / 260 ms.
+REFERENCE_MS = {"list": 32.838, "search": 73.571, "export": 270.070}
+REFERENCE_DESCRIPTORS = {"c_w_ms": 6.878, "postgres_cpu_per_request_ms": 7.77}  # same series
 TOLERANCE = 0.15
-CAL_DURATION_S = 90
-CAL_WARMUP_S = 30
+CHECK_RATE = 55  # D-066 (2): always the reference's rate
+CHECK_MODE = "it"
+CAL_DURATION_S = 240
+CAL_WARMUP_S = 60
 SAMPLER_MAX_AGE_S = 5.0
 STAGES = ("host_facts", "deploy_record", "images", "kind_up", "host_sampler", "calibration_check")
 RECORD_FORMAT = "graybench-deploy-record v1"
@@ -310,22 +322,43 @@ def evaluate_host_sampler(lines: list[str] | None, boot_id: str, now: float) -> 
 
 def evaluate_calibration(output: str, report: dict[str, Any] | None) -> list[str]:
     r = []
-    if not re.search(r"^IT svc_healthy \(calibration\): PASS 6/6 checks", output, re.M):
+    if not re.search(rf"^IT svc_healthy \({CHECK_MODE}\): PASS 6/6 checks", output, re.M):
         last = [x for x in output.splitlines() if x.startswith("IT svc_healthy")]
         r.append(f"calibration_verdict: {last[-1] if last else 'no verdict line'}")
     if report is None:
         r.append("calibration_report: no svc_report.json")
         return r
     by = {c.get("class"): c for c in report.get("classes", [])}
-    for cls, tgt in TARGET_MS.items():
+    for cls, ref in REFERENCE_MS.items():
         mean = (by.get(cls) or {}).get("mean_ms")
         if not isinstance(mean, (int, float)) or mean != mean:
             r.append(f"calibration_mean: {cls} has no mean")
             continue
-        dev = mean / tgt - 1
+        dev = mean / ref - 1
         if abs(dev) > TOLERANCE:
-            r.append(f"calibration_mean: {cls} {mean:.2f} ms is {dev:+.1%} vs {tgt:g} ms (±15 %)")
+            r.append(
+                f"calibration_mean: {cls} {mean:.2f} ms is {dev:+.1%} vs the qualified host's "
+                f"{ref:g} ms (±15 %)"
+            )
     return r
+
+
+def host_descriptors(
+    cw_ms: float | None, containers: dict[str, dict[str, Any]], window_s: float, n_w: int
+) -> dict[str, Any]:
+    """D-066 (3), report-only: c_w and Postgres CPU per request (Postgres container cores over the
+    measured window × window ÷ window requests), each beside the series reference."""
+    pg = [
+        v["cores"]
+        for v in containers.values()
+        if v.get("role") == "postgres" and v.get("container") == "postgres"
+    ]
+    pg_ms = pg[0] * window_s * 1e3 / n_w if pg and n_w > 0 and window_s > 0 else None
+    return {
+        "c_w_ms": cw_ms,
+        "postgres_cpu_per_request_ms": pg_ms,
+        "reference": REFERENCE_DESCRIPTORS,
+    }
 
 
 def evaluate_calibration_editor(ew: dict[str, Any] | None) -> list[str]:
@@ -397,7 +430,8 @@ def admit(a: argparse.Namespace, root: str) -> dict[str, Any]:
         "time_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now)),
         "admitted_host": ADMITTED,
         "campaign_dir": a.campaign_dir,
-        "rate": a.rate,
+        "campaign_rate": getattr(a, "rate", None),
+        "check_rate": CHECK_RATE,
         "seed": a.seed,
         "experiment": getattr(a, "experiment", ""),
         "declared": {"idle_timeout_min": a.idle_timeout_min, "billing": a.billing},
@@ -432,8 +466,8 @@ def admit(a: argparse.Namespace, root: str) -> dict[str, Any]:
         data = os.path.join(root, ".graybench-data")
         sub = os.path.relpath(os.path.join(os.path.abspath(a.campaign_dir), "admission"), data)
         env = {
-            "SVC_IT_MODE": "calibration",
-            "SVC_IT_RATE": str(a.rate),
+            "SVC_IT_MODE": CHECK_MODE,
+            "SVC_IT_RATE": str(CHECK_RATE),
             "SVC_IT_SEED": str(a.seed),
             "SVC_IT_DURATION_S": str(CAL_DURATION_S),
             "SVC_IT_WARMUP_S": str(CAL_WARMUP_S),
@@ -448,6 +482,7 @@ def admit(a: argparse.Namespace, root: str) -> dict[str, Any]:
         ]
         reasons = evaluate_calibration(out, report)
         ew = None
+        desc: dict[str, Any] | None = None
         if m and os.path.exists(m[-1]):
             sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
             import qualification_report as qr  # noqa: PLC0415
@@ -457,10 +492,17 @@ def admit(a: argparse.Namespace, root: str) -> dict[str, Any]:
                 ew = qr.editor_window(
                     qr.parse_editor_records(a.host_sampler_out), run["t_s"], run["t_e"]
                 )
+                if run["recs"]:
+                    desc = host_descriptors(
+                        qr.svc_cpu_per_request_window(run),
+                        qr.container_window(run),
+                        run["t_e"] - run["t_s"],
+                        run["n_w"],
+                    )
             except (OSError, ValueError, KeyError) as e:
                 ew = {"verdict": "no data", "error": str(e)}
         reasons += evaluate_calibration_editor(ew)
-        return reasons, {"env": env, "lines": lines, "editor": ew}
+        return reasons, {"env": env, "lines": lines, "editor": ew, "host_descriptors": desc}
 
     failed = None
     for name in STAGES:
@@ -485,7 +527,7 @@ def admit(a: argparse.Namespace, root: str) -> dict[str, Any]:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--campaign-dir", required=True)
-    ap.add_argument("--rate", type=int, required=True)
+    ap.add_argument("--rate", type=int, default=None, help="campaign rate (recorded only, D-066)")
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument("--idle-timeout-min", type=int, required=True)
     ap.add_argument("--billing", choices=("free", "paid"), required=True)

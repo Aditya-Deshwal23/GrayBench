@@ -272,11 +272,11 @@ def test_host_sampler() -> None:
     assert codes(ha.evaluate_host_sampler(stale, BOOT, NOW)) == ["sampler_stale"]
 
 
-CAL_PASS = "check slo: PASS …\nIT svc_healthy (calibration): PASS 6/6 checks\n"
+CAL_PASS = "check slo: PASS …\nIT svc_healthy (it): PASS 6/6 checks\n"  # D-066: mode it
 
 
 def cal_report(
-    list_ms: float = 32.37, search_ms: float = 69.74, export_ms: float = 268.93
+    list_ms: float = 32.838, search_ms: float = 73.571, export_ms: float = 270.070
 ) -> dict[str, Any]:
     return {
         "classes": [
@@ -289,17 +289,25 @@ def cal_report(
 
 
 def test_calibration_check() -> None:
-    assert ha.evaluate_calibration(CAL_PASS, cal_report()) == []  # run 91805's means
-    assert ha.evaluate_calibration(CAL_PASS, cal_report(40.2, 59.6, 298.9)) == []  # near the edges
-    fail = "IT svc_healthy (calibration): FAIL 3/6 checks failed: slo non2xx pod_echo\n"
+    assert ha.REFERENCE_MS == {"list": 32.838, "search": 73.571, "export": 270.070}  # D-066
+    assert ha.evaluate_calibration(CAL_PASS, cal_report()) == []  # the series reference itself
+    edges = cal_report(32.838 * 0.851, 73.571 * 1.149, 270.070 * 0.851)  # −14.9 % / +14.9 %
+    assert ha.evaluate_calibration(CAL_PASS, edges) == []
+    # today's diagnostic list 29.00 ms (−17.1 % vs the design target 35): −11.7 % vs the reference
+    assert ha.evaluate_calibration(CAL_PASS, cal_report(list_ms=29.00)) == []
+    fail = "IT svc_healthy (it): FAIL 3/6 checks failed: slo non2xx pod_echo\n"
     assert codes(ha.evaluate_calibration(fail, cal_report())) == ["calibration_verdict"]
     assert codes(ha.evaluate_calibration("", cal_report())) == ["calibration_verdict"]
+    old_mode = "IT svc_healthy (calibration): PASS 6/6 checks\n"  # D-058's 90 s run: not the check
+    assert codes(ha.evaluate_calibration(old_mode, cal_report())) == ["calibration_verdict"]
     assert codes(ha.evaluate_calibration(CAL_PASS, None)) == ["calibration_report"]
-    r = ha.evaluate_calibration(CAL_PASS, cal_report(list_ms=42.44))  # run 91804: list +21.3 %
-    assert codes(r) == ["calibration_mean"] and "list" in r[0] and "+21.3%" in r[0]
-    r = ha.evaluate_calibration(CAL_PASS, cal_report(search_ms=49.09))  # run 91803: search −29.9 %
+    r = ha.evaluate_calibration(CAL_PASS, cal_report(list_ms=32.838 * 0.849))  # −15.1 %
+    assert codes(r) == ["calibration_mean"] and "list" in r[0] and "-15.1%" in r[0]
+    r = ha.evaluate_calibration(CAL_PASS, cal_report(list_ms=42.44))  # run 91804's list: +29.2 %
+    assert codes(r) == ["calibration_mean"] and "+29.2%" in r[0] and "32.838" in r[0]
+    r = ha.evaluate_calibration(CAL_PASS, cal_report(search_ms=49.09))  # run 91803: search −33.3 %
     assert codes(r) == ["calibration_mean"] and "search" in r[0]
-    r = ha.evaluate_calibration(CAL_PASS, cal_report(export_ms=316.89))  # run 91801: export +21.9 %
+    r = ha.evaluate_calibration(CAL_PASS, cal_report(export_ms=316.89))  # run 91801: export +17.3 %
     assert codes(r) == ["calibration_mean"] and "export" in r[0]
     nan = cal_report()
     nan["classes"][1]["mean_ms"] = float("nan")
@@ -355,13 +363,17 @@ def test_admit_runs_stages_in_order(
         billing="free",
         host_sampler_out=str(host),
     )
+    # a campaign rate other than 55: recorded, but the check still runs at 55 (D-066)
+    args.rate = 60
     res = ha.admit(args, str(tmp_path))
+    assert res["campaign_rate"] == 60 and res["check_rate"] == 55
     # the stub returns kind_up output to the calibration run too: no PASS 6/6 there
     assert [c["status"] for c in res["checks"]] == ["PASS"] * 5 + ["FAIL"]
     assert res["stop"]["stage"] == "calibration_check"
     cal = res["checks"][-1]
-    assert cal["env"]["SVC_IT_MODE"] == "calibration" and cal["env"]["SVC_IT_RATE"] == "55"
-    assert cal["env"]["SVC_IT_DURATION_S"] == "90" and cal["env"]["SVC_IT_WARMUP_S"] == "30"
+    assert cal["env"]["SVC_IT_MODE"] == "it" and cal["env"]["SVC_IT_RATE"] == "55"
+    assert cal["env"]["SVC_IT_DURATION_S"] == "240" and cal["env"]["SVC_IT_WARMUP_S"] == "60"
+    assert cal["host_descriptors"] is None  # no run directory in the stub
     assert cal["env"]["SVC_IT_OUT_SUBDIR"] == "campaign/admission"
 
 
@@ -380,3 +392,20 @@ def test_calibration_editor() -> None:
     assert ha.evaluate_calibration_editor({"verdict": "within cap"}) == []
     for ew in ({"verdict": "noise-void", "editor_mean_cores": 0.09}, {"verdict": "no data"}, None):
         assert codes(ha.evaluate_calibration_editor(ew)) == ["calibration_editor"]
+
+
+# --- D-066 (3): host descriptors (report-only) ----------------------------------------------------
+
+
+def test_host_descriptors() -> None:
+    ctr = {
+        "postgres-x/postgres": {"role": "postgres", "container": "postgres", "cores": 0.4336},
+        "postgres-x/exporter": {"role": "postgres", "container": "exporter", "cores": 0.5},
+        "svc-a/svc": {"role": "svc", "container": "svc", "cores": 0.27},
+    }
+    d = ha.host_descriptors(6.820, ctr, 60.0, 3271)  # run 91810: 54.52 req/s × 60 s
+    assert d["c_w_ms"] == 6.820
+    assert d["postgres_cpu_per_request_ms"] == pytest.approx(0.4336 * 60 * 1e3 / 3271)
+    assert d["reference"] == {"c_w_ms": 6.878, "postgres_cpu_per_request_ms": 7.77}
+    assert ha.host_descriptors(None, {}, 60.0, 3271)["postgres_cpu_per_request_ms"] is None
+    assert ha.host_descriptors(6.8, ctr, 60.0, 0)["postgres_cpu_per_request_ms"] is None
