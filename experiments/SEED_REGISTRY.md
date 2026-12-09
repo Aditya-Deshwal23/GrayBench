@@ -122,3 +122,9 @@ session's admission uses 92200; the pilot runs 90900–90908 in full as declared
 Usage note (2026-12-09, P-M2.3b resume, stop): **92200 used** — the admission's calibration-check run of this session
 (`deploy/TESTBED.md` §13.8 stop record; admission refused at `calibration_check`, list mean −15.8 %); never B0 or pilot
 data. The next unused admission seed is **92201**. Pilot seeds 90900–90909 are still **unused** (no pilot run).
+
+Registration (2026-12-09, P-M2.3b resume — admission-refusal diagnostic, before first use):
+
+| Range | Use | Source | Registered |
+|---|---|---|---|
+| 92300–92399 | **Diagnostic of the 2026-12-09 B0 admission refusal** (list −15.8 % at `calibration_check`): calibration-mode `svc_healthy` checks at 55 req/s exactly as the admission's (90 s, 30 s warm-up, sampler on, D-062 editor cap; a noise-void run is repeated once with the same seed), on the session's B0 deployment without redeploy or calibration change; 92300–92304 = the five checks; 92305–92399 spare. Diagnostic only: never B0, pilot or admission data, never used to recalibrate | user, 2026-12-09 (reply to the P-M2.3b resume stop: "option 2 … Register a new diagnostic seed block before use") | 2026-12-09, before first use |
