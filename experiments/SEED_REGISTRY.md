@@ -114,3 +114,7 @@ Registration (2026-12-08, P-M2.3b Phase 0, before first use; D-063):
 Usage note (2026-12-08, P-M2.3b Phase 0, D-063): within the registered pilot block 90900–90909, seeds 90900–90908 are the
 nine pilot runs (rates 55, 60, 65 interleaved; a noise-void run is repeated with the same seed, D-062) and 90909 seeds
 the target-pod draw (no run). Pilot data are labelled "pilot, not B0" and never enter B0.
+
+Usage note (2026-12-09, P-M2.3b resume, Phase R): the interrupted P-M2.3b session of 2026-12-08 used **no** seed of
+90900–90909 or 92200–92299 (no admission and no pilot run; `deploy/TESTBED.md` §13.8 interruption record). This
+session's admission uses 92200; the pilot runs 90900–90908 in full as declared (D-063); 90909 stays the target-pod draw.

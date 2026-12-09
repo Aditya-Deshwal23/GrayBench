@@ -1395,3 +1395,46 @@ a quiet host), CPU / IO / memory PSI some and full, host busy cores, load1. Per 
 the laptop (for example `gh codespace cp -c <codespace> 'remote:<path>' <laptop dir>`) and check the hash there
 before the codespace is deleted; the laptop path goes in `LOCAL_PATHS.md`. Record each session's start and end (UTC)
 and its core-hours (4 × hours).
+
+**Interruption record, 2026-12-09 (P-M2.3b resume, Phase R; written before any measured run of this session).**
+*The interrupted session.* P-M2.3b, 2026-12-08 15:44–18:49 UTC (Claude Code transcript `c4b422a2…`, last entry
+18:49:49 UTC), codespace `redesigned-giggle-wr5g67qgpgqp2vvqg`, boot_id `6fdf86e7-e3fc-4e7d-b6bc-5e5d909272bb`
+(EPYC 7763, from the facts records of its editor-check sampler file). It pushed `4c742ff` (Phase 0), `d547999`
+(Phase 1 tools) and `243553c` (runner seed groups); CI 48131319433, 48132801308 and 48133311674 all concluded
+**success** (checked 2026-12-09). It merged the D-062 machine settings into `~/.vscode-remote/data/Machine/settings.json`
+(`files.watcherExclude` + `"**/.graybench-data/**": true`, `git.autofetch: false`; SHA-256 `970f4ef3…1cdeb` →
+`1883fac6…65ac6`; this note did not exist then). Its **editor check** (no testbed load, cluster up; window
+2026-12-08 18:43:15–18:45:15 UTC after a 60 s settle; `.graybench-data/host/p-m2.3b-editor-check.jsonl`, 229 lines,
+SHA-256 `266f0c2b…1e875b`; recomputed 2026-12-09 with `qualification_report.py editor`): 24 editor records, 1 extension
+host, editor mean **0.0614 cores** (cap 0.05), max 5 s 0.106 cores (cap 0.25), agent mean 0.0214 / max 0.030 cores
+⇒ **over the cap**. Cause found there: VS Code's port-candidate scan in the extension host (`ls -l /proc/[0-9]*/fd/[0-9]*
+| grep socket:` and `ps -F -A -l | grep root`, repeated every max(20 × scan time, 2 s) ≈ 5–7 s). The session stopped as
+its prompt required and asked the user whether to disable auto-forward; the question stayed unanswered and the codespace
+stopped. **Not done by it:** image build, deploy (no deploy record), admission (no admission JSON; seed 92200 unused),
+host sampler for a campaign, pilot (no `.graybench-data/b0-realism/`; seeds 90900–90909 unused), receipts under
+`b0-idle` (none). **Rule applied** (resume prompt): its pilot counts only if it completed in that boot with a deploy
+record, an admission PASS within the editor cap, 9 valid runs and complete host records; **no pilot ran**, so nothing
+counts and there is no pilot data to void or move; the pilot runs in full in this session with the same seeds and rates
+(90900–90908 at 55, 60, 65 interleaved) and the admission uses 92200. The editor-check file is kept in place, listed
+here, superseded by this session's check and packed with this session's data.
+*A second, empty attempt.* 2026-12-09 12:36–12:39 UTC (transcript `2a70d7fa…`), boot_id `d0291b82-…` (booted
+09:51:31 UTC): `lscpu` showed **AMD EPYC 9V74 80-Core Processor** (topology 1 × 2 × 2) ⇒ not admitted under D-058 (a);
+it stopped at the opening check and changed nothing. The user restarted the codespace.
+*This session.* boot_id `7013e086-9ef6-4ba9-83ff-a0aa206f7d48` (kernel up 2026-12-09 11:30:34 UTC, container started
+12:43:01 UTC), `AMD EPYC 7763 64-Core Processor`, 1 × 2 × 2, nproc 4, kernel 6.8.0-1070-azure; HEAD = origin/main
+`243553c`, clean; `make verify-frozen` ALL OK. The kind node containers had exited (255) at the restart and could not
+be started (`docker start`: "RWLayer of container … is unexpectedly nil"); recreated with `make kind-down && make
+kind-up` (user decision 2026-12-09; host run data untouched): nodes created 12:57:15 UTC, `up: done` 12:59:32 UTC, exit 0.
+*User decisions in this session (before the editor check), quoted from the answers:* (1) "Disable auto-forward":
+`"remote.autoForwardPorts": false` merged into the machine settings (SHA-256 `1883fac6…65ac6` → `ecba5c09…bac54`,
+12:55:17 UTC); after the user's "Developer: Reload Window" the scan still ran (extension host own 0.032 + reaped children
+0.015 cores over 30 s, the 2026-12-08 level), because VS Code keeps the process-based port finder on while a tunnel
+provider exists (Codespaces registers one). (2) "Add it as in option 1, but before re-measuring ask me to run Developer:
+Reload Window … scan stopped ⇒ go to EDITOR CHECK; still running ⇒ STOP before the check and report":
+`"remote.autoForwardPortsSource": "output"` merged (→ `b05b7ad1…16d88`, 13:33:02 UTC); after the second reload
+(extension host started 13:34:29 UTC) 30 s showed **no `ps`/`ls` children and 0.0000 cores of reaped children**
+(extension host own 0.035 cores, shortly after its start) ⇒ scan stopped. Full content after: the 2026-12-08 file plus
+the two keys, nothing else changed. (3) "Cluster+deploy first": the cluster is restored, images built and the B0
+deployment made **before** the editor check, so the check sees the pilot's process load. (4) F-CPU at the budget v3 svc
+limit (for PREREG-B0 Revision 6): "1 burner goroutine (⌈2 × 0.21⌉ = ⌈0.42⌉, min 1), GOMAXPROCS 1 during the fault,
+§13.4's factor kept verbatim and the rounding stated as a known difference … reasoning, not measurement."
