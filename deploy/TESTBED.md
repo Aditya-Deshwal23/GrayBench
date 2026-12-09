@@ -1538,3 +1538,15 @@ then passed 30/30 in isolation (`-race -count=30`) and the full `make check` pas
 success. Intermittent; open item. *Data:* `.graybench-data/archive/p-m2.3b-diag-20261209.tar.gz`, 3 484 092 bytes, 106
 entries, SHA-256 `9208bb6366ad42df130b4f5ff86f0aa8b9117e5cc1fd0957528f9edb25cf720d` (diag runs, b0-idle receipts and
 fault logs, diag host sampler). Session total 2026-12-09 12:45:27 – ≈ 15:00 UTC (≈ 2.25 h ≈ 9 core-hours).
+
+**History test — decision rule, recorded 2026-12-09 before any redeploy (user instruction; diagnostic only — not B0,
+not a pilot; no calibration change, no admission retry).** Question: does the list shift of the diagnostic above come
+from the database history or from the machine? Method (user): (1) record the items table and index facts (heap pages,
+index size, dead tuples, all-visible pages, WAL size) and one `EXPLAIN (ANALYZE, BUFFERS)` of the list query; (2)
+redeploy five times with no change (`TESTBED_PROFILE=m4 TESTBED_HOST=cs-epyc7763 TESTBED_EXPERIMENT=b0
+tools/deploy-testbed.sh`, the same images `d6816b35449f`), so the post-upgrade migrate hook re-runs `migrate.sql` on the
+live database with the same Postgres pod, as in P-OPS1a's calibration redeploys; (3) the same facts and EXPLAIN again;
+(4) five calibration-mode checks at 55 req/s exactly as the diagnostic's, seeds **92305–92309** (next in the registered
+diagnostic block), 30 s idle, D-062 editor cap. **Rule, quoted from the user:** "pooled list mean after the reloads at or
+above 31.2 ms (−11 % of 35) ⇒ database history is the main cause; at or below 30.1 ms (−14 %) ⇒ the machine; in
+between ⇒ unclear." Pooled list mean = the mean of the five runs' list means (as in the diagnostic table above).
