@@ -131,3 +131,6 @@ Registration (2026-12-09, P-M2.3b resume — admission-refusal diagnostic, befor
 
 Usage note (2026-12-09, admission-refusal diagnostic): 92300–92304 used, one run each, no repeat (0 noise-void);
 92305–92399 unused. `deploy/TESTBED.md` §13.8 diagnostic record.
+
+Usage note (2026-12-09, history test): 92305–92309 used, one run each, no repeat (0 noise-void; 92306 FAIL 2/6, one
+read 504, kept); 92310–92399 unused. `deploy/TESTBED.md` §13.8 history-test result.

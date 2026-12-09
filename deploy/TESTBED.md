@@ -1550,3 +1550,49 @@ live database with the same Postgres pod, as in P-OPS1a's calibration redeploys;
 diagnostic block), 30 s idle, D-062 editor cap. **Rule, quoted from the user:** "pooled list mean after the reloads at or
 above 31.2 ms (−11 % of 35) ⇒ database history is the main cause; at or below 30.1 ms (−14 %) ⇒ the machine; in
 between ⇒ unclear." Pooled list mean = the mean of the five runs' list means (as in the diagnostic table above).
+
+**History test — result, 2026-12-09 (diagnostic only — not B0, not a pilot; `K8S`; rule recorded above in `bdf5e3d`
+before any redeploy).** *(1) Before* (15:11:14 UTC, Postgres pod `a4b1ce3c`, postmaster 13:50:29): items relpages 7 408,
+relallvisible 7 408, 60 686 336 bytes; items_pkey 551 pages, 4 513 792 bytes; n_live_tup 200 000, n_dead_tup 0,
+n_tup_upd 0, n_tup_del 0; vacuum_count 1, analyze_count 1 (13:51:06); WAL: `pg_stat_wal.wal_bytes` 100 718 360, LSN
+`0/715FAA0` (118 880 928), pg_wal directory 117 440 512 bytes; `EXPLAIN (ANALYZE, BUFFERS)` of the list query (LIMIT
+7 000): Index Scan using items_pkey, shared hit=282, execution 14.414 ms. *(2) Five no-change redeploys*
+(`TESTBED_PROFILE=m4 TESTBED_HOST=cs-epyc7763 TESTBED_EXPERIMENT=b0 tools/deploy-testbed.sh`, images
+`d6816b35449f`), 15:11:20–15:12:40 UTC, each exit 0, helm revisions 2–6 (deploy records `deploy-20261209t151139z` …
+`t151240z`, git `bdf5e3d`); the post-upgrade migrate hook re-ran `migrate.sql` five times (pods started 15:11:22,
+15:11:41, 15:11:55, 15:12:10, 15:12:25; each logged 200 000 rows, content md5 `c2493c97…fed58`); the same Postgres pod
+`a4b1ce3c` and the same five svc pods throughout (start 13:50:12, 0 restarts). Difference from P-OPS1a: there the
+re-runs were minutes apart with calibration runs between them; here seconds apart with no load. *(3) After* (15:12:46
+UTC): items relpages 7 408, relallvisible 7 408, 60 686 336 bytes; items_pkey 551 pages, 4 513 792 bytes; n_dead_tup 0,
+n_tup_upd 0, n_tup_del 0; vacuum_count 6, analyze_count 6 (last 15:12:32); WAL: `wal_bytes` 214 983 716 (**+114.3 MB**;
+P-OPS1a's five re-runs added ≈ 234.7 MB, 100.75 → 335.49 MB), LSN `0/E092750` (235 480 912), pg_wal directory
+134 217 728 bytes; EXPLAIN identical plan, shared hit=282, execution 14.111 ms. The table and index facts did not
+change. *(4) Five calibration-mode checks*, seeds 92305–92309, exactly as the diagnostic's (one detached job
+15:13:57–15:25:02 UTC; host sampler `.graybench-data/host/p-m2.3b-history-host.jsonl`), all within the editor cap
+(editor mean 0.0022–0.0161 cores, max 5 s ≤ 0.092), 0 noise-void; 4 PASS 6/6, **92306 FAIL 2/6** (`non2xx`,
+`pod_echo`): one 504 of 4 986 requests — lid `92306-4040`, class read, sent at 72.3 s (measured window), done after
+304 ms against read's 300 ms route timeout, no pod header; SLO and rate checks passed.
+
+| Run | Req/s (window) | Means read / list / search / export (ms) | list / search / export vs 35 / 70 / 260 | c_w (ms) | Postgres ctr cores | Postgres CPU/req (ms) |
+|---|---|---|---|---|---|---|
+| 92305 | 56.90 | 3.00 / 30.83 / 71.27 / 252.56 | −11.9 % / +1.8 % / −2.9 % | 6.661 | 0.4152 | 7.297 |
+| 92306 (FAIL 2/6, one read 504) | 55.23 | 2.45 / 28.95 / 70.69 / 268.41 | −17.3 % / +1.0 % / +3.2 % | 6.738 | 0.3857 | 6.983 |
+| 92307 | 54.25 | 2.94 / 30.09 / 73.95 / 283.78 | −14.0 % / +5.6 % / +9.1 % | 7.094 | 0.3890 | 7.171 |
+| 92308 | 55.18 | 2.96 / 27.60 / 70.45 / 270.83 | −21.2 % / +0.6 % / +4.2 % | 6.723 | 0.3983 | 7.217 |
+| 92309 | 53.77 | 2.39 / 28.37 / 69.78 / 256.81 | −18.9 % / −0.3 % / −1.2 % | 6.649 | 0.3723 | 6.924 |
+| **pooled 92305–92309, after the reloads** | — | 2.75 / **29.17** / 71.23 / 266.48 | **−16.7 %** / +1.8 % / +2.5 % | 6.77 (6.65–7.09) | 0.392 | 7.12 (6.92–7.30) |
+| pooled without 92306 | — | 2.82 / 29.22 / 71.36 / 265.99 | −16.5 % / +1.9 % / +2.3 % | 6.78 | 0.394 | 7.15 |
+| tidy database, 92300–92304 (above) | — | 3.23 / 29.00 / 71.49 / 272.43 | −17.1 % / +2.1 % / +4.8 % | 6.79 (6.52–7.15) | 0.389 | 7.18 (7.00–7.52) |
+| §13.5 91810 (qualification, 55 req/s) | 54.52 | 3.36 / 33.27 / 72.90 / 269.52 | −5.0 % / +4.1 % / +3.7 % | 6.820 | 0.4336 | 7.953 |
+| §13.5 91805 (qualification, 50 req/s) | 50.13 | 3.48 / 32.37 / 69.74 / 268.93 | −7.5 % / −0.4 % / +3.4 % | 6.859 | 0.3993 | 7.964 |
+| §13.6 series (mode it, 240 s, 20 runs) | — | list 32.84 (30.09–34.88) | list −6.2 % | 6.88 (6.68–7.02) | — | 7.77 (7.57–7.98) |
+
+**Verdict by the recorded rule:** pooled list mean after the reloads **29.17 ms ≤ 30.1 ms ⇒ "the machine"** (29.22 ms
+without 92306: same verdict). Five migrate re-runs on the live database changed neither the table facts nor list
+(29.17 vs 29.00 ms tidy) nor Postgres CPU per request (7.12 vs 7.18 ms). Limits, stated: the re-runs reproduced P-OPS1a's
+count and mechanism but not its WAL volume (+114.3 vs ≈ +234.7 MB) or its interleaving with load; P-OPS1a's table facts
+were never recorded. No calibration value changed; no admission retry; no pilot. The deployment is now at helm revision
+6 (same pods). *Data:* `.graybench-data/archive/p-m2.3b-history-20261209.tar.gz`, 4 574 787 bytes, 119 entries,
+SHA-256 `e726f7dcd3e8382b90077046e5d75e3cf0caf70bc27b5fc7d3f1256508b045a5` (runs, before/after facts, the five
+redeploy logs and deploy records, b0-idle logs, host sampler). Session total 2026-12-09 12:45:27 – ≈ 15:35 UTC
+(≈ 2.8 h ≈ 11.3 core-hours).

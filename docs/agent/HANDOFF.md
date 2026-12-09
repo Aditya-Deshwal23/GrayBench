@@ -2,6 +2,26 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-09 — History test (diagnostic; not B0, not pilot): verdict "the machine" — STOPPED — Claude Code / Opus 5.5 (`claude-opus-5-5`)
+
+State before: `fa3f71a` (CI 48329451382 success). Decision rule recorded before any redeploy (`bdf5e3d`, user): pooled
+list ≥ 31.2 ms ⇒ database history; ≤ 30.1 ms ⇒ the machine; between ⇒ unclear.
+Done (`K8S`, diagnostic): facts before; five no-change redeploys (helm revisions 2–6, migrate re-ran five times on the
+live database, same Postgres and svc pods); facts after (table and index unchanged: 7 408 heap pages all-visible,
+551 index pages, 0 dead tuples; vacuum_count 1 → 6; WAL +114.3 MB vs P-OPS1a's ≈ +234.7 MB; EXPLAIN 14.4 → 14.1 ms);
+five checks 92305–92309 at 55 req/s within the editor cap: **pooled list 29.17 ms (−16.7 %) ⇒ "the machine"** (29.22 ms
+without 92306); tidy-database runs 29.00 ms; qualification 33.27 ms (91810). 92306 FAIL 2/6 by one read 504 (304 ms vs
+the 300 ms route timeout). Full table: `deploy/TESTBED.md` §13.8 "History test — result". Archive SHA-256
+`e726f7dc…08b045a5`.
+Open / blocked:
+- **User decision:** the list shift is attributed to this VM by the recorded rule (cause within the machine not
+  identified; WAL volume and load interleaving of P-OPS1a not reproduced). D-058 (d) admission on this VM fails list by
+  design; options are the user's (e.g. re-qualification of this VM per D-054 with a decision on per-VM calibration, or a
+  different VM).
+- Carried: intermittent `internal/svc` test; admission seed 92201 next; pilot, Revision 6, freeze not started.
+
+Next prompt: user decision on the machine verdict.
+
 ## 2026-12-09 — Admission-refusal diagnostic (option 2; not B0, not pilot) — STOPPED (decision needed) — Claude Code / Opus 5.5 (`claude-opus-5-5`)
 
 State before: `e4d1c58` (pushed at the start of this step; CI 48324199175 success); same session, boot, VM and B0
