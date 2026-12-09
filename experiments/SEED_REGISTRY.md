@@ -128,3 +128,6 @@ Registration (2026-12-09, P-M2.3b resume — admission-refusal diagnostic, befor
 | Range | Use | Source | Registered |
 |---|---|---|---|
 | 92300–92399 | **Diagnostic of the 2026-12-09 B0 admission refusal** (list −15.8 % at `calibration_check`): calibration-mode `svc_healthy` checks at 55 req/s exactly as the admission's (90 s, 30 s warm-up, sampler on, D-062 editor cap; a noise-void run is repeated once with the same seed), on the session's B0 deployment without redeploy or calibration change; 92300–92304 = the five checks; 92305–92399 spare. Diagnostic only: never B0, pilot or admission data, never used to recalibrate | user, 2026-12-09 (reply to the P-M2.3b resume stop: "option 2 … Register a new diagnostic seed block before use") | 2026-12-09, before first use |
+
+Usage note (2026-12-09, admission-refusal diagnostic): 92300–92304 used, one run each, no repeat (0 noise-void);
+92305–92399 unused. `deploy/TESTBED.md` §13.8 diagnostic record.

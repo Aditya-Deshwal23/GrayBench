@@ -1479,3 +1479,62 @@ SHA-256 `0b9d4caa95cf75c7cb3dceecb81317e031e9af816521307db68034ae9901fca2` (b0-r
 receipt and fault logs of the 5 pods; this session's host sampler files; the interrupted session's editor-check files;
 the deploy record). Not yet copied to the laptop. Session 2026-12-09 12:45:27 UTC – 14:05 UTC (≈ 1.33 h ≈ 5.3
 core-hours, 4 × hours).
+
+**Diagnostic, 2026-12-09 (after the admission refusal above; diagnostic only — not B0, not a pilot, not an admission;
+`K8S`).** User instruction 2026-12-09: "option 2, in this session on this machine: same deployment, no redeploy, no
+calibration change, no admission retry, no pilot". Seeds 92300–92304 (block 92300–92399 registered before use,
+`2fdb71a`). Same deployment as the admission (helm revision 1, images `d6816b35449f`, the same five svc pod UIDs and
+Postgres pod `a4b1ce3c`, 0 restarts; `items` = 200 000 before the runs). Five calibration-mode `test_svc_healthy.sh`
+runs exactly as the admission's check (`SVC_IT_MODE=calibration`, 55 req/s, 90 s, 30 s warm-up, sampler on), 30 s idle
+between, one detached job 14:37:52–14:48:57 UTC, D-062 editor verdict per run; host sampler
+`.graybench-data/host/p-m2.3b-diag-host.jsonl` (agent pid 2343; start and stop facts same boot_id and CPU model).
+**All five PASS 6/6, all within the editor cap (editor mean 0.0023–0.0044 cores, max 5 s ≤ 0.016), 0 noise-void.**
+Quantities by `qualification_report.py`'s own functions (`load_run`, `svc_cpu_per_request_window` = c_w,
+`container_window`), measured window [30, 90) s; Postgres CPU per request = Postgres container cores × window ÷ window
+requests. Qualification values recomputed the same way from `.graybench-data/archive/p-ops1a.tar.gz` (they match §13.5:
+91805 c_w 6.859, Postgres 0.3993 cores; 91810 6.820, 0.4336).
+
+| Run | Req/s (window) | Means read / list / search / export (ms) | list / search / export vs 35 / 70 / 260 | c_w (ms) | Postgres ctr cores | Postgres CPU/req (ms) |
+|---|---|---|---|---|---|---|
+| 92300 | 55.20 | 3.06 / 27.88 / 68.35 / 273.78 | −20.3 % / −2.4 % / +5.3 % | 6.518 | 0.3907 | 7.078 |
+| 92301 | 53.83 | 3.41 / 30.07 / 73.88 / 280.98 | −14.1 % / +5.5 % / +8.1 % | 6.656 | 0.3915 | 7.272 |
+| 92302 | 53.23 | 3.76 / 29.31 / 73.42 / 284.44 | −16.3 % / +4.9 % / +9.4 % | 7.149 | 0.3728 | 7.003 |
+| 92303 | 54.90 | 3.55 / 29.21 / 72.03 / 262.28 | −16.5 % / +2.9 % / +0.9 % | 6.840 | 0.4127 | 7.517 |
+| 92304 | 53.95 | 2.38 / 28.53 / 69.76 / 260.67 | −18.5 % / −0.3 % / +0.3 % | 6.784 | 0.3793 | 7.031 |
+| **pooled 92300–92304** (mean of run means; min–max) | — | 3.23 / **29.00** / 71.49 / 272.43 | **−17.1 %** / +2.1 % / +4.8 % | **6.79** (6.52–7.15) | 0.389 | **7.18** (7.00–7.52) |
+| 92200 (admission, refused) | 54.90 | 3.79 / 29.47 / 71.38 / 273.24 | −15.8 % / +2.0 % / +5.1 % | 6.992 | 0.4027 | 7.334 |
+| §13.5 91805 (50 req/s) | 50.13 | 3.48 / 32.37 / 69.74 / 268.93 | −7.5 % / −0.4 % / +3.4 % | 6.859 | 0.3993 | 7.964 |
+| §13.5 91810 (55 req/s) | 54.52 | 3.36 / 33.27 / 72.90 / 269.52 | −5.0 % / +4.1 % / +3.7 % | 6.820 | 0.4336 | 7.953 |
+| §13.6 series 91820–91839 (mode it, 240 s, 55 req/s; 20 runs) | — | list 32.84 (30.09–34.88) | list −6.2 % | 6.88 (6.68–7.02) | — | 7.77 (7.57–7.98) |
+
+List: below −15 % in 4 of 5 runs (sd of the run means 0.83 ms; −14.1 % to −20.3 %), pooled −17.1 % (−16.9 % with
+92200). Against 91810 (same mode and rate): list −12.8 %, Postgres CPU per request −9.7 %, c_w −0.5 %, search −1.9 %.
+*Postgres facts after the runs (read-only, 14:49:47 UTC; PostgreSQL 18.7, shared_buffers 128MB, postmaster started
+13:50:29 UTC):* `EXPLAIN (ANALYZE, BUFFERS) SELECT md5(payload) FROM items ORDER BY id LIMIT 7000` → Limit over Index Scan
+using `items_pkey`, 7 000 rows, Buffers: shared hit=282 (no reads), planning 1.130 ms, execution 14.470 ms. `pg_class`:
+items relpages 7 408, reltuples 200 000, relallvisible 7 408 (60 686 336 bytes); items_pkey relpages 551 (4 513 792
+bytes). `pg_stat_user_tables` items: n_live_tup 200 000, n_dead_tup 0, n_tup_ins 200 000, n_tup_upd 0, n_tup_del 0;
+last_vacuum and last_analyze 2026-12-09 13:51:06 UTC (the migrate job; vacuum_count 1, analyze_count 1), no
+autovacuum or autoanalyze; seq_scan 2, idx_scan 216 065.
+*Bring-up compared with P-OPS1a.* Both: kind cluster from `make kind-up`, Postgres on an `emptyDir`, seeded by the helm
+migrate job (`deploy/helm/graybench/files/migrate.sql`: 200 000 deterministic rows, `INSERT … ON CONFLICT DO UPDATE …
+WHERE payload IS DISTINCT`, `VACUUM ANALYZE`), which runs on every helm install or upgrade. **This session:** one install
+(revision 1), Postgres pod started 13:50:12, migrate once (13:50:40); WAL at the runs 100.72 MB. **P-OPS1a:** Postgres pod
+`6a278d86` started 2026-12-08 05:32:23 and lived through the calibration redeploys (`TESTBED_CALIBRATION` helm upgrades),
+so migrate ran **6 times on the same live database** before 91805/91810 (05:32:53, 05:47:18, 06:05:34, 06:08:46,
+06:11:09, 06:13:27; from the archived `pods_before.json`); pg sampler WAL at run start 100.75 MB at the smoke run (after
+the first seed, = this session's), then 171.8 / 242.8 / 313.9 / 324.7 / 335.5 MB at 91801–91805 (335.5 MB at 91810 and
+the series). P-OPS1a's table statistics (relpages, dead tuples, vacuum times) were not recorded: NOT VERIFIED.
+*Reading* (inference, not a controlled test): not run-to-run noise (the shift is ≈ 5 sd of the run means and every one
+of the six runs on this deployment is ≤ −14.1 %, against −5.0 % / −7.5 % / series −6.2 % before); not svc-side CPU speed
+(c_w and the svc-CPU-bound search are unchanged within 2 %); the difference sits in the Postgres path (list −12.8 %,
+Postgres CPU per request −9.7 %). That fits the different database history (single seed here vs. five migrate re-runs on
+a live database before the qualification's calibration), but Postgres-side host speed on this VM is not excluded:
+cause NOT VERIFIED. No value was changed; no admission retry, no pilot, no redeploy.
+*Also in this step:* `make check` before the seed-registration commit failed once in `internal/svc`
+`TestFeedbackCountersUnderConcurrentRequests` (a receipt with Inf 17 > 16 under the full parallel suite); the commit
+`2fdb71a` (docs only) was **pushed before that failure was read** — a breach of CLAUDE.md rule 1 by the agent; the test
+then passed 30/30 in isolation (`-race -count=30`) and the full `make check` passed on rerun (exit 0); CI 48324433799
+success. Intermittent; open item. *Data:* `.graybench-data/archive/p-m2.3b-diag-20261209.tar.gz`, 3 484 092 bytes, 106
+entries, SHA-256 `9208bb6366ad42df130b4f5ff86f0aa8b9117e5cc1fd0957528f9edb25cf720d` (diag runs, b0-idle receipts and
+fault logs, diag host sampler). Session total 2026-12-09 12:45:27 – ≈ 15:00 UTC (≈ 2.25 h ≈ 9 core-hours).

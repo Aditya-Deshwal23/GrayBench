@@ -2,6 +2,31 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-09 — Admission-refusal diagnostic (option 2; not B0, not pilot) — STOPPED (decision needed) — Claude Code / Opus 5.5 (`claude-opus-5-5`)
+
+State before: `e4d1c58` (pushed at the start of this step; CI 48324199175 success); same session, boot, VM and B0
+deployment as the entry below.
+Done (`K8S`, diagnostic): seeds 92300–92399 registered (`2fdb71a`, CI 48324433799 success); five calibration-mode checks
+at 55 req/s (92300–92304), as the admission's, all PASS 6/6, within the editor cap, 0 noise-void. **List pooled 29.00 ms
+= −17.1 %** (4 of 5 below −15 %; sd of run means 0.83 ms); search +2.1 %, export +4.8 %; c_w 6.79 ms (qualification
+6.82 / series 6.88); Postgres CPU per request 7.18 ms (qualification 7.95 / series 7.77). Postgres facts: pristine table
+(one seed, 0 dead tuples, all pages all-visible, one VACUUM ANALYZE by migrate, index scan all buffer hits). P-OPS1a's
+Postgres had migrate run 6 times on the same live database before its calibration (WAL 335.5 MB vs 100.7 MB here).
+Full table and reading: `deploy/TESTBED.md` §13.8 "Diagnostic, 2026-12-09". Data archive SHA-256 `9208bb63…25cf720d`.
+Reading: stable, not noise; not svc-side CPU speed; in the Postgres path — fits the different database history, host
+speed on the Postgres path not excluded (cause NOT VERIFIED).
+Agent error recorded: `2fdb71a` (docs only) was pushed before a failing `make check` was read (intermittent
+`internal/svc` `TestFeedbackCountersUnderConcurrentRequests`, Inf 17 > 16; 30/30 in isolation, full rerun exit 0, CI
+success). Open item: that test is intermittent under the full parallel suite on 4 vCPU.
+
+Open / blocked:
+- **User decision:** how to treat the list shift. One controlled test would separate the two causes: reproduce
+  P-OPS1a's database history on this VM (five migrate re-runs on the live database, i.e. five helm upgrades without
+  other change) and repeat the five checks with new 92300-block seeds. That needs a redeploy (not allowed in this step).
+- Still open from the entry below: admission (next seed 92201), pilot, Revision 6, freeze.
+
+Next prompt: user decision on the list shift.
+
 ## 2026-12-09 — P-M2.3b resume: interruption handled, editor check within cap, admission REFUSED at calibration check — STOPPED (decision needed) — Claude Code / Opus 5.5 (`claude-opus-5-5`)
 
 State before: `243553c` = origin/main, clean; codespace restarted onto a new VM (EPYC 7763, 1 × 2 × 2, boot_id
