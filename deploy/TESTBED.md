@@ -1438,3 +1438,44 @@ the two keys, nothing else changed. (3) "Cluster+deploy first": the cluster is r
 deployment made **before** the editor check, so the check sees the pilot's process load. (4) F-CPU at the budget v3 svc
 limit (for PREREG-B0 Revision 6): "1 burner goroutine (⌈2 × 0.21⌉ = ⌈0.42⌉, min 1), GOMAXPROCS 1 during the fault,
 §13.4's factor kept verbatim and the rounding stated as a known difference … reasoning, not measurement."
+
+**Stop record, 2026-12-09 (P-M2.3b resume, Phase 1 remainder and Phase 2): editor check within the cap; session
+admission REFUSED at `calibration_check` ⇒ STOP before the pilot.** Same session and boot_id as the interruption record
+above (`7013e086-…`), HEAD `d6816b3` (the Phase R commit; CI 48315203774 success), clean tree.
+*Machine settings in force* (from 13:33:02 UTC): `~/.vscode-remote/data/Machine/settings.json` SHA-256
+`b05b7ad133dbcbf996aeaa4ad9a53c3e10aff85bd894bd78f613355ec0116d88` = the 2026-12-08 content (`1883fac6152e75f5…65ac6`)
+plus `"remote.autoForwardPorts": false` and `"remote.autoForwardPortsSource": "output"` (intermediate
+`ecba5c0975a2b1ed…bac54` with the first key only); no editor setting in the repository.
+*Images and deploy.* `make images` first failed twice on `COPY` with "parent snapshot buildkit-layer-snapshot-… does not
+exist" (Docker storage lost in the VM move, as the kind nodes; re-pulling the pinned distroless base by digest did not
+help). User decision 2026-12-09, quoted: "run docker builder prune -f and rebuild. If the rebuild still fails on a
+missing snapshot, you may also run docker builder prune -af (still only Docker's build cache …)". `docker builder prune
+-f` (13:48:14 UTC) reclaimed 195.8 MB and the rebuild failed the same way; `docker builder prune -af` reclaimed 12.38 MB
+(build cache then 0 records) and the rebuild passed. Images `graybench/*:d6816b35449f` (svc
+`sha256:07d136ca71e7…`, picker `sha256:339f1b7b8e76…`); `TESTBED_EXPERIMENT=b0 make deploy-testbed TESTBED_PROFILE=m4
+TESTBED_HOST=cs-epyc7763` exit 0; deploy record `.graybench-data/deploy-records/deploy-20261209t135117z.json` (profile
+m4, host cs-epyc7763, experiment b0, no override, git clean `d6816b35449f`, helm revision 1).
+*Host sampler.* `.graybench-data/host/p-m2.3b-resume-host.jsonl`, `--agent-pid 2343` (`claude --permission-mode
+auto`), started 13:51:29 UTC, stopped 13:57:39 UTC (start and stop facts: same boot_id and CPU model).
+*Editor check* (D-062; cluster deployed, no testbed load; "EDITOR CHECK" printed 13:51:52 UTC, 60 s settle, window
+13:52:52–13:54:52 UTC): editor set = server-main 695, agentHost 861, ptyHost 1080, copilot-runtime 1186 (child of
+861), extensionHost 37160, fileWatcher 37171 (6 members, 1 extension host); 24 editor records; **editor mean 0.0102
+cores, max 5 s 0.020 cores ⇒ within cap** (0.05 / 0.25); agent mean 0.0180, max 5 s 0.026 cores, agent children 0.
+(2026-12-08 check with the D-062 settings only: 0.0614 / 0.106, over the cap.)
+*Session admission* (`host_admission.py --campaign-dir .graybench-data/b0-realism --rate 55 --seed 92200
+--idle-timeout-min 240 --billing free --experiment b0`; result `.graybench-data/b0-realism/admission-20261209t135511z.json`):
+`host_facts` PASS; `deploy_record` PASS (live revision 1); `images` PASS; `kind_up` PASS 8/8 (5/5 svc pods Ready);
+`host_sampler` PASS; **`calibration_check` FAIL** — run `cal-svc-92200-20261209t135527z` (calibration mode, 90 s, 30 s
+warm-up, 55 req/s): "IT svc_healthy (calibration): PASS 6/6 checks" (achieved 54.90 req/s, 4 936 sent, 0 dropped,
+0 non-2xx; p99 read 61.91 / list 122.78 / search 227.34 / export 572.88 ms within the SLOs; 5/5 pods served), editor
+window within cap (12 records, mean 0.0112, max 5 s 0.024 cores; agent mean 0.0196), class means read 3.79 ms (not
+gated), **list 29.47 ms = −15.8 % vs 35 ms (outside ±15 %)**, search 71.38 ms = +2.0 %, export 273.24 ms = +5.1 %.
+Admission **REFUSED** (exit 1). By D-058 (d) ("Any failure ⇒ STOP; never recalibrate inside a campaign") and the
+resume prompt, the session **stopped**: no pilot run, no pilot seed used (90900–90909 unused), no R_B0, no target-pod
+draw, no Revision 6, no freeze. Cause: NOT VERIFIED. For reference only: the P-OPS1a check run 91805 on the previous VM
+had list −7.5 % (§13.5); this session runs on a different VM of the same CPU model (interruption record above).
+*Data and quota* (D-058 (h)). `.graybench-data/archive/p-m2.3b-resume-20261209.tar.gz`: 693 508 bytes, 37 entries,
+SHA-256 `0b9d4caa95cf75c7cb3dceecb81317e031e9af816521307db68034ae9901fca2` (b0-realism/ admission data; b0-idle/ svc
+receipt and fault logs of the 5 pods; this session's host sampler files; the interrupted session's editor-check files;
+the deploy record). Not yet copied to the laptop. Session 2026-12-09 12:45:27 UTC – 14:05 UTC (≈ 1.33 h ≈ 5.3
+core-hours, 4 × hours).

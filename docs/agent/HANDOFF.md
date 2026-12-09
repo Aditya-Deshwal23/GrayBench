@@ -2,6 +2,53 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-09 — P-M2.3b resume: interruption handled, editor check within cap, admission REFUSED at calibration check — STOPPED (decision needed) — Claude Code / Opus 5.5 (`claude-opus-5-5`)
+
+State before: `243553c` = origin/main, clean; codespace restarted onto a new VM (EPYC 7763, 1 × 2 × 2, boot_id
+`7013e086-…`); `make verify-frozen` ALL OK. Session 12:45–14:05 UTC (≈ 5.3 core-hours).
+State after: **STOPPED in Phase 2 at the D-058 session admission** (`calibration_check`), before the pilot. Stop
+records committed locally, **not pushed** (resume prompt: a stop during the watched interval ⇒ commit locally, end).
+
+Commits: `d6816b3` Phase R interruption record (`make check` exit 0; pushed; CI 48315203774 success); this commit:
+stop records (local only).
+
+Done (evidence):
+- Phase R (`SRC`): the interrupted session (2026-12-08, transcript `c4b422a2…`, boot `6fdf86e7-…`) pushed 4c742ff,
+  d547999, 243553c (CI 48131319433, 48132801308, 48133311674: success) and **stopped at its editor check**: editor mean
+  0.0614 cores > 0.05 (VS Code port-candidate scan), with an unanswered question. No deploy, admission or pilot ⇒ by the
+  resume rule nothing counts and nothing is voided or moved. A second attempt today (12:36 UTC, `2a70d7fa…`) ran on an
+  EPYC 9V74 VM and stopped at lscpu, changing nothing. TESTBED §13.8 interruption record; SEED_REGISTRY note.
+- User decisions in this session (quoted in TESTBED §13.8): `remote.autoForwardPorts` false, then
+  `remote.autoForwardPortsSource` "output", each followed by a window reload (machine settings `1883fac6…` → `b05b7ad1…`;
+  the scan stopped only with the second key); cluster + deploy before the editor check; F-CPU for Revision 6 = 1 burner
+  goroutine (⌈2 × 0.21⌉, min 1; GOMAXPROCS 1 during the fault; §13.4's factor verbatim; reasoning, not measurement);
+  `docker builder prune -f` then `-af` (208.2 MB of stale build cache lost in the VM move).
+- Kind nodes lost their Docker layers in the VM move ⇒ `make kind-down && make kind-up` (user). Images
+  `d6816b35449f`; deploy m4 + cs-epyc7763 + b0 (`deploy-20261209t135117z.json`, clean, helm rev 1).
+- Editor check (`K8S` host measurement): **within cap**, editor mean 0.0102 cores, max 5 s 0.020; agent mean 0.0180.
+- Admission at 55 req/s, seed **92200** (`admission-20261209t135511z.json`): host_facts, deploy_record, images,
+  kind_up (8/8), host_sampler PASS; **calibration_check FAIL: list 29.47 ms = −15.8 % vs 35 ms** (search 71.38 ms
+  +2.0 %, export 273.24 ms +5.1 %; the run itself PASS 6/6; its editor window within cap). STOP per D-058 (d).
+- Raw data: `.graybench-data/archive/p-m2.3b-resume-20261209.tar.gz`, 693 508 bytes, 37 entries, SHA-256
+  `0b9d4caa95cf75c7cb3dceecb81317e031e9af816521307db68034ae9901fca2`; not yet on the laptop.
+
+Not done (NOT RUN): pilot (90900–90908 unused), R_B0, target-pod draw (90909), experiment.yaml, B0-CONFIG fill,
+analyze_b0 order-effect report, prereg Revision 6, dry-run / plan.tsv, FREEZE.json, PREREG-B0-frozen D-row; index,
+brief and `CLAUDE.md` status lines unchanged (still true: no pilot, B0 or A/A run exists).
+
+Open / blocked:
+- **Pending user decision — admission refused on this VM (list −15.8 %, limit ±15 %).** D-058 (d) forbids
+  recalibrating inside a campaign. Options: (a) a new session (new boot, ideally a new VM) and a fresh admission with
+  the next seed 92201 — cheap, but if this VM type is systematically faster it fails again, and repeated tries until a
+  pass would be selection on noise; (b) a bounded diagnostic first: a few calibration-mode runs at 55 req/s on this VM
+  with newly registered seeds (diagnostic only, no recalibration) to see whether list sits systematically below −15 %;
+  then (c) if it does, a re-qualification of this VM per D-054 (new calibration, R_q, and a D-row on how per-VM
+  calibration differences of one host type are handled). Recommendation: (b), then (a) or (c) by its result.
+- Push of this stop-record commit: waits for the user (rule 1: push after acceptance).
+- Carried: AT-R03 v2.1 (index §3 row 37); A/A sizing for AT-R04; F-CPU wording above goes into Revision 6.
+
+Next prompt: user decision on the admission refusal (above); then P-M2.3b resumed from Phase 2 (admission seed 92201).
+
 ## 2026-12-08 — D-060: AT-R03 at B0 after the v2 FAIL (option (a), scoped to B0) — Claude Code / Opus 5.5 (`claude-opus-5-5`)
 
 State before: `be82ca8` (local, unpushed stop records of AT-R03 v2), clean tree, `make verify-frozen` ALL OK.

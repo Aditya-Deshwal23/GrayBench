@@ -118,3 +118,7 @@ the target-pod draw (no run). Pilot data are labelled "pilot, not B0" and never 
 Usage note (2026-12-09, P-M2.3b resume, Phase R): the interrupted P-M2.3b session of 2026-12-08 used **no** seed of
 90900–90909 or 92200–92299 (no admission and no pilot run; `deploy/TESTBED.md` §13.8 interruption record). This
 session's admission uses 92200; the pilot runs 90900–90908 in full as declared (D-063); 90909 stays the target-pod draw.
+
+Usage note (2026-12-09, P-M2.3b resume, stop): **92200 used** — the admission's calibration-check run of this session
+(`deploy/TESTBED.md` §13.8 stop record; admission refused at `calibration_check`, list mean −15.8 %); never B0 or pilot
+data. The next unused admission seed is **92201**. Pilot seeds 90900–90909 are still **unused** (no pilot run).
