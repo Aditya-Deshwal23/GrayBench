@@ -73,7 +73,14 @@ NAMESPACED_KINDS = (
     "gateways.gateway.networking.k8s.io",
     "httproutes.gateway.networking.k8s.io",
 )
-ALLOWED_KINDS = frozenset(CLUSTER_KINDS + NAMESPACED_KINDS)
+# Read by the console testbed run's preflight and cleanup check only (D-067 (4)): is a loadgen Job
+# present, is a routing arm applied. Still `kubectl get -o json`; never Secrets or ConfigMaps.
+PREFLIGHT_KINDS = (
+    "jobs.batch",
+    "envoyextensionpolicies.gateway.envoyproxy.io",
+    "backendtrafficpolicies.gateway.envoyproxy.io",
+)
+ALLOWED_KINDS = frozenset(CLUSTER_KINDS + NAMESPACED_KINDS + PREFLIGHT_KINDS)
 
 
 class KubectlError(RuntimeError):

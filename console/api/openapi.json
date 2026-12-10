@@ -760,6 +760,944 @@
         "title": "CurrentRun",
         "type": "object"
       },
+      "DemoCheck": {
+        "additionalProperties": false,
+        "description": "One preflight check; ``passed`` is None when the check could not be made (reason given).",
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "passed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passed"
+          },
+          "recovery": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DemoRecovery"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "passed",
+          "detail",
+          "recovery"
+        ],
+        "title": "DemoCheck",
+        "type": "object"
+      },
+      "DemoClassResult": {
+        "additionalProperties": false,
+        "properties": {
+          "max_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Ms"
+          },
+          "mean_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mean Ms"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "non2xx": {
+            "title": "Non2Xx",
+            "type": "integer"
+          },
+          "p50_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P50 Ms"
+          },
+          "p99_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P99 Ms"
+          },
+          "p99_within_target": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P99 Within Target"
+          },
+          "requests": {
+            "title": "Requests",
+            "type": "integer"
+          },
+          "target_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Ms"
+          }
+        },
+        "required": [
+          "name",
+          "requests",
+          "non2xx",
+          "p50_ms",
+          "p99_ms",
+          "mean_ms",
+          "max_ms",
+          "target_ms",
+          "p99_within_target"
+        ],
+        "title": "DemoClassResult",
+        "type": "object"
+      },
+      "DemoCleanup": {
+        "additionalProperties": false,
+        "properties": {
+          "commands": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Commands",
+            "type": "array"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "leftovers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Leftovers",
+            "type": "array"
+          },
+          "state": {
+            "enum": [
+              "pending",
+              "confirmed",
+              "leftovers",
+              "not_checked"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "detail",
+          "leftovers",
+          "commands"
+        ],
+        "title": "DemoCleanup",
+        "type": "object"
+      },
+      "DemoFixture": {
+        "additionalProperties": false,
+        "description": "A committed demo-data fixture (console/demo-data/v1), served verbatim.",
+        "properties": {
+          "contract": {
+            "title": "Contract",
+            "type": "string"
+          },
+          "fixture": {
+            "$ref": "#/components/schemas/JsonValue"
+          },
+          "generated_at": {
+            "$ref": "#/components/schemas/TimeStamp"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "manifest_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manifest Sha256"
+          },
+          "matches_manifest": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matches Manifest"
+          },
+          "name": {
+            "enum": [
+              "manifest",
+              "recorded-run",
+              "routing-proof",
+              "simulation"
+            ],
+            "title": "Name",
+            "type": "string"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            },
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "generated_at",
+          "sources",
+          "name",
+          "contract",
+          "label",
+          "sha256",
+          "manifest_sha256",
+          "matches_manifest",
+          "fixture"
+        ],
+        "title": "DemoFixture",
+        "type": "object"
+      },
+      "DemoPreflight": {
+        "additionalProperties": false,
+        "properties": {
+          "active_run": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active Run"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/DemoCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "generated_at": {
+            "$ref": "#/components/schemas/TimeStamp"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/DemoProfile"
+          },
+          "ready": {
+            "title": "Ready",
+            "type": "boolean"
+          },
+          "refusal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refusal"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            },
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "generated_at",
+          "sources",
+          "profile",
+          "ready",
+          "refusal",
+          "checks",
+          "active_run"
+        ],
+        "title": "DemoPreflight",
+        "type": "object"
+      },
+      "DemoProfile": {
+        "additionalProperties": false,
+        "description": "The one allow-listed run profile (D-067 (4)); every value is fixed by the server.",
+        "properties": {
+          "creates": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Creates",
+            "type": "array"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/LineRef"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "duration_s": {
+            "title": "Duration S",
+            "type": "number"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/EvidenceInfo"
+          },
+          "fault": {
+            "title": "Fault",
+            "type": "string"
+          },
+          "hard_limit_s": {
+            "title": "Hard Limit S",
+            "type": "number"
+          },
+          "id": {
+            "const": "healthy-functional-check",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "machine": {
+            "title": "Machine",
+            "type": "string"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "namespace": {
+            "title": "Namespace",
+            "type": "string"
+          },
+          "output_dir": {
+            "title": "Output Dir",
+            "type": "string"
+          },
+          "rate_per_s": {
+            "title": "Rate Per S",
+            "type": "number"
+          },
+          "routing": {
+            "title": "Routing",
+            "type": "string"
+          },
+          "script": {
+            "title": "Script",
+            "type": "string"
+          },
+          "seed": {
+            "title": "Seed",
+            "type": "integer"
+          },
+          "target_context": {
+            "title": "Target Context",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "warmup_s": {
+            "title": "Warmup S",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "target_context",
+          "namespace",
+          "machine",
+          "script",
+          "mode",
+          "seed",
+          "rate_per_s",
+          "duration_s",
+          "warmup_s",
+          "fault",
+          "routing",
+          "output_dir",
+          "creates",
+          "hard_limit_s",
+          "label",
+          "evidence",
+          "decision"
+        ],
+        "title": "DemoProfile",
+        "type": "object"
+      },
+      "DemoRecovery": {
+        "additionalProperties": false,
+        "description": "What fixes a refused preflight check: plain words and, where one exists, a terminal command\nfor the user to run (the console never runs it).",
+        "properties": {
+          "command": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Command"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "command"
+        ],
+        "title": "DemoRecovery",
+        "type": "object"
+      },
+      "DemoResults": {
+        "additionalProperties": false,
+        "description": "The run's own report (svc_report.json and loadgen_summary.json), measured window only.",
+        "properties": {
+          "achieved_rate_per_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Achieved Rate Per S"
+          },
+          "classes": {
+            "items": {
+              "$ref": "#/components/schemas/DemoClassResult"
+            },
+            "title": "Classes",
+            "type": "array"
+          },
+          "rate_per_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate Per S"
+          },
+          "requests": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requests"
+          },
+          "scheduled": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scheduled"
+          },
+          "sent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent"
+          },
+          "statuses": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Statuses",
+            "type": "object"
+          },
+          "window_clock": {
+            "const": "loadgen_mono_us",
+            "title": "Window Clock",
+            "type": "string"
+          },
+          "window_s": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Window S",
+            "type": "array"
+          }
+        },
+        "required": [
+          "window_s",
+          "window_clock",
+          "rate_per_s",
+          "achieved_rate_per_s",
+          "scheduled",
+          "sent",
+          "requests",
+          "statuses",
+          "classes"
+        ],
+        "title": "DemoResults",
+        "type": "object"
+      },
+      "DemoRun": {
+        "additionalProperties": false,
+        "properties": {
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/DemoScriptCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "cleanup": {
+            "$ref": "#/components/schemas/DemoCleanup"
+          },
+          "elapsed_note": {
+            "title": "Elapsed Note",
+            "type": "string"
+          },
+          "elapsed_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elapsed S"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TimeStamp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/EvidenceInfo"
+          },
+          "exit_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exit Code"
+          },
+          "failure": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "load_started_at": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TimeStamp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "log_tail": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Log Tail",
+            "type": "array"
+          },
+          "machine": {
+            "title": "Machine",
+            "type": "string"
+          },
+          "output_dir": {
+            "title": "Output Dir",
+            "type": "string"
+          },
+          "planned_load_s": {
+            "title": "Planned Load S",
+            "type": "number"
+          },
+          "profile_id": {
+            "title": "Profile Id",
+            "type": "string"
+          },
+          "rate_per_s": {
+            "title": "Rate Per S",
+            "type": "number"
+          },
+          "results": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DemoResults"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "script_run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Script Run Id"
+          },
+          "seed": {
+            "title": "Seed",
+            "type": "integer"
+          },
+          "started_at": {
+            "$ref": "#/components/schemas/TimeStamp"
+          },
+          "status": {
+            "enum": [
+              "running",
+              "passed",
+              "failed",
+              "stopped",
+              "interrupted"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/DemoStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          }
+        },
+        "required": [
+          "run_id",
+          "profile_id",
+          "status",
+          "label",
+          "evidence",
+          "machine",
+          "seed",
+          "rate_per_s",
+          "planned_load_s",
+          "started_at",
+          "ended_at",
+          "elapsed_s",
+          "elapsed_note",
+          "load_started_at",
+          "script_run_id",
+          "exit_code",
+          "summary",
+          "failure",
+          "steps",
+          "checks",
+          "results",
+          "cleanup",
+          "output_dir",
+          "log_tail"
+        ],
+        "title": "DemoRun",
+        "type": "object"
+      },
+      "DemoRunList": {
+        "additionalProperties": false,
+        "properties": {
+          "active_run": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active Run"
+          },
+          "generated_at": {
+            "$ref": "#/components/schemas/TimeStamp"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/DemoRun"
+            },
+            "title": "Runs",
+            "type": "array"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            },
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "generated_at",
+          "sources",
+          "runs",
+          "active_run"
+        ],
+        "title": "DemoRunList",
+        "type": "object"
+      },
+      "DemoRunView": {
+        "additionalProperties": false,
+        "properties": {
+          "generated_at": {
+            "$ref": "#/components/schemas/TimeStamp"
+          },
+          "run": {
+            "$ref": "#/components/schemas/DemoRun"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            },
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "generated_at",
+          "sources",
+          "run"
+        ],
+        "title": "DemoRunView",
+        "type": "object"
+      },
+      "DemoScriptCheck": {
+        "additionalProperties": false,
+        "description": "One check line printed by the script (``check <name>: PASS|FAIL <detail>``), verbatim.",
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "passed",
+          "detail"
+        ],
+        "title": "DemoScriptCheck",
+        "type": "object"
+      },
+      "DemoStartRequest": {
+        "additionalProperties": false,
+        "description": "The whole body of POST /v1/demo/runs: nothing else is accepted (extra keys are refused).",
+        "properties": {
+          "confirm": {
+            "const": true,
+            "title": "Confirm",
+            "type": "boolean"
+          },
+          "profile": {
+            "const": "healthy-functional-check",
+            "title": "Profile",
+            "type": "string"
+          }
+        },
+        "required": [
+          "profile",
+          "confirm"
+        ],
+        "title": "DemoStartRequest",
+        "type": "object"
+      },
+      "DemoStep": {
+        "additionalProperties": false,
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "id": {
+            "enum": [
+              "preflight",
+              "pods",
+              "load",
+              "checks",
+              "cleanup"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TimeStamp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "enum": [
+              "pending",
+              "active",
+              "done",
+              "failed",
+              "skipped"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "state",
+          "started_at",
+          "detail"
+        ],
+        "title": "DemoStep",
+        "type": "object"
+      },
       "DeploymentInfo": {
         "additionalProperties": false,
         "properties": {
@@ -6718,6 +7656,194 @@
         "summary": "Get Audit",
         "tags": [
           "records"
+        ]
+      }
+    },
+    "/v1/demo-data/{name}": {
+      "get": {
+        "description": "A committed demo fixture (console/demo-data/v1), verbatim, with its SHA-256.",
+        "operationId": "get_demo_data_v1_demo_data__name__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "enum": [
+                "manifest",
+                "recorded-run",
+                "routing-proof",
+                "simulation"
+              ],
+              "title": "Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoFixture"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Demo Data",
+        "tags": [
+          "records"
+        ]
+      }
+    },
+    "/v1/demo/preflight": {
+      "get": {
+        "description": "The one allow-listed run profile (fixed by the server) and its live preflight checks\n(local files, pmset, kubectl get only); D-067 (4).",
+        "operationId": "get_demo_preflight_v1_demo_preflight_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoPreflight"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Demo Preflight",
+        "tags": [
+          "testbed run"
+        ]
+      }
+    },
+    "/v1/demo/runs": {
+      "get": {
+        "description": "Console testbed runs on this machine, newest first (.graybench-data/console-demo/).",
+        "operationId": "get_demo_runs_v1_demo_runs_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoRunList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Demo Runs",
+        "tags": [
+          "testbed run"
+        ]
+      },
+      "post": {
+        "description": "Start one healthy functional check on the Mac development machine (D-067 (4)). The body\nis {profile, confirm: true} and nothing else; every run value is fixed by the server.",
+        "operationId": "start_demo_run_v1_demo_runs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemoStartRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoRunView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "missing action header, foreign origin or cross-site request"
+          },
+          "409": {
+            "description": "a console run is already running"
+          },
+          "412": {
+            "description": "preflight refused; the body carries the checks"
+          },
+          "415": {
+            "description": "the body is not application/json"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start Demo Run",
+        "tags": [
+          "testbed run"
+        ]
+      }
+    },
+    "/v1/demo/runs/{run_id}": {
+      "get": {
+        "description": "One console run: status, steps, the script's checks, results, cleanup, log tail.",
+        "operationId": "get_demo_run_v1_demo_runs__run_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoRunView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Demo Run",
+        "tags": [
+          "testbed run"
         ]
       }
     },

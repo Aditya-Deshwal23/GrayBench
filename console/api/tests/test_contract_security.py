@@ -1,8 +1,11 @@
-"""Contract and security checks of the console API (task C1 Phase 5; D-045 (8)).
+"""Contract and security checks of the console API (task C1 Phase 5; D-045 (8); D-067 (4)).
 
 - the committed OpenAPI document matches the app (drift fails make check);
-- only GET/HEAD/OPTIONS routes exist; every /v1 JSON endpoint validates against its model;
-- console/api source: no file-writing calls, kubectl verb `get` only, no Secret/ConfigMap access;
+- only GET/HEAD/OPTIONS routes exist, plus exactly one POST (/v1/demo/runs, D-067 (4)); every GET
+  /v1 JSON endpoint validates against its model;
+- console/api source except demo.py: no file-writing calls, kubectl verb `get` only, no
+  Secret/ConfigMap access; demo.py (the console testbed run) starts one fixed script and pmset,
+  nothing else (its behaviour: test_demo.py);
 - every response is scanned for token-like values, faultd admin paths, absolute home paths, env
   dumps and the host name;
 - CORS allows only the two dev origins; the Host header must be 127.0.0.1 or localhost.
@@ -29,6 +32,9 @@ from console.api.tests.conftest import BASE_URL, client_for
 
 API_DIR = ROOT / "console" / "api"
 SOURCES = sorted(p for p in API_DIR.glob("*.py"))
+# demo.py is the one module allowed to start a process and write files (D-067 (4)); it is checked
+# by test_demo_module_runs_only_the_fixed_script below and by test_demo.py.
+READ_ONLY_SOURCES = [p for p in SOURCES if p.name != "demo.py"]
 RUN_IDS = ("smoke-healthy-baseline-91200-647d4149-a4", "smoke-f_cpu-baseline-91200-bd69f216-a5")
 EXPERIMENTS = ("smoke", "b0-realism", "sim-gb5", "sim-gate4", "sim-gate3")
 
@@ -41,9 +47,11 @@ def test_openapi_matches_the_app() -> None:
 def test_only_get_head_options_routes(client: TestClient) -> None:
     app = _app(client)
     methods = {m for route in app.routes for m in (getattr(route, "methods", None) or set())}
-    assert methods <= {"GET", "HEAD", "OPTIONS"}
+    assert methods <= {"GET", "HEAD", "OPTIONS", "POST"}
     v1 = [r for r in app.routes if isinstance(r, APIRoute) and r.path.startswith("/v1/")]
-    assert len(v1) == 15 and all(r.methods == {"GET"} for r in v1)
+    post = [r for r in v1 if r.methods != {"GET"}]
+    assert [(r.path, r.methods) for r in post] == [("/v1/demo/runs", {"POST"})]  # D-067 (4)
+    assert len(v1) == 20 and all(r.methods == {"GET"} for r in v1 if r not in post)
     root = [r for r in app.routes if isinstance(r, APIRoute) and r.path == "/"]
     assert len(root) == 1 and root[0].methods == {"GET"}
 
@@ -76,6 +84,12 @@ def _urls() -> list[str]:
         "/v1/testbed/noise",
         "/v1/testbed",
         "/v1/runs/current",
+        "/v1/demo/preflight",
+        "/v1/demo/runs",
+        "/v1/demo-data/manifest",
+        "/v1/demo-data/recorded-run",
+        "/v1/demo-data/routing-proof",
+        "/v1/demo-data/simulation",
     ]
     for exp in EXPERIMENTS:
         urls += [f"/v1/experiments/{exp}", f"/v1/experiments/{exp}/results"]
@@ -94,7 +108,7 @@ def test_every_endpoint_validates_against_its_model(client: TestClient) -> None:
     routes = {
         r.path: r
         for r in _app(client).routes
-        if isinstance(r, APIRoute) and r.response_model is not None
+        if isinstance(r, APIRoute) and r.response_model is not None and "GET" in (r.methods or ())
     }
     covered: set[str] = set()
     for url in _urls():
@@ -108,7 +122,8 @@ def test_every_endpoint_validates_against_its_model(client: TestClient) -> None:
         assert isinstance(model, type) and issubclass(model, BaseModel)
         model.model_validate(response.json())
         covered.add(route.path)
-    assert covered == set(routes)  # every JSON endpoint was exercised
+    # Every JSON endpoint was exercised; one console run (needs a run on disk) is in test_demo.py.
+    assert covered == set(routes) - {"/v1/demo/runs/{run_id}"}
 
 
 # ------------------------------------------------------------------------------- static checks
@@ -168,7 +183,7 @@ def _docstrings(tree: ast.AST) -> set[int]:
     return ids
 
 
-@pytest.mark.parametrize("path", SOURCES, ids=[p.name for p in SOURCES])
+@pytest.mark.parametrize("path", READ_ONLY_SOURCES, ids=[p.name for p in READ_ONLY_SOURCES])
 def test_source_has_no_writes_no_mutating_kubectl_no_secrets(path: Path) -> None:
     tree = ast.parse(path.read_text(encoding="utf-8"))
     docstrings = _docstrings(tree)
@@ -218,7 +233,7 @@ def _strings_in_function(path: Path, name: str) -> set[str]:
 
 def test_subprocesses_are_kubectl_get_and_read_only_git() -> None:
     callers = sorted(p.name for p in SOURCES if "subprocess" in p.read_text("utf-8"))
-    assert callers == ["gitinfo.py", "testbed.py"]
+    assert callers == ["demo.py", "gitinfo.py", "testbed.py"]
     kubectl = _strings_in_function(API_DIR / "testbed.py", "kubectl_args")
     assert "get" in kubectl and "json" in kubectl and not kubectl & KUBECTL_VERBS
     assert (API_DIR / "testbed.py").read_text("utf-8").count("subprocess.run(") == 1
@@ -229,6 +244,52 @@ def test_subprocesses_are_kubectl_get_and_read_only_git() -> None:
     assert not any(k.split(".")[0] in {"secrets", "configmaps"} for k in ALLOWED_KINDS)
     git = (API_DIR / "gitinfo.py").read_text("utf-8")
     assert '"--no-optional-locks"' in git and git.count("subprocess.run(") == 1
+
+
+def test_demo_module_runs_only_the_fixed_script() -> None:
+    """D-067 (4): demo.py starts one process kind (the fixed script, no shell) and reads pmset;
+    kubectl only through testbed.kubectl_get; nothing reads Secrets or ConfigMaps."""
+    source = (API_DIR / "demo.py").read_text("utf-8")
+    tree = ast.parse(source)
+    calls = [
+        n
+        for n in ast.walk(tree)
+        if isinstance(n, ast.Call)
+        and isinstance(n.func, ast.Attribute)
+        and isinstance(n.func.value, ast.Name)
+        and n.func.value.id == "subprocess"
+    ]
+    assert sorted(c.func.attr for c in calls if isinstance(c.func, ast.Attribute)) == [
+        "Popen",
+        "run",
+    ]
+    for call in calls:
+        assert all(k.arg != "shell" for k in call.keywords)
+        assert all(
+            not isinstance(k.value, ast.Constant) or k.value.value is not True
+            for k in call.keywords
+            if k.arg == "shell"
+        )
+    run = next(c for c in calls if isinstance(c.func, ast.Attribute) and c.func.attr == "run")
+    assert ast.unparse(run.args[0]) == "list(PMSET)"
+    from console.api import demo
+
+    assert demo.PMSET == ("pmset", "-g", "batt") and demo.SCRIPT == "tools/it/test_svc_healthy.sh"
+    assert "kubectl_get" in source and "os.system" not in source and "eval(" not in source
+    docstrings = _docstrings(tree)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            if id(node) not in docstrings:
+                assert not re.search(r"\bsecrets?\b", node.value, re.I), node.value
+    starts = [
+        n
+        for n in ast.walk(tree)
+        if isinstance(n, ast.Call)
+        and isinstance(n.func, ast.Attribute)
+        and n.func.attr == "start"
+        and ast.unparse(n.func.value) == "self.launcher"
+    ]
+    assert len(starts) == 1 and ast.unparse(starts[0].args[0]) == "[str(self.root / SCRIPT)]"
 
 
 # ------------------------------------------------------------------------------- response scan

@@ -1104,3 +1104,166 @@ class HeartbeatEvent(Model):
     buffer_oldest_id: int | None
     buffer_newest_id: int | None
     planned_events: list[str]
+
+
+# ------------------------------------------------------------- console testbed run (D-067, UI-A3)
+
+DemoStatus = Literal["running", "passed", "failed", "stopped", "interrupted"]
+DemoStepState = Literal["pending", "active", "done", "failed", "skipped"]
+DemoCleanupState = Literal["pending", "confirmed", "leftovers", "not_checked"]
+DemoFixtureName = Literal["manifest", "recorded-run", "routing-proof", "simulation"]
+
+
+class DemoRecovery(Model):
+    """What fixes a refused preflight check: plain words and, where one exists, a terminal command
+    for the user to run (the console never runs it)."""
+
+    text: str
+    command: str | None
+
+
+class DemoCheck(Model):
+    """One preflight check; ``passed`` is None when the check could not be made (reason given)."""
+
+    id: str
+    title: str
+    passed: bool | None
+    detail: str
+    recovery: DemoRecovery | None
+
+
+class DemoProfile(Model):
+    """The one allow-listed run profile (D-067 (4)); every value is fixed by the server."""
+
+    id: Literal["healthy-functional-check"]
+    title: str
+    description: str
+    target_context: str
+    namespace: str
+    machine: str
+    script: str
+    mode: str
+    seed: int
+    rate_per_s: float
+    duration_s: float
+    warmup_s: float
+    fault: str
+    routing: str
+    output_dir: str
+    creates: list[str]
+    hard_limit_s: float
+    label: str
+    evidence: EvidenceInfo
+    decision: LineRef
+
+
+class DemoPreflight(Envelope):
+    profile: DemoProfile
+    ready: bool
+    refusal: str | None
+    checks: list[DemoCheck]
+    active_run: str | None
+
+
+class DemoStartRequest(Model):
+    """The whole body of POST /v1/demo/runs: nothing else is accepted (extra keys are refused)."""
+
+    profile: Literal["healthy-functional-check"]
+    confirm: Literal[True]
+
+
+class DemoStep(Model):
+    id: Literal["preflight", "pods", "load", "checks", "cleanup"]
+    title: str
+    state: DemoStepState
+    started_at: TimeStamp | None
+    detail: str | None
+
+
+class DemoScriptCheck(Model):
+    """One check line printed by the script (``check <name>: PASS|FAIL <detail>``), verbatim."""
+
+    name: str
+    passed: bool
+    detail: str
+
+
+class DemoClassResult(Model):
+    name: str
+    requests: int
+    non2xx: int
+    p50_ms: float | None
+    p99_ms: float | None
+    mean_ms: float | None
+    max_ms: float | None
+    target_ms: int | None
+    p99_within_target: bool | None
+
+
+class DemoResults(Model):
+    """The run's own report (svc_report.json and loadgen_summary.json), measured window only."""
+
+    window_s: list[float]
+    window_clock: Literal["loadgen_mono_us"]
+    rate_per_s: float | None
+    achieved_rate_per_s: float | None
+    scheduled: int | None
+    sent: int | None
+    requests: int | None
+    statuses: dict[str, int]
+    classes: list[DemoClassResult]
+
+
+class DemoCleanup(Model):
+    state: DemoCleanupState
+    detail: str
+    leftovers: list[str]
+    commands: list[str]
+
+
+class DemoRun(Model):
+    run_id: str
+    profile_id: str
+    status: DemoStatus
+    label: str
+    evidence: EvidenceInfo
+    machine: str
+    seed: int
+    rate_per_s: float
+    planned_load_s: float
+    started_at: TimeStamp
+    ended_at: TimeStamp | None
+    elapsed_s: float | None
+    elapsed_note: str
+    load_started_at: TimeStamp | None
+    script_run_id: str | None
+    exit_code: int | None
+    summary: str | None
+    failure: str | None
+    steps: list[DemoStep]
+    checks: list[DemoScriptCheck]
+    results: DemoResults | None
+    cleanup: DemoCleanup
+    output_dir: str
+    log_tail: list[str]
+
+
+class DemoRunView(Envelope):
+    run: DemoRun
+
+
+class DemoRunList(Envelope):
+    runs: list[DemoRun]
+    active_run: str | None
+
+
+class DemoFixture(Envelope):
+    """A committed demo-data fixture (console/demo-data/v1), served verbatim."""
+
+    name: DemoFixtureName
+    contract: str
+    label: str | None
+    sha256: str
+    manifest_sha256: str | None
+    matches_manifest: bool | None
+    fixture: JsonValue

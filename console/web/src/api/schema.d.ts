@@ -61,6 +61,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/demo-data/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Demo Data
+         * @description A committed demo fixture (console/demo-data/v1), verbatim, with its SHA-256.
+         */
+        get: operations["get_demo_data_v1_demo_data__name__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/demo/preflight": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Demo Preflight
+         * @description The one allow-listed run profile (fixed by the server) and its live preflight checks
+         *     (local files, pmset, kubectl get only); D-067 (4).
+         */
+        get: operations["get_demo_preflight_v1_demo_preflight_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/demo/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Demo Runs
+         * @description Console testbed runs on this machine, newest first (.graybench-data/console-demo/).
+         */
+        get: operations["get_demo_runs_v1_demo_runs_get"];
+        put?: never;
+        /**
+         * Start Demo Run
+         * @description Start one healthy functional check on the Mac development machine (D-067 (4)). The body
+         *     is {profile, confirm: true} and nothing else; every run value is fixed by the server.
+         */
+        post: operations["start_demo_run_v1_demo_runs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/demo/runs/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Demo Run
+         * @description One console run: status, steps, the script's checks, results, cleanup, log tail.
+         */
+        get: operations["get_demo_run_v1_demo_runs__run_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/experiments": {
         parameters: {
             query?: never;
@@ -523,6 +609,294 @@ export interface components {
             t_elapsed_s: number | null;
             /** T Planned S */
             t_planned_s: number | null;
+        };
+        /**
+         * DemoCheck
+         * @description One preflight check; ``passed`` is None when the check could not be made (reason given).
+         */
+        DemoCheck: {
+            /** Detail */
+            detail: string;
+            /** Id */
+            id: string;
+            /** Passed */
+            passed: boolean | null;
+            recovery: components["schemas"]["DemoRecovery"] | null;
+            /** Title */
+            title: string;
+        };
+        /** DemoClassResult */
+        DemoClassResult: {
+            /** Max Ms */
+            max_ms: number | null;
+            /** Mean Ms */
+            mean_ms: number | null;
+            /** Name */
+            name: string;
+            /** Non2Xx */
+            non2xx: number;
+            /** P50 Ms */
+            p50_ms: number | null;
+            /** P99 Ms */
+            p99_ms: number | null;
+            /** P99 Within Target */
+            p99_within_target: boolean | null;
+            /** Requests */
+            requests: number;
+            /** Target Ms */
+            target_ms: number | null;
+        };
+        /** DemoCleanup */
+        DemoCleanup: {
+            /** Commands */
+            commands: string[];
+            /** Detail */
+            detail: string;
+            /** Leftovers */
+            leftovers: string[];
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "pending" | "confirmed" | "leftovers" | "not_checked";
+        };
+        /**
+         * DemoFixture
+         * @description A committed demo-data fixture (console/demo-data/v1), served verbatim.
+         */
+        DemoFixture: {
+            /** Contract */
+            contract: string;
+            fixture: components["schemas"]["JsonValue"];
+            generated_at: components["schemas"]["TimeStamp"];
+            /** Label */
+            label: string | null;
+            /** Manifest Sha256 */
+            manifest_sha256: string | null;
+            /** Matches Manifest */
+            matches_manifest: boolean | null;
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "manifest" | "recorded-run" | "routing-proof" | "simulation";
+            /** Sha256 */
+            sha256: string;
+            /** Sources */
+            sources: components["schemas"]["Source"][];
+        };
+        /** DemoPreflight */
+        DemoPreflight: {
+            /** Active Run */
+            active_run: string | null;
+            /** Checks */
+            checks: components["schemas"]["DemoCheck"][];
+            generated_at: components["schemas"]["TimeStamp"];
+            profile: components["schemas"]["DemoProfile"];
+            /** Ready */
+            ready: boolean;
+            /** Refusal */
+            refusal: string | null;
+            /** Sources */
+            sources: components["schemas"]["Source"][];
+        };
+        /**
+         * DemoProfile
+         * @description The one allow-listed run profile (D-067 (4)); every value is fixed by the server.
+         */
+        DemoProfile: {
+            /** Creates */
+            creates: string[];
+            decision: components["schemas"]["LineRef"];
+            /** Description */
+            description: string;
+            /** Duration S */
+            duration_s: number;
+            evidence: components["schemas"]["EvidenceInfo"];
+            /** Fault */
+            fault: string;
+            /** Hard Limit S */
+            hard_limit_s: number;
+            /**
+             * Id
+             * @constant
+             */
+            id: "healthy-functional-check";
+            /** Label */
+            label: string;
+            /** Machine */
+            machine: string;
+            /** Mode */
+            mode: string;
+            /** Namespace */
+            namespace: string;
+            /** Output Dir */
+            output_dir: string;
+            /** Rate Per S */
+            rate_per_s: number;
+            /** Routing */
+            routing: string;
+            /** Script */
+            script: string;
+            /** Seed */
+            seed: number;
+            /** Target Context */
+            target_context: string;
+            /** Title */
+            title: string;
+            /** Warmup S */
+            warmup_s: number;
+        };
+        /**
+         * DemoRecovery
+         * @description What fixes a refused preflight check: plain words and, where one exists, a terminal command
+         *     for the user to run (the console never runs it).
+         */
+        DemoRecovery: {
+            /** Command */
+            command: string | null;
+            /** Text */
+            text: string;
+        };
+        /**
+         * DemoResults
+         * @description The run's own report (svc_report.json and loadgen_summary.json), measured window only.
+         */
+        DemoResults: {
+            /** Achieved Rate Per S */
+            achieved_rate_per_s: number | null;
+            /** Classes */
+            classes: components["schemas"]["DemoClassResult"][];
+            /** Rate Per S */
+            rate_per_s: number | null;
+            /** Requests */
+            requests: number | null;
+            /** Scheduled */
+            scheduled: number | null;
+            /** Sent */
+            sent: number | null;
+            /** Statuses */
+            statuses: {
+                [key: string]: number;
+            };
+            /**
+             * Window Clock
+             * @constant
+             */
+            window_clock: "loadgen_mono_us";
+            /** Window S */
+            window_s: number[];
+        };
+        /** DemoRun */
+        DemoRun: {
+            /** Checks */
+            checks: components["schemas"]["DemoScriptCheck"][];
+            cleanup: components["schemas"]["DemoCleanup"];
+            /** Elapsed Note */
+            elapsed_note: string;
+            /** Elapsed S */
+            elapsed_s: number | null;
+            ended_at: components["schemas"]["TimeStamp"] | null;
+            evidence: components["schemas"]["EvidenceInfo"];
+            /** Exit Code */
+            exit_code: number | null;
+            /** Failure */
+            failure: string | null;
+            /** Label */
+            label: string;
+            load_started_at: components["schemas"]["TimeStamp"] | null;
+            /** Log Tail */
+            log_tail: string[];
+            /** Machine */
+            machine: string;
+            /** Output Dir */
+            output_dir: string;
+            /** Planned Load S */
+            planned_load_s: number;
+            /** Profile Id */
+            profile_id: string;
+            /** Rate Per S */
+            rate_per_s: number;
+            results: components["schemas"]["DemoResults"] | null;
+            /** Run Id */
+            run_id: string;
+            /** Script Run Id */
+            script_run_id: string | null;
+            /** Seed */
+            seed: number;
+            started_at: components["schemas"]["TimeStamp"];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "running" | "passed" | "failed" | "stopped" | "interrupted";
+            /** Steps */
+            steps: components["schemas"]["DemoStep"][];
+            /** Summary */
+            summary: string | null;
+        };
+        /** DemoRunList */
+        DemoRunList: {
+            /** Active Run */
+            active_run: string | null;
+            generated_at: components["schemas"]["TimeStamp"];
+            /** Runs */
+            runs: components["schemas"]["DemoRun"][];
+            /** Sources */
+            sources: components["schemas"]["Source"][];
+        };
+        /** DemoRunView */
+        DemoRunView: {
+            generated_at: components["schemas"]["TimeStamp"];
+            run: components["schemas"]["DemoRun"];
+            /** Sources */
+            sources: components["schemas"]["Source"][];
+        };
+        /**
+         * DemoScriptCheck
+         * @description One check line printed by the script (``check <name>: PASS|FAIL <detail>``), verbatim.
+         */
+        DemoScriptCheck: {
+            /** Detail */
+            detail: string;
+            /** Name */
+            name: string;
+            /** Passed */
+            passed: boolean;
+        };
+        /**
+         * DemoStartRequest
+         * @description The whole body of POST /v1/demo/runs: nothing else is accepted (extra keys are refused).
+         */
+        DemoStartRequest: {
+            /**
+             * Confirm
+             * @constant
+             */
+            confirm: true;
+            /**
+             * Profile
+             * @constant
+             */
+            profile: "healthy-functional-check";
+        };
+        /** DemoStep */
+        DemoStep: {
+            /** Detail */
+            detail: string | null;
+            /**
+             * Id
+             * @enum {string}
+             */
+            id: "preflight" | "pods" | "load" | "checks" | "cleanup";
+            started_at: components["schemas"]["TimeStamp"] | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "pending" | "active" | "done" | "failed" | "skipped";
+            /** Title */
+            title: string;
         };
         /** DeploymentInfo */
         DeploymentInfo: {
@@ -2146,6 +2520,169 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Audit"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_demo_data_v1_demo_data__name__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: "manifest" | "recorded-run" | "routing-proof" | "simulation";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DemoFixture"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_demo_preflight_v1_demo_preflight_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DemoPreflight"];
+                };
+            };
+        };
+    };
+    get_demo_runs_v1_demo_runs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DemoRunList"];
+                };
+            };
+        };
+    };
+    start_demo_run_v1_demo_runs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DemoStartRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DemoRunView"];
+                };
+            };
+            /** @description missing action header, foreign origin or cross-site request */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description a console run is already running */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description preflight refused; the body carries the checks */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description the body is not application/json */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_demo_run_v1_demo_runs__run_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DemoRunView"];
                 };
             };
             /** @description Validation Error */
