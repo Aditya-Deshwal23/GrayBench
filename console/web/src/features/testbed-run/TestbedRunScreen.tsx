@@ -55,6 +55,24 @@ export function TestbedRunScreen() {
   const shown = useDemoRun(shownId);
   const profile = preflight.data?.profile;
   const canStart = Boolean(preflight.data?.ready) && !active && !starting;
+  // A run that is in progress, or one the user started or picked here, is what they are watching:
+  // it comes before the preflight, so its progress is visible without scrolling.
+  const runFirst = active !== null || chosen !== null;
+  const runSection =
+    shownId === null ? (
+      <Panel id="run-detail" title="Runs from this console" tag={<Tag kind="testbed" />}>
+        <EmptyView
+          title="No testbed run yet"
+          sentence="When every preflight check passes, Start testbed run opens a confirmation; the run then appears here with its steps, checks, results, cleanup and log."
+        />
+      </Panel>
+    ) : shown.data ? (
+      <RunDetail view={shown.data} />
+    ) : shown.isError ? (
+      <ErrorView title="The run" error={shown.error} onRetry={() => void shown.refetch()} />
+    ) : (
+      <LoadingView label="the run" />
+    );
 
   const confirm = async () => {
     setStarting(true);
@@ -124,21 +142,9 @@ export function TestbedRunScreen() {
               <LoadingView label="the run profile" />
             )}
           </Panel>
+          {runFirst ? runSection : null}
           <PreflightPanel query={preflight} />
-          {shownId === null ? (
-            <Panel id="run-detail" title="Runs from this console" tag={<Tag kind="testbed" />}>
-              <EmptyView
-                title="No testbed run yet"
-                sentence="When every preflight check passes, Start testbed run opens a confirmation; the run then appears here with its steps, checks, results, cleanup and log."
-              />
-            </Panel>
-          ) : shown.data ? (
-            <RunDetail view={shown.data} />
-          ) : shown.isError ? (
-            <ErrorView title="The run" error={shown.error} onRetry={() => void shown.refetch()} />
-          ) : (
-            <LoadingView label="the run" />
-          )}
+          {runFirst ? null : runSection}
         </div>
         <Panel id="run-list" title="Earlier runs from this console" flush>
           {runs.isError ? (

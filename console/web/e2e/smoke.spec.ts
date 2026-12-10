@@ -138,9 +138,12 @@ test("testbed run: refused or ready, the start never fires by itself", async ({ 
   const problems = await guard(page);
   await open(page, "/run", "Testbed run");
   const preflight = page.getByRole("region", { name: "Preflight" });
-  await expect(preflight.getByText(/Ready: every check passed|Refused/)).toBeVisible();
+  await expect(
+    preflight.getByText(/Ready: every check passed|Refused|Busy: a run is in progress/),
+  ).toBeVisible();
   const start = page.getByRole("button", { name: /Start testbed run/ });
-  if ((await preflight.getByText("Refused").count()) > 0) await expect(start).toBeDisabled();
+  if ((await preflight.getByText(/Refused|Busy: a run is in progress/).count()) > 0)
+    await expect(start).toBeDisabled();
   await page.waitForTimeout(1500);
   expect(problems).toEqual([]);
 });

@@ -139,13 +139,56 @@ for obj in deployment/postgres service/postgres deployment/toxiproxy service/tox
   fi
 done
 
+SET_ARGS=(--set-file classesYaml="$ROOT/deploy/classes.yaml"
+  --set images.svc="$IMAGE" --set imageIDs.svc="$IMAGE_ID"
+  --set images.picker="$PICKER_IMAGE" --set imageIDs.picker="$PICKER_IMAGE_ID"
+  ${CAL_ARGS[@]+"${CAL_ARGS[@]}"})
+GUARD="$ROOT/tools/it/release_guard.py"
+GUARD_TMP="$(mktemp -d "${TMPDIR:-/tmp}/graybench-deploy.XXXXXX")"
+trap 'rm -rf "$GUARD_TMP"' EXIT
+
+# A deploy interrupted while helm waits (Ctrl-C) leaves the release pending: every later upgrade then fails with
+# "another operation (install/upgrade/rollback) is in progress". A failed upgrade can also leave volumes in the live
+# Deployments that the next upgrade does not remove (Helm 3 diffs against the last *deployed* revision); if their
+# Secret is gone, new pods never start. Both are repaired here, with what was done printed (tools/it/release_guard.py).
+echo "== release state (stuck helm lock, leftovers of a failed upgrade)"
+"$HELM" list --kube-context "$CTX" -n "$NS" --all --filter '^graybench$' -o json >"$GUARD_TMP/releases.json"
+helm_running=0
+if pgrep -f 'helm .*(upgrade|install|rollback|uninstall).* graybench( |$)' >/dev/null 2>&1; then helm_running=1; fi
+read -r lock_state lock_rev lock_status < <("$PY" -I "$GUARD" lock --releases "$GUARD_TMP/releases.json" \
+  --release graybench --helm-running "$helm_running")
+case "$lock_state" in
+  ok)
+    if [[ "$lock_rev" == - ]]; then echo "release graybench: not installed yet"
+    else echo "release graybench: revision $lock_rev, $lock_status (no helm operation pending)"; fi ;;
+  busy)
+    echo "release graybench revision $lock_rev is $lock_status and a helm process is still working on it:" >&2
+    pgrep -fl 'helm .*(upgrade|install|rollback|uninstall).* graybench( |$)' >&2 || true
+    echo "wait for it to end (helm gives up after 6 min), then run this again" >&2
+    exit 1 ;;
+  stale)
+    echo "release graybench revision $lock_rev was left $lock_status by an interrupted deploy (no helm process runs);"
+    echo "removing that revision's record so this deploy can go on"
+    k -n "$NS" delete secret "sh.helm.release.v1.graybench.v$lock_rev" ;;
+  *) echo "release guard: unexpected answer '$lock_state'" >&2; exit 1 ;;
+esac
+"$HELM" template graybench "$CHART" -n "$NS" "${VALUES_ARGS[@]}" "${SET_ARGS[@]}" >"$GUARD_TMP/rendered.yaml"
+k -n "$NS" get deployments -o json >"$GUARD_TMP/live-ns.json"
+k -n graybench-system get deployments -o json >"$GUARD_TMP/live-picker.json"
+"$PY" -I "$GUARD" drift --rendered "$GUARD_TMP/rendered.yaml" --live "$GUARD_TMP/live-ns.json" \
+  --live "$GUARD_TMP/live-picker.json" --namespace "$NS" >"$GUARD_TMP/drift.tsv"
+if [[ -s "$GUARD_TMP/drift.tsv" ]]; then
+  while IFS=$'\t' read -r d_ns d_name d_vols d_patch; do
+    echo "deployment $d_ns/$d_name has volumes the chart no longer renders ($d_vols): removing them and their mounts"
+    k -n "$d_ns" patch deployment "$d_name" --type strategic -p "$d_patch"
+  done <"$GUARD_TMP/drift.tsv"
+else
+  echo "no leftover volumes in the live Deployments"
+fi
+
 echo "== helm upgrade --install graybench (profile testbed${TESTBED_PROFILE:+ + $TESTBED_PROFILE}${TESTBED_HOST:+, host $TESTBED_HOST}${TESTBED_EXPERIMENT:+, experiment $TESTBED_EXPERIMENT}${TESTBED_CALIBRATION:+, calibration-only $TESTBED_CALIBRATION}, svc $IMAGE, picker $PICKER_IMAGE)"
 "$HELM" upgrade --install graybench "$CHART" --kube-context "$CTX" -n "$NS" \
-  "${VALUES_ARGS[@]}" \
-  --set-file classesYaml="$ROOT/deploy/classes.yaml" \
-  --set images.svc="$IMAGE" --set imageIDs.svc="$IMAGE_ID" \
-  --set images.picker="$PICKER_IMAGE" --set imageIDs.picker="$PICKER_IMAGE_ID" \
-  ${CAL_ARGS[@]+"${CAL_ARGS[@]}"} \
+  "${VALUES_ARGS[@]}" "${SET_ARGS[@]}" \
   --wait --timeout 6m
 k -n "$NS" rollout status deployment/svc --timeout=300s
 k -n graybench-system rollout status deployment/picker --timeout=300s

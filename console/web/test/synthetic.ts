@@ -94,6 +94,27 @@ export const PREFLIGHT_REFUSED: Preflight = {
   ),
 };
 
+/** While a console run is in progress the server refuses a second start with exactly this check. */
+export const PREFLIGHT_BUSY: Preflight = {
+  ...PREFLIGHT_READY,
+  ready: false,
+  refusal: "Nothing else running: console run console-20261210t120000z-a1b2c3 is still running",
+  checks: CHECKS_OK.map((c) =>
+    c.id === "idle"
+      ? {
+          ...c,
+          passed: false,
+          detail: "console run console-20261210t120000z-a1b2c3 is still running",
+          recovery: {
+            text: "Wait for the other run to finish; the console never stops it.",
+            command: null,
+          },
+        }
+      : c,
+  ),
+  active_run: "console-20261210t120000z-a1b2c3",
+};
+
 export const RUNS_EMPTY: RunList = { generated_at: NOW, sources: [], runs: [], active_run: null };
 
 const STEPS_DONE: Run["steps"] = [

@@ -59,3 +59,18 @@ connection refused" → `make kind-up`, "Workloads Ready: 0 of 5 svc pods Ready"
 `make deploy-testbed TESTBED_PROFILE=m4 TESTBED_HOST=mac-m5`). The Start button stays disabled. Say: *the live testbed
 is not up on this machine right now; everything else on screen is recorded or simulated and labelled as such.* The
 replay, results and picker pages work without the cluster.
+
+## Added 2026-12-10 (evening): the first real runs and two things that looked like errors
+
+- **The first real console runs** (Mac, profile M4, host mac-m5; `K8S-dev`, functional check, not a measurement):
+  `console-20261210t131520z-b85b34` and `console-20261210t131735z-b7d071`, both **Passed — PASS 6/6 checks**,
+  **Cleaned up**, about 72 s each from Start to the end. Expect a run to take a little over a minute.
+- **While a run is in progress** the preflight shows **Busy: a run is in progress** and the Start button is disabled;
+  the run's steps are shown above the preflight. This is expected: one run at a time. (Before this change it showed a
+  red "Refused" for the same state.) Wait for the run to end; the preflight turns Ready again by itself.
+- **`make deploy-testbed` failed with "another operation (install/upgrade/rollback) is in progress"**: an earlier deploy
+  was interrupted while helm waited (Ctrl-C), and an earlier failed upgrade had left a volume whose Secret no longer
+  existed, so new pods never started. `make deploy-testbed` now repairs both by itself before the upgrade and prints
+  what it did (`== release state …`). If it says a helm process is still running, wait for it to end (helm gives up
+  after 6 minutes) and run the command again. Do not press Ctrl-C while `helm upgrade` waits; in another terminal,
+  `.tools/bin/kubectl --context kind-graybench -n graybench get pods` shows what it is waiting for.

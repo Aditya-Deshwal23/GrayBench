@@ -34,10 +34,13 @@ chmod 700 "$TMP"
 k() { "$KUBECTL" --context "$CTX" --request-timeout=15s "$@"; }
 graybench() { "$PY" -m graybench_runner "$@"; }
 
-# helm_testbed [--set …]: the testbed profile with the current images plus the given settings (none = defaults).
+# helm_testbed [--set …]: the deployed values (profile, host and experiment overlays of the current deploy record,
+# read by preflight) with the current images plus the given settings (none = what `make deploy-testbed` deployed).
+# Before 2026-12-10 this used values-testbed.yaml alone, i.e. the 8-CPU profile, which does not fit the Mac's 4-CPU
+# profile M4: the upgrade and its cleanup then timed out and left IT-only volumes behind (tools/it/release_guard.py).
 helm_testbed() {
   "$HELM" upgrade --install graybench "$CHART" --kube-context "$CTX" -n "$NS" \
-    -f "$CHART/values-testbed.yaml" --set-file classesYaml="$ROOT/deploy/classes.yaml" \
+    "${DEPLOYED_VALUES_ARGS[@]}" --set-file classesYaml="$ROOT/deploy/classes.yaml" \
     --set images.svc="$SVC_IMAGE" --set imageIDs.svc="$SVC_IMAGE_ID" \
     --set images.picker="$PICKER_IMAGE" --set imageIDs.picker="$PICKER_IMAGE_ID" \
     "$@" --wait --timeout 6m >/dev/null
@@ -63,6 +66,11 @@ preflight() {
   read -r SVC_IMAGE SVC_IMAGE_ID <"$ROOT/bin/image/svc.ref"
   read -r PICKER_IMAGE PICKER_IMAGE_ID <"$ROOT/bin/image/picker.ref"
   read -r LOADGEN_IMAGE _ <"$ROOT/bin/image/loadgen.ref"
+  local values_out line
+  values_out="$("$PY" -I "$ROOT/tools/it/release_guard.py" deployed-values --root "$ROOT" 2>&1)" ||
+    { echo "IT $NAME: FAIL $values_out"; exit 1; }
+  DEPLOYED_VALUES_ARGS=()
+  while IFS= read -r line; do DEPLOYED_VALUES_ARGS+=("$line"); done <<<"$values_out"
   k get --raw /readyz >/dev/null || { echo "IT $NAME: FAIL cluster '$CTX' not reachable (make kind-up)"; exit 1; }
   k -n "$PICKER_NS" rollout status deployment/picker --timeout=60s >/dev/null ||
     { echo "IT $NAME: FAIL picker not Ready (make deploy-testbed)"; exit 1; }

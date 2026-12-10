@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { realRoutes, renderApp, serve, type Routes } from "./helpers";
 import {
   DEPLOY_COMMAND,
+  PREFLIGHT_BUSY,
   PREFLIGHT_READY,
   PREFLIGHT_REFUSED,
   RUN_FAILED,
@@ -115,6 +116,49 @@ describe("Testbed run: preflight and start", () => {
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("Not started");
     expect(alert).toHaveTextContent("one testbed run at a time");
+  });
+
+  it("a run in progress: the preflight reads Busy (not Refused), the run comes first, start disabled", async () => {
+    const served = serve(
+      routes({
+        "GET /v1/demo/preflight": { status: 200, body: PREFLIGHT_BUSY },
+        "GET /v1/demo/runs": { status: 200, body: list(RUN_RUNNING) },
+        [`GET /v1/demo/runs/${RUN_RUNNING.run_id}`]: { status: 200, body: view(RUN_RUNNING) },
+      }),
+    );
+    renderApp("/run");
+    const preflight = await screen.findByRole("region", { name: "Preflight" });
+    expect(await within(preflight).findByText("Busy: a run is in progress")).toBeInTheDocument();
+    expect(within(preflight).queryByText("Refused")).toBeNull();
+    const detail = await screen.findByRole("region", { name: `Run ${RUN_RUNNING.run_id}` });
+    expect(
+      detail.compareDocumentPosition(preflight) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    const start = screen.getByRole("button", { name: /Start testbed run/ });
+    expect(start).toHaveAttribute("disabled", "");
+    expect(posts(served.calls)).toEqual([]);
+  });
+
+  it("another refusal next to a run in progress still reads Refused", async () => {
+    serve(
+      routes({
+        "GET /v1/demo/preflight": {
+          status: 200,
+          body: {
+            ...PREFLIGHT_BUSY,
+            checks: PREFLIGHT_BUSY.checks.map((c) =>
+              c.id === "power" ? { ...c, passed: false, detail: "on battery" } : c,
+            ),
+          },
+        },
+        "GET /v1/demo/runs": { status: 200, body: list(RUN_RUNNING) },
+        [`GET /v1/demo/runs/${RUN_RUNNING.run_id}`]: { status: 200, body: view(RUN_RUNNING) },
+      }),
+    );
+    renderApp("/run");
+    const preflight = await screen.findByRole("region", { name: "Preflight" });
+    expect(await within(preflight).findByText("Refused")).toBeInTheDocument();
+    expect(within(preflight).queryByText("Busy: a run is in progress")).toBeNull();
   });
 
   it("412: Not started, and the preflight shows the server's refusal", async () => {
