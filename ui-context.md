@@ -224,3 +224,48 @@ calm motion (§2 item 8; animation only for replays and state changes, under use
 **Design language.** D-046 ("Instrument", Amendment UI-A1 §3) stays in force until the user picks one of the stage-1
 design directions (`docs/design/EXPLORATIONS.md`); stage 2 records that choice. Sequencing: D-047 (console waits until the
 end of the plan) is superseded for the console; §4 information architecture is re-decided in stage 2.
+
+## Amendment 2026-12-10-UI-A3 (console stage 2: Switchyard and the console's testbed run; append-only)
+
+Decision D-067 (user decisions 2026-12-10), recorded in `progress-tracker.md` "Decision log continuation". This block
+changes only the items named below; no earlier text of this file is rewritten. Amendment UI-A2 (plain labels, "Coming
+later", read-only for routing, real data only, research integrity) stays in force.
+
+**§3 Design system — Switchyard** (supersedes the typography, colour and layout values of Amendment UI-A1 for the
+console; `docs/design/EXPLORATIONS.md` "Switchyard"). Tokens in `docs/design/tokens.json` (Switchyard values; WCAG 2.2
+AA checked by `tools/design/contrast.py`); Atkinson Hyperlegible Next (UI) + Atkinson Hyperlegible Mono (numbers, ids,
+code), self-hosted (OFL); dark theme first, light theme by toggle (stored), both checked; compact density: 13 px UI
+text, 26 px table rows, 3 px radius, 1 px borders; top bar 44 px, rail 208 px. Breakpoints stay 1280 and 768 px (§9).
+Chart series colours and order are unchanged (frozen, §3). Motion only for replays the user starts and for state
+changes; `prefers-reduced-motion` is respected.
+
+**§4 Information architecture** (re-decided as UI-A2 announced). Rail group "Available now": **Overview** (what runs
+now, the last console run, the recorded run), **Testbed** (configured facts kept apart from live observations),
+**Testbed run** (start one fresh functional check; earlier console runs), **Traffic replay** (the recorded run),
+**Results** (separated by kind, each row labelled), **Picker** (what is implemented: the functional stub and its
+recorded routing check). Rail group "Coming later": **Fault lab**, **Experiments**, **Audit trail**. Searchable
+navigation by command palette (⌘K / Ctrl+K); keyboard: `g` then `o` Overview, `t` Testbed, `r` Testbed run, `y` Traffic
+replay, `s` Results, `p` Picker, `f` Fault lab, `e` Experiments, `a` Audit trail; `?` shortcuts. The tab strip, the
+inspector drawer and the event console of Amendment UI-A1 are not part of the Switchyard console; pages that need detail
+use an in-page detail column.
+
+**§2 item 3 / UI-A2 labels — one label added.** **Testbed run**: a run started from this console, always with its date
+and time, the machine, the run id and the words "development machine — functional check, not a measurement". It is
+kept visually apart from **Recorded run** (fixtures of earlier runs, never presented as new traffic, never autoplayed)
+and **Simulation**.
+
+**§2 item 7 — the one action.** The console may start exactly one kind of operation: a testbed run of the allow-listed
+profile "healthy functional check" (D-067 (4)): no fault, no arm, no routing, endpoint, picker-mode or fault control.
+It starts only after the user reads a confirmation that names the target cluster, the profile, rate, duration, seed,
+"no fault" and "functional check, not a measurement"; it is refused, with a plain reason and the terminal commands that
+fix it, whenever the preflight fails; one run at a time; never on page load; never retried automatically; a failed or
+refused run is shown as failed or refused, never as success.
+
+**§7 API additions** (`/v1`, bound to 127.0.0.1; GET unless named).
+
+| Endpoint | Returns | Used by |
+|---|---|---|
+| `GET /v1/demo/preflight` | the allow-listed profile (what would run, fixed by the server) and the live preflight checks (each: passed or refused, the reason, the terminal command that fixes it), the active run if any | Testbed run, Overview |
+| `POST /v1/demo/runs` | body `{"profile", "confirm": true}` only; JSON from the console's origin with the header `X-GrayBench-Action: start-testbed-run`; `202` the new run · `409` a run is active · `412` preflight refused (with the checks) · `403` / `415` / `422` refused requests | Testbed run |
+| `GET /v1/demo/runs`, `GET /v1/demo/runs/{run_id}` | console runs, newest first: server-generated id, status and steps, the check results, per-class results of the run's own report, the cleanup check, the log tail; read from `.graybench-data/console-demo/` | Testbed run, Overview, Results |
+| `GET /v1/demo-data/{name}` | the committed fixtures of `console/demo-data/v1` (`manifest`, `recorded-run`, `routing-proof`, `simulation`), verbatim, with their SHA-256 | Traffic replay, Results, Picker, Overview |

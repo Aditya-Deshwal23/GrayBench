@@ -134,3 +134,9 @@ Usage note (2026-12-09, admission-refusal diagnostic): 92300–92304 used, one r
 
 Usage note (2026-12-09, history test): 92305–92309 used, one run each, no repeat (0 noise-void; 92306 FAIL 2/6, one
 read 504, kept); 92310–92399 unused. `deploy/TESTBED.md` §13.8 history-test result.
+
+Usage note (2026-12-10, C3 stage 2, D-067; user answer "Reuse seed 69011"): seed **69011** — the default of
+`tools/it/test_svc_healthy.sh` from the unit-test block 69000–69099, already reused by every run of that check — is
+also the seed of every console testbed run (`POST /v1/demo/runs`, profile "healthy functional check": 50 req/s, 60 s,
+no fault; development machine, functional check, not a measurement). Reused on purpose (each console run sends the same
+schedule); no block is allocated. Never experiment, B0, pilot, A/A, calibration, qualification or admission data.
