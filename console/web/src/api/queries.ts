@@ -1,32 +1,29 @@
-// React Query hooks over the read-only API: caching, retries with backoff and age tracking.
+// React Query hooks over the console API: caching, retries with backoff, polling. The only write is
+// startTestbedRun (POST /v1/demo/runs, D-067 (4)); it is called from the confirmation dialog only.
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import type { FixtureEnvelope, RecordedRun, RoutingProof, Simulation } from "../lib/fixtures";
 import { POLL_MS } from "../lib/constants";
-import { api, unwrap, type Schemas } from "./client";
+import { ApiError, api, unwrap, type Schemas } from "./client";
 
-export type Overview = Schemas["Overview"];
 export type Testbed = Schemas["Testbed"];
-export type ExperimentList = Schemas["ExperimentList"];
-export type CurrentRun = Schemas["CurrentRun"];
-export type PickerState = Schemas["PickerState"];
-export type MilestoneChain = Schemas["MilestoneChain"];
-export type Series = Schemas["Series"];
+export type Preflight = Schemas["DemoPreflight"];
+export type DemoRun = Schemas["DemoRun"];
+export type DemoRunView = Schemas["DemoRunView"];
+export type DemoRunList = Schemas["DemoRunList"];
+export type DemoCheck = Schemas["DemoCheck"];
+export type RootIndex = Schemas["RootIndex"];
 
 export const queryKeys = {
-  overview: ["overview"] as const,
+  root: ["root"] as const,
   testbed: ["testbed"] as const,
-  experiments: ["experiments"] as const,
-  currentRun: ["runs", "current"] as const,
-  picker: ["picker", "state"] as const,
-  chain: (id: string) => ["milestones", id, "chain"] as const,
-  series: (runId: string) => ["runs", runId, "series", "p99", "1s"] as const,
+  preflight: ["demo", "preflight"] as const,
+  runs: ["demo", "runs"] as const,
+  run: (id: string) => ["demo", "runs", id] as const,
+  fixture: (name: string) => ["demo-data", name] as const,
 };
 
-export function useOverview(): UseQueryResult<Overview> {
-  return useQuery({
-    queryKey: queryKeys.overview,
-    queryFn: () => unwrap(api.GET("/v1/overview")),
-    refetchInterval: POLL_MS.overview,
-  });
+export function useRoot(): UseQueryResult<RootIndex> {
+  return useQuery({ queryKey: queryKeys.root, queryFn: () => unwrap(api.GET("/")) });
 }
 
 export function useTestbed(): UseQueryResult<Testbed> {
@@ -37,49 +34,100 @@ export function useTestbed(): UseQueryResult<Testbed> {
   });
 }
 
-export function useExperiments(): UseQueryResult<ExperimentList> {
+export function usePreflight(): UseQueryResult<Preflight> {
   return useQuery({
-    queryKey: queryKeys.experiments,
-    queryFn: () => unwrap(api.GET("/v1/experiments")),
-    refetchInterval: POLL_MS.experiments,
+    queryKey: queryKeys.preflight,
+    queryFn: () => unwrap(api.GET("/v1/demo/preflight")),
+    refetchInterval: POLL_MS.preflight,
   });
 }
 
-export function useCurrentRun(): UseQueryResult<CurrentRun> {
+export function useDemoRuns(): UseQueryResult<DemoRunList> {
   return useQuery({
-    queryKey: queryKeys.currentRun,
-    queryFn: () => unwrap(api.GET("/v1/runs/current")),
-    refetchInterval: POLL_MS.currentRun,
+    queryKey: queryKeys.runs,
+    queryFn: () => unwrap(api.GET("/v1/demo/runs")),
+    refetchInterval: (query) => (query.state.data?.active_run ? POLL_MS.activeRun : POLL_MS.runs),
   });
 }
 
-export function usePickerState(): UseQueryResult<PickerState> {
+export function useDemoRun(runId: string | null): UseQueryResult<DemoRunView> {
   return useQuery({
-    queryKey: queryKeys.picker,
-    queryFn: () => unwrap(api.GET("/v1/picker/state")),
-    refetchInterval: POLL_MS.records,
-  });
-}
-
-export function useMilestoneChain(taskId: string): UseQueryResult<MilestoneChain> {
-  return useQuery({
-    queryKey: queryKeys.chain(taskId),
-    queryFn: () =>
-      unwrap(api.GET("/v1/milestones/{task_id}/chain", { params: { path: { task_id: taskId } } })),
-    refetchInterval: POLL_MS.records,
-  });
-}
-
-export function useRunSeries(runId: string | null): UseQueryResult<Series> {
-  return useQuery({
-    queryKey: queryKeys.series(runId ?? ""),
+    queryKey: queryKeys.run(runId ?? ""),
     enabled: runId !== null,
     queryFn: () =>
-      unwrap(
-        api.GET("/v1/runs/{run_id}/series", {
-          params: { path: { run_id: runId ?? "" }, query: { metric: "p99", bin: "1s" } },
-        }),
-      ),
-    staleTime: Infinity, // a completed run's series does not change
+      unwrap(api.GET("/v1/demo/runs/{run_id}", { params: { path: { run_id: runId ?? "" } } })),
+    refetchInterval: (query) =>
+      query.state.data?.run.status === "running" ? POLL_MS.activeRun : false,
   });
+}
+
+type FixtureName = "recorded-run" | "routing-proof" | "simulation";
+type FixtureType = {
+  "recorded-run": RecordedRun;
+  "routing-proof": RoutingProof;
+  simulation: Simulation;
+};
+
+export function useFixture<N extends FixtureName>(
+  name: N,
+): UseQueryResult<FixtureEnvelope<FixtureType[N]>> {
+  return useQuery({
+    queryKey: queryKeys.fixture(name),
+    queryFn: async () => {
+      const data = await unwrap(api.GET("/v1/demo-data/{name}", { params: { path: { name } } }));
+      return data as unknown as FixtureEnvelope<FixtureType[N]>;
+    },
+    staleTime: Infinity, // committed files: they change only with a new commit
+  });
+}
+
+/** The header the API requires on the one start request (console/api/app.py). */
+export const START_ACTION_HEADER = { "X-GrayBench-Action": "start-testbed-run" } as const;
+export const START_BODY = { profile: "healthy-functional-check", confirm: true } as const;
+
+export type StartOutcome =
+  | { kind: "started"; view: DemoRunView }
+  | { kind: "conflict"; detail: string }
+  | { kind: "refused"; detail: string; preflight: Preflight | null }
+  | { kind: "error"; error: ApiError };
+
+/** POST /v1/demo/runs with exactly {profile, confirm: true}; every run value is fixed by the server. */
+export async function startTestbedRun(): Promise<StartOutcome> {
+  let response: Response;
+  try {
+    response = await globalThis.fetch(
+      new Request(`${globalThis.location?.origin ?? ""}/v1/demo/runs`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...START_ACTION_HEADER },
+        body: JSON.stringify(START_BODY),
+      }),
+    );
+  } catch (cause) {
+    const message = cause instanceof Error ? cause.message : String(cause);
+    return { kind: "error", error: new ApiError(`network error: ${message}`, null, null) };
+  }
+  const requestId = response.headers.get("x-request-id");
+  let body: unknown = null;
+  try {
+    body = await response.json();
+  } catch {
+    body = null;
+  }
+  const detail =
+    body && typeof body === "object" && "detail" in body && typeof body.detail === "string"
+      ? body.detail
+      : response.statusText;
+  if (response.status === 202) return { kind: "started", view: body as DemoRunView };
+  if (response.status === 409) return { kind: "conflict", detail };
+  if (response.status === 412) {
+    const preflight =
+      body && typeof body === "object" && "preflight" in body
+        ? (body.preflight as Preflight)
+        : null;
+    return { kind: "refused", detail, preflight };
+  }
+  return {
+    kind: "error",
+    error: new ApiError(`${response.status} ${detail}`, response.status, requestId),
+  };
 }

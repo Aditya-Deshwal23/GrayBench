@@ -65,15 +65,15 @@ help:
 	@echo "design-explorations - stage-1 design prototypes: embed demo data, take screenshots (D-056)"
 	@echo "demo-data      - console demo fixtures from the recorded runs and sim/gb5 (needs .graybench-data; D-056)"
 	@echo "sim-test       - frozen suites in .venv: sim/frozen (unittest), sim/gb5 and sim/audit6 (pytest); sim/golden tests"
-	@echo "design-check   - WCAG 2.2 contrast of docs/design/tokens.json (tools/design/contrast.py; D-046)"
+	@echo "design-check   - WCAG 2.2 contrast of docs/design/tokens.json (tools/design/contrast.py; Switchyard, D-067)"
 	@echo "check          - fmt-check lint test golden verify-frozen design-check"
-	@echo "console-api    - read-only console API on http://127.0.0.1:8787 (uvicorn console.api.app:app; docs at /docs)"
+	@echo "console-api    - console API on http://127.0.0.1:8787 (GET endpoints + the Testbed run start, D-067; docs at /docs)"
 	@echo "console-openapi - export console/api/openapi.json (sorted keys) and check it matches the app"
 	@echo "web-check      - console/web: format:check, lint, typecheck, unit tests, client + token drift (in check)"
 	@echo "console-web    - console API + Vite dev server on http://127.0.0.1:5173 (WEB_PORT=… to change)"
 	@echo "console        - build console/web, then API + vite preview on http://127.0.0.1:4173; Ctrl+C stops both"
 	@echo "console-e2e    - Playwright (chromium) + axe against API + vite preview (builds first)"
-	@echo "console-screens - Playwright screenshots of Overview and Picker, both themes, into docs/design/screens/"
+	@echo "console-screens - Playwright screenshots of five console pages, both themes, into docs/design/screens/"
 	@echo "kind-up / kind-down (aliases up / down) - idempotent testbed bring-up / tear-down (need Docker)"
 	@echo "it TEST=<name> - run tools/it/test_<name>.sh on kind"
 	@echo "images         - build the images ($(IMAGES)) on distroless/static and load them into kind $(KIND_CLUSTER)"
@@ -194,7 +194,7 @@ design-explorations: web-deps
 	python3 -I tools/console/demo_data.py bundle --fixtures $(DEMO_DATA) --out $(EXPLORATIONS)/data/demo-data.js
 	$(NODE_BIN)/node tools/design/shoot_explorations.mjs $(EXPLORATIONS)
 
-# Console design tokens (D-046): every text pair >= 4.5:1 and every UI boundary >= 3:1 on the backgrounds it is used
+# Console design tokens (D-046; Switchyard values since D-067): every text pair >= 4.5:1 and every UI boundary >= 3:1 on the backgrounds it is used
 # on; chart colours are reported, not gated. Standard library only; reads docs/design/tokens.json.
 design-check:
 	python3 -I tools/design/contrast.py > /dev/null
@@ -213,7 +213,8 @@ sim-parity: venv-check
 
 check: fmt-check lint test golden verify-frozen design-check web-check
 
-# Console API (task C1, D-045): read-only, GET only, bound to 127.0.0.1 only. Interactive docs at /docs.
+# Console API (task C1, D-045): bound to 127.0.0.1 only; GET endpoints plus, since D-067, one POST that starts
+# the allow-listed healthy check (console/api/demo.py). Interactive docs at /docs.
 # console/web (task C2): npm ci only when package-lock.json changed since the last install.
 web-deps:
 	@test -x "$(NODE_BIN)/node" || { echo "missing pinned Node.js in .tools/node: run make tools" >&2; exit 1; }

@@ -1,8 +1,9 @@
-// Theme: light by default (prefers-color-scheme decides when no choice is stored); a manual toggle
-// stored in localStorage. Storage access is wrapped: private modes and blocked storage must not break.
+// Theme: dark first (Switchyard, D-067; docs/design/tokens.json default_theme); a manual toggle stored
+// in localStorage. Storage access is wrapped: private modes and blocked storage must not break.
 
 export type Theme = "light" | "dark";
 const KEY = "graybench.theme";
+export const DEFAULT_THEME: Theme = "dark";
 
 export function storedTheme(): Theme | null {
   try {
@@ -13,16 +14,8 @@ export function storedTheme(): Theme | null {
   }
 }
 
-export function systemTheme(): Theme {
-  try {
-    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  } catch {
-    return "light";
-  }
-}
-
 export function effectiveTheme(): Theme {
-  return storedTheme() ?? systemTheme();
+  return storedTheme() ?? DEFAULT_THEME;
 }
 
 export function applyTheme(theme: Theme | null): void {

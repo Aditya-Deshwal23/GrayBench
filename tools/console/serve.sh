@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Starts the read-only console API (127.0.0.1:8787) and the web console (Vite dev or preview,
+# Starts the console API (127.0.0.1:8787; GET endpoints and the Testbed run start, D-067) and the web console (Vite dev or preview,
 # 127.0.0.1 only; /v1 is proxied to the API, so the browser stays same-origin). Ctrl+C stops both.
 # Usage: tools/console/serve.sh dev|preview      (make console-web / make console)
 # WEB_PORT overrides the web port (dev 5173, preview 4173) when another program already uses it.
@@ -38,7 +38,7 @@ for _ in $(seq 1 50); do port_busy "$API_PORT" && break; sleep 0.2; done
 port_busy "$API_PORT" || { echo "console API did not start on 127.0.0.1:$API_PORT" >&2; exit 1; }
 
 echo
-echo "GrayBench console: http://127.0.0.1:$PORT/   (API http://127.0.0.1:$API_PORT/, read-only; Ctrl+C stops both)"
+echo "GrayBench console: http://127.0.0.1:$PORT/   (API http://127.0.0.1:$API_PORT/; Ctrl+C stops both — a testbed run already started keeps running and cleans up by itself)"
 echo
 cd "$ROOT/console/web"
 PATH="$NODE_BIN:$PATH" "$NODE_BIN/npx" --no-install vite "${VITE_ARGS[@]}" --strictPort

@@ -7,12 +7,12 @@ import {
   type RouterHistory,
 } from "@tanstack/react-router";
 import { AppShell } from "../components/AppShell";
-import { AuditScreen } from "../features/audit/AuditScreen";
-import { ExperimentsScreen } from "../features/experiments/ExperimentsScreen";
+import { ComingLaterScreen } from "../features/later/ComingLaterScreen";
 import { OverviewScreen } from "../features/overview/OverviewScreen";
 import { PickerScreen } from "../features/picker/PickerScreen";
+import { ReplayScreen } from "../features/replay/ReplayScreen";
 import { ResultsScreen } from "../features/results/ResultsScreen";
-import { RunMonitorScreen } from "../features/run-monitor/RunMonitorScreen";
+import { TestbedRunScreen } from "../features/testbed-run/TestbedRunScreen";
 import { TestbedScreen } from "../features/testbed/TestbedScreen";
 
 const rootRoute = createRootRoute({ component: AppShell });
@@ -27,12 +27,14 @@ const indexRoute = createRoute({
 
 const screens = [
   ["/overview", OverviewScreen],
-  ["/experiments", ExperimentsScreen],
-  ["/run-monitor", RunMonitorScreen],
+  ["/testbed", TestbedScreen],
+  ["/run", TestbedRunScreen],
+  ["/replay", ReplayScreen],
   ["/results", ResultsScreen],
   ["/picker", PickerScreen],
-  ["/testbed", TestbedScreen],
-  ["/audit", AuditScreen],
+  ["/fault-lab", () => <ComingLaterScreen id="fault-lab" />],
+  ["/experiments", () => <ComingLaterScreen id="experiments" />],
+  ["/audit", () => <ComingLaterScreen id="audit" />],
 ] as const;
 
 const routeTree = rootRoute.addChildren([

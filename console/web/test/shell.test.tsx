@@ -1,137 +1,122 @@
-// AppShell: landmarks, rail tree from /v1/experiments, top-bar chips, keyboard map, tabs, drawers.
-import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
+// The Switchyard shell (D-067, UI-A3 §4): landmarks, the rail's two groups, keyboard navigation
+// ("g" chords, ⌘K palette, "?" sheet), the theme switch (dark first) and responsive-safe markup.
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
-import { REAL_ROUTES, fixtures, renderApp, serve } from "./helpers";
+import { realRoutes, renderApp, serve } from "./helpers";
 
 beforeEach(() => {
-  serve(REAL_ROUTES);
+  window.localStorage.clear();
+  delete document.documentElement.dataset["theme"];
+  serve(realRoutes());
 });
 
-function key(k: string, extra: Partial<KeyboardEventInit> = {}) {
-  act(() => {
-    window.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, ...extra }));
-  });
-}
-
 describe("AppShell", () => {
-  it("has the landmarks, a skip link and the seven sections plus the experiment tree", async () => {
+  it("has landmarks, a skip link, and the rail's Available now and Coming later groups", async () => {
     renderApp("/overview");
-    expect(await screen.findByRole("banner")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Overview" })).toBeInTheDocument();
+    expect(screen.getByRole("banner")).toBeInTheDocument();
     expect(screen.getByRole("main")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Skip to main content" })).toBeInTheDocument();
-    const tree = screen.getByRole("tree", { name: "Sections and experiments" });
-    for (const name of [
-      "Overview",
-      "Experiments",
-      "Run monitor",
-      "Results",
-      "Picker",
-      "Testbed",
-      "Audit",
-    ]) {
-      expect(within(tree).getByRole("treeitem", { name })).toBeInTheDocument();
-    }
-    for (const e of fixtures.experiments.experiments) {
-      expect(await within(tree).findByRole("treeitem", { name: e.id })).toBeInTheDocument();
-    }
-    for (const p of fixtures.experiments.planned) {
-      expect(
-        within(tree).getByRole("treeitem", {
-          name: (name) => name.startsWith(p.title) && name.endsWith("planned"),
-        }),
-      ).toBeInTheDocument();
-    }
-    expect(within(tree).getByRole("treeitem", { name: "Overview" })).toHaveAttribute(
+    expect(screen.getByText("Skip to main content")).toHaveAttribute("href", "#main");
+    const rail = screen.getByRole("navigation", { name: "Pages" });
+    const now = within(rail).getByRole("list", { name: "Available now" });
+    const later = within(rail).getByRole("list", { name: "Coming later" });
+    expect(
+      within(now)
+        .getAllByRole("link")
+        .map((a) => a.textContent),
+    ).toEqual([
+      "OverviewStatus",
+      "TestbedLive",
+      "Testbed runStart here",
+      "Traffic replayRecorded run",
+      "ResultsBy kind",
+      "PickerStub",
+    ]);
+    expect(within(later).getAllByRole("link")).toHaveLength(3);
+    expect(within(now).getByRole("link", { name: /Overview/ })).toHaveAttribute(
       "aria-current",
       "page",
     );
   });
 
-  it("top bar: EG version from /v1/testbed and the picker badge planned (M7.4)", async () => {
-    renderApp("/overview");
-    expect(
-      await screen.findByRole("button", { name: /^EG v1.9.4 \(Envoy Gateway\)/ }),
-    ).toBeInTheDocument();
-    expect(
-      await screen.findByRole("button", { name: "Picker: planned (M7.4)" }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("navigation", { name: "Breadcrumb" })).toHaveTextContent("overview");
-  });
-
-  it("rail keyboard: arrows, End, Enter navigate; ← collapses the experiment group", async () => {
-    renderApp("/overview");
-    const tree = await screen.findByRole("tree");
-    const overview = within(tree).getByRole("treeitem", { name: "Overview" });
-    overview.focus();
-    fireEvent.keyDown(overview, { key: "ArrowDown" });
-    const experiments = within(tree).getByRole("treeitem", { name: "Experiments" });
-    expect(document.activeElement).toBe(experiments);
-    fireEvent.keyDown(experiments, { key: "ArrowLeft" });
-    expect(experiments).toHaveAttribute("aria-expanded", "false");
-    fireEvent.keyDown(experiments, { key: "End" });
-    const audit = within(tree).getByRole("treeitem", { name: "Audit" });
-    expect(document.activeElement).toBe(audit);
-    fireEvent.keyDown(audit, { key: "Enter" });
-    expect(await screen.findByRole("heading", { level: 1, name: "Audit" })).toBeInTheDocument();
-  });
-
-  it("g p / g o jump; [ and ] switch tabs; ? opens the shortcut sheet", async () => {
+  it("g + letter opens a page; ? opens the shortcut sheet; Escape closes it", async () => {
     renderApp("/overview");
     await screen.findByRole("heading", { level: 1, name: "Overview" });
-    key("g");
-    key("p");
+    act(() => {
+      fireEvent.keyDown(window, { key: "g" });
+      fireEvent.keyDown(window, { key: "t" });
+    });
+    expect(await screen.findByRole("heading", { level: 1, name: "Testbed" })).toBeInTheDocument();
+    act(() => {
+      fireEvent.keyDown(window, { key: "g" });
+      fireEvent.keyDown(window, { key: "r" });
+    });
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Picker inspector" }),
+      await screen.findByRole("heading", { level: 1, name: "Testbed run" }),
     ).toBeInTheDocument();
-    const tabs = screen.getByRole("tablist", { name: "Open tabs" });
-    expect(
-      within(tabs)
-        .getAllByRole("tab")
-        .map((t) => t.textContent),
-    ).toEqual(["Overview", "Picker"]);
-    key("[");
-    expect(await screen.findByRole("heading", { level: 1, name: "Overview" })).toBeInTheDocument();
-    key("]");
-    expect(
-      await screen.findByRole("heading", { level: 1, name: "Picker inspector" }),
-    ).toBeInTheDocument();
-    key("?");
-    expect(await screen.findByRole("dialog", { name: "Keyboard shortcuts" })).toBeInTheDocument();
+    act(() => {
+      fireEvent.keyDown(window, { key: "?" });
+    });
+    const sheet = await screen.findByRole("dialog", { name: "Keyboard shortcuts" });
+    expect(within(sheet).getByText("Traffic replay: play or pause")).toBeInTheDocument();
+    fireEvent.keyDown(sheet, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it(". toggles the inspector; ` toggles the event console; ⌘K opens the palette", async () => {
+  it("chords are ignored while typing", async () => {
     renderApp("/overview");
     await screen.findByRole("heading", { level: 1, name: "Overview" });
-    key(".");
-    expect(await screen.findByRole("dialog", { name: "Inspector" })).toBeInTheDocument();
-    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    key("`");
-    expect(screen.getByRole("region", { name: "Event console" })).toBeInTheDocument();
-    expect(screen.getByRole("log", { name: "Run stream events" })).toBeInTheDocument();
-    key("k", { metaKey: true });
-    const input = await screen.findByRole("combobox");
-    fireEvent.change(input, { target: { value: "picker" } });
-    const listbox = screen.getByRole("listbox", { name: "Results" });
-    expect(within(listbox).getAllByRole("option")[0]).toHaveTextContent("Picker");
+    act(() => {
+      fireEvent.keyDown(window, { key: "k", metaKey: true });
+    });
+    const input = await screen.findByRole("combobox", {
+      name: "Find a page or a terminal command",
+    });
+    fireEvent.keyDown(input, { key: "g" });
+    fireEvent.keyDown(input, { key: "t" });
+    // the page behind the open dialog is hidden from assistive technology, so query it hidden
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Overview", hidden: true }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { level: 1, name: "Testbed", hidden: true })).toBeNull();
+  });
+
+  it("the palette finds a page and copies terminal commands; it never runs anything", async () => {
+    const served = serve(realRoutes());
+    renderApp("/overview");
+    await screen.findByRole("heading", { level: 1, name: "Overview" });
+    act(() => {
+      fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+    });
+    const input = await screen.findByRole("combobox", {
+      name: "Find a page or a terminal command",
+    });
+    fireEvent.change(input, { target: { value: "replay" } });
+    expect(screen.getAllByRole("option")[0]).toHaveTextContent("Traffic replay");
     fireEvent.keyDown(input, { key: "Enter" });
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Picker inspector" }),
+      await screen.findByRole("heading", { level: 1, name: "Traffic replay" }),
     ).toBeInTheDocument();
+    expect(served.calls.filter((c) => c.method !== "GET")).toEqual([]);
   });
 
-  it("the palette copies run ids and commands; it never mutates", async () => {
+  it("dark is the default theme; the switch stores light and back", async () => {
     renderApp("/overview");
     await screen.findByRole("heading", { level: 1, name: "Overview" });
-    key("k", { ctrlKey: true });
-    const input = await screen.findByRole("combobox");
-    const run = fixtures.overview.latest_runs[0]?.run_id ?? "";
-    fireEvent.change(input, { target: { value: run } });
-    const option = await screen.findByRole("option", { name: new RegExp(run) });
-    expect(option).toHaveTextContent("copy");
-    const actions = within(screen.getByRole("listbox"))
-      .getAllByRole("option")
-      .map((o) => o.textContent ?? "");
-    expect(actions.every((a) => a.endsWith("copy") || a.endsWith("go to"))).toBe(true);
+    const toggle = screen.getByTestId("theme-toggle");
+    expect(toggle).toHaveAttribute("aria-label", "Switch to the light theme");
+    expect(document.documentElement.dataset["theme"]).toBeUndefined();
+    fireEvent.click(toggle);
+    expect(document.documentElement.dataset["theme"]).toBe("light");
+    expect(window.localStorage.getItem("graybench.theme")).toBe("light");
+    fireEvent.click(toggle);
+    expect(document.documentElement.dataset["theme"]).toBe("dark");
+  });
+
+  it("the top bar shows the live testbed state from kubectl get, with its age", async () => {
+    renderApp("/overview");
+    expect(
+      await screen.findByRole("link", { name: /Testbed: kind-graybench answering/ }),
+    ).toBeInTheDocument();
   });
 });

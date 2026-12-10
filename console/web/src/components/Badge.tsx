@@ -1,26 +1,24 @@
-// Status badge: icon + word, always (design language §6; colour is never the only carrier).
+// Status badge: icon + word, always (colour is never the only carrier).
 import {
   AlertIcon,
-  BlockedIcon,
   CheckCircleIcon,
   CircleIcon,
-  ClockIcon,
-  LockIcon,
+  DotFillIcon,
+  SkipIcon,
   SyncIcon,
   XCircleIcon,
   type Icon,
 } from "@primer/octicons-react";
 
-export type Tone = "ok" | "warn" | "serious" | "critical" | "neutral" | "planned" | "sealed";
+export type Tone = "ok" | "warn" | "serious" | "critical" | "neutral" | "active";
 
 const ICONS: Record<Tone, Icon> = {
   ok: CheckCircleIcon,
   warn: AlertIcon,
-  serious: BlockedIcon,
+  serious: AlertIcon,
   critical: XCircleIcon,
   neutral: CircleIcon,
-  planned: ClockIcon,
-  sealed: LockIcon,
+  active: SyncIcon,
 };
 
 export function Badge({ tone, label, icon }: { tone: Tone; label: string; icon?: Icon }) {
@@ -33,16 +31,38 @@ export function Badge({ tone, label, icon }: { tone: Tone; label: string; icon?:
   );
 }
 
-/** Tracker / gate status words mapped to a tone; the word itself is always shown verbatim. */
-export function statusTone(status: string | null | undefined): Tone {
-  const s = (status ?? "").toLowerCase();
-  if (s === "blocked") return "serious";
-  if (s.startsWith("done") || s === "decided" || s === "ok" || s === "pass") return "ok";
-  if (s.includes("fail") || s.includes("error") || s.startsWith("rejected")) return "critical";
-  if (s.includes("not accepted") || s.includes("stopped") || s.includes("limitation"))
-    return "warn";
-  if (s.includes("progress") || s === "running" || s === "in_progress") return "neutral";
-  return "neutral";
-}
+export type StepState = "pending" | "active" | "done" | "failed" | "skipped" | "unknown";
 
-export const ProgressIcon = SyncIcon;
+const STEP_ICONS: Record<StepState, Icon> = {
+  pending: CircleIcon,
+  active: DotFillIcon,
+  done: CheckCircleIcon,
+  failed: XCircleIcon,
+  skipped: SkipIcon,
+  unknown: AlertIcon,
+};
+
+/** The icon of a step or check state, with its word for assistive technology (unless the same word
+ *  is printed right beside it: `decorative`). */
+export function StateIcon({
+  state,
+  word,
+  decorative = false,
+}: {
+  state: StepState;
+  word: string;
+  decorative?: boolean;
+}) {
+  const Glyph = STEP_ICONS[state];
+  return (
+    <span
+      className="state-icon"
+      data-state={state}
+      title={word}
+      aria-hidden={decorative || undefined}
+    >
+      <Glyph size={16} aria-hidden="true" />
+      {decorative ? null : <span className="visually-hidden">{word}</span>}
+    </span>
+  );
+}

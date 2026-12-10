@@ -1,4 +1,6 @@
-"""Capture REAL console API responses for the console/web tests (task C2 Phase 5).
+"""Capture REAL console API responses for the console/web tests (task C2 Phase 5; since C3 stage 2,
+D-067, only the testbed responses: the other pages read the committed demo fixtures, and console
+testbed runs are SYNTHETIC in console/web/test/synthetic.ts until real ones exist).
 
 Each fixture is the verbatim JSON body of one endpoint, saved under
 console/web/test/fixtures/<name>/response.json with SOURCE.json (endpoint, query, HTTP status,
@@ -31,24 +33,12 @@ from console.api.core import Settings, iso_utc, wall_now  # noqa: E402
 
 API = "http://127.0.0.1:8787"
 FIXTURES = ROOT / "console" / "web" / "test" / "fixtures"
-RUN = "smoke-f_cpu-baseline-91200-bd69f216-a5"
 
 # name → (path, query)
 HTTP: dict[str, tuple[str, str]] = {
-    "overview": ("/v1/overview", ""),
     "testbed": ("/v1/testbed", ""),
-    "runs-current": ("/v1/runs/current", ""),
-    "picker-state": ("/v1/picker/state", ""),
-    "experiments": ("/v1/experiments", ""),
-    "chain-M12.3": ("/v1/milestones/M12.3/chain", ""),
-    "chain-M12.4": ("/v1/milestones/M12.4/chain", ""),
-    "series-last-run": (f"/v1/runs/{RUN}/series", "metric=p99&bin=1s"),
-    "error-unknown-chain": ("/v1/milestones/M99.9/chain", ""),
 }
-CONDITIONS = (
-    "live API (make console-api) on the D-042 development host; kind cluster graybench up; "
-    "raw smoke run data present locally (git-ignored)"
-)
+CONDITIONS = "live API (make console-api) on the D-042 development host; kind cluster graybench up"
 
 
 def _git(*args: str) -> str:

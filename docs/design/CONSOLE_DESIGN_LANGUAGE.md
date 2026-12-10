@@ -474,3 +474,10 @@ Chart series colours (frozen, ui-context.md §3) — reported, not gated:
 | dark | `#e24d8b` | `--surface` | 4.80:1 |
 
 gated pairs: 60; failed: 0; reported only: 6 decorative + 20 chart
+
+## Dated note 2026-12-10 — superseded for the console by Switchyard (D-067)
+
+The user chose the Switchyard direction (`docs/design/EXPLORATIONS.md`) for the production console in C3 stage 2
+(D-067; `ui-context.md` Amendment 2026-12-10-UI-A3). The colour, typography, density and layout values of this document
+("Instrument", D-046) no longer apply to `console/web`; `docs/design/tokens.json` now holds the Switchyard values
+(contrast gate unchanged). This document stays as written, as the record of D-046.

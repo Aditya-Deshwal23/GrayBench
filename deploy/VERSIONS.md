@@ -388,3 +388,28 @@ project-local (git-ignored `.tools/`) from official archives checked against the
 
 Docker on the codespace is the image's own Docker-in-Docker (Engine 29.9.2-2, `docker version`, 2026-12-08); it is
 recorded, not pinned (`deploy/TESTBED.md` §13.1).
+
+## Console web — Switchyard (C3 stage 2, D-067) — 2026-12-10
+
+Changes to the `console/web` dependencies of the section "Console web `console/web` (task C2, P-M12.2; D-046)" above;
+that table stays as the record of what was pinned then. Removed with the user's approval (2026-12-10, answer "Remove
+unused" in the C3 stage 2 task), with the pinned npm (`npm uninstall --ignore-scripts`, 44 packages removed from the
+lockfile, Observable Plot's d3 dependencies included):
+
+| Package | Was | Why removed |
+|---|---|---|
+| @fontsource/ibm-plex-sans, @fontsource/ibm-plex-mono | 5.3.0, 5.3.0 | D-067: the console's fonts are Atkinson Hyperlegible (below) |
+| @observablehq/plot | 0.6.19 | the Switchyard charts are plain SVG and canvas; `scripts/check-bundle.mjs` now fails if a chart library is bundled |
+
+Added (no npm package): the Switchyard fonts, self-hosted woff2 files copied 2026-12-10 from
+`docs/design/explorations/2026-12-08/switchyard/fonts/` (downloaded there 2026-12-08) into
+`console/web/src/design/fonts/`, each SHA-256 re-checked equal to `fonts/SOURCES.txt`; SIL Open Font License 1.1
+(`*-OFL.txt` beside them).
+
+| File | Source (version 5.3.1 of the @fontsource package) | SHA-256 |
+|---|---|---|
+| `atkinson-hyperlegible-next-latin-400-normal.woff2` | https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.1/files/atkinson-hyperlegible-next-latin-400-normal.woff2 | `5cb240a4d99ab7e6fc3a4d4e6d11d89789fdffe9c86a8384000d662c53283f6f` |
+| `atkinson-hyperlegible-next-latin-600-normal.woff2` | …/atkinson-hyperlegible-next@5.3.1/files/atkinson-hyperlegible-next-latin-600-normal.woff2 | `828f4525c741b6864718e41aa23a4acbc049b35e6271317c0fd86e0702dd5d2e` |
+| `atkinson-hyperlegible-next-latin-700-normal.woff2` | …/atkinson-hyperlegible-next@5.3.1/files/atkinson-hyperlegible-next-latin-700-normal.woff2 | `0dbe07ed7679407db9d90f747d5ca3bd1b2bb7ccbcbe41c8246cfc6d2c7bc3bc` |
+| `atkinson-hyperlegible-mono-latin-400-normal.woff2` | https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-mono@5.3.1/files/atkinson-hyperlegible-mono-latin-400-normal.woff2 | `87b5b94c18025729fc6ed4e8c25221ade3746dc87213943fa4de49f1f0f26787` |
+| `atkinson-hyperlegible-mono-latin-500-normal.woff2` | …/atkinson-hyperlegible-mono@5.3.1/files/atkinson-hyperlegible-mono-latin-500-normal.woff2 | `49efe8526ea1da079582132fcb83555b975ef79129bbf0ff669e103ed162f81f` |

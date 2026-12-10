@@ -1,6 +1,6 @@
 // DataTable (TanStack Table v9): sticky header, sortable columns, a filter row, pagination above
-// 50 rows, density 28/36 px, monospace right-aligned numbers with units in headers, row → Inspector
-// (Enter or click), "Copy as CSV" of exactly what is shown (visible rows, shown columns).
+// 50 rows, dense/comfortable rows (26/32 px, Switchyard), monospace right-aligned numbers with units
+// in headers, an optional row action (Enter or click), "Copy as CSV" of exactly what is shown.
 import { SortAscIcon, SortDescIcon } from "@primer/octicons-react";
 import {
   columnFilteringFeature,

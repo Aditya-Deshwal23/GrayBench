@@ -1,16 +1,42 @@
-// Shell loads; keyboard paths through the rail, ⌘K, tabs and drawers; the theme toggle; axe with
-// 0 serious or critical issues on Overview and Picker in both themes; no layout shift while the
-// event console receives live SSE events. Real API (in CI the run and testbed endpoints answer
-// "unavailable", which is the correct state there).
+// The Switchyard console against the REAL console API and `vite preview` (make console-e2e). On a
+// machine without the testbed (CI) the testbed is "not answering" and the preflight refuses, which
+// is the correct state there. Nothing here starts a run: every POST is blocked and fails the test.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-const HEARTBEAT_WAIT_MS = 4500;
+const PAGES = [
+  ["/overview", "Overview"],
+  ["/testbed", "Testbed"],
+  ["/run", "Testbed run"],
+  ["/replay", "Traffic replay"],
+  ["/results", "Results"],
+  ["/picker", "Picker"],
+  ["/fault-lab", "Fault lab"],
+  ["/experiments", "Experiments"],
+  ["/audit", "Audit trail"],
+] as const;
 
-async function openOverview(page: Page) {
-  await page.goto("/overview");
-  await expect(page.getByRole("heading", { level: 1, name: "Overview" })).toBeVisible();
-  await expect(page.getByRole("list", { name: "Gates (brief §G1 order)" })).toBeVisible();
+async function guard(page: Page): Promise<string[]> {
+  const problems: string[] = [];
+  page.on("pageerror", (e) => problems.push(`page error: ${e.message}`));
+  page.on("console", (m) => {
+    if (m.type() === "error") problems.push(`console error: ${m.text()}`);
+  });
+  await page.route("**/v1/demo/runs", async (route) => {
+    if (route.request().method() !== "GET") {
+      problems.push(`blocked ${route.request().method()} ${route.request().url()}`);
+      await route.abort();
+    } else {
+      await route.continue();
+    }
+  });
+  return problems;
+}
+
+async function open(page: Page, path: string, heading: string) {
+  await page.goto(path);
+  await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
+  await expect(page.getByRole("status", { name: /^Loading/ })).toHaveCount(0, { timeout: 20_000 });
 }
 
 async function axe(page: Page) {
@@ -28,117 +54,106 @@ async function axe(page: Page) {
     );
 }
 
-test("the shell loads with its landmarks, the seven gates and real data", async ({ page }) => {
-  await openOverview(page);
-  await expect(page.getByRole("banner")).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Sections" })).toBeVisible();
-  await expect(page.getByRole("main")).toBeVisible();
-  const gates = page
-    .getByRole("list", { name: "Gates (brief §G1 order)" })
-    .getByRole("button", { expanded: false });
-  await expect(gates).toHaveCount(7);
-  await expect(gates.locator("code")).toHaveText([
-    "G-A",
-    "G-B0",
-    "G-C0",
-    "Enforce",
-    "G-P",
-    "PREREG-R",
-    "G-B2",
-  ]);
-  await expect(page.getByRole("button", { name: "Picker: planned (M7.4)" })).toBeVisible();
-});
+for (const [path, heading] of PAGES) {
+  test(`${heading}: loads with landmarks, no errors, nothing started`, async ({ page }) => {
+    const problems = await guard(page);
+    await open(page, path, heading);
+    await expect(page.getByRole("banner")).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Pages" })).toBeVisible();
+    await expect(page.getByRole("main")).toBeVisible();
+    await page.waitForTimeout(500);
+    expect(problems).toEqual([]);
+  });
+}
 
-test("keyboard: rail tree, g-chords, tabs, ⌘K, inspector and shortcut sheet", async ({ page }) => {
-  await openOverview(page);
-  const tree = page.getByRole("tree", { name: "Sections and experiments" });
-  await tree.getByRole("treeitem", { name: "Overview" }).focus();
-  await page.keyboard.press("ArrowDown");
-  await expect(tree.getByRole("treeitem", { name: "Experiments" })).toBeFocused();
-  await page.keyboard.press("End");
-  await expect(tree.getByRole("treeitem", { name: "Audit" })).toBeFocused();
-  await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/audit$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Audit" })).toBeVisible();
-
-  await page.locator("body").click({ position: { x: 700, y: 5 } });
-  await page.keyboard.press("g");
-  await page.keyboard.press("p");
-  await expect(page).toHaveURL(/\/picker$/);
-  await page.keyboard.press("g");
-  await page.keyboard.press("o");
-  await expect(page).toHaveURL(/\/overview$/);
-
-  const tabs = page.getByRole("tablist", { name: "Open tabs" }).getByRole("tab");
-  await expect(tabs).toHaveText(["Overview", "Audit", "Picker"]);
-  await page.keyboard.press("[");
-  await expect(page).toHaveURL(/\/picker$/);
-  await page.keyboard.press("]");
-  await expect(page).toHaveURL(/\/overview$/);
-
-  await page.keyboard.press("ControlOrMeta+k");
-  const palette = page.getByRole("combobox");
-  await expect(palette).toBeFocused();
-  await palette.fill("picker");
-  await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/picker$/);
-
-  await page.keyboard.press(".");
-  const inspector = page.getByRole("dialog", { name: "Inspector" });
-  await expect(inspector).toBeVisible();
-  for (let i = 0; i < 4; i += 1) await page.keyboard.press("Tab");
-  expect(await inspector.evaluate((el) => el.contains(document.activeElement))).toBe(true); // focus trapped
-  await page.keyboard.press("Escape");
-  await expect(inspector).toBeHidden();
-
-  await page.keyboard.press("?");
-  await expect(page.getByRole("dialog", { name: "Keyboard shortcuts" })).toBeVisible();
-  await page.keyboard.press("Escape");
-});
-
-test("theme toggle switches and persists across a reload", async ({ page }) => {
-  await openOverview(page);
-  const toggle = page.getByTestId("theme-toggle");
-  const before = (await page.evaluate(() => document.documentElement.dataset["theme"])) ?? "light";
-  await toggle.click();
-  const after = await page.evaluate(() => document.documentElement.dataset["theme"]);
-  expect(after).not.toBe(before === "dark" ? "dark" : undefined);
-  await page.reload();
-  await expect(page.getByRole("heading", { level: 1, name: "Overview" })).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.dataset["theme"])).toBe(after);
-});
-
-for (const scheme of ["light", "dark"] as const) {
-  for (const path of ["/overview", "/picker"]) {
-    test(`axe: 0 serious or critical issues on ${path} (${scheme})`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme: scheme });
-      await page.goto(path);
-      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-      await expect(page.getByRole("status", { name: /^Loading/ })).toHaveCount(0);
-      await page.waitForTimeout(1000); // the lazily loaded chart and live chips settle
+for (const theme of ["dark", "light"] as const) {
+  for (const [path, heading] of PAGES) {
+    test(`axe: 0 serious or critical issues on ${path} (${theme})`, async ({ page }) => {
+      await page.goto("/overview");
+      await page.evaluate((t) => window.localStorage.setItem("graybench.theme", t), theme);
+      await open(page, path, heading);
+      await page.waitForTimeout(500);
       expect(await axe(page)).toEqual([]);
     });
   }
 }
 
-test("no layout shift while the event console receives live events", async ({ page }) => {
-  await openOverview(page);
-  await page.locator("body").click({ position: { x: 700, y: 5 } });
-  await page.keyboard.press("`");
-  const consoleRegion = page.getByRole("region", { name: "Event console" });
-  await expect(consoleRegion).toBeVisible();
-  await consoleRegion.getByRole("checkbox", { name: "heartbeat" }).check();
-  const log = page.getByRole("log", { name: "Run stream events" });
-  const boxes = async () => ({
-    main: await page.getByRole("main").boundingBox(),
-    console: await consoleRegion.boundingBox(),
-    log: await log.boundingBox(),
-    gate: await page.getByRole("region", { name: "Gate rail" }).boundingBox(),
-  });
-  await expect(log.getByText("heartbeat").first()).toBeVisible({ timeout: HEARTBEAT_WAIT_MS });
-  const first = await boxes();
-  const count = await log.getByRole("listitem").count();
-  await page.waitForTimeout(HEARTBEAT_WAIT_MS);
-  expect(await log.getByRole("listitem").count()).toBeGreaterThan(count); // events arrived
-  expect(await boxes()).toEqual(first); // and nothing moved or resized
+test("keyboard: skip link, g chords, the palette and the shortcut sheet", async ({ page }) => {
+  await open(page, "/overview", "Overview");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to main content" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("main")).toBeFocused();
+  await page.keyboard.press("g");
+  await page.keyboard.press("y");
+  await expect(page).toHaveURL(/\/replay$/);
+  await page.keyboard.press("g");
+  await page.keyboard.press("r");
+  await expect(page).toHaveURL(/\/run$/);
+  await page.keyboard.press("ControlOrMeta+k");
+  const palette = page.getByRole("combobox", { name: "Find a page or a terminal command" });
+  await expect(palette).toBeFocused();
+  await palette.fill("results");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/results$/);
+  await page.keyboard.press("?");
+  await expect(page.getByRole("dialog", { name: "Keyboard shortcuts" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("dark first; the theme switch persists across a reload", async ({ page }) => {
+  await open(page, "/overview", "Overview");
+  const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  expect(await bg()).toBe("rgb(19, 32, 43)"); // Switchyard dark --bg #13202B
+  await page.getByTestId("theme-toggle").click();
+  expect(await bg()).toBe("rgb(237, 241, 243)"); // light --bg #EDF1F3
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1, name: "Overview" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.dataset["theme"])).toBe("light");
+});
+
+test("replay: recorded, paused on load; Play and Space move it; never autoplays", async ({
+  page,
+}) => {
+  await open(page, "/replay", "Traffic replay");
+  await expect(
+    page.getByText("A replay of a run recorded on 8 Dec 2026 — not new traffic.", { exact: false }),
+  ).toBeVisible();
+  const slider = page.getByRole("slider", { name: "Replay position in seconds" });
+  const start = await slider.inputValue();
+  await page.waitForTimeout(1000);
+  expect(await slider.inputValue()).toBe(start);
+  await page.getByRole("button", { name: "Play" }).click();
+  await page.waitForTimeout(600);
+  await page.getByRole("button", { name: "Pause" }).click();
+  expect(Number(await slider.inputValue())).toBeGreaterThan(Number(start));
+  const paused = await slider.inputValue();
+  await page.locator("h1").click();
+  await page.keyboard.press("ArrowRight");
+  expect(Number(await slider.inputValue())).toBeCloseTo(Number(paused) + 1, 1);
+});
+
+test("testbed run: refused or ready, the start never fires by itself", async ({ page }) => {
+  const problems = await guard(page);
+  await open(page, "/run", "Testbed run");
+  const preflight = page.getByRole("region", { name: "Preflight" });
+  await expect(preflight.getByText(/Ready: every check passed|Refused/)).toBeVisible();
+  const start = page.getByRole("button", { name: /Start testbed run/ });
+  if ((await preflight.getByText("Refused").count()) > 0) await expect(start).toBeDisabled();
+  await page.waitForTimeout(1500);
+  expect(problems).toEqual([]);
+});
+
+test.describe("390 px wide", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  for (const [path, heading] of PAGES) {
+    test(`${path}: no horizontal page overflow`, async ({ page }) => {
+      await open(page, path, heading);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(1);
+    });
+  }
 });

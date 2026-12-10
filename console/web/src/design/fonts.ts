@@ -1,7 +1,3 @@
-// IBM Plex, self-hosted via @fontsource (OFL; D-046): latin subset only; sans 400/500/600, mono
-// 400/500. Bundled by Vite — no font CDN at runtime.
-import "@fontsource/ibm-plex-sans/latin-400.css";
-import "@fontsource/ibm-plex-sans/latin-500.css";
-import "@fontsource/ibm-plex-sans/latin-600.css";
-import "@fontsource/ibm-plex-mono/latin-400.css";
-import "@fontsource/ibm-plex-mono/latin-500.css";
+// Fonts of the Switchyard console (D-067): self-hosted woff2 files under src/design/fonts/ (OFL;
+// provenance and SHA-256 in fonts/SOURCES.txt). No network at runtime.
+import "./fonts.css";

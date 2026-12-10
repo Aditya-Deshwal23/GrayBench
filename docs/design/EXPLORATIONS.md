@@ -169,3 +169,13 @@ URLs and no Inter; folder under 10 MB; all screenshots present.
 - Navigation entries other than Traffic replay and Fault lab are not drawn (shown dimmed); the routing-proof and
   simulation fixtures are ready for them.
 - Hover readouts are pointer-only; keyboard users read the same values at the playhead by stepping with ← →.
+
+## Dated note 2026-12-10 — Switchyard chosen (C3 stage 2, D-067)
+
+The user picked **Switchyard**. The production console (`console/web`) was rebuilt in it: tokens in
+`docs/design/tokens.json`, the fonts copied with their SHA-256 into `console/web/src/design/fonts/`, the traffic
+replay ported from `switchyard/app.js` and `shared/replay-core.js` into `console/web/src/lib/{replay,yard}.ts` and
+`console/web/src/features/replay/`. The known limits listed above are resolved there: the latency strips have a
+per-second table view ("Every second as a table"), and the other pages are drawn (Overview, Testbed, Testbed run,
+Results, Picker; Fault lab, Experiments and Audit trail as Coming later). These prototypes stay as the stage-1 record;
+Ledger and Plotter are not used.

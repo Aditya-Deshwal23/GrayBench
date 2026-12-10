@@ -1,5 +1,5 @@
-// Keyboard map (design doc §2/§6): g o / g e / g r / g p / g t / g a; "/" filter; "?" help;
-// "[" "]" tabs; "." inspector; "`" event console; Esc closes overlays; ⌘K / Ctrl+K palette.
+// Keyboard map (ui-context Amendment 2026-12-10-UI-A3 §4): "g" then a letter opens a page; ⌘K / Ctrl+K
+// the command palette; "?" this sheet; Esc closes overlays. The replay has its own keys.
 
 export function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -8,32 +8,26 @@ export function isTypingTarget(target: EventTarget | null): boolean {
   if (tag === "TEXTAREA" || tag === "SELECT") return true;
   if (tag === "INPUT") {
     const type = (target as HTMLInputElement).type;
-    return !["checkbox", "radio", "button", "submit", "reset"].includes(type);
+    return !["checkbox", "radio", "button", "submit", "reset", "range"].includes(type);
   }
   return false;
 }
 
-export const SECTION_KEYS: Record<string, string> = {
-  o: "/overview",
-  e: "/experiments",
-  r: "/run-monitor",
-  p: "/picker",
-  t: "/testbed",
-  a: "/audit",
-};
-
 export const SHORTCUTS: readonly { keys: string; action: string }[] = [
   { keys: "g o", action: "Overview" },
-  { keys: "g e", action: "Experiments" },
-  { keys: "g r", action: "Run monitor" },
-  { keys: "g p", action: "Picker inspector" },
   { keys: "g t", action: "Testbed" },
-  { keys: "g a", action: "Audit" },
-  { keys: "⌘K / Ctrl+K", action: "Command palette (navigate or copy only)" },
-  { keys: "/", action: "Focus the table filter" },
+  { keys: "g r", action: "Testbed run" },
+  { keys: "g y", action: "Traffic replay" },
+  { keys: "g s", action: "Results" },
+  { keys: "g p", action: "Picker" },
+  { keys: "g f", action: "Fault lab (coming later)" },
+  { keys: "g e", action: "Experiments (coming later)" },
+  { keys: "g a", action: "Audit trail (coming later)" },
+  { keys: "⌘K / Ctrl+K", action: "Command palette: find a page" },
   { keys: "?", action: "This shortcut sheet" },
-  { keys: "[  ]", action: "Previous / next tab" },
-  { keys: ".", action: "Toggle the inspector" },
-  { keys: "`", action: "Toggle the event console" },
-  { keys: "Esc", action: "Close overlays" },
+  { keys: "Esc", action: "Close the open dialog" },
+  { keys: "Space", action: "Traffic replay: play or pause" },
+  { keys: "← →", action: "Traffic replay: one second back or forward (Shift: ten)" },
+  { keys: "[  ]", action: "Traffic replay: slower or faster" },
+  { keys: "J K", action: "Traffic replay: next or previous request" },
 ];

@@ -1,65 +1,40 @@
-// Top bar: wordmark, breadcrumbs, EG version chip (pin + live controller image), picker mode
-// badge (planned until M7.2/M7.4), run-stream freshness, ⌘K, shortcut help, theme toggle.
+// Top bar: wordmark, where you are, the live testbed state (kubectl get, with its age), the command
+// palette, the shortcut sheet and the theme switch (dark first, D-067).
 import { CommandPaletteIcon, MoonIcon, QuestionIcon, SunIcon } from "@primer/octicons-react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useState } from "react";
-import { usePickerState, useTestbed } from "../api/queries";
-import { useRunStream } from "../api/stream";
+import { useTestbed } from "../api/queries";
 import { sectionForPath } from "../app/sections";
 import { useShell } from "../app/shell-state";
-import { SSE } from "../lib/constants";
+import { POLL_MS } from "../lib/constants";
 import { effectiveTheme, saveTheme, type Theme } from "../lib/theme";
-import { Badge } from "./Badge";
 import { FreshnessIndicator } from "./FreshnessIndicator";
-import { Glyph } from "./Glyph";
-import { Tooltip } from "./Tooltip";
 
-function EgChip() {
+function TestbedChip() {
   const testbed = useTestbed();
-  const eg = testbed.data?.eg_version;
-  if (!eg) return <span className="chip">EG —</span>;
-  const live = eg.live_controller_image;
-  const matches = live ? live.endsWith(`:${eg.pinned ?? ""}`) : null;
-  const tip = live
-    ? `Pinned ${eg.pinned ?? "—"} (deploy/VERSIONS.md); live controller ${live}${matches ? "" : " — differs from the pin"}`
-    : `Pinned ${eg.pinned ?? "—"}; live controller unknown: ${eg.live_reason ?? "no reason given"}`;
+  const live = testbed.data?.live;
+  const answering = live
+    ? live.availability === "available" || live.availability === "partial"
+    : null;
+  const tone = answering === null ? undefined : answering ? "ok" : "warn";
+  const word =
+    answering === null
+      ? "Testbed: checking"
+      : answering
+        ? `Testbed: ${live?.context ?? "cluster"} answering`
+        : "Testbed: not answering";
   return (
-    <Tooltip content={tip}>
-      <button
-        type="button"
-        className="chip"
-        aria-label={`EG ${eg.pinned ?? "—"} (Envoy Gateway). ${tip}`}
-      >
-        EG {eg.pinned ?? "—"}
-        {matches === false ? <Badge tone="warn" label="differs" /> : null}
-      </button>
-    </Tooltip>
-  );
-}
-
-function PickerModeBadge() {
-  const picker = usePickerState();
-  const building = picker.data?.planned.building_milestone.id;
-  const label = picker.data
-    ? `Picker: ${picker.data.availability} (${building ?? "—"})`
-    : "Picker: —";
-  return (
-    <Tooltip content="The picker does not exist yet; its mode appears when M7.2 / M7.4 are built (D-045).">
-      <button type="button" className="chip" aria-label={label}>
-        <Badge tone="planned" label={label} />
-      </button>
-    </Tooltip>
-  );
-}
-
-function StreamFreshness() {
-  const stream = useRunStream();
-  const at = stream.lastEventAt === null ? null : new Date(stream.lastEventAt).toISOString();
-  return (
-    <span className="chip">
-      <span className="small muted">stream {stream.status}</span>
-      <FreshnessIndicator at={at} periodMs={SSE.heartbeatMs} label="last run-stream event" />
-    </span>
+    <Link to="/testbed" className="chip hide-narrow" title="Open the Testbed page">
+      <span className="dot" data-tone={tone} aria-hidden="true" />
+      <span>{word}</span>
+      {live?.observed_at ? (
+        <FreshnessIndicator
+          at={live.observed_at.value}
+          periodMs={POLL_MS.testbed}
+          label="observed"
+        />
+      ) : null}
+    </Link>
   );
 }
 
@@ -71,28 +46,26 @@ export function TopBar() {
   const next: Theme = theme === "dark" ? "light" : "dark";
   return (
     <header className="topbar">
-      <Link to="/overview" className="wordmark" aria-label="GrayBench Console — Overview">
-        <Glyph />
+      <Link to="/overview" className="wordmark" aria-label="GrayBench console — Overview">
+        <span className="wordmark-switch" aria-hidden="true" />
         <span>GrayBench</span>
       </Link>
-      <nav className="breadcrumbs" aria-label="Breadcrumb">
+      <nav className="crumbs" aria-label="Breadcrumb">
         <ol>
-          <li>console</li>
-          <li aria-current="page">{section?.label.toLowerCase() ?? pathname}</li>
+          <li>{section?.group === "later" ? "Coming later" : "Console"}</li>
+          <li aria-current="page">{section?.label ?? "Overview"}</li>
         </ol>
       </nav>
-      <div className="topbar-group">
-        <EgChip />
-        <PickerModeBadge />
-        <StreamFreshness />
-        <button type="button" className="btn icon-btn" onClick={() => setPaletteOpen(true)}>
+      <div className="topbar-tools">
+        <TestbedChip />
+        <button type="button" className="btn btn-quiet" onClick={() => setPaletteOpen(true)}>
           <CommandPaletteIcon size={16} aria-hidden="true" />
-          <span className="visually-hidden">Open command palette</span>
-          <kbd>⌘K</kbd>
+          <span className="visually-hidden">Find a page</span>
+          <kbd className="hide-narrow">⌘K</kbd>
         </button>
         <button
           type="button"
-          className="btn icon-btn"
+          className="btn btn-quiet icon-btn"
           aria-label="Keyboard shortcuts (?)"
           onClick={() => setHelpOpen(true)}
         >
@@ -100,9 +73,9 @@ export function TopBar() {
         </button>
         <button
           type="button"
-          className="btn icon-btn"
-          aria-label={`Switch to ${next} theme`}
+          className="btn"
           data-testid="theme-toggle"
+          aria-label={`Switch to the ${next} theme`}
           onClick={() => {
             saveTheme(next);
             setTheme(next);
@@ -113,6 +86,7 @@ export function TopBar() {
           ) : (
             <MoonIcon size={16} aria-hidden="true" />
           )}
+          <span className="hide-narrow">{next === "light" ? "Light theme" : "Dark theme"}</span>
         </button>
       </div>
     </header>

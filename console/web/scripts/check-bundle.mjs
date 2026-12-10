@@ -1,5 +1,6 @@
 // Performance budget (ui-context §9): the initial JavaScript (entry + its static imports) must be
-// ≤ 300 KB gzipped, and Observable Plot must be loaded lazily (never in the initial chunks).
+// ≤ 300 KB gzipped. Since C3 stage 2 (D-067) the console draws its charts as plain SVG and canvas;
+// Observable Plot was removed, so no chart library may appear in the bundle at all.
 // Reads dist/.vite/manifest.json from `vite build`.
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -29,16 +30,15 @@ for (const key of initial) {
   total += gz;
   lines.push(`  ${file}  ${(gz / 1024).toFixed(1)} KB gz`);
 }
-const plotInitial = [...initial].filter(
-  (key) => key.includes("@observablehq/plot") || key.includes("/d3"),
-);
-const plotLazy = Object.entries(manifest).some(
-  ([key, chunk]) => key.includes("@observablehq/plot") && chunk.isDynamicEntry,
+const chartLibraries = Object.keys(manifest).filter(
+  (key) => key.includes("@observablehq/plot") || key.includes("node_modules/d3"),
 );
 console.log(`initial JS (entry + static imports):\n${lines.join("\n")}`);
 console.log(`total ${(total / 1024).toFixed(1)} KB gzipped (budget ${BUDGET_BYTES / 1024} KB)`);
-console.log(`Observable Plot: ${plotLazy ? "lazy (dynamic import)" : "NOT found as a lazy chunk"}`);
-if (total > BUDGET_BYTES || plotInitial.length || !plotLazy) {
+console.log(
+  `chart libraries in the bundle: ${chartLibraries.length ? chartLibraries.join(", ") : "none"}`,
+);
+if (total > BUDGET_BYTES || chartLibraries.length) {
   console.error("bundle check FAILED");
   process.exit(1);
 }

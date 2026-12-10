@@ -1,4 +1,4 @@
-// "?" opens the shortcut sheet (design language §2 keyboard map).
+// "?" opens the shortcut sheet.
 import * as Dialog from "@radix-ui/react-dialog";
 import { XIcon } from "@primer/octicons-react";
 import { useShell } from "../app/shell-state";
@@ -11,7 +11,7 @@ export function ShortcutSheet() {
       <Dialog.Portal>
         <Dialog.Overlay className="dialog-overlay overlay" />
         <Dialog.Content className="dialog overlay" aria-describedby={undefined}>
-          <div className="drawer-head">
+          <div className="dialog-head">
             <Dialog.Title asChild>
               <h2>Keyboard shortcuts</h2>
             </Dialog.Title>
@@ -21,7 +21,7 @@ export function ShortcutSheet() {
               </button>
             </Dialog.Close>
           </div>
-          <div className="drawer-body">
+          <div className="dialog-body">
             <dl className="kv">
               {SHORTCUTS.map((s) => (
                 <div key={s.keys} style={{ display: "contents" }}>

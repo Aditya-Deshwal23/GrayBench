@@ -27,3 +27,11 @@ green. Nothing here is a decision; each item names its source.
 ## 3. When the console resumes
 
 Recapture the fixtures from a clean tree first (2 d), so the other fixes are tested against current data.
+
+## 4. Resolved by C3 stage 2 (2026-12-10, D-067)
+
+Rebuilt in Switchyard: 1.2 (tab strip removed), 1.3 (experiment tree removed; Experiments is Coming later), 1.4 (the
+Picker page no longer maps catalog metrics), 2a (evidence pills replaced by the plain kind-of-data labels), 2b
+(layout redone; checked at 1440 and 390 px), 2c (milestone titles no longer shown), 2e (pages built or shown as
+Coming later; no planned state). Still open: 1.1 (port 5173 on the development Mac; `WEB_PORT=…` or `make console`),
+2d (the web's `testbed` fixtures are still the 2026-12-06 capture from a dirty tree).

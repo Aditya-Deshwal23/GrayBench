@@ -1,13 +1,11 @@
-// Read-only command palette (⌘K / Ctrl+K; Radix dialog): sections, experiments, runs, pods and
-// classes from the API; actions only navigate or copy. In-house fuzzy match (src/lib/fuzzy.ts).
+// Command palette (⌘K / Ctrl+K; Radix dialog): find a page, or copy a terminal command of the
+// demo-day setup. Nothing here runs or changes anything; copying never executes.
 import * as Dialog from "@radix-ui/react-dialog";
 import { useNavigate } from "@tanstack/react-router";
 import { useId, useMemo, useState, type KeyboardEvent } from "react";
-import { useExperiments, useOverview, useTestbed } from "../api/queries";
 import { SECTIONS } from "../app/sections";
 import { useShell } from "../app/shell-state";
 import { fuzzyFilter } from "../lib/fuzzy";
-import { Badge } from "./Badge";
 import { copyText } from "./CopyCommand";
 
 interface Item {
@@ -16,96 +14,43 @@ interface Item {
   label: string;
   action: "navigate" | "copy";
   target: string;
-  planned?: boolean;
 }
 
-/** CLI lines the console may offer (copy only; nothing here runs or changes anything). */
-const COMMANDS: readonly string[] = [
+/** Terminal lines of the console's own setup (copy only; docs/design/DEMO_DAY.md). */
+export const COMMANDS: readonly string[] = [
   "make console",
-  "make console-web",
-  "make console-api",
-  "make up",
-  "make check",
+  "make kind-up",
+  "make deploy-testbed TESTBED_PROFILE=m4 TESTBED_HOST=mac-m5",
+  "make it TEST=kind_up",
 ];
 
 export function CommandPalette() {
   const { paletteOpen, setPaletteOpen } = useShell();
   const navigate = useNavigate();
-  const experiments = useExperiments();
-  const overview = useOverview();
-  const testbed = useTestbed();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const [status, setStatus] = useState("");
   const listId = useId();
 
-  const items = useMemo<Item[]>(() => {
-    const out: Item[] = SECTIONS.map((s) => ({
-      id: `section:${s.id}`,
-      group: "Section",
-      label: s.label,
-      action: "navigate",
-      target: s.path,
-      planned: s.screen !== null,
-    }));
-    for (const e of experiments.data?.experiments ?? []) {
-      out.push({
-        id: `exp:${e.id}`,
-        group: "Experiment",
-        label: e.id,
-        action: "navigate",
-        target: "/experiments",
-      });
-    }
-    for (const p of experiments.data?.planned ?? []) {
-      out.push({
-        id: `plan:${p.key}`,
-        group: "Experiment",
-        label: p.title,
-        action: "navigate",
-        target: "/experiments",
-        planned: true,
-      });
-    }
-    for (const r of overview.data?.latest_runs ?? []) {
-      out.push({
-        id: `run:${r.run_id}`,
-        group: "Run (copy id)",
-        label: r.run_id,
-        action: "copy",
-        target: r.run_id,
-      });
-    }
-    for (const p of testbed.data?.live.pods ?? []) {
-      out.push({
-        id: `pod:${p.namespace}/${p.name}`,
-        group: "Pod (copy name)",
-        label: `${p.namespace}/${p.name}`,
-        action: "copy",
-        target: p.name,
-      });
-    }
-    for (const c of testbed.data?.classes ?? []) {
-      out.push({
-        id: `class:${c.name}`,
-        group: "Class (copy route)",
-        label: `${c.name} ${c.method} ${c.path}`,
-        action: "copy",
-        target: `${c.method} ${c.path}`,
-      });
-    }
-    for (const cmd of COMMANDS) {
-      out.push({
-        id: `cmd:${cmd}`,
-        group: "Command (copy)",
-        label: cmd,
-        action: "copy",
-        target: cmd,
-      });
-    }
-    return out;
-  }, [experiments.data, overview.data, testbed.data]);
-
+  const items = useMemo<Item[]>(
+    () => [
+      ...SECTIONS.map((s) => ({
+        id: `page:${s.id}`,
+        group: s.group === "later" ? "Coming later" : "Page",
+        label: s.label,
+        action: "navigate" as const,
+        target: s.path,
+      })),
+      ...COMMANDS.map((c) => ({
+        id: `cmd:${c}`,
+        group: "Terminal (copy)",
+        label: c,
+        action: "copy" as const,
+        target: c,
+      })),
+    ],
+    [],
+  );
   const results = useMemo(
     () => fuzzyFilter(items, query, (i) => `${i.group} ${i.label}`),
     [items, query],
@@ -152,15 +97,15 @@ export function CommandPalette() {
       <Dialog.Portal>
         <Dialog.Overlay className="dialog-overlay overlay" />
         <Dialog.Content className="dialog overlay" aria-describedby={undefined}>
-          <Dialog.Title className="visually-hidden">Command palette</Dialog.Title>
+          <Dialog.Title className="visually-hidden">Find a page</Dialog.Title>
           <input
             className="palette-input"
             role="combobox"
             aria-expanded="true"
             aria-controls={listId}
             aria-activedescendant={current ? `${listId}-${current.id}` : undefined}
-            aria-label="Search sections, experiments, runs, pods, classes and commands"
-            placeholder="Go to or copy…"
+            aria-label="Find a page or a terminal command"
+            placeholder="Go to a page or copy a command…"
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -180,26 +125,18 @@ export function CommandPalette() {
                 onMouseEnter={() => setActive(index)}
                 onClick={() => run(item)}
               >
-                <span className="small faint" style={{ minWidth: "9em" }}>
-                  {item.group}
+                <span>
+                  <span className="small faint">{item.group} · </span>
+                  {item.action === "copy" ? <code>{item.label}</code> : item.label}
                 </span>
-                <span>{item.label}</span>
-                {item.planned ? <Badge tone="planned" label="planned" /> : null}
-                <span className="small faint" style={{ marginLeft: "auto" }}>
-                  {item.action === "navigate" ? "go to" : "copy"}
-                </span>
+                <span className="small faint">{item.action === "navigate" ? "go to" : "copy"}</span>
               </div>
             ))}
             {results.length === 0 ? <p className="muted">No match.</p> : null}
           </div>
-          <span
-            role="status"
-            aria-live="polite"
-            className="small muted"
-            style={{ padding: "0 12px 8px" }}
-          >
+          <p role="status" aria-live="polite" className="small muted dialog-body">
             {status}
-          </span>
+          </p>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
