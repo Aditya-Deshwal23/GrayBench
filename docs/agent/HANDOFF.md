@@ -2,6 +2,54 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-10 — C3 stage 2: Switchyard production console and the console testbed run (D-067); frontend frozen (D-068) — Claude Code / Opus 5.5 (`claude-opus-5-5`)
+
+State before: `4ed6b83` = origin/main, clean; `make verify-frozen` ALL OK. Run on the Mac (D-042 development host).
+User decisions (2026-12-10, this task): Switchyard; stage 2 reopened; the console's demo run = the unchanged
+`svc_healthy` check at **50 req/s**, **seed 69011 reused**, **Mac only**; phased in one session (the work exceeds the
+~400-line rule); **delete** the obsolete web files; **remove** the unused npm packages (IBM Plex, Observable Plot).
+
+Commits (each: `make check` exit 0, `git push origin main`):
+1. `5219315` D-067, ui-context Amendment 2026-12-10-UI-A3, seed-registry usage note (69011), Status-log row — CI 48538671090 success.
+2. `cb8c121` console/api: `POST /v1/demo/runs` + preflight/runs/demo-data GETs (`console/api/demo.py`, `demodata.py`) — CI 48541343863 success.
+3. `1beaa08` console/web rebuilt in Switchyard, `console/DEMO_DAY.md`, VERSIONS.md, screenshots — CI 48547125031 success (jobs web and check).
+4. this commit: D-068 (frontend freeze), Status-log row, ui-context note, brief v1.34, `CLAUDE.md`/README status, HANDOFF.
+
+Done (evidence `UNIT`; no testbed run, no redeploy, no kind-up by the agent):
+- API: one state-changing operation (amends D-045 (8)): JSON only, `X-GrayBench-Action: start-testbed-run`, local
+  origin (every cross-origin POST preflight refused, 400), body {profile, confirm} only; runs
+  `tools/it/test_svc_healthy.sh` unchanged without a shell in its own session with a server-fixed environment (mode it,
+  seed 69011, 50 req/s, 60 s, no warm-up, sampler on, output `.graybench-data/console-demo/<run id>/it/`); one run at a
+  time (lock + `active.json`); preflight (macOS, AC power, tools, deploy record m4 + mac-m5 without overlay or
+  overrides, images = deployed, cluster, 5 svc + depstub + Postgres + 2 Envoy Ready, no routing arm, no loadgen Job, no
+  runner or console run) with plain reasons and fix commands; results from the script's own report; cleanup = the
+  script's exit trap, checked by `kubectl get` after the whole session ends (leftovers reported with the delete commands;
+  the API never runs a mutating kubectl command); 15-min hard stop by SIGTERM (trap runs; checked); re-attach after an
+  API restart without signalling. console/api tests 118 passed (test_demo 33 on a synthetic tree with a fake probe and
+  fake script; a negative check showed the session drain is needed).
+- Web: Switchyard tokens (contrast 60 gated pairs, 0 failures), Atkinson Hyperlegible self-hosted (SHA-256 = SOURCES),
+  dark first; pages Overview, Testbed (configured vs live), Testbed run, Traffic replay (recorded; never autoplays;
+  opening 60.077 s / request 91830-3218 as documented), Results (Simulation / Recorded run / Testbed runs), Picker (stub +
+  recorded routing check); Coming later: Fault lab, Experiments, Audit trail. vitest 50 passed; `make console-e2e` 40
+  passed (9 pages, axe 0 serious/critical in both themes, any POST blocked and failing, 390 px no overflow);
+  `make console-screens` 10; `make console` started (web 200, API 200 via proxy) and stopped by SIGINT;
+  `make sim-test` exit 0; `make verify-frozen` ALL OK.
+- Deleted (approved): old Overview panels (gate rail, record panels, smoke-run chart, testbed health), run-monitor /
+  experiments / audit planned screens, TabStrip, Inspector, EventConsole, PlannedSection, EvidencePill, LineChart,
+  Provenance, Glyph, SSE client, units.ts, their tests and 8 captured web fixtures. Index §3 row 35 closed.
+- Real host state, read-only preflight (2026-12-10 ≈ 12:00 UTC): REFUSED — Mac on battery; workloads 0 of 7 svc pods
+  Ready, Postgres not Ready (cluster answers; deploy record m4/mac-m5 from `f063f74`). The screenshots show this state.
+
+Open / blocked:
+- **First real console testbed run (user):** bring the testbed up per `console/DEMO_DAY.md` (charger, Docker,
+  `make kind-up`, `make deploy-testbed TESTBED_PROFILE=m4 TESTBED_HOST=mac-m5`), then start it from Testbed run. No
+  mode-`it` run at 50 req/s exists on this setup, so pass or fail is not known in advance; record the outcome (`K8S-dev`).
+- `console/DEMO_DAY.md` steps 1–4 were not executed in this session (they change the testbed); step 5 was.
+- Backlog 1.1 (port 5173 on the Mac), 2d (web `testbed` fixtures: 2026-12-06 capture from a dirty tree).
+- Research items unchanged: P-M2.3b admission (D-066; next admission seed 92201), pilot, Revision 6, freeze; AT-R03 v2.1.
+
+Next prompt: the user's choice — a first live console run, or P-M2.3b resumed.
+
 ## 2026-12-09 — History test (diagnostic; not B0, not pilot): verdict "the machine" — STOPPED — Claude Code / Opus 5.5 (`claude-opus-5-5`)
 
 State before: `fa3f71a` (CI 48329451382 success). Decision rule recorded before any redeploy (`bdf5e3d`, user): pooled

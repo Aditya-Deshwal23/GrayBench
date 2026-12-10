@@ -34,6 +34,7 @@
 `v1.31 · 2026-12-08 · P-OPS1b: §U dated note — frontend frozen after C3 stage 1 (D-057); §S2 dated note — codespace campaign protocol (D-058): host calibration overlays, TESTBED_HOST, deploy record, session admission`
 `v1.32 · 2026-12-08 · AT-R03 v2: §E9 dated note — D-059 estimator (pooled centring, total variance with 1/(1 − Q̄), jackknife over runs), slow_noise_v2.csv, final SIM validation FAIL on coverage (bias met); user decision pending`
 `v1.33 · 2026-12-08 · D-060: §E9 dated note — AT-R03 at B0 = v2 point estimate reported (interval approximate, too-few-runs cells "not assessed"); v2.1 with a skew-aware interval required before any AT-R03 gate`
+`v1.34 · 2026-12-10 · C3 stage 2: §U dated note — Switchyard production console (D-067, ui-context Amendment UI-A3), the console testbed run (one POST, `console/api/demo.py`), demo-data endpoint, frontend frozen (D-068)`
 
 **What this is.** A dense digest so that any coding agent, in any account or tool, can work on GrayBench without chat
 history. It is **not an authority**: if it disagrees with a source document (§A1), the source wins. Report the
@@ -1652,6 +1653,19 @@ direction. Demo data: `console/demo-data/` (contract `graybench.console.demo-dat
 prototypes and the demo-data fixtures are the demo; no direction is picked (D-046 stays); C3 stages 2–3 wait until the
 user asks, under D-056's rules. Until then the production console is not used for demos and gets only changes that
 keep `make check` and CI green (index §3 row 35 stays open). Research work goes on (D-056 (6) no longer holds it).
+
+**Dated note 2026-12-10 (C3 stage 2; D-067, D-068, `ui-context.md` Amendment 2026-12-10-UI-A3).** The user picked
+Switchyard; `console/web` was rebuilt in it (tokens in `docs/design/tokens.json`, Atkinson Hyperlegible fonts
+self-hosted, dark first). Pages: Overview, Testbed (configured vs live), Testbed run, Traffic replay (recorded run, never
+autoplays), Results (Simulation / Recorded run / Testbed runs, never mixed), Picker (stub + recorded routing check);
+Coming later: Fault lab, Experiments, Audit trail. API additions: `GET /v1/demo/preflight`, `GET /v1/demo/runs`,
+`GET /v1/demo/runs/{run_id}`, `GET /v1/demo-data/{name}` and the **one state-changing operation**
+`POST /v1/demo/runs` (amends D-045 (8)): it runs `tools/it/test_svc_healthy.sh` unchanged with a server-fixed
+environment (mode it, seed 69011, 50 req/s, 60 s), Mac only (deploy record m4 + mac-m5, AC power, workloads Ready, no
+arm, nothing else running), no shell, one at a time, never retried; cleanup by the script's exit trap, checked by
+`kubectl get`; label "Testbed run — development machine, functional check, not a measurement" (`K8S-dev`); never
+experiment data. Frontend frozen (D-068): fixes only. Operator guide: `console/DEMO_DAY.md`. §U1–§U2 below are kept as
+written; where they differ, UI-A2/UI-A3 and D-067 win.
 
 ### U1 Frozen rules (`ui-context.md` and its amendment)
 

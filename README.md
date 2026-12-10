@@ -47,6 +47,12 @@ interval coverage below the pre-declared 0.90 in 16 of 24 σ > 0 conditions, so 
 (`experiments/at-r03-v2/`). A user decision is pending before the B0 freeze; nothing has run on real data.
 **2026-12-08 (D-060):** at B0, AT-R03 is reported as the v2 point estimate against 0.10 with an approximate interval
 (it does not gate B0); a v2.1 interval is required before AT-R03 gates enforce mode. Next: P-M2.3b (B0 pilot and freeze).
+**2026-12-10 (task C3 stage 2, D-067, D-068):** the console is rebuilt in the Switchyard direction (Overview, Testbed,
+Testbed run, Traffic replay, Results, Picker; Fault lab, Experiments and Audit trail as Coming later) and its design is
+frozen. From **Testbed run** the console can start one fresh healthy functional check on the Mac's kind testbed (the
+unchanged `svc_healthy` check at 50 req/s for 60 s, seed 69011; refused unless the preflight passes); it is a
+development-machine functional check, never a measurement. Tested at `UNIT` level only; no real console run has happened
+yet. Demo-day steps: `console/DEMO_DAY.md`.
 
 Live status: `progress-tracker.md` Status log (D-029) and `docs/agent/HANDOFF.md`.
 
@@ -67,13 +73,13 @@ Live status: `progress-tracker.md` Status log (D-029) and `docs/agent/HANDOFF.md
 | `internal/loadgen/` | Go | open-loop generator: run spec, CRN schedule, exact Zipf, own HTTP/1.1 client (no retries), JSONL + summary; records client `x-graybench-feedback` presence (P-M1.4) | `UNIT`; `K8S` via loadgen and receipt ITs |
 | `internal/svc/` | Go | test backend plus receipt middleware: `wait_us`/`svc_us`, admission counters, header/log/both modes, non-blocking JSONL writer; log mode is testbed-only | `UNIT`; `K8S` (`receipts_log`, `svc_healthy`) |
 | `internal/{c3cg,prequal,picker,faultd}/` | Go | c3cg/prequal package comments only; picker = the P-M5.1 stub (ext_proc server, EndpointSlice allow-list, 5 ms fail-safe wrapper, `graybench_failopen_total`, HMAC decision log; `UNIT`, functional on kind `K8S-dev`); faultd implements six real-fault lifecycle controls, an authenticated loopback admin API and run switching inside svc (W10) | faultd `UNIT`; `K8S` smoke |
-| `console/` | Python, TypeScript | `demo-data/`: demo-data contract and fixtures from real runs (task C3); `api/`: read-only console API (FastAPI; GET only; bound to 127.0.0.1 by `make console-api`; OpenAPI in `api/openapi.json`; fixtures from real runs in `api/tests/fixtures/`); `web/`: the web console (Vite, React, TypeScript strict; generated API client; `make console`) — Overview and Picker built, other sections planned | `UNIT` + `K8S-dev` (tasks C1, C2; D-045) |
+| `console/` | Python, TypeScript | `demo-data/`: demo-data contract and fixtures from real runs (task C3); `api/`: console API (FastAPI; GET endpoints plus one POST that starts the allow-listed healthy check, D-067; bound to 127.0.0.1 by `make console-api`; OpenAPI in `api/openapi.json`; fixtures from real runs in `api/tests/fixtures/`); `web/`: the Switchyard web console (Vite, React, TypeScript strict; generated API client; `make console`; C3 stage 2, frozen by D-068); `DEMO_DAY.md`: operator guide | `UNIT` + `K8S-dev` (tasks C1, C2, C3; D-045, D-067) |
 | `runner/` | Python | `graybench_runner/` package, console script `graybench` (≡ `python -m graybench_runner`); `routes render` (P-M1.3: HTTPRoutes + early-header-removal ClientTrafficPolicy from the class table); other subcommands print "not implemented" | routes working; rest skeleton |
 | `sim/` | Python, Go | **read-only** frozen code and evidence: `frozen/`, `gb5/`, `audit6/`, `gobench/`; `PROVENANCE.json`; `requirements-frozen.txt`; editable `golden/` (P-M0.2+); guide `sim/README.md` | frozen (except `golden/`) |
 | `deploy/` | YAML, Markdown | `kind/cluster.yaml` (template; run-data mount), `testbed/` (namespace, EnvoyProxy with 2 Envoy replicas, GatewayClass, Gateway), `helm/graybench/` (profile testbed: svc + Toxiproxy sidecar, depstub, PostgreSQL, migration Job; P-M1.3), `VERSIONS.md`, `TESTBED.md` (machine, C1, settings, timings), `EG_V1_9_4_DOC_CHECK.md` (report §9 vs EG v1.9.4 docs, `SRC`) | svc and generated HTTPRoutes exercised behind Envoy (`K8S`, M1.3–M1.4); no picker yet |
 | `experiments/` | — | `README.md`, `SEED_REGISTRY.md`, `b0-realism/` (Gate B0 DRAFT prereg; analysis tested on SYNTHETIC data) | draft |
 | `tools/` | bash, Python | `install.sh` (incl. Node.js 26.14.0 since task C2), kind lifecycle, frozen verification, deploy script, ITs `kind_up`, `loadgen_rate`, `svc_healthy`, and `receipts_log` (P-M1.4); `design/contrast.py` (`make design-check`); `console/capture_fixtures.py`, `console/capture_web_fixtures.py` (console fixtures from real responses), `console/serve.sh` (`make console`), `console/demo_data.py` (`make demo-data`), `design/shoot_explorations.mjs` (`make design-explorations`) | working |
-| `docs/` | — | `final-package/`, `refinement/` (+ `refinement/amendments/`), `research/`, `history/` (read-only); `agent/` (brief, prompt library, HANDOFF); `design/` (console design language FINAL, `tokens.json`, `brand/`; D-046; stage-1 design explorations, `EXPLORATIONS.md`; D-056) | — |
+| `docs/` | — | `final-package/`, `refinement/` (+ `refinement/amendments/`), `research/`, `history/` (read-only); `agent/` (brief, prompt library, HANDOFF); `design/` (console design language of D-046, superseded for the console by Switchyard, D-067; `tokens.json` (Switchyard values), `brand/`; stage-1 design explorations, `EXPLORATIONS.md`; D-056; `screens/`) | — |
 | `.github/` | — | `copilot-instructions.md`, `instructions/` (Go, Python, web path-scoped rules), `workflows/ci.yml` (CI: `make check`, `make sim-test` on linux/amd64), `workflows/sim-parity.yml` (540-row parity on demand and on `sim/` changes) | CI live (R6) |
 | root | — | the six source-of-truth files (append-only), `CLAUDE.md`, `AGENTS.md`, `PROJECT_FILE_INDEX.md`, this README | — |
 
@@ -93,12 +99,12 @@ make sim-test                # frozen suites in .venv: sim/frozen, sim/gb5, sim/
 make sim-parity              # 540-row C3-CG2.1 stored-row parity (slow; JOBS=8; not in check)
 make check                   # fmt-check lint test golden verify-frozen design-check
 make design-check            # WCAG 2.2 contrast of docs/design/tokens.json (D-046)
-make console-api             # read-only console API on http://127.0.0.1:8787 (docs at /docs)
+make console-api             # console API on http://127.0.0.1:8787 (GET + the Testbed run start; docs at /docs)
 make console-openapi         # export console/api/openapi.json and check it matches the app
 make console                 # build console/web, then API + vite preview on http://127.0.0.1:4173 (Ctrl+C stops both)
 make console-web             # API + Vite dev server on http://127.0.0.1:5173 (WEB_PORT=… if the port is taken)
 make console-e2e             # Playwright (chromium) + axe against API + preview
-make console-screens         # screenshots of Overview and Picker into docs/design/screens/
+make console-screens         # screenshots of five console pages, both themes, into docs/design/screens/
 make kind-up / kind-down     # testbed up / down (aliases: make up / make down; need Docker)
 make images                  # build the loadgen and svc images (distroless/static) and load them into kind (P-M1.6, P-M1.3)
 make deploy-testbed          # images + helm upgrade --install (profile testbed) + generated routes (P-M1.3)

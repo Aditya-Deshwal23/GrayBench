@@ -24,7 +24,9 @@ passage now lives: `docs/history/GRAYBENCH_RECOVERY_CHECKPOINT.md`, addendum "Ph
   console paused after task C2 (D-047), then made the product interface by D-056 (2026-12-08;
   stage 1 done: demo-data fixtures `console/demo-data/v1`, three design directions in `docs/design/EXPLORATIONS.md`);
   frontend frozen after stage 1 by D-057 (2026-12-08): no direction picked, stages 2–3 wait until the user asks,
-  research work goes on; M5.1 done functionally on the D-042 development host (picker stub on P2,
+  research work goes on; C3 stage 2 done 2026-12-10 (D-067: Switchyard production console; it can start one
+  allow-listed healthy functional check on the Mac, `UNIT` only — no real console run yet; frozen again by D-068);
+  M5.1 done functionally on the D-042 development host (picker stub on P2,
   `PROXY` + `K8S-dev`: AT-I01 99.90 %, AT-I07, AT-I09; D-048, D-049); per-gateway key = Envoy pod IP (D-052);
   P-M1.7c (Mac qualification trial, 4-CPU profile M4, D-053) stopped before its series: R_q = 90 by the svc-only
   load rule, where Postgres saturates and the calibration re-check failed (TESTBED §12.3); P-OPS1a (2026-12-08,
@@ -54,8 +56,9 @@ passage now lives: `docs/history/GRAYBENCH_RECOVERY_CHECKPOINT.md`, addendum "Ph
   AT-R03/AT-R04 replay tooling (`UNIT` + `SIM`, M2.2, M2.3a), the pure typed-clock/receipt `internal/feedback` package,
   svc (`internal/svc`, `cmd/svc`, Helm chart, `graybench routes render`; `UNIT` + `K8S`), the loadgen
   (`internal/loadgen`, `cmd/loadgen`, `UNIT` + `K8S`), the picker stub and `graybench arms` (`UNIT`), the
-  class-table loaders (`internal/classes`, `graybench_runner.classes`, `UNIT`, D-034), the read-only console API (`UNIT` +
-  `K8S-dev`) and web (`UNIT`; D-045–D-047), the B0 analysis (unit tests on SYNTHETIC data) and the C3-CG2.1 golden-vector generator
+  class-table loaders (`internal/classes`, `graybench_runner.classes`, `UNIT`, D-034), the console API (GET endpoints
+  plus the one D-067 start action; `UNIT` + `K8S-dev`) and the Switchyard web (`UNIT`; D-045–D-047, D-067), the B0
+  analysis (unit tests on SYNTHETIC data) and the C3-CG2.1 golden-vector generator
   with 234 vectors (`sim/golden`, `SIM`). No C3-CG2.1 picker has run outside simulation; no B0, A/A, pilot or Gate C0
   run exists; Gate A: 0 of 8 interviews. Never state more.
 

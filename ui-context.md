@@ -269,3 +269,7 @@ refused run is shown as failed or refused, never as success.
 | `POST /v1/demo/runs` | body `{"profile", "confirm": true}` only; JSON from the console's origin with the header `X-GrayBench-Action: start-testbed-run`; `202` the new run · `409` a run is active · `412` preflight refused (with the checks) · `403` / `415` / `422` refused requests | Testbed run |
 | `GET /v1/demo/runs`, `GET /v1/demo/runs/{run_id}` | console runs, newest first: server-generated id, status and steps, the check results, per-class results of the run's own report, the cleanup check, the log tail; read from `.graybench-data/console-demo/` | Testbed run, Overview, Results |
 | `GET /v1/demo-data/{name}` | the committed fixtures of `console/demo-data/v1` (`manifest`, `recorded-run`, `routing-proof`, `simulation`), verbatim, with their SHA-256 | Traffic replay, Results, Picker, Overview |
+
+**Dated note 2026-12-10 (D-068).** The Switchyard console of this amendment is built (`console/web`; C3 stage 2) and
+its design is frozen: no visual redesign without a new user request; bug, accessibility, correctness and safety fixes
+remain allowed. The first real console testbed run is started by the user; none had run when the freeze was recorded.
