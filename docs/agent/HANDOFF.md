@@ -2,6 +2,55 @@
 
 Format: brief §W6. Each entry: what was done (with evidence level), commits, open items, pending decisions, next prompt.
 
+## 2026-12-10 (evening) — Demo preparation: deploy repair, picker ITs on the deployed profile, console Busy state; first real console runs recorded — Claude Code / Opus 5.5 (`claude-opus-5-5`)
+
+State before: `431aeac` = origin/main, clean; `make verify-frozen` ALL OK. Mac (D-042 development host), Docker 4 CPUs.
+User request (2026-12-10): `make deploy-testbed TESTBED_PROFILE=m4 TESTBED_HOST=mac-m5` failed every time with "UPGRADE
+FAILED: another operation (install/upgrade/rollback) is in progress"; then, with a screenshot of the Testbed run page
+showing a red "Refused" while a run was in progress: "test everything and fix everything and push it to main" (demo on
+2026-12-11). D-068 (1) allows bug, correctness and safety fixes after the freeze; no visual redesign was made.
+
+Diagnosis (`K8S-dev`, read from the cluster): helm revision 77 `pending-upgrade` with no helm process (a deploy
+interrupted while helm waited); the new svc and picker pods waited on `secret "graybench-it-hmac" not found`. Cause:
+`test_picker_echo` on 2026-12-08 deployed with `values-testbed.yaml` only (8-CPU budget v2) on the 4-CPU VM; its upgrade
+(revision 75) and its cleanup upgrade (76) timed out; Helm 3 diffs the next upgrade against the last *deployed* revision
+(74), so the HMAC volume added by 75 was never removed, and the IT then deleted the Secret.
+
+Done:
+- Repaired by hand first (backups in the session scratchpad): pending record v77 deleted, leftover `hmac`/`run-data`
+  volumes removed; `make deploy-testbed TESTBED_PROFILE=m4 TESTBED_HOST=mac-m5` then succeeded (revision 77).
+- **First real console testbed runs** (D-068 (3); started by the user; `K8S-dev`, functional, not a measurement):
+  `console-20261210t131520z-b85b34` PASS 6/6, cleanup confirmed, 72.6 s; `console-20261210t131735z-b7d071` PASS 6/6,
+  cleanup confirmed, 71.1 s. The red "Refused" in the screenshot was the one-run-at-a-time check during the second run.
+- `tools/it/release_guard.py` (+ 18 unit tests): `lock`, `drift`, `deployed-values`. `tools/deploy-testbed.sh` gained a
+  "release state" step before the upgrade: stale pending revision (no helm process) → its record deleted; helm process
+  running → stop; volumes the rendered chart lacks → removed with their mounts; every repair printed. Reproduced on the
+  cluster (`K8S-dev`): svc volume of a missing Secret + a `helm upgrade` killed while waiting (revision 78
+  `pending-upgrade`) → the script removed both and deployed in 10.7 s. The helm-process pattern was checked against fake
+  processes (matches `upgrade --install graybench` and `rollback graybench`, not `graybench-other`).
+- `tools/it/picker_it_lib.sh`: `helm_testbed` uses the deploy record's values files (closes index §3 row 38).
+  `make it TEST=picker_echo` once (`PROXY` + `K8S-dev`): upgrade, arm, rollback, restore all succeeded, nothing left;
+  **AT-I01 FAIL 9 945 / 10 000 = 99.45 %** (criterion ≥ 99.9 % unchanged; 54 Envoy fail-open — 38 message timeouts, 16
+  without a decision — + 1 budget overrun; 0 true misroutes). Picker at 100m under budget v3 (D-053) vs 250m when AT-I01
+  passed (D-049, 8-CPU VM). Not re-run.
+- Console web (D-068 (1) bug fix): while this console's own run is in progress the preflight shows **Busy: a run is in
+  progress** (not a red Refused; any other failing check still reads Refused) and the run's detail comes before the
+  preflight. vitest 52 (2 new); e2e regex accepts Busy.
+- `console/DEMO_DAY.md` dated section; README and CLAUDE.md status; index rows; Status-log rows.
+
+Checks: `make check` exit 0 (tools/it 102 passed incl. 18 new, console/api 118, web 52); `make console-e2e` 40 passed; `make sim-test` exit 0 (before the change; no sim code touched);
+`make verify-frozen` ALL OK.
+
+Open / blocked:
+- **Picker sizing under profile M4** (user decision): AT-I01 fails on the Mac's M4 profile with the picker at 100m;
+  options include a picker CPU for arm runs (budget v3 is D-053; a change needs a D-row) or keeping picker ITs on an
+  8-CPU host. The demo does not use the picker in the path.
+- The running console (started 18:30 by an earlier session, not restarted) serves the rebuilt web (checked); refresh the browser.
+- Not done (usage limit): a redeploy from the new commit and a final console run; the deployed images are still `431aeac43d2f` (helm revision 80, restored by the IT; deploy record from the dirty-tree repro deploy, revision 78). Before the demo: `make deploy-testbed TESTBED_PROFILE=m4 TESTBED_HOST=mac-m5`, then one run from Testbed run.
+- Research items unchanged: P-M2.3b admission (D-066), pilot, AT-R03 v2.1.
+
+Next prompt: demo day (`console/DEMO_DAY.md`); afterwards the picker-sizing decision or P-M2.3b.
+
 ## 2026-12-10 — C3 stage 2: Switchyard production console and the console testbed run (D-067); frontend frozen (D-068) — Claude Code / Opus 5.5 (`claude-opus-5-5`)
 
 State before: `4ed6b83` = origin/main, clean; `make verify-frozen` ALL OK. Run on the Mac (D-042 development host).

@@ -52,7 +52,9 @@ Testbed run, Traffic replay, Results, Picker; Fault lab, Experiments and Audit t
 frozen. From **Testbed run** the console can start one fresh healthy functional check on the Mac's kind testbed (the
 unchanged `svc_healthy` check at 50 req/s for 60 s, seed 69011; refused unless the preflight passes); it is a
 development-machine functional check, never a measurement. Tested at `UNIT` level only; no real console run has happened
-yet. Demo-day steps: `console/DEMO_DAY.md`.
+yet. Demo-day steps: `console/DEMO_DAY.md`. **2026-12-10 (evening):** the first two real console runs on the Mac, started
+by the user, both passed (PASS 6/6, cleaned up; `K8S-dev`, functional only); `make deploy-testbed` now repairs a stuck
+helm lock and leftover volumes of a failed upgrade by itself.
 
 Live status: `progress-tracker.md` Status log (D-029) and `docs/agent/HANDOFF.md`.
 
