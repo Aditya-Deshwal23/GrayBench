@@ -47,6 +47,7 @@ Open / blocked:
   8-CPU host. The demo does not use the picker in the path.
 - The running console (started 18:30 by an earlier session, not restarted) serves the rebuilt web (checked); refresh the browser.
 - Not done (usage limit): a redeploy from the new commit and a final console run; the deployed images are still `431aeac43d2f` (helm revision 80, restored by the IT; deploy record from the dirty-tree repro deploy, revision 78). Before the demo: `make deploy-testbed TESTBED_PROFILE=m4 TESTBED_HOST=mac-m5`, then one run from Testbed run.
+  **Update 21:43 IST (same session, after the limit reset): done.** CI 48557952981 success on `be41aa0`; `make deploy-testbed TESTBED_PROFILE=m4 TESTBED_HOST=mac-m5` from the clean tree (images `be41aa0e286f`, helm revision 81, record not dirty; release-state step: nothing to repair); preflight 9/9 Ready; console run `console-20261210t161219z-da4e8d` (started by the agent through the console API, the user's request "test everything") PASS 6/6, cleanup confirmed, 72.1 s (`K8S-dev`, functional). During the run the only failing check was `idle` with `active_run` set (the Busy state).
 - Research items unchanged: P-M2.3b admission (D-066), pilot, AT-R03 v2.1.
 
 Next prompt: demo day (`console/DEMO_DAY.md`); afterwards the picker-sizing decision or P-M2.3b.
